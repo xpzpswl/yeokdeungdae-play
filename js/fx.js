@@ -25,30 +25,18 @@
     })();
   }
 
-  // 손으로 찍은 듯 삐죽빼죽한 별 모양
-  function burst(n, r1, r2) {
-    const p = [];
-    for (let i = 0; i < n * 2; i++) {
-      const a = (i / (n * 2)) * Math.PI * 2 + rnd(-0.09, 0.09), r = i % 2 ? rnd(r2 * 0.8, r2 * 1.2) : rnd(r1 * 0.65, r1);
-      p.push(`${(Math.cos(a) * r).toFixed(1)},${(Math.sin(a) * r).toFixed(1)}`);
-    }
-    return p.join(' ');
-  }
-  // 타격 자국: data.js의 blow 값마다 하나. 새 모양은 여기에 더한다
-  const cut = (y, k) => `<path d="M${-92 * k} ${y - 46 * k}Q${14 * k} ${y - 34 * k} ${92 * k} ${y + 52 * k}Q${-6 * k} ${y + 4 * k} ${-92 * k} ${y - 46 * k}Z"/>`;
-  const MARKS = {
-    blunt: () => `<polygon class="o" points="${burst(9, 98, 40)}"/><polygon class="i" points="${burst(8, 50, 24)}"/>`,
-    slash: () => `<g class="o">${cut(-34, 0.72)}${cut(2, 1)}${cut(40, 0.66)}</g>`,
-    fire: () => `<polygon class="o hot" points="${burst(12, 96, 52)}"/><polygon class="i" points="${burst(9, 58, 30)}"/>`,
-  };
+  // 타격 그림은 assets/fx (코덱스가 그림). hit_*: 맞은 몸 앞, crit_*: 치명타 때 맞은 몸 뒤
+  const art = (id) => `<img src="assets/fx/${id}.webp" alt="" draggable="false">`;
+  const KINDS = ['blunt', 'slash', 'fire'];
+  const ready = KINDS.map((k) => 'hit_' + k).concat('crit_gold', 'crit_red', 'band_gold', 'band_red').map((id) => { const i = new Image(); i.src = `assets/fx/${id}.webp`; if (i.decode) i.decode().catch(() => {}); return i; }); // 처음 때릴 때 비지 않게 미리 읽는다
 
   // dir: 때린 방향(오른쪽 1, 왼쪽 −1)
   function mark(el, kind, dir, crit) {
-    const f = fig(el), size = f.offsetWidth * (el.classList.contains('boss') ? 0.62 : 0.95) * (crit ? 1.4 : 1);
+    const f = fig(el), size = f.offsetWidth * (el.classList.contains('boss') ? 0.7 : 1.05) * (crit ? 1.35 : 1);
     const box = document.createElement('div');
     box.className = 'blow';
     box.style.cssText = `left:${el.style.left};width:${size}px;height:${size}px;margin:${-size / 2}px 0 0 ${-size / 2 - dir * f.offsetWidth * 0.12}px;top:calc(var(--floor) - ${f.offsetHeight * 0.62}px)`;
-    box.innerHTML = `<svg viewBox="-105 -105 210 210" style="transform:scaleX(${dir}) rotate(${rnd(-14, 14)}deg)">${(MARKS[kind] || MARKS.blunt)()}</svg>`;
+    box.innerHTML = `<span style="transform:scaleX(${dir}) rotate(${rnd(-10, 10)}deg)">${art('hit_' + (KINDS.includes(kind) ? kind : 'blunt'))}</span>`;
     if (!calm) for (let i = 0; i < (crit ? 13 : 8); i++) {
       const c = document.createElement('i');
       const s = rnd(5, crit ? 15 : 11);
@@ -95,10 +83,10 @@
   // 카메라: 맞은 장면을 붙잡고 있는 동안 아주 조금(ZOOM) 천천히 다가갔다가, 끝나면 빠르게 물러난다
   const HOLD = 1000, ZOOM = 0.05;
   let shot = 0, zoom = 0;
-  function camera(stage, near, ms) {
+  function camera(stage, near, ms, crit) {
     if (calm) return;
     const layers = ['bg', 'units'].map((id) => stage.querySelector('#' + id));
-    const me = ++shot, from = zoom, to = near ? ZOOM : 0, t0 = performance.now(), len = (ms || 180) / YD.fx.speed;
+    const me = ++shot, from = zoom, to = near ? (crit ? ZOOM * 2 : ZOOM) : 0, t0 = performance.now(), len = (ms || 180) / YD.fx.speed;
     (function step() {
       if (me !== shot) return;
       const p = Math.min(1, (performance.now() - t0) / len);
@@ -107,6 +95,25 @@
       if (p < 1) requestAnimationFrame(step);
     })();
   }
+  // 치명타: 하얗게 번쩍인 뒤 맞은 쪽에서 빛살이 퍼지고 불티가 튄다
+  function crit(stage, el, good) {
+    const box = document.createElement('div'), f = fig(el), size = f.offsetWidth * (el.classList.contains('boss') ? 2 : YD.phone && YD.phone.phone ? 2.25 : 2.6);
+    box.className = `critfx ${good ? '' : 'bad'}`;
+    box.innerHTML = `<span class="rays" style="left:${el.style.left};width:${size}px;height:${size}px;margin:${-size / 2}px 0 0 ${-size / 2}px;top:calc(var(--floor) - ${f.offsetHeight * 0.55}px)">${art(good ? 'crit_gold' : 'crit_red')}</span>`;
+    stage.insertBefore(box, stage.querySelector('#units'));
+    const top = document.createElement('i');
+    top.className = 'critflash'; stage.appendChild(top);
+    run(top, [{ opacity: calm ? 0.25 : 0.85 }, { opacity: 0 }], 170, { fill: 'forwards' });
+    run(box.firstChild, [{ scale: 0.45, opacity: 1 }, { scale: 1, opacity: 0.95, offset: 0.18 }, { scale: 1.08, opacity: 0.8, offset: 0.75 }, { scale: 1.35, opacity: 0 }], HOLD + 350, { fill: 'forwards' });
+    if (!calm) for (let i = 0; i < 16; i++) {
+      const c = document.createElement('i'), s = rnd(4, 10);
+      c.className = 'spark'; c.style.cssText = `left:${el.style.left};top:calc(var(--floor) - ${f.offsetHeight * 0.5}px);width:${s}px;height:${s}px`;
+      box.appendChild(c);
+      const a = rnd(0, Math.PI * 2), r = rnd(120, 330);
+      run(c, [{ transform: 'none', opacity: 1 }, { transform: `translate(${Math.cos(a) * r}px,${Math.sin(a) * r * 0.6}px)`, opacity: 1, offset: 0.35 }, { transform: `translate(${Math.cos(a) * r * 1.25}px,${Math.sin(a) * r * 0.6 + 60}px)`, opacity: 0 }], rnd(700, 1300), { easing: 'cubic-bezier(.1,.8,.3,1)', fill: 'forwards' });
+    }
+    setTimeout(() => { box.remove(); top.remove(); }, (HOLD + 400) / YD.fx.speed);
+  }
   // 장면이 끝나면 밀려난 자리와 자세를 되돌린다
   function settle(el) {
     el.classList.remove('reeling');
@@ -114,5 +121,5 @@
     f.moving = null;
     f.style.translate = f.style.rotate = f.style.opacity = '';
   }
-  YD.fx = { speed: 1, mark, reel, dodge, fall, mend, quake, camera, settle, HOLD };
+  YD.fx = { speed: 1, mark, reel, dodge, fall, mend, quake, camera, crit, settle, HOLD };
 })(window);

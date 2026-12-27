@@ -25,3 +25,12 @@ body { grid-template-rows: minmax(0, 1fr) var(--deck); }
 .view svg { overflow: hidden; } .hire { grid-template-columns: auto 1fr auto; align-items: center; } .hire .mini { width: 48px; height: 48px; } .hire > button { grid-column: auto !important; font-size: 14px !important; } .wares:has(.hire) { grid-template-columns: 1fr; gap: 5px; } .hire button small { display: block; margin: 0 !important; }
 .grow { flex: none; max-width: 270px; } .grow button { white-space: normal; font-size: 13px; } .wares { min-height: 0; overflow-y: auto; }
 #panel { grid-template-columns: 212px 1fr 272px; } .say-skill p { font-size: 13px; line-height: 1.2; } .pips { gap: 5px; }
+#stage.focus { --floor: 90%; } #stage.focus #banner { font-size: 19px; padding: 1px 50px; }
+.exps { gap: 3px 6px; } .exp { padding: 1px 8px; } .exp b { font-size: 14px; } .exp i { font-size: 12px; } .expinfo { font-size: 12.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#stage #banner.critcut, #stage.focus #banner.critcut { height: 44px; font-size: 16px; } #banner.critcut b { font-size: 27px; } #banner.critcut .face { height: 44px; width: 44px; } #banner.critcut span { font-size: 15px; }
+.tavern { gap: 5px 8px; } .card-in { gap: 4px; } .card-in h3 { font-size: 15px; } .card-in button { padding: 2px 9px; font-size: 13.5px; line-height: 1.25; } .card-in button small, .card-in button i, .card-in p { font-size: 12px; } .gossip { font-size: 12.5px; }
+.yard { grid-template-columns: 120px 1fr; gap: 8px; } .yard .who h3 { font-size: 16px; } .yard .who p { font-size: 12.5px; margin-top: 2px; } .lesson { gap: 4px; } .lesson button { grid-template-columns: 34px 1fr; padding: 2px 6px; } .lesson .icon { width: 34px; height: 34px; } .lesson b { font-size: 13.5px; } .lesson small { display: none; } .lesson em { font-size: 12px; grid-column: 2; grid-row: 2; }
+.born span { font-size: 12.5px; } .know .icon { width: 26px; height: 26px; }
+#town:has(.hire) { grid-template-rows: minmax(0, 1fr) 262px !important; } .wares:has(.hire) { grid-template-columns: 1fr; } .hire { grid-template-columns: 48px 1fr 1.25fr auto; gap: 0 10px; } .hire .about { grid-column: auto; } .hire p { font-size: 12.5px; line-height: 1.25; } .hire .habit { font-size: 12px; } .tavern .gossip { line-height: 1.1; }
+.fight #menuBtn { display: block; order: 9; } .fight #top nav:not(.open) button:not(#menuBtn) { display: none; } .fight #top nav.open { background: #000c; border-radius: 6px; } .fight #light { width: 270px; }
+#stage #banner.critcut, #stage.focus #banner.critcut { height: 58px; }

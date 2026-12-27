@@ -9,7 +9,29 @@
   function makeHero(key, opt) {
     const h = D.HEROES[key];
     return Object.assign({ uid: key, side: 'hero', key, name: h.name, role: h.role, hp: h.hp, maxHp: h.hp, stress: 15, speed: h.speed,
-          dodge: h.dodge, prot: h.prot, res: h.res, door: false, cracks: [], virtue: null, st: {}, used: {}, weapon: 0, mail: 0, trips: 0 }, opt);
+          dodge: h.dodge, prot: h.prot, res: h.res, door: false, cracks: [], virtue: null, st: {}, used: {}, skills: h.skills.slice(), known: h.skills.slice(), weapon: 0, mail: 0, trips: 0 }, opt);
+  }
+
+  // 같은 직업이라도 사람마다 다르다: 능력치, 기술, 버릇, 성격, 무너지는 방식을 뽑는다
+  function rollHero(rng, key, opt) {
+    const d = D.HEROES[key], h = makeHero(key, opt);
+    h.hp = h.maxHp = d.hp + rng.int(-3, 3);
+    h.speed = d.speed + rng.int(-1, 1);
+    h.dodge = d.dodge + rng.int(-3, 3);
+    h.born = { dmg: rng.int(-2, 2) * 0.04, crit: rng.int(-2, 2), acc: rng.int(-2, 2) };
+    h.res = Object.assign({}, d.res);
+    for (const k in h.res) h.res[k] += rng.int(-2, 2) * 5;
+    const rest = d.pool.filter((k) => !d.core.includes(k)), picked = d.core.slice();
+    while (picked.length < 4) picked.push(rest.splice(rng.int(0, rest.length - 1), 1)[0]);
+    h.skills = d.pool.filter((k) => picked.includes(k));
+    h.known = h.skills.slice();
+    h.trait = rng.pick(Object.keys(D.TRAITS));
+    return giveMind(rng, h);
+  }
+  function giveMind(rng, h) {
+    h.temper = rng.pick(Object.keys(D.TEMPERS));
+    h.fate = rng.pick(Object.keys(D.CRACKS));
+    return h;
   }
 
   // opt: { party, items, expedition } — 생략하면 기본 파티로 심부에 들어간다
@@ -25,7 +47,7 @@
       map: buildMap(rng, ex), at: 0, prev: 0, // at: 지금 있는 방, prev: 직전에 있던 방
       hall: null, pos: 0, // 통로를 걷는 중이면 { i, from, to }와 걸은 거리
       goal: false, scouted: 0, // goal: 목표를 이뤘다
-      walked: 0, battle: null, event: null, reward: null, end: null, stats: { rounds: 0, wins: 0 },
+      walked: 0, battle: null, event: null, reward: null, end: null, stats: { rounds: 0, wins: 0, kills: 0, crits: 0, traps: 0, elites: 0, events: 0 },
     };
   }
 
@@ -49,8 +71,8 @@
     const halls = plan.halls.split(' ').map((h) => {
       const [a, b] = h.split('-').map(at), dice = rng.next() * 100;
       const quiet = a === 0 || b === 0; // 입구에 붙은 통로는 비워 둔다
-      const kind = quiet ? 'empty' : dice < ex.hall.battle ? 'battle' : dice < ex.hall.battle + ex.hall.event ? 'event' : 'empty';
-      return { a, b, kind, id: kind === 'empty' ? null : draw(kind === 'battle' ? 'hallBattle' : 'event'), done: kind === 'empty', known: false, trod: false };
+      const kind = quiet ? 'empty' : dice < ex.hall.battle ? 'battle' : dice < ex.hall.battle + ex.hall.event ? 'event' : dice < ex.hall.battle + ex.hall.event + (ex.hall.trap || 0) ? 'trap' : 'empty';
+      return { a, b, kind, id: kind === 'empty' ? null : draw(kind === 'battle' ? 'hallBattle' : kind), done: kind === 'empty', known: false, trod: false };
     });
     return { rooms, halls };
   }
@@ -83,8 +105,10 @@
     const step = Math.min(dist, stop - run.pos);
     run.pos += step;
     run.walked += step;
-    run.light = clamp(run.light - step * R.lightPerUnit * (h.trod ? 0.5 : 1) * (1 + B.relicMod(run, 'lightCost')), 0, 100); // 아는 길은 덜 닳는다
-    if (B.lightTier(run.light) === 'dark') run.party.forEach((o) => stressOut(o, step * 0.08));
+    const rate = R.lightPerUnit * (h.trod ? 0.5 : 1) * Math.max(0.1, 1 + B.relicMod(run, 'lightCost')); // 아는 길은 덜 닳는다
+    const lit = clamp((run.light - R.dark) / rate, 0, step); // 어둠에 들기 전까지 걸은 거리: 몇 번에 나눠 걸어도 결과가 같다
+    run.light = clamp(run.light - step * rate, 0, 100);
+    if (step > lit) run.party.forEach((o) => stressOut(o, (step - lit) * 0.08));
     if (run.pos < stop) return false;
     if (h.done) arrive(run);
     else enter(run, h);
@@ -111,8 +135,19 @@
       if (!s.known && run.rng.chance(p)) { s.known = true; if (!s.done) run.scouted++; }
     }));
   }
+  const has = (run, role) => run.party.find((h) => h.key === role);
+  // 함정을 미리 알아챌 확률: 등불이 밝을수록, 도적이 있으면 더
+  const spotChance = (run) => Math.min(95, 25 + B.lightOf(run.light).scout + (has(run, 'rogue') ? 35 : 0));
   function enter(run, s) {
+    const seen = s.known;
     s.known = true;
+    if (s.kind === 'trap') {
+      const ev = D.EVENTS[s.id];
+      run.phase = 'event';
+      run.event = { id: s.id, result: null };
+      if (!seen && !run.rng.chance(spotChance(run))) { const r = applyEffects(run, ev.fx); run.event.result = { text: named(ev.sprung, r.who), notes: r.notes, good: false, sprung: true }; }
+      return;
+    }
     if (fights(s.kind)) { run.phase = 'battle'; run.battle = B.createBattle(run, s.id); }
     else { run.phase = 'event'; run.event = { id: s.id, result: null }; }
   }
@@ -139,6 +174,9 @@
 
   function choiceBlocked(run, c) {
     if (c.need && !(run.items[c.need] > 0)) return `${D.ITEMS[c.need].name} 필요`;
+    if (c.role && !has(run, c.role)) return `${D.HEROES[c.role].role} 필요`;
+    if (c.fx.silver < 0 && run.silver < -c.fx.silver) return `주운 은화 ${-c.fx.silver} 필요`;
+    if (c.fx.light < 0 && run.light < -c.fx.light) return `등불 ${-c.fx.light} 필요`;
     return '';
   }
   function chooseEvent(run, i) {
@@ -146,8 +184,15 @@
     const c = D.EVENTS[run.event.id].choices[i];
     if (!c || choiceBlocked(run, c)) return false;
     const good = c.chance === undefined || run.rng.chance(c.chance);
-    const notes = applyEffects(run, good ? c.fx : c.bad);
-    run.event.result = { text: good ? c.result : c.badResult, notes, good };
+    const r = applyEffects(run, good ? c.fx : c.bad, c.role && has(run, c.role));
+    const kind = spot(run).kind;
+    if (kind === 'trap') { if (good && c.disarm) run.stats.traps = (run.stats.traps || 0) + 1; }
+    else if (kind === 'event') run.stats.events = (run.stats.events || 0) + 1;
+    if (kind === 'rest') { // 쉬는 동안 오가는 말
+      const h = run.rng.pick(run.party), t = D.TEMPERS[h.temper];
+      if (t) r.notes.push(`${h.name}: "${run.rng.pick(t.camp)}"`);
+    }
+    run.event.result = { text: named(good ? c.result : c.badResult, r.who), notes: r.notes, good };
     return true;
   }
   function continueEvent(run) {
@@ -156,13 +201,21 @@
     return true;
   }
 
-  function applyEffects(run, fx) {
+  const named = (text, h) => String(text || '').replace(/\{name\}(은|는|이|가|을|를|과|와)?/g, (_, p) => { const n = h ? h.name : '한 사람'; if (!p) return n; const pair = { 은: ['은', '는'], 는: ['은', '는'], 이: ['이', '가'], 가: ['이', '가'], 을: ['을', '를'], 를: ['을', '를'], 과: ['과', '와'], 와: ['과', '와'] }[p]; return josa(n, pair[0], pair[1]); });
+  // 효과를 적용하고 { notes, who: 글에 나올 사람 }을 돌려준다. role: 직업 선택지를 맡은 사람
+  function applyEffects(run, fx, role) {
     const notes = [];
+    let who = role || null;
+    const touch = (h, e) => {
+      who = h;
+      if (e.hp) { const was = h.hp; h.hp = clamp(h.hp + e.hp, 1, h.maxHp); notes.push(`${h.name} 체력 ${sign(h.hp - was || e.hp)}`); }
+      if (e.stress) { stressOut(h, e.stress); notes.push(`${h.name} 스트레스 ${sign(e.stress)}`); }
+    };
     const sign = (n) => (n > 0 ? '+' : '−') + Math.abs(n);
-    if (fx.light) { run.light = clamp(run.light + fx.light, 0, 100); notes.push(`등불 ${sign(fx.light)}`); }
+    if (fx.light) { const was = Math.round(run.light); run.light = clamp(run.light + fx.light, 0, 100); const n = Math.round(run.light) - was; notes.push(n ? `등불 ${sign(n)}` : '등불은 그대로다'); }
     if (fx.silver) { run.silver += fx.silver; notes.push(`은화 ${sign(fx.silver)}`); }
-    if (fx.stressAll) { run.party.forEach((h) => stressOut(h, fx.stressAll)); notes.push(`전원 스트레스 ${sign(fx.stressAll)}`); }
-    if (fx.hpAll) { run.party.forEach((h) => { h.hp = clamp(h.hp + fx.hpAll, 1, h.maxHp); }); notes.push(`전원 체력 ${sign(fx.hpAll)}`); }
+    if (fx.stressAll) { const low = run.party.some((h) => h.stress + fx.stressAll < 0); run.party.forEach((h) => stressOut(h, fx.stressAll)); notes.push(`전원 스트레스 ${sign(fx.stressAll)}${low ? ' (0까지)' : ''}`); }
+    if (fx.hpAll) { const full = run.party.some((h) => h.hp + fx.hpAll > h.maxHp); run.party.forEach((h) => { h.hp = clamp(h.hp + fx.hpAll, 1, h.maxHp); }); notes.push(`전원 체력 ${sign(fx.hpAll)}${full ? ' (최대치까지)' : ''}`); }
     if (fx.hpPct) { run.party.forEach((h) => { h.hp = clamp(h.hp + Math.round(h.maxHp * fx.hpPct), 1, h.maxHp); }); notes.push(`전원 체력 +${fx.hpPct * 100}%`); }
     if (fx.item) for (const k in fx.item) { run.items[k] = Math.max(0, run.items[k] + fx.item[k]); notes.push(`${D.ITEMS[k].name} ${sign(fx.item[k])}`); }
     if (fx.relicId && !run.relics.includes(fx.relicId)) { run.relics.push(fx.relicId); notes.push(relicNote(fx.relicId)); }
@@ -171,7 +224,9 @@
       if (left.length) { const id = run.rng.pick(left); run.relics.push(id); notes.push(relicNote(id)); }
       else { run.items.oil++; notes.push('등유 +1'); }
     }
-    return notes;
+    if (fx.one) touch(run.rng.pick(run.party), fx.one);
+    if (fx.who) touch(role || run.rng.pick(run.party), fx.who);
+    return { notes, who };
   }
   const relicNote = (id) => `유물 「${D.RELICS[id].name}」: ${D.RELICS[id].desc}`;
   const unowned = (run) => Object.keys(D.RELICS).filter((id) => !run.relics.includes(id));
@@ -193,6 +248,7 @@
     }
     if (b.over === 'lose') { run.phase = 'end'; run.end = 'lose'; return true; }
     run.stats.wins++;
+    if (spot(run).kind === 'elite') run.stats.elites = (run.stats.elites || 0) + 1;
     run.silver += b.enc.silver || 0;
     run.party.forEach(settle);
     if (b.enc.boss) { run.phase = 'end'; run.end = 'win'; return true; }
@@ -213,15 +269,15 @@
     const out = [];
     const take = (arr) => { if (arr.length) out.push(arr.splice(Math.floor(run.rng.next() * arr.length), 1)[0]); };
     if (relicsOnly) while (out.length < 3 && relics.length) take(relics);
-    else {
-      take(relics);
-      const supplies = [{ kind: 'item', id: 'oil', n: 1 }, { kind: 'item', id: 'bandage', n: 2 }, { kind: 'item', id: 'tea', n: 2 }];
-      while (out.length < 3 && supplies.length) take(supplies);
-    }
-    if (!out.length) out.push({ kind: 'item', id: 'oil', n: 1 });
+    else take(relics);
+    // 남은 칸은 소모품으로 채운다: 유물을 거의 다 모았어도 고를 것이 셋이다
+    const supplies = [{ kind: 'item', id: 'oil', n: 1 }, { kind: 'item', id: 'bandage', n: 2 }, { kind: 'item', id: 'tea', n: 2 }];
+    while (out.length < 3) take(supplies);
     return out;
   }
+  // i = 'silver': 남은 것을 고르지 않고 은화로 받는다
   function pickReward(run, i) {
+    if (run.phase === 'reward' && i === 'silver') { run.silver += R.passSilver; leaveSpot(run); return true; }
     if (run.phase !== 'reward' || !run.reward.options[i]) return false;
     const o = run.reward.options.splice(i, 1)[0];
     if (o.kind === 'relic') run.relics.push(o.id);
@@ -271,5 +327,5 @@
     return true;
   }
 
-  YD.run = { makeHero, retreat, newRun, exits, go, walk, spot, room, free, fights, chooseEvent, continueEvent, choiceBlocked, finishBattle, pickReward, itemBlocked, useItem, swapParty };
+  YD.run = { named, makeHero, rollHero, giveMind, spotChance, retreat, newRun, exits, go, walk, spot, room, free, fights, chooseEvent, continueEvent, choiceBlocked, finishBattle, pickReward, itemBlocked, useItem, swapParty };
 })(typeof window !== 'undefined' ? window : globalThis);

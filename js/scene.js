@@ -38,10 +38,15 @@
   const BACK = {
     shallow: { img: backdrop('assets/scene/bg_shallow.jpg'), floor: 0.7 },
     archive: { img: backdrop('assets/scene/bg_archive.jpg'), floor: 0.715 },
+    pump: { img: backdrop('assets/scene/bg_pump.jpg'), floor: 0.7 },
+    salt: { img: backdrop('assets/scene/bg_salt.jpg'), floor: 0.7 },
+    garden: { img: backdrop('assets/scene/bg_garden.jpg'), floor: 0.7 },
+    chapel: { img: backdrop('assets/scene/bg_chapel.jpg'), floor: 0.7 },
+    ship: { img: backdrop('assets/scene/bg_ship.jpg'), floor: 0.7 },
     deep: { img: backdrop('assets/scene/bg_deep.jpg'), floor: 0.7 },
   };
   // 소품: 화면에서의 크기(배경 높이 대비)
-  const PROPS = { booth: 0.62, spring: 0.42, fork: 0.72, sacks: 0.4, wall: 0.6, camp: 0.32 };
+  const PROPS = { booth: 0.62, spring: 0.42, fork: 0.72, sacks: 0.4, wall: 0.6, camp: 0.32, valve: 0.62, plate: 0.34, needle: 0.6, chest: 0.34, altar: 0.42 };
   for (const k in PROPS) PROPS[k] = { img: pic(`assets/scene/prop_${k}.webp`), size: PROPS[k] };
 
   // 벽과 바닥 그림을 좌우로 뒤집어 가며 이어 붙인다
@@ -73,13 +78,14 @@
       const thing = (s, x) => {
         if (x < -300 || x > W + 300) return;
         if (YD.run.fights(s.kind)) { if (!s.done) lurk(x, fy, t); else prop('fork', x, fy, t); }
-        else prop(s.kind === 'event' || s.kind === 'rest' ? D.EVENTS[s.id].prop : 'fork', x, fy, t);
+        else prop(s.kind === 'event' || s.kind === 'rest' || (s.kind === 'trap' && s.known) ? D.EVENTS[s.id].prop : 'fork', x, fy, t);
       };
       if (run.phase === 'battle') { /* 적이 서 있으니 소품은 치운다 */ }
       else if (run.hall) {
         thing(rooms[run.hall.from], spotX(0)); // 등 뒤로 멀어지는 방
         const h = run.map.halls[run.hall.i];
-        if (h.kind !== 'empty' && !(h.done && h.kind === 'battle')) thing(h, spotX(D.HALL.dist / 2));
+        if (h.kind !== 'empty' && !(h.kind === 'trap' && !h.known) && // 모르는 함정은 보이지 않는다
+           !(h.done && h.kind === 'battle')) thing(h, spotX(D.HALL.dist / 2));
         thing(rooms[run.hall.to], spotX(D.HALL.dist));
       } else thing(rooms[run.at], spotX(0));
     }

@@ -9,11 +9,14 @@
   const roll = (c) => makeRng((c.seed + Math.imul(++c.rolls, 0x9e3779b1)) >>> 0);
 
   function newCampaign(seed) {
-    const c = { v: 2, seed, rolls: 0, night: 1, silver: T.startSilver, items: Object.assign({}, D.RULES.startItems),
+    const c = { v: 4, seed, rolls: 0, night: 1, silver: T.startSilver, items: Object.assign({}, D.RULES.startItems),
       roster: D.PARTY.map((key) => Run.makeHero(key, { uid: 'h_' + key })), recruits: [], party: [], built: {}, cleared: {},
-      lost: [], over: null, nextId: 1 };
+      lost: [], over: null, nextId: 1, did: {}, jobs: [], job: null, tale: null, told: [], open: [] };
+    const rng = roll(c);
+    c.roster.forEach((h) => Run.giveMind(rng, h));
     c.party = c.roster.map((h) => h.uid);
     refreshRecruits(c);
+    postJobs(c);
     return c;
   }
   const hero = (c, uid) => c.roster.find((h) => h.uid === uid);
@@ -25,17 +28,22 @@
     if (h.stress === 0) h.cracks = [];
   }
 
-  function refreshRecruits(c) {
+  function refreshRecruits(c, extra) {
     const rng = roll(c);
-    const n = Math.max(T.recruits + (c.built.board ? 1 : 0), T.partySize - c.roster.length);
+    const n = (extra || 0) + Math.max(T.recruits + (c.built.board ? 1 : 0), T.partySize - c.roster.length);
     const used = new Set(c.roster.map((h) => h.name).concat(c.lost));
     const names = T.names.filter((x) => !used.has(x));
-    const missing = D.PARTY.filter((k) => !c.roster.some((h) => h.key === k)); // 없는 역할부터 온다
+    const classes = Object.keys(D.RANK);
+    // 넷이 안 되면 앞열·공격·치유가 하나씩은 오고, 나머지는 아무나 온다. 한 번에 같은 직업이 겹치지 않는다
+    const has = (keys) => c.roster.some((h) => keys.includes(h.key));
+    const missing = c.roster.length < T.partySize ? [['gate', 'knight', 'brawler'], ['sew', 'priest'], ['hook', 'rogue', 'archer'], ['lamp', 'tuner', 'archer']].filter((g) => !has(g)).map((g) => rng.pick(g)) : [];
+    let deck = [];
     c.recruits = [];
     for (let i = 0; i < n; i++) {
-      const key = missing.length ? missing.shift() : rng.pick(D.PARTY);
+      if (!deck.length) deck = classes.filter((k) => !c.recruits.some((r) => r.key === k) && !missing.includes(k));
+      const key = missing.length ? missing.shift() : deck.splice(rng.int(0, deck.length - 1), 1)[0];
       const name = names.length ? names.splice(Math.floor(rng.next() * names.length), 1)[0] : `이름 없는 이 ${c.nextId}`;
-      const h = Run.makeHero(key, { uid: 'h' + c.nextId++, name });
+      const h = Run.rollHero(rng, key, { uid: 'h' + c.nextId++, name });
       if (c.built.board) h.weapon = 1;
       c.recruits.push(h);
     }
@@ -51,6 +59,11 @@
     hire: (c) => (c.roster.length < T.partySize ? 0 : T.cost.hire), // 넷이 안 되면 무료: 막다른 길 방지
     item: (c, id) => T.cost.items[id] - (c.built.shop ? 4 : 0),
     build: (c, id) => T.buildings[id].cost,
+    learn: (c) => (c.built.yard ? Math.ceil(T.learn / 2) : T.learn),
+    trait: (c) => (c.built.clinic ? Math.ceil(T.retrait / 2) : T.retrait),
+    drink: (c) => (c.built.tavern ? Math.ceil(T.drink / 2) : T.drink),
+    feast: (c) => (c.built.tavern ? Math.ceil(T.feast / 2) : T.feast),
+    bet: (c, n) => +n,
   };
   const gearMax = (c) => (c.built.forge ? 3 : 2);
   const restAmount = (c) => (c.built.inn ? 85 : 50);
@@ -59,12 +72,14 @@
     if (c.over) return '끝난 이야기다';
     const h = hero(c, arg);
     let price, why = '';
-    if (['rest', 'heal', 'crack', 'weapon', 'mail'].includes(act)) {
+    if (['rest', 'heal', 'crack', 'weapon', 'mail', 'trait', 'drink'].includes(act)) {
       if (!h) return '그런 동료는 없다';
       if (act === 'rest' && h.stress < 1) why = '지치지 않았다';
       if (act === 'heal' && h.hp >= h.maxHp) why = '다치지 않았다';
       if (act === 'crack' && !h.cracks.length) why = '무너지지 않았다';
       if ((act === 'weapon' || act === 'mail') && h[act] >= gearMax(c)) why = h[act] >= 3 ? '더 벼릴 수 없다' : '숫돌집을 넓혀야 한다';
+      if (act === 'trait' && !h.trait) why = '고칠 버릇이 없다';
+      if (act === 'drink') why = h.stress < 1 ? '지치지 않았다' : (c.did.drink || []).includes(h.uid) ? '오늘은 이미 마셨다' : '';
       price = why ? 0 : cost[act](c, h);
     } else if (act === 'hire') {
       if (!c.recruits.some((r) => r.uid === arg)) return '이미 떠나고 없다';
@@ -74,6 +89,19 @@
       if (!D.ITEMS[arg]) return '팔지 않는다';
       if (c.items[arg] >= T.itemMax) why = `${T.itemMax}개까지만 들 수 있다`;
       price = cost.item(c, arg);
+    } else if (act === 'learn') { // arg: 'uid:기술'
+      const [id, skill] = String(arg).split(':'), o = hero(c, id);
+      if (!o || !D.HEROES[o.key].pool.includes(skill)) return '배울 수 없는 기술이다';
+      if (o.known.includes(skill)) why = '이미 안다';
+      price = cost.learn(c);
+    } else if (act === 'feast') {
+      if (c.did.feast) why = '오늘은 이미 벌였다';
+      else if (!c.roster.some((o) => o.stress >= 1)) why = '지친 동료가 없다';
+      price = cost.feast(c);
+    } else if (act === 'bet') {
+      if (![10, 25].includes(+arg)) return '그런 판은 없다';
+      if ((c.did.bet || 0) >= T.betMax) why = `하룻밤에 ${T.betMax}판까지다`;
+      price = +arg;
     } else if (act === 'build') {
       if (!T.buildings[arg] || !T.buildings[arg].cost) return '넓힐 수 없다';
       if (c.built[arg]) why = '이미 넓혔다';
@@ -87,7 +115,7 @@
     const why = blocked(c, act, arg);
     if (why) return { ok: false, text: why };
     const h = hero(c, arg);
-    c.silver -= cost[act](c, act === 'item' || act === 'build' ? arg : h);
+    c.silver -= cost[act](c, ['item', 'build', 'bet'].includes(act) ? arg : h);
     let text = '';
     if (act === 'rest') { relax(h, restAmount(c)); text = `${josa(h.name, '이', '가')} 푹 잤다.`; }
     if (act === 'heal') { h.hp = h.maxHp; text = `${h.name}의 상처가 아물었다.`; }
@@ -102,8 +130,84 @@
       text = `${josa(r.name, '이', '가')} 명단에 이름을 올렸다.`;
     }
     if (act === 'item') { c.items[arg]++; text = `${josa(D.ITEMS[arg].name, '을', '를')} 샀다.`; }
+    if (act === 'trait') { const old = h.trait, left = Object.keys(D.TRAITS).filter((k) => k !== old); h.trait = roll(c).pick(left); text = `${h.name}: 「${D.TRAITS[old].name}」 대신 「${D.TRAITS[h.trait].name}」 버릇이 들었다. ${D.TRAITS[h.trait].desc}`; }
+    if (act === 'learn') { const [id, skill] = arg.split(':'), o = hero(c, id); o.known.push(skill); text = `${josa(o.name, '이', '가')} ${josa(`「${D.SKILLS[skill].name}`, '」을', '」를')} 배웠다.`; }
+    if (act === 'drink') {
+      (c.did.drink = c.did.drink || []).push(h.uid);
+      const n = roll(c).next();
+      if (n < 0.2) { relax(h, 10); h.hp = Math.max(1, h.hp - 4); text = `${josa(h.name, '이', '가')} 싸움에 휘말렸다. 스트레스 −10, 체력 −4`; }
+      else if (n > 0.8) { relax(h, 45); text = `${josa(h.name, '이', '가')} 밤새 노래했다. 스트레스 −45`; }
+      else { relax(h, 28); text = `${josa(h.name, '이', '가')} 한잔 비웠다. 스트레스 −28`; }
+    }
+    if (act === 'feast') { c.did.feast = true; c.roster.forEach((o) => relax(o, 18)); text = '모두 배불리 먹었다. 전원 스트레스 −18'; }
+    if (act === 'bet') {
+      c.did.bet = (c.did.bet || 0) + 1;
+      const a = roll(c), mine = a.int(1, 6) + a.int(1, 6), his = a.int(1, 6) + a.int(1, 6), win = mine > his;
+      if (win) c.silver += arg * 2; else if (mine === his) c.silver += +arg;
+      text = `내 주사위 ${mine}, 주인장 ${his}. ${win ? `은화 ${arg}을 땄다!` : mine === his ? '비겼다. 판돈을 돌려받았다.' : `은화 ${arg}을 잃었다.`}`;
+    }
     if (act === 'build') { c.built[arg] = true; text = `${josa(T.buildings[arg].name, '을', '를')} 넓혔다.`; }
     return { ok: true, text };
+  }
+
+  // 들고 갈 기술 넣고 빼기: 언제나 넷까지
+  function toggleSkill(c, uid, id) {
+    const h = hero(c, uid);
+    if (!h || !h.known.includes(id)) return '아직 배우지 않았다';
+    if (h.skills.includes(id)) {
+      if (!h.skills.some((k) => k !== id && YD.battle.attacks(D.SKILLS[k]))) return '공격 기술 하나는 있어야 한다';
+      h.skills = h.skills.filter((k) => k !== id);
+    } else if (h.skills.length >= 4) return '넷까지만 들 수 있다. 먼저 하나를 내려놓자';
+    else h.skills = D.HEROES[h.key].pool.filter((k) => k === id || h.skills.includes(k));
+    return '';
+  }
+
+  // --- 의뢰: 밤마다 새로 붙고, 하나를 맡을 수 있다 ---
+  function postJobs(c) {
+    const rng = roll(c), ids = Object.keys(D.JOBS).filter((k) => k !== c.job);
+    c.jobs = [];
+    for (let i = 0; i < (c.built.tavern ? 3 : 2); i++) c.jobs.push(ids.splice(rng.int(0, ids.length - 1), 1)[0]);
+  }
+  function takeJob(c, id) {
+    if (c.job === id) { c.job = null; return true; }
+    if (!c.jobs.includes(id)) return false;
+    c.job = id;
+    return true;
+  }
+  // --- 밤에 생기는 일 ---
+  function rollTale(c) {
+    const rng = roll(c);
+    if (c.roster.length < T.partySize || !rng.chance(T.taleChance)) return;
+    const all = Object.keys(D.NIGHTS);
+    let left = all.filter((k) => !c.told.includes(k));
+    if (!left.length) { c.told = []; left = all; }
+    c.tale = rng.pick(left);
+    c.told.push(c.tale);
+  }
+  function taleBlocked(c, ch) {
+    if (ch.need && !(c.items[ch.need] > 0)) return `${D.ITEMS[ch.need].name} 필요`;
+    if (ch.role && !c.roster.some((h) => h.key === ch.role)) return `${D.HEROES[ch.role].role} 필요`;
+    return ch.fx.silver < 0 && c.silver < -ch.fx.silver ? '은화가 모자라다' : '';
+  }
+  function answerTale(c, i) {
+    const t = D.NIGHTS[c.tale], ch = t && t.choices[i];
+    if (!ch || taleBlocked(c, ch)) return null;
+    const rng = roll(c), good = ch.chance === undefined || rng.chance(ch.chance), fx = (good ? ch.fx : ch.bad) || {}, notes = [];
+    const sign = (n) => (n > 0 ? '+' : '−') + Math.abs(n);
+    const strain = (h, n) => { if (n < 0) relax(h, -n); else h.stress = clamp(h.stress + n, 0, h.cracks.length ? 199 : Math.max(99, h.stress)); };
+    let who = ch.role ? c.roster.find((h) => h.key === ch.role) : null;
+    if (fx.silver) { c.silver = Math.max(0, c.silver + fx.silver); notes.push(`은화 ${sign(fx.silver)}`); }
+    if (fx.item) for (const k in fx.item) { c.items[k] = clamp(c.items[k] + fx.item[k], 0, T.itemMax); notes.push(`${D.ITEMS[k].name} ${sign(fx.item[k])}`); }
+    if (fx.stressAll) { c.roster.forEach((h) => strain(h, fx.stressAll)); notes.push(`모든 동료 스트레스 ${sign(fx.stressAll)}`); }
+    const one = fx.one || fx.who;
+    if (one) {
+      who = (fx.who && who) || rng.pick(c.roster);
+      if (one.hp) { who.hp = clamp(who.hp + one.hp, 1, who.maxHp); notes.push(`${who.name} 체력 ${sign(one.hp)}`); }
+      if (one.stress) { strain(who, one.stress); notes.push(`${who.name} 스트레스 ${sign(one.stress)}`); }
+    }
+    if (fx.hire) { refreshRecruits(c, fx.hire); notes.push('부두에 새 떠돌이들이 왔다'); }
+    c.tale = null;
+    return { title: t.title, text: Run.named(good ? ch.result : ch.badResult, who), notes };
   }
 
   // --- 파티 편성: party[0]이 1열 ---
@@ -111,7 +215,7 @@
     const i = c.party.indexOf(uid);
     if (i >= 0) { c.party.splice(i, 1); return true; }
     if (!hero(c, uid) || c.party.length >= T.partySize) return false;
-    const order = (id) => D.PARTY.indexOf(hero(c, id).key); // 역할에 맞는 자리에 끼워 넣는다
+    const order = (id) => D.RANK[hero(c, id).key]; // 역할에 맞는 자리에 끼워 넣는다
     let at = c.party.findIndex((o) => order(o) > order(uid));
     if (at < 0) at = c.party.length;
     c.party.splice(at, 0, uid);
@@ -125,8 +229,9 @@
 
   // --- 탐험 ---
   function expeditionLocked(c, id) {
-    const need = D.EXPEDITIONS[id].need;
-    return need && !c.cleared[need] ? `「${D.EXPEDITIONS[need].name}」 돌파 필요` : '';
+    const need = [].concat(D.EXPEDITIONS[id].need || []); // 여럿이면 하나만 돌파해도 열린다
+    if (!need.length || need.some((k) => c.cleared[k]) || (c.open || []).includes(id)) return '';
+    return `${need.map((k) => `「${D.EXPEDITIONS[k].name}」`).join(' 또는 ')} 돌파 필요`;
   }
   function departBlocked(c, id) {
     if (c.over) return '끝난 이야기다';
@@ -151,6 +256,7 @@
     if (dead.length) lines.push({ bad: true, text: `돌아오지 못한 동료: ${dead.map((h) => h.name).join(', ')}` });
     c.lost.push(...dead.map((h) => h.name));
     c.roster = c.roster.filter((h) => !dead.includes(h));
+    const was = Object.keys(D.EXPEDITIONS).filter((k) => !expeditionLocked(c, k));
     if (run.end === 'lose') {
       c.items = { oil: 0, bandage: 0, tea: 0 };
       lines.push({ bad: true, text: '들고 간 소모품과 모은 은화도 함께 사라졌다.' });
@@ -159,6 +265,9 @@
       for (const k in run.items) c.items[k] = Math.min(T.itemMax, run.items[k]);
       const relics = run.relics.length * T.relicPrice;
       const bonus = run.end === 'retreat' ? 0 : ex.bonus;
+      const job = c.job && D.JOBS[c.job];
+      if (job && (job.count(run) || 0) >= job.n) { c.silver += job.pay; c.job = null; lines.push({ text: `의뢰 「${job.name}」 완수: 은화 +${job.pay}` }); }
+      else if (job) lines.push({ text: `의뢰 「${job.name}」은 아직이다. 다음 탐험에서 다시 할 수 있다.` });
       c.silver += run.silver + relics + bonus;
       lines.push({ text: `은화 +${run.silver + relics + bonus} (주운 은화 ${run.silver}, 유물 판매 ${relics}, 돌파 보수 ${bonus})` });
       const strained = [];
@@ -169,10 +278,9 @@
         if (h.stress > before) strained.push(`${h.name} +${Math.round(h.stress - before)}`);
       });
       if (run.end !== 'retreat') {
-        const first = !c.cleared[run.expedition];
         c.cleared[run.expedition] = true;
-        const next = Object.keys(D.EXPEDITIONS).find((k) => D.EXPEDITIONS[k].need === run.expedition);
-        if (first && next) lines.push({ text: `새로운 길이 열렸다: 「${D.EXPEDITIONS[next].name}」` });
+        const fresh = Object.keys(D.EXPEDITIONS).filter((k) => !was.includes(k) && !expeditionLocked(c, k));
+        if (fresh.length) lines.push({ text: `새로운 길이 열렸다: ${fresh.map((k) => `「${D.EXPEDITIONS[k].name}」`).join(', ')}` });
       } else lines.push({ text: `중간에 돌아섰다.${strained.length ? ` 스트레스: ${strained.join(', ')}` : ''}` });
     }
     c.party = c.party.filter((uid) => hero(c, uid));
@@ -192,6 +300,9 @@
     c.night++;
     if (c.night > T.nights) { c.over = 'lose'; return [{ bad: true, text: '마지막 밤이 지났다.' }]; }
     refreshRecruits(c);
+    c.did = {};
+    postJobs(c);
+    rollTale(c);
     if (!c.roster.length) return [{ text: `밤이 지났다. 남은 밤 ${T.nights - c.night + 1}.` }];
     return [{ text: `밤이 지났다. 남은 밤 ${T.nights - c.night + 1}. 돌아온 동료는 잃은 체력의 절반을, 마을에 남은 동료는 체력 전부와 스트레스 30을 회복했다.` }];
   }
@@ -236,9 +347,19 @@
     try {
       const c = JSON.parse(text);
       if (c && c.v === 1) upgradeSave(c);
-      return c && c.v === 2 && Array.isArray(c.roster) && c.items && c.night ? c : null;
+      if (c && c.v === 2) { // 양수장이 생기기 전의 저장: 이미 열린 심부를 다시 잠그지 않는다
+        if (c.cleared && c.cleared.archive) c.cleared.pump = true;
+        c.v = 3;
+      }
+      if (c && c.v === 3) { // 직업·성격·의뢰가 생기기 전의 저장
+        Object.assign(c, { did: {}, jobs: [], job: null, tale: null, told: [], open: c.cleared.pump ? ['deep'] : [], v: 4 });
+        const rng = roll(c);
+        c.roster.concat(c.recruits).forEach((h) => { h.skills = D.HEROES[h.key].skills.slice(); h.known = h.skills.slice(); Run.giveMind(rng, h); });
+        postJobs(c);
+      }
+      return c && c.v === 4 && Array.isArray(c.roster) && c.items && c.night ? c : null;
     } catch (e) { return null; }
   }
 
-  YD.town = { newCampaign, hero, fullHp, cost, blocked, buy, gearMax, restAmount, toggleParty, swapParty, expeditionLocked, departBlocked, depart, comeHome, passNight, resumeRun, serialize, deserialize };
+  YD.town = { newCampaign, hero, fullHp, cost, blocked, buy, gearMax, restAmount, toggleParty, swapParty, toggleSkill, takeJob, taleBlocked, answerTale, expeditionLocked, departBlocked, depart, comeHome, passNight, resumeRun, serialize, deserialize };
 })(typeof window !== 'undefined' ? window : globalThis);

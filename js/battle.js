@@ -47,7 +47,7 @@
     return b;
   }
   // mods: [{k: 능력치, v, t: 남은 턴}], dots: [{kind, n, t}]
-  const newStatus = () => ({ mods: [], dots: [], stun: false, mark: 0, guard: null });
+  const newStatus = () => ({ mods: [], dots: [], stun: false, mark: 0, guard: null, riposte: 0 });
 
   // --- 조회 ---
   const all = (b) => b.heroes.concat(b.foes);
@@ -56,7 +56,8 @@
   const rankOf = (b, u) => (u.side === 'hero' ? b.heroes : b.foes).indexOf(u) + 1;
   const activeUnit = (b) => (b.active ? find(b, b.active) : null);
   const relicMod = (run, key) => run.relics.reduce((s, id) => s + (D.RELICS[id].mod[key] || 0), 0);
-  const mindMod = (h, key) => (h.cracks || []).reduce((s, id) => s + (D.CRACKS[id].mod[key] || 0), 0) + (h.virtue ? D.VIRTUES[h.virtue].mod[key] || 0 : 0);
+  const mindMod = (h, key) => (h.cracks || []).reduce((s, id) => s + (D.CRACKS[id].mod[key] || 0), 0) + (h.virtue ? D.VIRTUES[h.virtue].mod[key] || 0 : 0) + (h.trait && D.TRAITS[h.trait] ? D.TRAITS[h.trait].mod[key] || 0 : 0) + ((h.born && h.born[key]) || 0);
+  const skillsOf = (h) => h.skills || D.HEROES[h.key].skills; // 사람마다 들고 있는 기술이 다르다
   const tempMod = (u, key) => u.st.mods.reduce((s, m) => s + (m.k === key ? m.v : 0), 0);
   const lightOf = (light) => D.LIGHT.find((l) => light >= l.min);
   const lightTier = (light) => lightOf(light).tone;
@@ -123,7 +124,8 @@
       p.hit = Math.round(hitChance(b, src, dst, s));
       p.crit = Math.round(critChance(b, src, s));
       p.dmg = damageRange(b, src, dst, s);
-      p.kill = p.dmg[0] >= dst.hp;
+      p.hits = s.hits || 1;
+      p.kill = p.dmg[0] * p.hits >= dst.hp;
       if (!dst.corpse) {
         p.effects = [];
         if (s.stun) p.effects.push(['기절', effectChance(b, dst, 'stun', s.stun)]);
@@ -175,7 +177,7 @@
       log(b, `${josa(h.name, '이', '가')} 고개를 들었다. 각성: ${v.name} (${v.desc})`, 'good');
       partyStress(b, -8, h);
     } else {
-      const id = rng.pick(Object.keys(D.CRACKS));
+      const id = h.fate && D.CRACKS[h.fate] && rng.chance(70) ? h.fate : rng.pick(Object.keys(D.CRACKS)); // 사람마다 무너지는 버릇이 있다
       h.cracks = [id];
       emit(b, 'mind', h, { good: false, name: D.CRACKS[id].name });
       log(b, `${josa(h.name, '이', '가')} 무너졌다. 붕괴: ${D.CRACKS[id].name} (${D.CRACKS[id].desc})`, 'bad');
@@ -233,8 +235,9 @@
     b.queue = b.queue.filter((q) => q.uid !== f.uid);
     if (f.corpse) { b.foes.splice(b.foes.indexOf(f), 1); emit(b, 'die', f); return; }
     log(b, `${josa(f.name, '을', '를')} 쓰러뜨렸다.`, 'good');
+    b.run.stats.kills = (b.run.stats.kills || 0) + 1;
     f.charging = null;
-    if (opt.crit || opt.kind || f.boss) { b.foes.splice(b.foes.indexOf(f), 1); emit(b, 'die', f); }
+    if (opt.crit || opt.kind || f.boss || D.FOES[f.key].big) { b.foes.splice(b.foes.indexOf(f), 1); emit(b, 'die', f); }
     else {
       f.corpse = R.corpseRounds;
       f.maxHp = f.hp = Math.max(4, Math.round(f.maxHp * 0.4));
@@ -272,6 +275,9 @@
 
   // 공격 한 번을 대상 하나에게 적용 (아군/적 공용)
   function strike(b, src, dst, s) {
+    for (let i = 0; i < (s.hits || 1); i++) if (!i || (!b.over && find(b, dst.uid) && !dst.corpse)) strikeOnce(b, src, dst, s);
+  }
+  function strikeOnce(b, src, dst, s) {
     const rng = b.run.rng;
     if (dst.side === 'hero' && dst.st.guard) {
       const g = find(b, dst.st.guard.by);
@@ -288,6 +294,9 @@
     const wasCorpse = dst.corpse;
     log(b, `${src.name}의 ${s.name}: ${dst.name}${wasCorpse ? '의 시체' : ''}에게 피해 ${n}${crit ? ' (치명타!)' : ''}`);
     hurt(b, dst, n, { crit });
+    if (s.loot && !wasCorpse) { b.run.silver += s.loot; emit(b, 'status', src, { text: `은화 +${s.loot}` }); }
+    if (crit && src.side === 'hero') { b.run.stats.crits = (b.run.stats.crits || 0) + 1; mutter(b, src, 'crit', 45); }
+    if (!crit && dst.side === 'hero' && b.heroes.includes(dst) && dst.hp > 0 && dst.hp < dst.maxHp * 0.35) mutter(b, dst, 'hurt', 40);
     if (crit) { // 치명타는 사기를 흔든다
       if (src.side === 'hero') b.heroes.slice().forEach((h) => addStress(b, h, h === src ? -5 : -3));
       else if (!b.over) { addStress(b, dst, 8); partyStress(b, 3, dst); }
@@ -314,6 +323,19 @@
       emit(b, 'status', dst, { text: s.push > 0 ? '밀려남' : '끌려옴' });
       interrupt(b, dst, '위치 이동으로');
     }
+  }
+
+  // 성격에 맞는 혼잣말
+  function mutter(b, h, when, pct) {
+    const t = h.temper && D.TEMPERS[h.temper];
+    if (t && b.run.rng.chance(pct)) emit(b, 'line', h, { text: b.run.rng.pick(t[when]), when });
+  }
+  const COUNTER = { name: '되받아치기', mod: -0.35, acc: 92, crit: 4 };
+  function counter(b, h, f) {
+    if (b.over || !h.st.riposte || !b.heroes.includes(h) || !living(b).includes(f)) return;
+    log(b, `${josa(h.name, '이', '가')} 되받아친다!`, 'good');
+    emit(b, 'status', h, { text: '반격!' });
+    strike(b, h, f, COUNTER);
   }
 
   // --- 차례 진행 ---
@@ -374,7 +396,7 @@
       return flush(b);
     }
     b.active = u.uid;
-    if (u.side === 'hero') mindActs(b, u);
+    if (u.side === 'hero') { if (u.st.riposte) u.st.riposte--; mindActs(b, u); }
     return flush(b);
   }
 
@@ -384,12 +406,28 @@
     if (h.virtue && rng.chance(35)) { log(b, `${h.name}: "${D.VIRTUES[h.virtue].line}"`, 'good'); emit(b, 'say', h, { text: D.VIRTUES[h.virtue].line }); partyStress(b, -4); return; }
     if (!h.cracks.length || !rng.chance(R.crackActs)) return;
     const c = D.CRACKS[h.cracks[0]];
-    log(b, `${h.name}: "${c.line}"`, 'bad');
-    emit(b, 'say', h, { text: c.line });
+    const line = c.lines ? rng.pick(c.lines) : c.line;
+    log(b, `${h.name}: "${line}"`, 'bad');
+    emit(b, 'say', h, { text: line });
     if (c.act === 'scare') { partyStress(b, 5, h); if (!b.heroes.includes(h)) b.active = null; return; } // 말만 하고 차례는 남는다
+    if (c.act === 'doubt') return; // 돕는 손을 뿌리칠 뿐, 제 차례는 지킨다 (heroUse)
+    if (c.act === 'greed') { const n = Math.min(4, b.run.silver); b.run.silver -= n; if (n) emit(b, 'status', h, { text: `은화 −${n}`, bad: true }); return; }
+    if (c.act === 'ritual') { changeLight(b, -4); return; }
+    if (c.act === 'weep') partyStress(b, 4, h);
+    if (c.act === 'cling') { // 가장 아끼는 동료 옆으로 비집고 들어간다
+      const others = b.heroes.filter((o) => o !== h);
+      const love = others.find((o) => o.uid === h.love) || rng.pick(others);
+      if (love) {
+        h.love = love.uid;
+        const i = b.heroes.indexOf(h), j = b.heroes.indexOf(love);
+        if (Math.abs(i - j) > 1) shift(b, h, i < j ? j - i - 1 : j - i + 1);
+        addStress(b, love, 6);
+      }
+      if (!b.heroes.includes(h)) { b.active = null; return; }
+    }
     if (c.act === 'hide') shift(b, h, 1);
     if (c.act === 'rage') {
-      const id = D.HEROES[h.key].skills.find((k) => attacks(D.SKILLS[k]) && options(b, h, k).ok);
+      const id = skillsOf(h).find((k) => attacks(D.SKILLS[k]) && options(b, h, k).ok);
       if (id) { heroUse(b, h, id, rng.pick(options(b, h, id).targets)); }
     }
     endTurn(b, h);
@@ -416,7 +454,7 @@
   function heroAct(b, skillId, targetUid) {
     const u = activeUnit(b);
     if (b.over || !u || u.side !== 'hero') return { error: '지금은 행동할 수 없다' };
-    if (!D.HEROES[u.key].skills.includes(skillId) && !D.COMMON.includes(skillId)) return { error: '모르는 기술이다' };
+    if (!skillsOf(u).includes(skillId) && !D.COMMON.includes(skillId)) return { error: '모르는 기술이다' };
     const o = options(b, u, skillId);
     if (!o.ok) return { error: o.reason };
     if (!o.targets.includes(targetUid)) return { error: '그 대상은 노릴 수 없다' };
@@ -434,10 +472,16 @@
     emit(b, 'act', u, { name: s.name, attack: s.side === 'foe', targets: targets.map((t) => t.uid) });
     if (s.uses) u.used[skillId] = (u.used[skillId] || 0) + 1;
     if (s.selfBuff) addMods(u, s.selfBuff);
+    if (s.riposte) { u.st.riposte = s.riposte; emit(b, 'status', u, { text: '반격 자세' }); }
     if (s.side === 'foe') for (const t of targets) if (b.foes.includes(t) && !b.over) strike(b, u, t, s);
     if (s.light) changeLight(b, s.light); // 등불은 맞힌 뒤에 닳는다: 예상치가 본 밝기로 판정한다
+    if (s.selfMove && b.heroes.includes(u) && !b.over) shift(b, u, s.selfMove);
+    if (s.selfStress) addStress(b, u, s.selfStress);
     if (s.side === 'foe') return;
     for (const t of targets) {
+      if (t !== u && !t.door && !s.swap && t.cracks.some((k) => D.CRACKS[k].act === 'doubt') && b.run.rng.chance(35)) {
+        emit(b, 'status', t, { text: '뿌리침' }); log(b, `${josa(t.name, '이', '가')} 도움을 뿌리쳤다.`, 'bad'); continue;
+      }
       if (s.heal) { const r = healRange(b, s); heal(b, t, b.run.rng.int(r[0], r[1])); }
       if (s.cure && t.st.dots.length) { t.st.dots = []; emit(b, 'status', t, { text: '지혈' }); }
       if (s.stress) addStress(b, t, s.stress);
@@ -535,11 +579,12 @@
     }
     if (s.light) { changeLight(b, s.light); log(b, `${josa(f.name, '이', '가')} 등불을 ${-s.light} 빼앗았다.`, 'bad'); }
     if (s.selfHeal) { const n = Math.min(s.selfHeal, f.maxHp - f.hp); f.hp += n; if (n) emit(b, 'heal', f, { n }); }
+    if (s.healAll) living(b).forEach((o) => { const n = Math.min(s.healAll, o.maxHp - o.hp); if (n) { o.hp += n; emit(b, 'heal', o, { n }); } });
     if (s.protAll) { living(b).forEach((o) => { addMods(o, [['prot', s.protAll, 2]]); emit(b, 'status', o, { text: '껍데기' }); }); log(b, '적 무리가 껍데기를 둘렀다. 방어가 오른다.'); }
-    for (const h of targets) if (b.heroes.includes(h) && !b.over) strike(b, f, h, s);
+    for (const h of targets) if (b.heroes.includes(h) && !b.over) { const to = h.st.guard ? find(b, h.st.guard.by) || h : h; strike(b, f, h, s); counter(b, to, f); }
     if (s.selfMove && b.foes.includes(f)) shift(b, f, s.selfMove);
   }
 
   YD.util = { makeRng, clamp, josa };
-  YD.battle = { createBattle, options, preview, damageRange, next, heroAct, foeAct, flee, activeUnit, rankOf, find, living, stat, dotOf, resist, attacks, lightOf, lightTier, relicMod };
+  YD.battle = { createBattle, options, preview, damageRange, next, skillsOf, heroAct, foeAct, flee, activeUnit, rankOf, find, living, stat, dotOf, resist, attacks, lightOf, lightTier, relicMod };
 })(typeof window !== 'undefined' ? window : globalThis);

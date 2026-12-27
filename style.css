@@ -61,7 +61,7 @@ small { font-size: 14px; color: var(--dim); }
 #turns .now .face { width: 52px; height: 52px; border: 3px solid var(--amber); box-shadow: 0 0 10px var(--amber); }
 #turns em { position: absolute; right: -2px; bottom: -3px; font-style: normal; font-size: 12px; font-weight: 700; line-height: 15px; padding: 0 4px; background: #000; color: var(--ink); }
 #units { position: absolute; inset: 0; } #units, #bg { transform-origin: 50% 62%; }
-.unit { position: absolute; top: var(--floor); width: 11%; transform: translateX(-50%); transition: left .22s ease-out, opacity .25s; }
+.unit { position: absolute; top: var(--floor); width: 11%; transform: translateX(-50%); transition: left .22s ease-out, top .22s ease-out, opacity .25s; }
 .fig { will-change: transform; position: absolute; bottom: -10px; left: 50%; width: var(--fig); height: var(--fig); margin-left: calc(var(--fig) / -2); transition: transform .2s, filter .2s; transform-origin: 50% 96%; }
 /* will-change: 인물을 미리 별도 층으로 둔다. 빼면 카메라가 다가가는 순간 화면이 0.25초 멎는다 */
 /* 인물 둘레의 밝은 선이 어두운 배경에서 윤곽을 떼어 낸다 */
@@ -82,13 +82,16 @@ small { font-size: 14px; color: var(--dim); }
 .corpse .fig { transform: translate(-34%, -17%) rotate(82deg) scale(.6); } .corpse .fig img { filter: grayscale(1) brightness(.75) drop-shadow(0 0 1px #b8aa8c); } .corpse .nm { color: var(--dim); }
 .stunned .fig { transform: rotate(6deg); }
 .unit[data-key="moth"]:not(.corpse) .fig img { top: -30px; animation: hover 2.4s ease-in-out infinite; } @keyframes hover { 50% { translate: 0 -7px; } }
-/* 공격 장면 */
+/* 공격 장면: 위쪽 표시를 치우고 무대를 앞으로 내려, 커진 인물이 머리까지 다 보이게 한다. 기술 이름은 발밑에 둔다 */
+#stage.focus { --floor: 91%; } #top, #turns { transition: opacity .15s; } .acting #top, .acting #turns { opacity: 0; pointer-events: none; } .acting #top > * { pointer-events: none; }
+#stage.focus #banner { top: auto; bottom: 0; font-size: 24px; line-height: 1.15; padding: 2px 60px; }
+.float.status { margin-left: 0; top: calc(var(--floor) - var(--fig) * .42); } .float.stress { top: calc(var(--floor) - var(--fig) * .25); }
 .focus #bg { transform: scale(1.12); filter: brightness(.6); } .focus .unit:not(.star) { opacity: .1; } .focus .plate, .focus .head, .focus .unit::before, .focus .unit::after { opacity: 0; }
 .star { z-index: 4; } .star .fig { transform: scale(1.32); } .star.boss .fig { transform: scale(1.08); }
 .windup.hero .fig { transform: translateX(-30px) rotate(-5deg) scale(1.28); } .windup.foe .fig { transform: translateX(30px) rotate(5deg) scale(1.28); } .windup.foe.boss .fig { transform: translateX(20px) rotate(3deg) scale(1.05); }
 .striking { z-index: 5; } .striking .fig { transition: transform .09s cubic-bezier(.5, 0, .9, .6); } .striking.foe .fig { transform: translateX(-66px) scale(1.38); } .striking.foe.boss .fig { transform: translateX(-50px) scale(1.13); } .striking.hero .fig { transform: translateX(62px) scale(1.38); } .star.corpse .fig { transform: translate(-46%, -24%) rotate(82deg) scale(.85); }
 .fig.flash { filter: brightness(2) saturate(.45); transition: transform .2s; } .fig.mend { filter: brightness(1.35) drop-shadow(0 0 14px #9bff8e); }
-.blow { position: absolute; z-index: 6; pointer-events: none; } .blow svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; } .blow .o { fill: #fff3d2; stroke: #120d0a; stroke-width: 7; stroke-linejoin: round; } .blow .o.hot { fill: #ffb24a; } .blow .i { fill: #e8622c; } .blow .hot + .i { fill: #fff3d2; }
+.blow { position: absolute; z-index: 6; pointer-events: none; } .blow span, .blow img { position: absolute; inset: 0; width: 100%; height: 100%; }
 .blow i { position: absolute; left: 50%; top: 50%; background: #f0dcb4; border: 2px solid #120d0a; }
 #stage::after { content: ""; position: absolute; inset: 0; z-index: 5; pointer-events: none; opacity: 0; box-shadow: inset 0 0 90px 6px #b3200f; } #stage.ouch::after { animation: ouch .5s ease-out; } @keyframes ouch { 0%, 25% { opacity: .7; } }
 .say { position: absolute; top: calc(var(--floor) - var(--fig) - 40px); transform: translateX(-50%); max-width: 260px; padding: 8px 14px; color: #1a1512; border: 2px solid transparent; border-image: url(assets/ui/paper.svg) 14 fill / 9px / 4px stretch; font-weight: 700; z-index: 7; pointer-events: none; }
@@ -164,7 +167,8 @@ kbd { position: absolute; left: -13px; top: -2px; font: 700 13px Consolas, monos
 .deals { display: grid; gap: 12px; } .deals button { padding: 12px 18px; font-size: 19px; font-weight: 700; text-align: left; } .deals i { font: 400 15px "Malgun Gothic", sans-serif; margin-left: 12px; color: var(--glass); } .deals small { display: block; font-size: 16px; font-weight: 700; color: var(--amber); }
 .wares { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; } .ware { display: grid; grid-template-columns: auto 1fr; gap: 10px 14px; align-items: start; padding: 14px 16px; border: 2px solid transparent; border-image: url(assets/ui/card.svg) 14 fill / 9px / 1px stretch; } .ware > .icon { width: 64px; height: 64px; } .ware h3 { font-size: 21px; } .ware p { font-size: 15px; } .ware button { grid-column: 1 / 3; font-size: 17px; font-weight: 700; } .ware button small { margin-left: 10px; font-size: 16px; color: var(--amber); }
 [aria-disabled=true] small { color: var(--bad) !important; }
-.exps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; } .exp { text-align: left; padding: 9px 14px; line-height: 1.35; } .exp b { font: 700 20px var(--brush); } .exp i { float: right; font-style: normal; font-size: 14px; color: var(--glass); } .exp small { display: block; font-size: 15px; } .exp.sel { border-image-source: url(assets/ui/button_sel.svg); }
+.tags .trait { border-color: #a99a7c; background: #2f2a20; font-weight: 600; } .habit { color: #ffe0a3; }
+.exps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px 10px; } .exp { text-align: left; padding: 9px 14px; line-height: 1.35; } .exp b { font: 700 20px var(--brush); } .exp i { float: right; font-style: normal; font-size: 14px; color: var(--glass); } .exp small { display: block; font-size: 15px; } .exp.sel { border-image-source: url(assets/ui/button_sel.svg); }
 .muster { flex: 1; display: flex; gap: 16px; min-height: 0; } .slots { flex: 1; display: flex; gap: 6px; align-items: center; min-width: 0; } .slot { position: relative; flex: 1; align-self: stretch; min-width: 0; text-align: center; border: 2px solid transparent; border-image: url(assets/ui/card_in.svg) 14 fill / 9px / 1px stretch; overflow: hidden; } .slot.none { border-image-source: url(assets/ui/button_off.svg); color: #9c907a; display: grid; place-items: center; } .slot img { position: absolute; inset: 2px 0 26px; width: 100%; height: calc(100% - 28px); object-fit: contain; filter: brightness(1.14) drop-shadow(0 0 1px #efe0bd); } .slot > b { position: absolute; left: 0; right: 0; bottom: 4px; } .slot.none > b { position: static; font-weight: 400; } .slot .rank { position: absolute; z-index: 1; left: 5px; top: 5px; }
 .swap { padding: 8px 5px; } #departBtn { width: 200px; font-size: 27px; }
 
@@ -181,7 +185,7 @@ kbd { position: absolute; left: -13px; top: -2px; font: 700 13px Consolas, monos
 .room-node text { font-size: 20px; } .room-node[data-go] { cursor: pointer; outline: none; }
 .room-node.goal rect { fill: #7c1c0e; stroke: #ff9f88; } .room-node.elite rect { fill: #55180f; } .room-node.rest rect { fill: #27452a; stroke: var(--glass); } .room-node.goal.past rect { fill: #17130f; stroke: #6b5f49; }
 .room-node.way rect { stroke: var(--amber); stroke-width: 4; } .room-node.way:hover rect, .room-node:focus-visible rect { fill: #8a6120; } .room-node.here-room rect { stroke: #fff; stroke-width: 4; }
-#map circle { fill: var(--amber); stroke: #000; stroke-width: 2; } #map circle.battle { fill: #ff5a42; }
+#map circle { fill: var(--amber); stroke: #000; stroke-width: 2; } #map circle.battle { fill: #ff5a42; } #map circle.trap { fill: #c79bff; }
 #ways { position: absolute; z-index: 7; right: 16px; bottom: calc(var(--deck) + 22px); display: grid; grid-template: "t t t" auto ". u ." 58px "l m r" 58px ". d ." 58px / 104px 104px 104px; gap: 5px; text-align: center; }
 #ways p { grid-area: t; font: 700 20px var(--brush); text-shadow: 0 0 4px #000, 0 0 4px #000, 0 1px 3px #000; } #ways button { padding: 1px 4px; line-height: 1.15; border-image-source: url(assets/ui/button_main.svg); color: #fff3d8; } #ways button.seen { border-image-source: url(assets/ui/button.svg); }
 #ways b { display: block; font-size: 17px; } #ways small { display: block; font-size: 14px; font-weight: 700; color: #ffe9c4; white-space: nowrap; } #ways i { display: block; font-style: normal; font-size: 12px; color: #ffcf6b; }
@@ -196,3 +200,25 @@ kbd { position: absolute; left: -13px; top: -2px; font: 700 13px Consolas, monos
 .touch * { touch-action: manipulation; }
 .touch kbd, .touch #walkBtn small { display: none; } .touch #toast { max-width: 86%; width: max-content; white-space: normal; text-align: center; }
 .touch.canfull #fullBtn { display: block; }
+
+/* 치명타 */
+.critfx { position: absolute; inset: 0; pointer-events: none; overflow: hidden; } .critfx .rays { position: absolute; } .critfx img { width: 100%; height: 100%; }
+.critfx .spark { position: absolute; background: #ffe9b8; border: 1px solid #5a3410; rotate: 45deg; } .critfx.bad .spark { background: #ff7a5c; } .critflash { position: absolute; inset: 0; background: #fff6e0; pointer-events: none; z-index: 7; opacity: 0; }
+#stage #banner.critcut, #stage.focus #banner.critcut { bottom: 0; top: auto; left: 0; right: 0; transform: none; padding: 0 0 0 9%; height: 58px; display: flex; align-items: center; gap: 18px; font-size: 21px; color: #fff3d2; background: linear-gradient(100deg, transparent 2%, #8a4a10 9%, #c2741c 40%, #000c 82%, transparent); border-block: 3px solid #120d0a; animation: critcut .22s cubic-bezier(.1, .9, .3, 1); overflow: hidden; }
+#stage #banner.critcut.foe { background: linear-gradient(100deg, transparent 2%, #4a0d07 9%, #96200f 40%, #000c 82%, transparent); } #banner.critcut b { font-size: 36px; color: #fff; text-shadow: 0 0 1px #000, 3px 3px 0 #120d0a; } #banner.critcut .face { height: 58px; width: 58px; flex: none; object-fit: cover; } #banner.critcut span { font: 700 18px "Malgun Gothic", sans-serif; }
+@keyframes critcut { from { translate: -40% 0; opacity: 0; } }
+/* 직업 선택지와 함정 */
+.choices .by-role { position: relative; padding-right: 70px; } .choices .by-role b { color: #ffe0a3; } .choices .by-role .face { position: absolute; right: 10px; top: 50%; translate: 0 -50%; width: 46px; height: 46px; } .over.trapped { color: #ff8f78; font-weight: 700; }
+/* 부두, 술집, 마당 */
+.born span { display: inline-block; margin-right: 9px; font-size: 14px; } .born .up { color: #a9d8a0; } .born .down { color: #f0a08c; } .know { display: flex; gap: 5px; } .know .icon { width: 34px; height: 34px; } .say-hire { color: #ffe0a3; }
+.tavern { flex: 1; display: grid; grid-template: 1fr auto / 1fr 1fr 1.35fr; gap: 10px 14px; min-height: 0; } .card-in { display: grid; align-content: start; gap: 7px; min-width: 0; } .card-in h3 { font-size: 19px; } .card-in h3 small { font-size: 14px; color: var(--dim); } .card-in button { padding: 7px 14px; font-size: 16px; font-weight: 700; text-align: left; } .card-in button i { font: 400 14px "Malgun Gothic", sans-serif; margin-left: 9px; color: var(--glass); } .card-in button small { display: block; font-size: 14px; } .card-in .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; } .card-in p { font-size: 14px; color: var(--dim); }
+.jobs button em { float: right; font-style: normal; color: var(--amber); } .jobs button.sel, .lesson button.sel { border-image-source: url(assets/ui/button_sel.svg); } .gossip { grid-column: 1 / -1; color: var(--glass); font-size: 15px; }
+.yard { flex: 1; display: grid; grid-template-columns: 190px 1fr; gap: 14px; min-height: 0; } .yard .who h3 { font-size: 21px; } .yard .who p { font-size: 15px; line-height: 1.4; margin-top: 6px; } .lesson { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; } .lesson button { display: grid; grid-template-columns: 46px 1fr auto; gap: 0 9px; align-content: center; padding: 6px 10px; text-align: left; line-height: 1.25; } .lesson .icon { width: 46px; height: 46px; grid-row: 1 / 3; } .lesson b { font-size: 16px; } .lesson em { grid-column: 3; grid-row: 1; white-space: nowrap; font-style: normal; font-size: 13px; color: var(--amber); } .lesson small { grid-column: 2 / -1; font-size: 13px; } .lesson .unknown .icon { opacity: .45; filter: grayscale(1); }
+.exp { padding: 6px 12px; } .exp b { font-size: 18px; } .expinfo { font-size: 15px; color: var(--dim); } .expinfo b { color: var(--ink); margin-right: 8px; }
+#town:has(.hire) { grid-template-rows: minmax(0, 1fr) 400px !important; } .hire { padding: 9px 14px; } .hire .about { grid-column: 1 / -1; } .hire p { line-height: 1.32; } .hire .habit { font-size: 14px; } .wares:has(.hire) { min-height: 0; overflow-y: auto; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
+.float.stress.over, .float.calm.over { top: calc(var(--floor) - var(--fig) * .92); }
+#menuBtn { display: none; }
+.hero .nmrow { display: none; } .foe .plate { display: flex; flex-direction: column; } .foe .bar { order: -1; flex: none; } .foe .nmrow { margin: 2px 0 0; } /* 동료 이름은 아래 정보 칸에 나온다 */
+#stage #banner.critcut, #stage.focus #banner.critcut { height: 76px; background: url(assets/fx/band_gold.webp) 50% / 100% 100% no-repeat; border: 0; overflow: visible; } #stage #banner.critcut.foe, #stage.focus #banner.critcut.foe { background-image: url(assets/fx/band_red.webp); }
+#stage #banner.critcut, #stage.focus #banner.critcut, #stage #banner.critcut.foe, #stage.focus #banner.critcut.foe { background-size: min(820px, 74%) 100%; background-position: 0 50%; right: auto; width: 100%; padding-left: 5%; }
+#stage #banner.critcut:not(.foe) span:not(.face) { color: #24180a; text-shadow: none; } .critfx img, .blow img { filter: drop-shadow(0 0 1px #efe0bd); }
