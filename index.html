@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>역등대</title>
+<meta name="theme-color" content="#0c0a08">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="역등대">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="assets/ui/app.png">
+<link rel="apple-touch-icon" href="assets/ui/app.png">
+<link rel="stylesheet" href="style.css?v=202612272244">
+<link rel="stylesheet" href="phone.css?v=202612272244" id="phoneCss" media="not all">
+<script src="js/phone.js?v=202612272244"></script>
+</head>
+<body>
+<header id="top">
+  <div id="relics" aria-label="은화와 유물"></div>
+  <div id="light" title="등불: 밝을수록 안전하고 기습하기 쉽다. 어두울수록 적이 강해지지만 치명타와 보상이 늘어난다.">
+    <div class="light-row"><b id="lightName"></b><span id="lightTier"></span></div>
+    <div class="torch"><div class="gauge left"><i></i></div><span class="lamp"><b id="lightNum"></b></span><div class="gauge right"><i></i></div></div>
+  </div>
+  <div id="campaign"></div>
+  <nav>
+    <button id="fullBtn" type="button">전체 화면</button>
+    <button id="speedBtn" type="button">속도 1×</button>
+    <button id="soundBtn" type="button">소리 켬</button>
+    <button id="helpBtn" type="button">도움말</button>
+  </nav>
+</header>
+<main id="stage">
+  <canvas id="bg" aria-hidden="true"></canvas>
+  <div id="turns" aria-label="행동 순서"></div>
+  <div id="units"></div>
+  <div id="banner" role="status"></div>
+</main>
+<section id="panel"></section>
+<section id="town" aria-label="마을"></section>
+<div id="toast" role="status"></div>
+<div id="modal" hidden></div>
+<script src="js/data.js?v=202612272244"></script>
+<script src="js/battle.js?v=202612272244"></script>
+<script src="js/run.js?v=202612272244"></script>
+<script src="js/town.js?v=202612272244"></script>
+<script src="js/art.js?v=202612272244"></script>
+<script src="js/fx.js?v=202612272244"></script>
+<script src="js/scene.js?v=202612272244"></script>
+<script src="js/sound.js?v=202612272244"></script>
+<script src="js/town-ui.js?v=202612272244"></script>
+<script src="js/ui.js?v=202612272244"></script>
+</body>
+</html>

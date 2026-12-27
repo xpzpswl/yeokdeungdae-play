@@ -1,0 +1,133 @@
+// 배경 캔버스: 시차 스크롤, 지점 소품, 등불의 빛
+(function (root) {
+  const YD = (root.YD = root.YD || {});
+  const D = YD.data;
+  const PX = 20; // 이동 거리 1당 화면 픽셀
+  let FLOOR = 0.8; // 바닥선 (무대 높이 대비). style.css의 --floor를 읽어 온다
+  const cv = document.getElementById('bg');
+  const g = cv.getContext('2d');
+  let W = 0, H = 0;
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const motes = Array.from({ length: 46 }, (_, i) => ({ x: (i * 0.618) % 1, y: (i * 0.377) % 1, s: 0.4 + ((i * 7) % 10) / 10 }));
+
+  function resize() {
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    W = cv.parentElement.clientWidth; H = cv.parentElement.clientHeight;
+    FLOOR = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--floor')) / 100 || 0.8;
+    cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+    g.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  new ResizeObserver(resize).observe(cv.parentElement);
+
+  // floor: 그림에서 바닥선이 있는 높이(비율). 그림을 바꾸면 여기도 맞춘다
+  const pic = (src) => Object.assign(new Image(), { src });
+  // 배경은 어둡고 흐리게 한 번 구워 둔다: 인물의 먹선과 겹쳐 보이지 않게
+  function backdrop(src) {
+    const c = document.createElement('canvas');
+    const img = pic(src);
+    img.onload = () => {
+      c.width = img.naturalWidth; c.height = img.naturalHeight;
+      const x = c.getContext('2d');
+      x.filter = 'blur(2.2px) brightness(.62) saturate(.62)';
+      x.drawImage(img, 0, 0);
+      if (!x.filter) { x.fillStyle = 'rgba(12,11,10,.42)'; x.fillRect(0, 0, c.width, c.height); } // 사파리: 흐림 효과가 없어 어둡게만
+    };
+    c.width = 0;
+    return c;
+  }
+  const BACK = {
+    shallow: { img: backdrop('assets/scene/bg_shallow.jpg'), floor: 0.7 },
+    archive: { img: backdrop('assets/scene/bg_archive.jpg'), floor: 0.715 },
+    deep: { img: backdrop('assets/scene/bg_deep.jpg'), floor: 0.7 },
+  };
+  // 소품: 화면에서의 크기(배경 높이 대비)
+  const PROPS = { booth: 0.62, spring: 0.42, fork: 0.72, sacks: 0.4, wall: 0.6, camp: 0.32 };
+  for (const k in PROPS) PROPS[k] = { img: pic(`assets/scene/prop_${k}.webp`), size: PROPS[k] };
+
+  // 벽과 바닥 그림을 좌우로 뒤집어 가며 이어 붙인다
+  function wall(b, cam, fy) {
+    if (!b.img.width) return;
+    const h = Math.max(fy / b.floor, (H - fy) / (1 - b.floor));
+    const w = Math.ceil((h * b.img.width) / b.img.height), y = fy - b.floor * h;
+    for (let i = Math.floor(cam / w); i * w - cam < W; i++) {
+      const x = Math.round(i * w - cam);
+      g.save();
+      if (i % 2) { g.translate(x + w, 0); g.scale(-1, 1); g.drawImage(b.img, 0, y, w + 1, h); }
+      else g.drawImage(b.img, x, y, w + 1, h);
+      g.restore();
+    }
+  }
+  const shape = (fill, pts) => { g.fillStyle = fill; g.beginPath(); pts(g); g.fill(); };
+
+  function draw(run, t) {
+    if (!W) return;
+    const cam = run ? run.walked * PX : t * 0.006;
+    const light = run ? run.light : 55;
+    const fy = H * FLOOR;
+    g.fillStyle = '#14130f'; g.fillRect(0, 0, W, H);
+    wall(BACK[run ? run.expedition : 'deep'] || BACK.deep, cam, fy);
+
+    const px = W * 0.46; // 선두의 위치
+    if (run) {
+      const rooms = run.map.rooms, spotX = (d) => px + (d - run.pos) * PX + W * 0.2;
+      const thing = (s, x) => {
+        if (x < -300 || x > W + 300) return;
+        if (YD.run.fights(s.kind)) { if (!s.done) lurk(x, fy, t); else prop('fork', x, fy, t); }
+        else prop(s.kind === 'event' || s.kind === 'rest' ? D.EVENTS[s.id].prop : 'fork', x, fy, t);
+      };
+      if (run.phase === 'battle') { /* 적이 서 있으니 소품은 치운다 */ }
+      else if (run.hall) {
+        thing(rooms[run.hall.from], spotX(0)); // 등 뒤로 멀어지는 방
+        const h = run.map.halls[run.hall.i];
+        if (h.kind !== 'empty' && !(h.done && h.kind === 'battle')) thing(h, spotX(D.HALL.dist / 2));
+        thing(rooms[run.hall.to], spotX(D.HALL.dist));
+      } else thing(rooms[run.at], spotX(0));
+    }
+
+    // 먼지
+    motes.forEach((m) => {
+      const x = (((m.x * W * 1.3 - cam * m.s * 0.7 + (calm ? 0 : t * 0.006 * m.s)) % (W * 1.1)) + W * 1.1) % (W * 1.1);
+      const y = (m.y * H + (calm ? 0 : t * 0.008 * m.s)) % H;
+      g.fillStyle = `rgba(240,214,160,${0.16 * m.s})`; g.fillRect(x, y, 2.5, 2.5);
+    });
+
+    // 빛: 등불이 줄수록 원이 좁아진다
+    const flick = calm ? 0 : Math.sin(t / 130) * 3 + Math.sin(t / 47) * 2;
+    const rad = W * (0.26 + light * 0.0058) + flick;
+    // 인물이 서는 바닥을 밝혀 발밑 윤곽을 살린다
+    const pool = g.createLinearGradient(0, fy - H * 0.05, 0, fy + H * 0.1);
+    pool.addColorStop(0, 'rgba(255,214,150,0)'); pool.addColorStop(0.45, `rgba(255,214,150,${0.05 + light * 0.0013})`); pool.addColorStop(1, 'rgba(255,214,150,0)');
+    g.fillStyle = pool; g.fillRect(0, fy - H * 0.05, W, H * 0.15);
+    const cx = run && run.phase === 'battle' ? W * 0.45 : W * 0.3, cy = fy * 0.72;
+    const warm = g.createRadialGradient(cx, cy, 0, cx, cy, rad * 0.75);
+    warm.addColorStop(0, `rgba(255,178,84,${0.08 + light * 0.0024})`); warm.addColorStop(1, 'rgba(255,160,70,0)');
+    g.fillStyle = warm; g.fillRect(0, 0, W, H);
+    const dark = g.createRadialGradient(cx, cy, rad * 0.25, cx, cy, rad);
+    dark.addColorStop(0, 'rgba(4,9,11,0)'); dark.addColorStop(1, `rgba(4,9,11,${0.9 - light * 0.0045})`);
+    g.fillStyle = dark; g.fillRect(0, 0, W, H);
+  }
+
+  // 전투 지점 앞에서 어둠 속에 떠 있는 눈
+  function lurk(x, fy, t) {
+    for (let i = 0; i < 4; i++) {
+      if (!calm && Math.sin(t / 600 + i * 2) > 0.93) continue;
+      g.fillStyle = '#ffb35a';
+      const ex = x + i * 52, ey = fy - 60 - ((i * 37) % 50);
+      g.beginPath(); g.arc(ex, ey, 3, 0, 7); g.arc(ex + 11, ey, 3, 0, 7); g.fill();
+    }
+  }
+
+  function prop(kind, x, fy, t) {
+    const p = PROPS[kind];
+    if (!p || !p.img.naturalWidth) return;
+    if (kind === 'camp') {
+      const glow = g.createRadialGradient(x, fy - 40, 0, x, fy - 40, 150 + (calm ? 0 : Math.sin(t / 90) * 8));
+      glow.addColorStop(0, 'rgba(235,150,60,.45)'); glow.addColorStop(1, 'rgba(235,150,60,0)');
+      g.fillStyle = glow; g.fillRect(x - 170, fy - 200, 340, 210);
+    }
+    const size = H * p.size;
+    g.drawImage(p.img, x - size / 2, fy + 8 - size * 0.965, size, size);
+  }
+
+  YD.scene = { draw };
+})(window);

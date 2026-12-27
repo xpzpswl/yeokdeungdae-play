@@ -1,0 +1,715 @@
+// 화면과 입력. 규칙은 battle.js / run.js에 맡기고 결과만 그린다.
+(function (root) {
+  const YD = root.YD, D = YD.data, B = YD.battle, R = YD.run, S = YD.sound, FX = YD.fx;
+  const { josa } = YD.util;
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const TOUCH = YD.phone.touch; // 손가락에는 '가리키기'가 없다: 설명이 필요한 것은 한 번 눌러 읽고 다시 눌러 쓴다
+  const WALK_SPEED = 9; // 초당 이동 거리
+
+  let run = null;
+  let token = 0; // 재시작하면 증가: 이전 전투 루프를 멈춘다
+  let sel = null; // { id, targets, i } 선택한 기술과 대상
+  let awaiting = null; // 플레이어 입력을 기다리는 resolve
+  let speed = 1;
+  let walking = false, keyWalk = false;
+  let logLines = [];
+  let askRetreat = false; // 귀환 재확인
+  let askNew = false; // 새로 시작 재확인
+  let peek = null; // 자세히 보고 있는 대상
+  let asked = ''; // 터치: 설명을 읽은 소모품
+  const els = {}; // uid → 유닛 DOM
+
+  const sleep = (ms) => new Promise((r) => setTimeout(r, ms / speed));
+  const inTown = () => document.body.dataset.mode === 'town';
+  const keep = () => YD.townUI.saveRun(run); // 결과가 정해질 때마다 저장: 창을 닫아도 되돌릴 수 없다
+  const inBattle = () => run && run.phase === 'battle';
+
+  // ---------- 상단 ----------
+  function drawTop() {
+    if (!run) return;
+    const L = B.lightOf(run.light);
+    $('lightNum').textContent = Math.round(run.light);
+    $('lightName').textContent = L.name;
+    $('lightTier').textContent = L.info;
+    $('light').title = `${L.name}(${L.info}). 등불이 밝을수록 안전하고 기습하기 쉽다. 어두울수록 적이 강해지지만 치명타와 보상이 늘어난다.`;
+    document.querySelectorAll('.gauge i').forEach((i) => (i.style.width = run.light + '%'));
+    document.body.dataset.light = L.tone;
+  }
+  function drawRelics() {
+    $('relics').innerHTML = `<b class="silver">${YD.art.icon('silver')}+${run.silver}</b>` + run.relics.map((id) => `<span tabindex="0" title="${esc(`${D.RELICS[id].name}: ${D.RELICS[id].desc}`)}">${YD.art.icon(id)}</span>`).join('');
+  }
+
+  // ---------- 지도: 방을 눌러 이동한다 ----------
+  const KIND = {
+    start: ['입구', 'move'], goal: ['목표', 'latch'], battle: ['전투', 'slash'], elite: ['강적', 'reap'], event: ['사건', 'shine'], rest: ['쉼터', 'ember'], empty: ['빈 방', ''],
+  };
+  const nameOf = (s) => (s.id === 'boss' ? '심부' : !s.known ? '모르는 방' : s.done && s.kind !== 'start' ? '지나온 방' : KIND[s.kind][0]);
+  function drawMap() {
+    const el = $('map');
+    if (!el) return;
+    const { rooms, halls } = run.map, ways = run.phase === 'room' ? R.exits(run) : [];
+    const cols = Math.max(...rooms.map((r) => r.x)), gap = Math.min(74, 372 / cols), box = 34;
+    const w = 40 + cols * gap + 8, px = (r) => 24 + r.x * gap, py = (r) => 21 + r.y * 43;
+    let s = '';
+    halls.forEach((h, i) => {
+      const a = rooms[h.a], b = rooms[h.b], way = ways.some((e) => e.hall === i), here = run.hall && run.hall.i === i;
+      s += `<path class="hall ${h.trod ? 'past' : ''} ${way || here ? 'now' : ''}" d="M${px(a)} ${py(a)}L${px(b)} ${py(b)}"/>`;
+      if (h.known && !h.done) s += `<circle class="${h.kind}" cx="${(px(a) + px(b)) / 2}" cy="${(py(a) + py(b)) / 2}" r="6"><title>통로에 ${h.kind === 'battle' ? '적이 있다' : '무언가 있다'}</title></circle>`;
+    });
+    rooms.forEach((r, i) => {
+      const x = px(r), y = py(r), way = ways.some((e) => e.to === i), label = nameOf(r);
+      const cls = `${r.done ? 'past' : ''} ${r.known ? r.kind : ''} ${way ? 'way' : ''} ${i === run.at && !run.hall ? 'here-room' : ''} ${run.hall && run.hall.to === i ? 'way' : ''}`;
+      s += `<g class="room-node ${cls}" ${way ? `data-go="${i}" tabindex="0" role="button"` : ''} aria-label="${label}"><title>${label}${way ? ': 눌러서 이동' : ''}</title><rect x="${x - box / 2}" y="${y - box / 2}" width="${box}" height="${box}" rx="2"/>`;
+      if (r.id === 'boss') s += `<image href="assets/foes/boss_face.webp" x="${x - 17}" y="${y - 17}" width="34" height="34"/>`;
+      else if (!r.known) s += `<text x="${x}" y="${y + 7}">?</text>`;
+      else if (KIND[r.kind][1]) s += `<image href="assets/icons/${KIND[r.kind][1]}.webp" x="${x - 13}" y="${y - 13}" width="26" height="26"/>`;
+      s += '</g>';
+    });
+    let x, y;
+    if (run.hall) {
+      const a = rooms[run.hall.from], b = rooms[run.hall.to], t = 0.25 + (run.pos / D.HALL.dist) * 0.5;
+      x = px(a) + (px(b) - px(a)) * t; y = py(a) + (py(b) - py(a)) * t;
+    } else { x = px(rooms[run.at]); y = py(rooms[run.at]) - 8; }
+    s += `<path class="here" d="M${x} ${y + 4}l-8 -15h16z"/>`;
+    el.innerHTML = `<svg viewBox="0 0 ${Math.max(300, w)} 128" role="group" aria-label="탐험 지도">${s}</svg><p>${run.goal ? '<b>목표를 이뤘다.</b> 돌아가면 보수를 받는다' : `목표: <b>${D.EXPEDITIONS[run.expedition].goal}</b>`}</p>`;
+  }
+  // 방에 서 있을 때: 나갈 길을 방향 단추로 보여 준다
+  const ARROW = { up: '▲', down: '▼', left: '◀', right: '▶' };
+  function wayButtons() {
+    if (run.phase !== 'room') return '';
+    return `<div id="ways"><p>${run.goal ? '더 둘러볼까?' : '어느 길로 갈까?'}</p>${R.exits(run).map((e) => {
+      const r = run.map.rooms[e.to], h = run.map.halls[e.hall];
+      return `<button type="button" class="way-${e.dir} ${r.done ? 'seen' : ''}" data-go="${e.to}" aria-label="${ARROW[e.dir]} ${nameOf(r)}"><b>${ARROW[e.dir]}</b><small>${nameOf(r)}${h.known && !h.done ? `<i>${h.kind === 'battle' ? '통로에 적' : '통로에 무언가'}</i>` : ''}</small></button>`;
+    }).join('')}</div>`;
+  }
+
+  // ---------- 유닛 ----------
+  const xOf = (side, rank) => (side === 'hero' ? 42 - (rank - 1) * 11.4 : 58 + (rank - 1) * 11.4);
+
+  function syncUnits() {
+    const b = inBattle() ? run.battle : null;
+    const list = run.party.concat(b ? b.foes : []);
+    const alive = new Set(list.map((u) => u.uid));
+    for (const uid in els) {
+      if (!alive.has(uid) && !els[uid].classList.contains('gone')) {
+        const el = els[uid];
+        el.classList.add('gone');
+        delete els[uid];
+        setTimeout(() => el.remove(), 600);
+      }
+    }
+    list.forEach((u) => {
+      const rank = (u.side === 'hero' ? run.party : b.foes).indexOf(u) + 1;
+      let el = els[u.uid];
+      if (!el) el = els[u.uid] = makeUnit(u);
+      el.style.left = xOf(u.side, rank) + '%';
+      const o = sel && sel.targets.includes(u.uid);
+      const picked = o && (sel.aoe || sel.targets[sel.i] === u.uid);
+      el.className = `unit ${u.side} ${u.boss ? 'boss' : ''} ${u.door ? 'door' : ''} ${u.corpse ? 'corpse' : ''} ${o ? 'target' : ''} ${picked ? 'picked' : ''} ${sel && !o ? 'dimmed' : ''} ${b && b.active === u.uid ? 'active' : ''} ${u.st.stun ? 'stunned' : ''} ${el.dataset.fx || ''}`;
+      const q = (c) => el.querySelector(c);
+      q('.rank').textContent = rank;
+      q('.nm').textContent = u.corpse ? '시체' : u.name;
+      q('.hp i').style.width = (u.hp / u.maxHp) * 100 + '%';
+      q('.hp span').textContent = `${u.hp}/${u.maxHp}`;
+      if (u.side === 'hero') {
+        q('.pipbar').outerHTML = stressPips(u.stress);
+      }
+      q('.tags').innerHTML = tags(u).map(([t, c]) => `<b class="${c}">${t}</b>`).join('');
+      const head = q('.head');
+      el.classList.toggle('chosen', !b && u.uid === shown);
+      if (o) head.innerHTML = previewText(b, u);
+      else head.innerHTML = u.charging && !u.charging.broken ? chargeText(u) : '';
+      el.setAttribute('aria-label', `${u.name}, ${rank}열, 체력 ${u.hp}/${u.maxHp}${o ? ', 선택 가능한 대상' : ''}`);
+      el.tabIndex = o || !b ? 0 : -1;
+    });
+  }
+  function makeUnit(u) {
+    const el = document.createElement('div');
+    el.dataset.uid = u.uid;
+    el.dataset.key = u.key;
+    el.setAttribute('role', 'button');
+    el.innerHTML = `<div class="head"></div><div class="fig">${YD.art.figure(u.key)}</div>
+      <div class="plate"><div class="nmrow"><em class="rank"></em><span class="nm"></span></div>
+      <div class="bar hp"><i></i><span></span></div>${u.side === 'hero' ? stressPips(0) : ''}
+      <div class="tags"></div></div>`;
+    $('units').appendChild(el);
+    el.querySelectorAll('.fig img').forEach((i) => i.decode && i.decode().catch(() => {})); // 자세를 바꾸는 순간 멈칫하지 않게 미리 풀어 둔다
+    return el;
+  }
+  // 스트레스 10칸. 100을 넘으면 두 번째 색으로 다시 채운다
+  function stressPips(n) {
+    const f = Math.round(n / 10);
+    return `<div class="pipbar ${n >= 100 ? 'high' : ''}" title="스트레스 ${Math.round(n)} / 200">${Array.from({ length: 10 }, (_, i) => `<i class="${f >= i + 11 ? 'two' : f > i ? 'one' : ''}"></i>`).join('')}</div>`;
+  }
+  function tags(u) {
+    const t = [], st = u.st;
+    if (u.corpse) return [[`${u.corpse}라운드 뒤 사라짐`, '']];
+    if (u.door) t.push(['사경', 'bad']);
+    if (st.dots) {
+      for (const [kind, label] of [['bleed', '출혈'], ['blight', '부식']]) { const d = B.dotOf(u, kind); if (d.n) t.push([`${label} ${d.n} (${d.t})`, kind]); }
+      if (st.stun) t.push(['기절', 'bad']);
+      if (st.mark) t.push(['표식', 'mark']);
+      if (st.guard) t.push([`${B.find(run.battle, st.guard.by)?.name || ''}의 보호`, 'good']);
+      const sum = {};
+      st.mods.forEach((m) => { if (MOD[m.k]) sum[m.k] = (sum[m.k] || 0) + m.v; });
+      for (const k in sum) if (sum[k]) t.push([`${MOD[k]} ${sum[k] > 0 ? '▲' : '▼'}`, sum[k] > 0 ? 'good' : 'bad']);
+    }
+    (u.cracks || []).forEach((c) => t.push([D.CRACKS[c].name, 'crack']));
+    if (u.virtue) t.push([D.VIRTUES[u.virtue].name, 'virtue']);
+    return t;
+  }
+  const MOD = { prot: '방어', dodge: '회피', acc: '명중', dmg: '피해', speed: '속도' };
+  function chargeText(f) {
+    const ch = f.charging;
+    return `<div class="intent charge">${D.FOE_SKILLS[ch.next].name} 준비<small>${ch.breakAt ? `피해 ${Math.max(0, ch.breakAt - ch.taken)} 더 주면 끊김` : '기절·이동으로 끊기'}</small></div>`;
+  }
+  function previewText(b, u) {
+    const s = D.SKILLS[sel.id];
+    const p = B.preview(b, B.activeUnit(b), u, sel.id);
+    const bits = [];
+    if (p.dmg) bits.push(`피해 ${p.dmg[0]}–${p.dmg[1]}`, `<small>명중 ${p.hit}%</small>`);
+    if (p.heal) bits.push(`회복 ${p.heal[0]}–${p.heal[1]}`);
+    if (p.stress) bits.push(`스트레스 −${-p.stress}`);
+    if (s.guard) bits.push('대신 막기');
+    if (s.swap) bits.push('자리 교환');
+    if (s.side === 'self') bits.push('다시 눌러 사용');
+    return `<div class="preview">${bits.map((x) => `<div>${x}</div>`).join('')}</div>`;
+  }
+
+  function drawTurns() {
+    const el = $('turns');
+    document.body.classList.toggle('fight', !!inBattle());
+    if (!inBattle()) { el.innerHTML = ''; return; }
+    const b = run.battle;
+    const chip = (uid, now) => {
+      const u = B.find(b, uid);
+      if (!u) return '';
+      return `<span class="${u.side} ${now ? 'now' : ''}" title="${u.name}">${YD.art.face(u.key)}<em>${B.rankOf(b, u)}</em></span>`;
+    };
+    el.innerHTML = `<b>라운드 ${Math.max(1, b.round)}</b>` + (b.active ? chip(b.active, true) : '') + b.queue.map((q) => chip(q.uid)).join('');
+  }
+
+  // ---------- 하단: 왼쪽 인물 / 가운데 기술 / 오른쪽 정보 ----------
+  let shown = null; // 하단에 보여 주는 영웅의 uid
+  function drawPanel() {
+    if (!run || !run.party.length) { $('panel').innerHTML = ''; return; }
+    const b = inBattle() ? run.battle : null, u = b && B.activeUnit(b);
+    const mine = !!(u && u.side === 'hero' && awaiting);
+    if (u && u.side === 'hero') shown = u.uid;
+    const h = run.party.find((x) => x.uid === shown) || run.party[0];
+    shown = h.uid;
+    const can = R.free(run);
+    const right = b ? '<div id="info"></div>' : `<div id="map"></div>
+      <div class="supply">${Object.keys(D.ITEMS).map((id) => `<button type="button" data-item="${id}" aria-disabled="${!!R.itemBlocked(run, id)}" title="${D.ITEMS[id].name}: ${D.ITEMS[id].desc}">${YD.art.icon(id)}<b>${run.items[id]}</b><small>${D.ITEMS[id].desc.replace(/^최\S+ (부상자 )?/, '')}</small></button>`).join('')}
+      <button type="button" class="home ${run.goal ? 'main' : ''}" data-do="retreat" ${can ? '' : 'disabled'}><b>${askRetreat ? '정말?' : '귀환'}</b><small>${askRetreat ? '다시 누르기' : run.goal ? '보수 받기' : '보수 포기'}</small></button></div>`;
+    $('panel').innerHTML = `${heroSheet(b, h, mine, can)}<div class="deck">${skillRow(b, h, mine)}<div id="detail"></div></div><div class="side">${right}</div>`
+      + (b ? '' : run.phase === 'walk' ? `<button type="button" id="walkBtn" data-do="walk">${walking ? '멈추기 ■' : '전진 ▶'}<small>→ 키를 누르고 있어도 됩니다</small></button>` : wayButtons());
+    if (!b) drawMap();
+    drawDetail();
+  }
+  // 전투 밖에서도 같은 계산식을 쓰기 위한 빈 전투
+  const calm = () => ({ run, heroes: run.party, foes: [] });
+  function heroSheet(b, h, mine, can) {
+    const bb = b || calm(), u = Object.assign({}, h, { st: h.st.mods ? h.st : { mods: [], dots: [], mark: 0 } });
+    const i = run.party.indexOf(h), dmg = B.damageRange(bb, u, NEUTRAL, { mod: 0 });
+    const cells = [['피해', dmg.join('–')], ['치명', D.HEROES[h.key].crit + B.stat(bb, u, 'crit') + B.lightOf(run.light).crit + '%'], ['속도', B.stat(bb, u, 'speed')], ['회피', B.stat(bb, u, 'dodge')], ['방어', Math.round(B.stat(bb, u, 'prot') * 100) + '%']];
+    return `<div class="sheet"><div class="pic">${YD.art.head(h.key)}<em class="rank">${i + 1}</em></div>
+      <div class="id"><h2>${h.name}</h2><small>${h.role}</small>
+      <p class="vit"><span class="v-hp">체력 <b>${h.hp}/${h.maxHp}</b></span><span class="v-st">스트레스 <b>${Math.round(h.stress)}</b></span></p></div>
+      <dl>${cells.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>
+      <div class="order">${b ? (mine ? `<button type="button" class="flee" data-do="flee">퇴각 (${D.RULES.fleeChance}%)</button>${sel ? `<button type="button" data-do="cancel">취소${TOUCH ? '' : ' (Esc)'}</button>` : ''}` : '')
+        : `<button type="button" data-swap="${i}" ${can && i + 1 < run.party.length ? '' : 'disabled'}>◀ 뒤로</button><button type="button" data-swap="${i - 1}" ${can && i > 0 ? '' : 'disabled'}>앞으로 ▶</button>`}</div></div>`;
+  }
+  function skillRow(b, h, mine) {
+    const rank = run.party.indexOf(h) + 1;
+    return `<div class="skills ${mine ? '' : 'idle'}">` + D.HEROES[h.key].skills.concat(D.COMMON).map((id, i) => {
+      const s = D.SKILLS[id], ok = mine ? B.options(b, h, id).ok : s.from.includes(rank);
+      const left = s.uses ? s.uses - ((h.used && h.used[id]) || 0) : 0;
+      return `<button type="button" class="skill ${s.common ? 'common' : ''} ${sel && sel.id === id ? 'sel' : ''}" data-skill="${id}" aria-disabled="${!ok}" aria-label="${s.name}">
+        <span class="ic">${YD.art.icon(id)}<kbd>${i + 1}</kbd>${s.uses ? `<em>${left}</em>` : ''}</span><b>${s.name}</b></button>`;
+    }).join('') + '</div>';
+  }
+  function summary(b, u, s) {
+    if (B.attacks(s)) return `피해 ${B.damageRange(b, u, NEUTRAL, s).join('–')}`;
+    if (s.heal) return `회복 ${s.heal.join('–')}`;
+    if (s.guard) return `${s.guard}라운드 보호`;
+    if (s.mark) return '도발 · 방어';
+    if (s.stress) return `스트레스 −${-s.stress}`;
+    return s.swap ? '한 칸 이동' : '행동하지 않음';
+  }
+  const NEUTRAL = { side: 'foe', prot: 0, dodge: 0, speed: 0, st: { mods: [], mark: 0 } }; // 단추에 적을 기본 피해용
+  function drawDetail() {
+    const el = $('detail');
+    if (!el || !run) return;
+    const b = inBattle() ? run.battle : null;
+    const h = run.party.find((x) => x.uid === shown);
+    const id = (peek && peek.skill) || (sel && sel.id);
+    if (id && h) {
+      const s = D.SKILLS[id], o = b && awaiting ? B.options(b, h, id) : null;
+      const eff = [];
+      if (s.stun) eff.push(`기절 ${s.stun}%`);
+      if (s.bleed) eff.push(`출혈 ${s.bleed[0]}×${s.bleed[1]}턴`);
+      if (s.blight) eff.push(`부식 ${s.blight[0]}×${s.blight[1]}턴`);
+      if (s.push) eff.push(s.push > 0 ? `밀기 ${s.push}` : `당기기 ${-s.push}`);
+      if (s.light) eff.push(`등불 ${s.light}`);
+      el.innerHTML = `<div class="say-skill"><h3>${s.name}</h3><b>${summary(b || calm(), Object.assign({}, h, { st: h.st.mods ? h.st : { mods: [] } }), s)}${s.acc ? ` · 명중 ${s.acc}` : ''}${eff.length ? ' · ' + eff.join(' · ') : ''}</b><p>${o && !o.ok ? `<span class="badtext">${esc(o.reason)}</span>` : s.desc}</p></div>
+        <div class="pips"><div><small>쓰는 자리</small><span>${pips(s.from).reverse().join('')}</span></div>${s.side === 'self' ? '' : `<div><small>${s.side === 'foe' ? '닿는 적' : '닿는 동료'}</small><span>${(s.side === 'foe' ? pips(s.ranks, 'foe') : pips(s.ranks).reverse()).join('')}</span></div>`}</div>`;
+    } else el.innerHTML = `<p class="ask">${b ? (awaiting ? '기술을 고르고, 빛나는 대상을 누르세요.' : '차례가 넘어가는 중…') : h ? D.HEROES[h.key].tip : ''}</p>`;
+    drawInfo();
+  }
+  const pips = (from, side) => [1, 2, 3, 4].map((r) => `<i class="${from.includes(r) ? 'on' : ''} ${side || ''}">${r}</i>`);
+  // 오른쪽: 가리키거나 고른 대상의 정보. 없으면 전투 기록
+  function drawInfo() {
+    const el = $('info');
+    if (!el || !inBattle()) return;
+    const b = run.battle;
+    const u = B.find(b, (peek && peek.uid) || (sel && !peek && sel.targets[sel.i]) || '');
+    if (!u) { el.innerHTML = '<div id="log"></div>'; drawLog(); return; }
+    if (u.corpse) { el.innerHTML = `<h3>${u.name}의 시체</h3><p>열을 막고 있다. 부수거나 사라지길 기다려야 뒤의 적이 나온다. 치명타나 출혈·부식으로 죽이면 남지 않는다.</p>`; return; }
+    const target = sel && sel.targets.includes(u.uid), p = target ? B.preview(b, B.activeUnit(b), u, sel.id) : null;
+    const pct = (n) => Math.round(n);
+    el.innerHTML = `<h3>${u.name} <small>체력 ${u.hp}/${u.maxHp}</small></h3>
+      ${p && p.dmg ? `<p class="odds"><span>명중 <b>${p.hit}%</b></span><span>치명 <b>${p.crit}%</b></span><span>피해 <b>${p.dmg.join('–')}</b></span>${(p.effects || []).map(([n, v]) => `<span>${n} <b>${pct(v)}%</b></span>`).join('')}</p>` : ''}
+      <p class="line">속도 <b>${B.stat(b, u, 'speed')}</b> 회피 <b>${B.stat(b, u, 'dodge')}</b> 방어 <b>${pct(B.stat(b, u, 'prot') * 100)}%</b></p>
+      <div class="res">${[['stun', '기절'], ['bleed', '출혈'], ['blight', '부식'], ['move', '이동']].map(([k, n]) => `<span class="${k}">${n}<b>${B.resist(b, u, k) >= 200 ? '면역' : B.resist(b, u, k) + '%'}</b></span>`).join('')}</div>
+      ${p && p.dmg ? '' : `<p class="tip">${(u.side === 'foe' ? D.FOES : D.HEROES)[u.key].tip}${(u.cracks || []).map((c) => ` <span class="badtext">${D.CRACKS[c].name}: ${D.CRACKS[c].desc}</span>`).join('')}${u.virtue ? ` ${D.VIRTUES[u.virtue].name}: ${D.VIRTUES[u.virtue].desc}` : ''}</p>`}`;
+  }
+  function drawLog() {
+    const el = $('log');
+    if (!el) return;
+    el.innerHTML = logLines.slice(-40).map((l) => `<div class="${l.tone || ''}">${esc(l.text)}</div>`).join('');
+    el.scrollTop = el.scrollHeight;
+  }
+
+  function refresh() { drawTop(); drawRelics(); syncUnits(); drawTurns(); drawPanel(); }
+
+  // ---------- 이벤트 재생 ----------
+  function float(uid, text, cls, delay) {
+    const el = els[uid];
+    if (!el) return;
+    const f = document.createElement('div');
+    f.className = 'float ' + cls;
+    f.textContent = text;
+    f.style.left = el.style.left;
+    f.style.animationDelay = delay / speed + 'ms';
+    const ms = cls.startsWith('dmg') ? 1700 : 1300;
+    f.style.animationDuration = ms / speed + 'ms';
+    $('units').appendChild(f);
+    setTimeout(() => f.remove(), (ms + 100 + delay) / speed);
+  }
+  function banner(text, cls) {
+    const el = $('banner');
+    el.textContent = text;
+    el.className = 'show ' + (cls || '');
+    clearTimeout(banner.t);
+    banner.t = setTimeout(() => (el.className = ''), 1000 / speed);
+  }
+  function toast(text) {
+    const el = $('toast');
+    el.textContent = text;
+    el.className = 'show';
+    clearTimeout(toast.t);
+    toast.t = setTimeout(() => (el.className = ''), 2200);
+  }
+
+  async function play(events, tok) {
+    if (!events.length) return;
+    const act = events.find((e) => e.t === 'act');
+    if (act && els[act.uid]) {
+      const side = B.find(run.battle, act.uid)?.side;
+      banner(act.name, side);
+      if (act.attack) { // 웅크렸다가 → 내지른다. 맞는 순간은 아래에서 이벤트와 함께 온다
+        focusOn(act, side, events);
+        await sleep(300);
+        if (tok !== token) return;
+        lunge(act.uid);
+        S.play('swing');
+      }
+      await sleep(act.attack ? 95 : 260);
+      if (tok !== token) return;
+    }
+    const nth = {}, blow = act && act.attack && els[act.uid] ? blowOf(act.uid) : null;
+    let landed = false, fell = false;
+    let moved = false, hold = 0;
+    const seen = new Set();
+    const beep = (n) => { if (!seen.has(n)) { seen.add(n); S.play(n); } };
+    for (const e of events) {
+      if (e.t === 'log') { logLines.push(e); continue; }
+      if (e.t === 'round') { banner(e.surprise === 'hero' ? '기습당했다!' : e.surprise === 'foe' ? '기습 성공!' : `라운드 ${e.n}`, e.surprise === 'hero' ? 'foe' : 'round'); logLines.push({ text: `— 라운드 ${e.n} —`, tone: 'dim' }); moved = true; continue; }
+      if (e.t === 'light') { $('light').classList.add('pulse'); setTimeout(() => $('light').classList.remove('pulse'), 500); continue; }
+      const d = (nth[e.uid] = (nth[e.uid] || 0) + 1) * 170 - 170;
+      if (e.t === 'hit') { float(e.uid, `−${e.n}${e.crit ? '!' : ''}`, e.crit ? 'dmg crit' : 'dmg', d); beep(e.crit ? 'crit' : 'hit'); impact(e, blow, d); if (blow && !landed) { landed = true; FX.camera($('stage'), true, FX.HOLD); } }
+      if (e.t === 'miss') { float(e.uid, '빗나감', 'miss', d); beep('miss'); if (blow && els[e.uid]) FX.dodge(els[e.uid], blow.dir); }
+      if (e.t === 'heal') { float(e.uid, `+${e.n}`, 'heal', d); beep('heal'); if (els[e.uid]) FX.mend(els[e.uid]); }
+      if (e.t === 'stress') { float(e.uid, `스트레스 ${e.n > 0 ? '+' : '−'}${Math.abs(e.n)}`, e.n > 0 ? 'stress' : 'calm', d); if (e.n > 0) beep('stress'); }
+      if (e.t === 'status') { float(e.uid, e.text, 'status', d); if (e.text === '끊음!') beep('interrupt'); }
+      if (e.t === 'door') { float(e.uid, '사경!', 'dmg crit', d); beep('down'); }
+      if ((e.t === 'dead' || e.t === 'die') && els[e.uid] && blow) setTimeout(() => { if (tok === token && els[e.uid]) FX.fall(els[e.uid], blow.dir); }, (FX.HOLD - 250) / speed), fell = true;
+      if (e.t === 'dead') { float(e.uid, '죽음', 'dmg crit', d); beep('down'); }
+      if (e.t === 'say') { say(e.uid, e.text); hold = 700; }
+      if (e.t === 'mind') { banner(`${B.find(run.battle, e.uid)?.name || ''}: ${e.good ? '각성' : '붕괴'} 「${e.name}」`, e.good ? 'round' : 'mind'); float(e.uid, e.good ? '각성!' : '붕괴', e.good ? 'heal' : 'stress', d); beep(e.good ? 'win' : 'down'); hold = 900; }
+      if (e.t !== 'act') moved = true;
+    }
+    const most = Math.max(1, ...Object.values(nth));
+    if (act && act.attack) { // 맞붙은 장면을 잠깐 보여 준 뒤 제자리로
+      await sleep(landed ? FX.HOLD + (fell ? 250 : 0) : 600); // 맞았으면 1초 멈춰 보여 준다
+      if (tok !== token) return;
+      unfocus();
+    }
+    drawTop(); syncUnits(); drawTurns(); drawLog();
+    await sleep((moved ? 500 + Math.min(3, most) * 110 : act ? 450 : 60) + hold);
+  }
+  // 공격 장면: 공격자와 대상만 앞으로 끌어와 크게 보여 준다
+  function focusOn(act, side, events) {
+    $('stage').classList.add('focus');
+    const place = (uid, x, cls) => { const el = els[uid]; if (el) { el.style.left = x + '%'; el.classList.add('star', cls); el.dataset.fx = 'star ' + cls; } };
+    // 동료가 대신 막았으면 실제로 맞는 사람을 세운다
+    const met = [...new Set(events.filter((e) => (e.t === 'hit' || e.t === 'miss') && e.uid !== act.uid).map((e) => e.uid))];
+    const dir = side === 'hero' ? 1 : -1;
+    const foes = met.length ? met : act.targets || [];
+    foes.forEach((uid, i) => place(uid, 50 + dir * (13 + (i * Math.min(14, 40 / foes.length))), 'struck'));
+    place(act.uid, 50 - dir * 13, 'windup');
+  }
+  function lunge(uid) {
+    const el = els[uid];
+    if (!el) return;
+    el.classList.replace('windup', 'striking');
+    el.dataset.fx = 'star striking';
+  }
+  const blowOf = (uid) => { const u = els[uid], hero = u.classList.contains('hero'); return { dir: hero ? 1 : -1, kind: (hero ? D.HEROES : D.FOES)[u.dataset.key].blow }; };
+  function impact(e, blow, delay) {
+    const tok = token;
+    setTimeout(() => {
+      const el = els[e.uid];
+      if (!el || tok !== token) return;
+      const hero = el.classList.contains('hero');
+      FX.reel(el, blow ? blow.dir : hero ? -1 : 1, { crit: e.crit, small: !blow });
+      if (!blow) return;
+      FX.mark(el, blow.kind, blow.dir, e.crit);
+      FX.quake($('stage'), e.crit);
+      if (hero) { const s = $('stage').classList; s.remove('ouch'); void $('stage').offsetWidth; s.add('ouch'); }
+    }, delay / speed);
+  }
+  function unfocus() {
+    $('stage').classList.remove('focus', 'ouch');
+    FX.camera($('stage'), false);
+    for (const k in els) {
+      els[k].dataset.fx = '';
+      els[k].classList.remove('star', 'windup', 'striking', 'struck');
+      if (inBattle() && B.find(run.battle, k)) FX.settle(els[k]); // 죽어 사라지는 이는 쓰러진 채로 둔다
+    }
+  }
+  function say(uid, text) {
+    if (!els[uid]) return;
+    const f = document.createElement('div');
+    f.className = 'say';
+    f.textContent = text;
+    f.style.left = els[uid].style.left;
+    $('units').appendChild(f);
+    setTimeout(() => f.remove(), 1900 / speed);
+  }
+
+  // ---------- 전투 루프 ----------
+  async function battleLoop(resumed) {
+    const tok = token, b = run.battle;
+    logLines = [];
+    walking = keyWalk = false;
+    refresh();
+    banner(b.enc.name, 'round');
+    await sleep(900);
+    while (tok === token && !b.over) {
+      if (resumed && b.active) resumed = false; // 저장된 차례부터 이어 간다
+      else { const ev = B.next(b); keep(); await play(ev, tok); }
+      if (tok !== token) return;
+      const u = B.activeUnit(b);
+      if (!u || b.over) continue;
+      if (u.side === 'foe') {
+        syncUnits(); drawTurns(); drawPanel();
+        await sleep(420);
+        if (tok !== token) return;
+        const ev = B.foeAct(b);
+        keep();
+        await play(ev, tok);
+      } else {
+        const events = await new Promise((res) => { awaiting = res; sel = null; peek = null; syncUnits(); drawTurns(); drawPanel(); });
+        if (tok !== token) return;
+        await play(events, tok);
+      }
+    }
+    if (tok !== token) return;
+    await sleep(500);
+    if (tok !== token) return;
+    R.finishBattle(run);
+    keep();
+    refresh();
+    if (run.phase === 'end') showEnd();
+    else if (run.phase === 'room') toast('앞 방으로 물러났다. 추스르고 다시 갈 수 있다.');
+    else { S.play('win'); showReward(); }
+  }
+
+  function chooseSkill(id) {
+    if (!awaiting) { peek = { skill: id }; drawDetail(); return; }
+    const b = run.battle, u = B.activeUnit(b), o = B.options(b, u, id);
+    if (!o.ok) { toast(`${D.SKILLS[id].name}: ${o.reason}`); return; }
+    S.play('click');
+    if (sel && sel.id === id) { if (sel.aoe || sel.targets.length === 1) return confirm(sel.targets[0]); sel = null; }
+    else if (D.SKILLS[id].side === 'self' && !TOUCH) return confirm(u.uid, id);
+    else sel = { id, targets: o.targets, aoe: o.aoe, i: 0 };
+    peek = null;
+    syncUnits(); drawPanel();
+  }
+  function confirm(uid, id) {
+    if (!awaiting) return;
+    const r = B.heroAct(run.battle, id || sel.id, uid);
+    if (r.error) { toast(r.error); return; }
+    keep();
+    const res = awaiting;
+    awaiting = null; sel = null; peek = null;
+    // 수치는 연출이 끝난 뒤 갱신하고, 강조 표시만 먼저 지운다
+    for (const k in els) els[k].classList.remove('target', 'picked', 'dimmed');
+    drawPanel();
+    res(r.events);
+  }
+  function flee() {
+    if (!awaiting) return;
+    const r = B.flee(run.battle);
+    if (r.error) { toast(r.error); return; }
+    keep();
+    const res = awaiting;
+    awaiting = null; sel = null; peek = null;
+    drawPanel();
+    res(r.events);
+  }
+  function cancel() { if (sel) { sel = null; syncUnits(); drawPanel(); } }
+
+  // ---------- 창 ----------
+  let modalKeep = null; // 도움말을 닫으면 되돌아갈 창
+  function modal(html, cls) {
+    const m = $('modal');
+    m.innerHTML = `<div class="box ${cls || ''}" role="dialog" aria-modal="true">${html}</div>`;
+    m.hidden = false;
+    const f = m.querySelector('button:not([disabled])');
+    if (f) f.focus({ preventScroll: true });
+  }
+  function closeModal() { $('modal').hidden = true; $('modal').innerHTML = ''; }
+
+  const fixedSeed = () => Number(new URLSearchParams(location.search).get('seed'));
+  function showTitle() {
+    askNew = false;
+    const s = YD.townUI.saved();
+    modal(`<p class="over">땅속으로 거꾸로 지어진 등대</p><h1>역등대</h1>
+      <p>등대는 원래 배를 부르는 물건이다. 이것은 다르다. 아래를 향해 지어졌고, 백 년 동안 무언가를 불러 왔다. 어젯밤 그것이 도착해 등을 삼켰다.</p>
+      <p>등대 어귀의 마을 소금목에서 동료를 모으고, 회복하고, 장비를 벼리며 점점 깊이 내려가세요. <b>${D.TOWN.nights}번의 밤 안에 「등을 삼킨 자」를 쓰러뜨리면 승리</b>합니다. 밤이 다하면 마을은 버려집니다.</p>
+      <div class="row">${s ? `<button type="button" class="main" data-do="resume">이어하기 (밤 ${s.night}, ${s.run ? '탐험 중' : `은화 ${s.silver}`})</button>` : ''}<button type="button" class="${s ? '' : 'main'}" data-do="newGame">새로 시작</button><button type="button" data-do="help">조작과 규칙</button></div>`, 'title');
+  }
+  function showHelp() {
+    askNew = false;
+    if (!$('modal').hidden) modalKeep = $('modal').innerHTML;
+    modal(`<h2>조작과 규칙</h2><div class="help">
+      <section><h3>마을</h3><p>건물을 눌러 회복, 강화, 구입, 모집을 합니다. 「등대 입구」에서 네 명과 갈 곳을 정해 내려갑니다. 탐험하거나 쉴 때마다 밤이 하나 지납니다.</p></section>
+      <section><h3>귀환과 죽음</h3><p>돌파하면 보수를 받고, 도중에 돌아와도 주운 은화는 남습니다. 죽은 동료는 돌아오지 않고, 전멸하면 소지품과 은화를 잃습니다. 진행은 탐험과 전투 도중에도 행동마다 자동 저장됩니다.</p></section>
+      <section><h3>탐험</h3><p>지도에서 이웃한 방을 누르거나 방향키로 갈 길을 고릅니다. 걷는 동안 등불이 닳고, 지나온 통로는 절반만 닳습니다. 등불이 밝으면 앞에 있는 것을 미리 알아냅니다. 붉은 방의 목표를 이루고 귀환하면 보수를 받습니다.</p></section>
+      <section><h3>전투</h3><p>${TOUCH ? '기술을 누르면 설명이 나옵니다. 빛나는 대상을 누르면 사용합니다. 자신에게 쓰는 기술은 한 번 더 누르세요. 기술을 고르기 전에 적이나 동료를 누르면 정보가 나옵니다. 소모품, 유물, 등불도 눌러서 설명을 볼 수 있습니다.' : '<kbd>1</kbd>–<kbd>6</kbd> 기술 선택, <kbd>←</kbd> <kbd>→</kbd> 대상 이동, <kbd>Enter</kbd> 사용, <kbd>Esc</kbd> 취소. 마우스로 기술과 대상을 차례로 눌러도 됩니다.'}</p></section>
+      <section><h3>열과 시체</h3><p>1열이 맨 앞이고, 기술마다 쓸 수 있는 열과 닿는 열이 다릅니다. 죽은 적은 시체로 남아 열을 막습니다. 치명타나 출혈·부식으로 죽이면 남지 않습니다.</p></section>
+      <section><h3>사경</h3><p>체력이 0이 되면 사경에 듭니다. 계속 행동할 수 있지만, 피해를 받을 때마다 ${100 - D.RULES.deathResist}% 확률로 죽습니다. 조금이라도 치료하면 벗어납니다.</p></section>
+      <section><h3>스트레스</h3><p>100이 되면 대개 붕괴해 멋대로 행동하고, 드물게 각성합니다. 200이 되면 심장마비로 사경에 들며, 이미 사경이면 죽습니다.</p></section>
+      <section><h3>등불</h3><p>밝을수록 안전하고 기습하기 쉽습니다. 어두울수록 적이 강해지지만 치명타와 보상이 늘어납니다. 전투 중에는 등지기의 기술과 일부 적이 등불을 줄입니다.</p></section></div>
+      <div class="row"><button type="button" class="main" data-do="closeHelp">닫기</button>${YD.townUI.campaign ? '<button type="button" data-do="newGame">새 이야기로 처음부터</button>' : ''}</div>`, 'wide');
+  }
+  function closeHelp() {
+    if (modalKeep) { $('modal').innerHTML = modalKeep; modalKeep = null; } else closeModal();
+  }
+  function showEvent() {
+    const ev = D.EVENTS[run.event.id], r = run.event.result;
+    if (r) modal(`<h2>${ev.title}</h2><p>${r.text}</p>${r.notes.length ? `<ul class="notes">${r.notes.map((n) => `<li>${n}</li>`).join('')}</ul>` : ''}<div class="row"><button type="button" class="main" data-do="continue">계속 내려간다</button></div>`);
+    else modal(`<h2>${ev.title}</h2><p>${ev.text}</p><div class="choices">${ev.choices.map((c, i) => {
+      const no = R.choiceBlocked(run, c);
+      return `<button type="button" data-choice="${i}" ${no ? 'disabled' : ''}><b>${c.label}</b><small>${c.hint}${no ? ` (${no})` : ''}</small></button>`;
+    }).join('')}</div>`);
+  }
+  function showReward() {
+    const r = run.reward;
+    modal(`<h2>고요해졌다</h2><p>은화 ${r.silver}개를 주웠다.</p>${r.dark ? '<p>어둠 속에서 이겼다. 보상을 하나 더 고를 수 있다.</p>' : ''}
+      <p><b>${r.picks}개</b>를 고르세요.</p><div class="choices three">${r.options.map((o, i) => {
+        const d = o.kind === 'relic' ? D.RELICS[o.id] : D.ITEMS[o.id];
+        return `<button type="button" data-reward="${i}"><i>${o.kind === 'relic' ? `유물 · 이번 탐험 동안 (귀환 시 은화 ${D.TOWN.relicPrice})` : '소모품'}</i>${YD.art.icon(o.id)}<b>${d.name}${o.n ? ` ×${o.n}` : ''}</b><small>${d.desc}</small></button>`;
+      }).join('')}</div>`);
+  }
+  const report = (lines) => (lines.length ? `<ul class="notes">${lines.map((l) => `<li class="${l.bad ? 'badtext' : ''}">${esc(l.text)}</li>`).join('')}</ul>` : '');
+  // 탐험 하나가 끝났을 때: 결과를 바로 정산·저장하고 보고한다
+  function showEnd() {
+    walking = keyWalk = false;
+    const lines = YD.townUI.settle(run), c = YD.townUI.campaign;
+    refresh();
+    S.play(run.end === 'lose' ? 'lose' : 'win');
+    if (c.over) return showEnding(c, lines);
+    const [over, title, text] = {
+      clear: ['탐험 성공', '돌아가는 길을 찾았다', `「${D.EXPEDITIONS[run.expedition].name}」을 끝까지 돌파했다.`],
+      retreat: ['귀환', '여기까지', '등불이 남아 있을 때 돌아섰다. 부끄러운 일은 아니다.'],
+      lose: ['전멸', '아무도 올라오지 않았다', '새벽에 빈 밧줄만 끌어 올렸다. 마을은 새 동료들을 구해야 한다.'],
+    }[run.end];
+    modal(`<p class="over">${over}</p><h2>${title}</h2><p>${text}</p>${report(lines)}<div class="row"><button type="button" class="main" data-do="home">마을로</button></div>`);
+  }
+  // 캠페인의 끝
+  function showEnding(c, lines) {
+    const win = c.over === 'win';
+    modal(`<p class="over">${win ? '승리' : '패배'}</p><h1>${win ? '등이 다시 켜졌다' : '소금목이 비었다'}</h1>
+      <p>${win ? '아래에서 켜진 등은 이제 아무도 부르지 않는다. 그날 밤 여관의 창문 하나가 처음으로 바다 쪽으로 났다.' : '마지막 밤, 등대가 불렀고 마을 주민들은 줄지어 내려갔다. 문은 모두 열려 있었다.'}</p>
+      ${report(lines)}<ul class="notes"><li>${Math.min(c.night, D.TOWN.nights)}번째 밤에 끝남 · 남은 은화 ${c.silver}</li><li>살아남은 동료: ${c.roster.map((h) => h.name).join(', ') || '없음'}</li><li>잃은 동료: ${c.lost.join(', ') || '없음'}</li></ul>
+      <div class="row"><button type="button" class="main" data-do="newGame">새 이야기를 시작한다</button></div>`, 'title');
+  }
+
+  // ---------- 런 진행 ----------
+  function leaveRun() {
+    token++; // 진행 중이던 전투 루프를 멈춘다
+    run = null;
+    awaiting = null; sel = null; peek = null; modalKeep = null; askRetreat = false; walking = keyWalk = false; logLines = []; shown = null;
+    unfocus(); // 공격 장면 도중에 떠나도 화면이 어두운 채 남지 않게
+    for (const k in els) delete els[k];
+    $('units').innerHTML = '';
+  }
+  function startRun(next) {
+    leaveRun();
+    run = next;
+    document.body.dataset.mode = 'run';
+    closeModal();
+    keep();
+    refresh();
+    if (run.phase === 'room') toast(run.walked ? '탐험을 이어 간다' : '지도의 방이나 방향 단추를 눌러 이동하세요');
+    else enter(true);
+  }
+  function enter(resumed) { // 지금 국면에 맞는 화면을 연다
+    if (run.phase === 'battle') battleLoop(resumed);
+    else if (run.phase === 'event') showEvent();
+    else if (run.phase === 'reward') showReward();
+    else if (run.phase === 'end') showEnd();
+  }
+  function arrived() {
+    walking = keyWalk = false;
+    keep();
+    refresh();
+    if (run.phase === 'room' && run.scouted) toast(`정찰: 앞에 있는 것 ${run.scouted}가지를 알아냈다`);
+    enter();
+  }
+  // 사건·전투를 마친 뒤: 통로였다면 계속 걷고, 목표였다면 알려 준다
+  function moveOn() {
+    walking = run.phase === 'walk';
+    refresh();
+    if (run.goal && R.room(run).kind === 'goal' && run.phase === 'room') toast('목표를 이뤘다! 「귀환」하면 보수를 받는다. 더 둘러봐도 된다.');
+  }
+  function travel(to) {
+    if (!run || !R.go(run, to)) return;
+    S.play('click');
+    askRetreat = false; peek = null;
+    walking = true; // 고르면 알아서 걷는다. 「멈추기」로 설 수 있다
+    keep();
+    refresh();
+  }
+
+  let last = 0, lastStress = '', lastStep = -1;
+  function frame(t) {
+    const dt = Math.min(0.1, (t - last) / 1000);
+    last = t;
+    const go = run && run.phase === 'walk' && (walking || keyWalk) && $('modal').hidden;
+    $('units').classList.toggle('walking', !!go);
+    if (go) {
+      const done = R.walk(run, dt * WALK_SPEED * speed);
+      drawTop();
+      const s = run.party.map((h) => Math.round(h.stress)).join();
+      if (Math.floor(run.pos) !== lastStep) { lastStep = Math.floor(run.pos); drawMap(); }
+      if (s !== lastStress) { lastStress = s; syncUnits(); }
+      if (done) arrived();
+    }
+    if (!inTown()) YD.scene.draw(run, t);
+    requestAnimationFrame(frame);
+  }
+
+  // ---------- 입력 ----------
+  const ACTIONS = {
+    newGame() {
+      if (YD.townUI.saved() && !askNew) { askNew = true; document.querySelectorAll('#modal [data-do=newGame]').forEach((b) => (b.textContent = '저장이 지워집니다. 다시 눌러 확인')); return; }
+      askNew = false;
+      leaveRun(); modalKeep = null; closeModal();
+      YD.townUI.fresh(fixedSeed() || Math.floor(Math.random() * 1e9) + 1);
+    },
+    resume() { closeModal(); YD.townUI.resume(); },
+    home() { leaveRun(); closeModal(); YD.townUI.show(); },
+    retreat() {
+      if (!askRetreat && !run.goal) { askRetreat = true; walking = false; drawPanel(); return; }
+      askRetreat = false;
+      if (R.retreat(run)) showEnd();
+    },
+    help: showHelp, closeHelp, cancel, flee,
+    walk() { askRetreat = false; walking = !walking; drawPanel(); },
+    continue() { R.continueEvent(run); keep(); closeModal(); moveOn(); },
+  };
+  document.addEventListener('click', (e) => {
+    const t = e.target.closest('[data-do],[data-go],[data-skill],[data-swap],[data-item],[data-choice],[data-reward],.unit');
+    if (TOUCH && !(t && t.dataset.item)) asked = '';
+    if (!t) {
+      const tip = TOUCH && e.target.closest('[title]');
+      if (tip && tip.title) toast(tip.title);
+      return;
+    }
+    const d = t.dataset;
+    if (d.do) { S.play('click'); ACTIONS[d.do](); }
+    else if (d.go !== undefined) travel(+d.go);
+    else if (d.skill) chooseSkill(d.skill);
+    else if (d.swap !== undefined) { if (R.swapParty(run, +d.swap)) { keep(); S.play('click'); refresh(); } }
+    else if (d.item && TOUCH && asked !== d.item) { asked = d.item; toast(`${D.ITEMS[d.item].name}: ${D.ITEMS[d.item].desc}. 다시 누르면 사용`); }
+    else if (d.item) { asked = ''; const r = R.useItem(run, d.item); toast(r.text); if (r.ok) { keep(); S.play('heal'); refresh(); } }
+    else if (d.choice !== undefined) { if (R.chooseEvent(run, +d.choice)) { keep(); S.play('click'); refresh(); showEvent(); } }
+    else if (d.reward !== undefined) { if (R.pickReward(run, +d.reward)) { keep(); S.play('click'); refresh(); if (run.phase === 'reward') showReward(); else { closeModal(); moveOn(); } } }
+    else if (d.uid && !inBattle()) { if (run.party.some((h) => h.uid === d.uid)) { shown = d.uid; peek = null; S.play('click'); syncUnits(); drawPanel(); } }
+    else if (d.uid && sel) { if (sel.targets.includes(d.uid)) confirm(d.uid); else toast('그 대상은 노릴 수 없다'); }
+  });
+  document.addEventListener('pointerover', (e) => {
+    if (!run || inTown()) return;
+    if (TOUCH && sel) return; // 대상을 고르는 중에는 누르는 것이 곧 결정
+    const t = e.target.closest('[data-skill],.unit');
+    const nextPeek = !t ? null : t.dataset.skill ? { skill: t.dataset.skill } : { uid: t.dataset.uid };
+    if (JSON.stringify(nextPeek) !== JSON.stringify(peek)) {
+      peek = nextPeek;
+      const at = sel && !sel.aoe && peek && peek.uid ? sel.targets.indexOf(peek.uid) : -1;
+      if (at >= 0 && at !== sel.i) { sel.i = at; syncUnits(); } // 가리킨 대상이 곧 고른 대상
+      drawDetail();
+    }
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    if (!$('modal').hidden) { if (e.key === 'Escape' && $('modal').querySelector('[data-do=closeHelp]')) closeHelp(); return; }
+    if (!run || inTown()) return;
+    if ((e.key === 'Enter' || e.key === ' ') && e.target.dataset && e.target.dataset.go !== undefined && e.target.tagName !== 'BUTTON') { e.preventDefault(); travel(+e.target.dataset.go); return; }
+    const dir = { ArrowUp: 'up', KeyW: 'up', ArrowDown: 'down', KeyS: 'down', ArrowLeft: 'left', KeyA: 'left', ArrowRight: 'right', KeyD: 'right' }[e.code];
+    if (run.phase === 'room' && dir) { e.preventDefault(); if (!e.repeat) { const w = R.exits(run).find((x) => x.dir === dir); if (w) travel(w.to); } return; }
+    if (run.phase === 'walk' && dir === 'right') { keyWalk = true; e.preventDefault(); return; }
+    if (!awaiting) return;
+    if (/^[1-6]$/.test(e.key)) {
+      if (e.repeat) return; // 누르고 있어도 한 번만
+      const u = B.activeUnit(run.battle);
+      chooseSkill(D.HEROES[u.key].skills.concat(D.COMMON)[e.key - 1]);
+    } else if (e.key === 'Escape') cancel();
+    else if (sel && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) {
+      // 화면의 왼쪽→오른쪽 순서로 이동
+      const cur = sel.targets[sel.i];
+      const order = sel.targets.slice().sort((a, b) => parseFloat(els[a].style.left) - parseFloat(els[b].style.left));
+      const k = (order.indexOf(cur) + (e.key === 'ArrowRight' ? 1 : -1) + order.length) % order.length;
+      sel.i = sel.targets.indexOf(order[k]);
+      e.preventDefault();
+      peek = null;
+      syncUnits(); drawDetail();
+    } else if (sel && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); if (!e.repeat) confirm(sel.targets[sel.i]); }
+  });
+  document.addEventListener('keyup', (e) => { if (e.key === 'ArrowRight' || e.code === 'KeyD') keyWalk = false; });
+  window.addEventListener('blur', () => (keyWalk = false));
+  window.addEventListener('pagehide', () => { if (run && R.free(run)) keep(); }); // 걷던 자리
+  $('helpBtn').onclick = () => { if (!$('modal').querySelector('[data-do=closeHelp]')) showHelp(); };
+  if (YD.phone.full) { document.documentElement.classList.add('canfull'); $('fullBtn').onclick = YD.phone.full; }
+  $('speedBtn').onclick = (e) => { FX.speed = speed = speed === 1 ? 2 : 1; e.currentTarget.textContent = `속도 ${speed}×`; };
+  $('soundBtn').onclick = (e) => { S.on = !S.on; e.currentTarget.textContent = S.on ? '소리 켬' : '소리 끔'; };
+
+  YD.ui = { startRun, toast, stressPips, showEnding, get run() { return run; } };
+  showTitle();
+  requestAnimationFrame(frame);
+})(window);

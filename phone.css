@@ -1,0 +1,27 @@
+/* 휴대폰 배치. 높이 460칸 안에 모두 넣는다. style.css 다음에 읽는다 (js/phone.js가 켠다) */
+:root { --floor: 70%; --deck: 176px; --fig: min(15.6 * var(--vw), 37 * var(--vh)); --bossfig: min(25 * var(--vw), 45 * var(--vh)); }
+body { grid-template-rows: minmax(0, 1fr) var(--deck); }
+#top { height: 52px; padding: 6px 10px; } #light { width: 340px; } .light-row { font-size: 13px; gap: 60px; } .light-row b { font-size: 15px; } .lamp { width: 48px; height: 48px; background-size: 30px; } .lamp b { font-size: 16px; } #relics span .icon { width: 30px; height: 30px; }
+#turns { top: 46px; left: 10px; gap: 3px; } .face { width: 30px; height: 30px; } #turns .now .face { width: 38px; height: 38px; } #turns > b { font-size: 13px; } #turns em { font-size: 11px; line-height: 13px; }
+.plate { top: 12px; } .nmrow { line-height: 17px; margin-bottom: 2px; } .bar { height: 17px; } .bar span { line-height: 13px; font-size: 13px; } .pipbar { margin-top: 3px; } .pipbar i { height: 7px; } .plate .tags { margin-top: 2px; } .tags b { font-size: 12px; line-height: 1.2; padding: 0 3px; }
+#banner { top: 58px; font-size: 25px; } #toast { top: 60px; } .float.dmg { font-size: 40px; } .float.crit { font-size: 56px; }
+#panel { padding: 5px 6px; gap: 6px; } #panel > .sheet, .deck, .side { padding: 4px 8px; }
+.sheet { grid-template-columns: 58px 1fr; grid-template-rows: 58px auto 1fr; gap: 3px 8px; } .id h2 { font-size: 18px; } .id small { font-size: 12px; } .vit { margin: 0; line-height: 1.2; } .sheet dd { line-height: 1.05; } .sheet dt { line-height: 1.2; } .order button { padding: 5px 4px; }
+.deck { gap: 3px; } .skill { padding: 4px 2px 3px; } .skill > b { font-size: 13.5px; } #detail .ask { font-size: 16px; } .say-skill h3 { font-size: 16px; } .say-skill p { line-height: 1.25; } .pips small { font-size: 12px; }
+#info { gap: 2px; } #info h3 { font-size: 17px; line-height: 1.25; } #info p { line-height: 1.25; } .odds b { font-size: 16px; } .res b { font-size: 14px; } .res span { font-size: 12px; }
+#map svg { height: 92px; } #map p { font-size: 13px; margin: 0; } .supply button { padding: 5px 2px; }
+#ways { bottom: calc(var(--deck) + 8px); grid-template: "t t t" auto ". u ." 50px "l m r" 50px ". d ." 50px / 104px 104px 104px; gap: 4px; } #ways p { font-size: 17px; } #walkBtn { bottom: calc(var(--deck) + 20px); }
+#modal { padding: 8px; } .box { padding: 12px 24px; font-size: 16px; line-height: 1.45; } .box p { margin: 6px 0; } .box h1 { font-size: 38px; } .box h2 { font-size: 24px; } .row { margin-top: 10px; } .choices { margin-top: 8px; gap: 6px; } .choices button { padding: 8px 12px; }
+[data-mode=town] #top { height: 46px; } [data-mode=town] #town { grid-template: minmax(0, 1fr) 208px / 1fr 236px; } .roster { padding: 48px 8px 6px; } .roster h3 { font-size: 18px; } .roster > p { font-size: 13px; margin-bottom: 4px; } #campaign > b { font-size: 21px; }
+.room { gap: 6px; padding: 6px 12px; } .room h2 { font-size: 20px; } .room header p { font-size: 13px; } .ware { gap: 4px 10px; padding: 6px 10px; } .ware h3 { font-size: 17px; } .ware p { line-height: 1.25; } .exp { padding: 4px 10px; line-height: 1.25; } .exp b { font-size: 16px; } .exp small { font-size: 13px; }
+.deals { gap: 6px; } .deals button { padding: 5px 10px; font-size: 16px; } .deals i { font-size: 13px; } .deals small { font-size: 14px; } .state h3 { font-size: 18px; margin-bottom: 3px; } .state p { margin-top: 3px; }
+/* 좁은 무대: 행동 순서는 맨 윗줄, 예상 피해는 인물 위에 겹쳐 놓는다 */
+#turns { top: 5px; z-index: 9; } .fight #relics { visibility: hidden; } .face { width: 28px; height: 28px; } #turns .now .face { width: 34px; height: 34px; } #lightTier { visibility: hidden; }
+.head { bottom: calc(var(--fig) * .6); } .boss .head { bottom: calc(var(--bossfig) * .5); } :root { --bossfig: min(25 * var(--vw), 42 * var(--vh)); }
+.ic, .ic .icon { width: 42px; height: 42px; } .say-skill > b { font-size: 13px; } .say-skill p { font-size: 13.5px; }
+.room > header { gap: 12px; } .room header p { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .room > header > div { min-width: 0; } .grow button { padding: 3px 10px; font-size: 13.5px; line-height: 1.2; white-space: nowrap; }
+.care .deals { grid-auto-flow: column; grid-auto-columns: 1fr; } .big { max-height: 130px; }
+#departBtn { font-size: 20px; padding: 4px; } #departBtn small { font-size: 11px; margin: 0; }
+.view svg { overflow: hidden; } .hire { grid-template-columns: auto 1fr auto; align-items: center; } .hire .mini { width: 48px; height: 48px; } .hire > button { grid-column: auto !important; font-size: 14px !important; } .wares:has(.hire) { grid-template-columns: 1fr; gap: 5px; } .hire button small { display: block; margin: 0 !important; }
+.grow { flex: none; max-width: 270px; } .grow button { white-space: normal; font-size: 13px; } .wares { min-height: 0; overflow-y: auto; }
+#panel { grid-template-columns: 212px 1fr 272px; } .say-skill p { font-size: 13px; line-height: 1.2; } .pips { gap: 5px; }

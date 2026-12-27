@@ -1,0 +1,1 @@
+{ "name": "역등대", "short_name": "역등대", "lang": "ko", "start_url": "./", "display": "fullscreen", "orientation": "landscape", "background_color": "#0c0a08", "theme_color": "#0c0a08", "icons": [{ "src": "assets/ui/app.png", "sizes": "512x512", "type": "image/png" }] }
