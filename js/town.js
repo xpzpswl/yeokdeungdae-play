@@ -2,7 +2,7 @@
 // 캠페인 상태는 순수 데이터라 JSON으로 그대로 저장됩니다.
 (function (root) {
   const YD = (root.YD = root.YD || {});
-  const D = YD.data, T = D.TOWN, Run = YD.run;
+  const D = YD.data, T = D.TOWN, Run = YD.run, Lab = YD.lab;
   const { makeRng, clamp, josa } = YD.util;
 
   // 저장해도 이어지는 난수: 뽑을 때마다 rolls가 늘어난다
@@ -12,6 +12,7 @@
     const c = { v: 4, seed, rolls: 0, night: 1, silver: T.startSilver, items: Object.assign({}, D.RULES.startItems),
       roster: D.PARTY.map((key) => Run.makeHero(key, { uid: 'h_' + key })), recruits: [], party: [], built: {}, cleared: {},
       lost: [], over: null, nextId: 1, did: {}, jobs: [], job: null, tale: null, told: [], open: [] };
+    Lab.ready(c);
     const rng = roll(c);
     c.roster.forEach((h) => Run.giveMind(rng, h));
     c.party = c.roster.map((h) => h.uid);
@@ -236,13 +237,17 @@
   function departBlocked(c, id) {
     if (c.over) return '끝난 이야기다';
     if (!D.EXPEDITIONS[id]) return '갈 곳을 고르지 않았다';
+    if (id === 'well' && !wellOpen(c)) return '탐험지를 하나 돌파하면 열린다';
     if (expeditionLocked(c, id)) return expeditionLocked(c, id);
     if (c.party.length < T.partySize) return `${T.partySize}명을 채워야 한다 (현재 ${c.party.length}명)`;
     return '';
   }
+  const wellOpen = (c) => Lab.on(c, 'well') && Object.keys(c.cleared).length > 0;
   function depart(c, id) {
     if (departBlocked(c, id)) return null;
-    return Run.newRun(roll(c).int(1, 1e9), { party: c.party.map((uid) => hero(c, uid)), items: Object.assign({}, c.items), expedition: id });
+    const run = Run.newRun(roll(c).int(1, 1e9), { party: c.party.map((uid) => hero(c, uid)), items: Object.assign({}, c.items), expedition: id });
+    Lab.pack(c, run);
+    return run;
   }
 
   // 탐험 결과를 마을에 반영하고 하룻밤을 보낸다. 보고서 문장들을 돌려준다.
@@ -263,26 +268,29 @@
     } else {
       c.items = {};
       for (const k in run.items) c.items[k] = Math.min(T.itemMax, run.items[k]);
-      const relics = run.relics.length * T.relicPrice;
+      const relics = Math.round(run.relics.length * T.relicPrice * (run.well ? 0.5 : 1));
       const bonus = run.end === 'retreat' ? 0 : ex.bonus;
-      const job = c.job && D.JOBS[c.job];
+      const job = !run.well && c.job && D.JOBS[c.job];
       if (job && (job.count(run) || 0) >= job.n) { c.silver += job.pay; c.job = null; lines.push({ text: `의뢰 「${job.name}」 완수: 은화 +${job.pay}` }); }
       else if (job) lines.push({ text: `의뢰 「${job.name}」은 아직이다. 다음 탐험에서 다시 할 수 있다.` });
-      c.silver += run.silver + relics + bonus;
-      lines.push({ text: `은화 +${run.silver + relics + bonus} (주운 은화 ${run.silver}, 유물 판매 ${relics}, 돌파 보수 ${bonus})` });
+      const omen = Lab.pay(run, run.silver + relics + bonus), sum = run.silver + relics + bonus + omen;
+      c.silver += sum;
+      lines.push({ text: `은화 +${sum} (주운 은화 ${run.silver}, 유물 판매 ${relics}${run.well ? '' : `, 돌파 보수 ${bonus}`}${omen ? `, ${Lab.OMENS[run.omen].name} ${omen > 0 ? '+' : '−'}${Math.abs(omen)}` : ''})` });
       const strained = [];
       back.forEach((h) => {
         const before = h.stress;
-        h.st = {}; h.used = {}; h.door = false; h.virtue = null; h.hp = Math.max(1, h.hp); h.trips++;
+        h.st = {}; h.used = {}; h.door = false; h.virtue = null; h.hp = Math.max(1, h.hp); if (run.stats.wins) h.trips++; // 싸우지 않고 돌아온 것은 치지 않는다
         if (run.end === 'retreat') h.stress = clamp(h.stress + 12, 0, h.cracks.length ? 199 : Math.max(99, h.stress));
         if (h.stress > before) strained.push(`${h.name} +${Math.round(h.stress - before)}`);
       });
-      if (run.end !== 'retreat') {
+      if (run.well) ; // 우물은 돌파가 없다
+      else if (run.end !== 'retreat') {
         c.cleared[run.expedition] = true;
         const fresh = Object.keys(D.EXPEDITIONS).filter((k) => !was.includes(k) && !expeditionLocked(c, k));
         if (fresh.length) lines.push({ text: `새로운 길이 열렸다: ${fresh.map((k) => `「${D.EXPEDITIONS[k].name}」`).join(', ')}` });
       } else lines.push({ text: `중간에 돌아섰다.${strained.length ? ` 스트레스: ${strained.join(', ')}` : ''}` });
     }
+    lines.push(...Lab.settle(c, run, back, dead, roll(c)));
     c.party = c.party.filter((uid) => hero(c, uid));
     if (run.end === 'win') { c.over = 'win'; return lines; }
     return lines.concat(passNight(c, back.map((h) => h.uid)));
@@ -302,6 +310,7 @@
     refreshRecruits(c);
     c.did = {};
     postJobs(c);
+    Lab.rollOmen(c, roll(c));
     rollTale(c);
     if (!c.roster.length) return [{ text: `밤이 지났다. 남은 밤 ${T.nights - c.night + 1}.` }];
     return [{ text: `밤이 지났다. 남은 밤 ${T.nights - c.night + 1}. 돌아온 동료는 잃은 체력의 절반을, 마을에 남은 동료는 체력 전부와 스트레스 30을 회복했다.` }];
@@ -357,9 +366,9 @@
         c.roster.concat(c.recruits).forEach((h) => { h.skills = D.HEROES[h.key].skills.slice(); h.known = h.skills.slice(); Run.giveMind(rng, h); });
         postJobs(c);
       }
-      return c && c.v === 4 && Array.isArray(c.roster) && c.items && c.night ? c : null;
+      return c && c.v === 4 && Array.isArray(c.roster) && c.items && c.night ? Lab.ready(c) : null;
     } catch (e) { return null; }
   }
 
-  YD.town = { newCampaign, hero, fullHp, cost, blocked, buy, gearMax, restAmount, toggleParty, swapParty, toggleSkill, takeJob, taleBlocked, answerTale, expeditionLocked, departBlocked, depart, comeHome, passNight, resumeRun, serialize, deserialize };
+  YD.town = { newCampaign, hero, fullHp, cost, blocked, buy, gearMax, restAmount, toggleParty, swapParty, toggleSkill, takeJob, taleBlocked, answerTale, expeditionLocked, wellOpen, departBlocked, depart, comeHome, passNight, resumeRun, serialize, deserialize };
 })(typeof window !== 'undefined' ? window : globalThis);

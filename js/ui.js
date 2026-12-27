@@ -1,5 +1,6 @@
 // 화면과 입력. 규칙은 battle.js / run.js에 맡기고 결과만 그린다.
 (function (root) {
+  const Lab = root.YD.lab;
   const YD = root.YD, D = YD.data, B = YD.battle, R = YD.run, S = YD.sound, FX = YD.fx;
   const { josa } = YD.util;
   const $ = (id) => document.getElementById(id);
@@ -37,7 +38,10 @@
     document.body.dataset.light = L.tone;
   }
   function drawRelics() {
-    $('relics').innerHTML = `<b class="silver">${YD.art.icon('silver')}+${run.silver}</b>` + run.relics.map((id) => `<span tabindex="0" title="${esc(`${D.RELICS[id].name}: ${D.RELICS[id].desc}`)}">${YD.art.icon(id)}</span>`).join('');
+    const signs = [];
+    if (run.omen && run.omen !== 'clear') signs.push([Lab.OMENS[run.omen].icon, `오늘의 조짐 「${Lab.OMENS[run.omen].name}」: ${Lab.OMENS[run.omen].desc}`]);
+    if (run.bless) signs.push(['oath', `${run.bless.name}의 가호: ${run.bless.text}`]);
+    $('relics').innerHTML = `<b class="silver">${YD.art.icon('silver')}+${run.silver}</b>` + signs.map(([k, t]) => `<span class="omen" tabindex="0" title="${esc(t)}">${YD.art.icon(k)}</span>`).join('') + run.relics.map((id) => `<span tabindex="0" title="${esc(`${D.RELICS[id].name}: ${D.RELICS[id].desc}`)}">${YD.art.icon(id)}</span>`).join('');
   }
 
   // ---------- 지도: 방을 눌러 이동한다 ----------
@@ -72,13 +76,13 @@
       x = px(a) + (px(b) - px(a)) * t; y = py(a) + (py(b) - py(a)) * t;
     } else { x = px(rooms[run.at]); y = py(rooms[run.at]) - 8; }
     s += `<path class="here" d="M${x} ${y + 4}l-8 -15h16z"/>`;
-    el.innerHTML = `<svg viewBox="0 0 ${Math.max(300, w)} 128" role="group" aria-label="탐험 지도">${s}</svg><p>${run.goal ? '<b>목표를 이뤘다.</b> 돌아가면 보수를 받는다' : `목표: <b>${D.EXPEDITIONS[run.expedition].goal}</b>`}</p>`;
+    el.innerHTML = `<svg viewBox="0 0 ${Math.max(300, w)} 128" role="group" aria-label="탐험 지도">${s}</svg><p>${run.well ? `우물 <b>${run.well.step + 1}</b>층 · 이긴 싸움 <b>${run.well.fights}</b> · 언제든 귀환` : run.goal ? '<b>목표를 이뤘다.</b> 돌아가면 보수를 받는다' : `목표: <b>${D.EXPEDITIONS[run.expedition].goal}</b>`}</p>`;
   }
   // 방에 서 있을 때: 나갈 길을 방향 단추로 보여 준다
   const ARROW = { up: '▲', down: '▼', left: '◀', right: '▶' };
   function wayButtons() {
     if (run.phase !== 'room') return '';
-    return `<div id="ways"><p>${run.goal ? '더 둘러볼까?' : '어느 길로 갈까?'}</p>${R.exits(run).map((e) => {
+    return `<div id="ways"><p>${run.well ? '더 내려갈까?' : run.goal ? '더 둘러볼까?' : '어느 길로 갈까?'}</p>${R.exits(run).map((e) => {
       const r = run.map.rooms[e.to], h = run.map.halls[e.hall];
       return `<button type="button" class="way-${e.dir} ${r.done ? 'seen' : ''}" data-go="${e.to}" aria-label="${ARROW[e.dir]} ${nameOf(r)}"><b>${ARROW[e.dir]}</b><small>${nameOf(r)}${h.known && !h.done ? `<i>${h.kind === 'battle' ? '통로에 적' : h.kind === 'trap' ? '통로에 함정' : '통로에 무언가'}</i>` : ''}</small></button>`;
     }).join('')}</div>`;
@@ -106,7 +110,7 @@
       el.style.left = xOf(u.side, rank) + '%';
       const o = sel && sel.targets.includes(u.uid);
       const picked = o && (sel.aoe || sel.targets[sel.i] === u.uid);
-      el.className = `unit ${u.side} ${u.boss || (D.FOES[u.key] || {}).big ? 'boss' : ''} ${u.door ? 'door' : ''} ${u.corpse ? 'corpse' : ''} ${o ? 'target' : ''} ${picked ? 'picked' : ''} ${sel && !o ? 'dimmed' : ''} ${b && b.active === u.uid ? 'active' : ''} ${u.st.stun ? 'stunned' : ''} ${el.dataset.fx || ''}`;
+      el.className = `unit ${u.side} ${u.boss || (D.FOES[u.key] || {}).big ? 'boss' : ''} ${u.mutant ? 'odd odd-' + u.mutant : ''} ${u.door ? 'door' : ''} ${u.corpse ? 'corpse' : ''} ${o ? 'target' : ''} ${picked ? 'picked' : ''} ${sel && !o ? 'dimmed' : ''} ${b && b.active === u.uid ? 'active' : ''} ${u.st.stun ? 'stunned' : ''} ${el.dataset.fx || ''}`;
       const q = (c) => el.querySelector(c);
       q('.rank').textContent = rank;
       q('.nm').textContent = u.corpse ? '시체' : u.name;
@@ -145,6 +149,7 @@
   function tags(u) {
     const t = [], st = u.st;
     if (u.corpse) return [[`${u.corpse}라운드 뒤 사라짐`, '']];
+    if (u.mutant) t.push([Lab.MUTANTS[u.mutant].name, 'odd']);
     if (u.door) t.push(['사경', 'bad']);
     if (st.dots) {
       for (const [kind, label] of [['bleed', '출혈'], ['blight', '부식']]) { const d = B.dotOf(u, kind); if (d.n) t.push([`${label} ${d.n} (${d.t})`, kind]); }
@@ -205,7 +210,7 @@
     const can = R.free(run);
     const right = b ? '<div id="info"></div>' : `<div id="map"></div>
       <div class="supply">${Object.keys(D.ITEMS).map((id) => `<button type="button" data-item="${id}" aria-disabled="${!!R.itemBlocked(run, id)}" title="${D.ITEMS[id].name}: ${D.ITEMS[id].desc}">${YD.art.icon(id)}<b>${run.items[id]}</b><small>${D.ITEMS[id].desc.replace(/^최\S+ (부상자 )?/, '')}</small></button>`).join('')}
-      <button type="button" class="home ${run.goal ? 'main' : ''}" data-do="retreat" ${can ? '' : 'disabled'}><b>${askRetreat ? '정말?' : '귀환'}</b><small>${askRetreat ? '다시 누르기' : run.goal ? '보수 받기' : '보수 포기'}</small></button></div>`;
+      <button type="button" class="home ${run.goal ? 'main' : ''}" data-do="retreat" ${can ? '' : 'disabled'}><b>${askRetreat ? '정말?' : '귀환'}</b><small>${askRetreat ? '다시 누르기' : run.well ? '올라가기' : run.goal ? '보수 받기' : '보수 포기'}</small></button></div>`;
     $('panel').innerHTML = `${heroSheet(b, h, mine, can)}<div class="deck">${skillRow(b, h, mine)}<div id="detail"></div></div><div class="side">${right}</div>`
       + (b ? '' : run.phase === 'walk' ? `<button type="button" id="walkBtn" data-do="walk">${walking ? '멈추기 ■' : '전진 ▶'}<small>→ 키를 누르고 있어도 됩니다</small></button>` : wayButtons());
     if (!b) drawMap();
@@ -281,7 +286,7 @@
       ${p && p.dmg ? `<p class="odds"><span>명중 <b>${p.hit}%</b></span><span>치명 <b>${p.crit}%</b></span><span>피해 <b>${p.dmg.join('–')}</b></span>${(p.effects || []).map(([n, v]) => `<span>${n} <b>${pct(v)}%</b></span>`).join('')}</p>` : ''}
       <p class="line">속도 <b>${B.stat(b, u, 'speed')}</b> 회피 <b>${B.stat(b, u, 'dodge')}</b> 방어 <b>${pct(B.stat(b, u, 'prot') * 100)}%</b></p>
       <div class="res">${[['stun', '기절'], ['bleed', '출혈'], ['blight', '부식'], ['move', '이동']].map(([k, n]) => `<span class="${k}">${n}<b>${B.resist(b, u, k) >= 200 ? '면역' : B.resist(b, u, k) + '%'}</b></span>`).join('')}</div>
-      ${p && p.dmg ? '' : `<p class="tip">${(u.side === 'foe' ? D.FOES : D.HEROES)[u.key].tip}${(u.cracks || []).map((c) => ` <span class="badtext">${D.CRACKS[c].name}: ${D.CRACKS[c].desc}</span>`).join('')}${u.trait && D.TRAITS[u.trait] ? ` 버릇 「${D.TRAITS[u.trait].name}」: ${D.TRAITS[u.trait].desc}` : ''}${u.virtue ? ` ${D.VIRTUES[u.virtue].name}: ${D.VIRTUES[u.virtue].desc}` : ''}${u.temper ? ` 성격 「${D.TEMPERS[u.temper].name}」, 무너지면 「${D.CRACKS[u.fate].name}」이 되기 쉽다.` : ''}</p>`}`;
+      ${p && p.dmg ? '' : `<p class="tip">${u.mutant ? `<b class="badtext">${Lab.MUTANTS[u.mutant].name}</b>: ${Lab.MUTANTS[u.mutant].desc} ` : ''}${(u.side === 'foe' ? D.FOES : D.HEROES)[u.key].tip}${(u.cracks || []).map((c) => ` <span class="badtext">${D.CRACKS[c].name}: ${D.CRACKS[c].desc}</span>`).join('')}${u.trait && D.TRAITS[u.trait] ? ` 버릇 「${D.TRAITS[u.trait].name}」: ${D.TRAITS[u.trait].desc}` : ''}${u.virtue ? ` ${D.VIRTUES[u.virtue].name}: ${D.VIRTUES[u.virtue].desc}` : ''}${u.temper ? ` 성격 「${D.TEMPERS[u.temper].name}」, 무너지면 「${D.CRACKS[u.fate].name}」이 되기 쉽다.` : ''}${u.side === 'hero' ? ' ' + Lab.about(run, u).map(([n, t]) => `「${n}」 ${t}`).join(' · ') : ''}</p>`}`;
   }
   function drawLog() {
     const el = $('log');
@@ -334,6 +339,7 @@
         await sleep(300);
         if (tok !== token) return;
         lunge(act.uid);
+        events.filter((e) => e.t === 'join').forEach((e) => lunge(e.uid));
         S.play('swing');
       }
       await sleep(act.attack ? 95 : 260);
@@ -387,6 +393,7 @@
     const foes = met.length ? met : act.targets || [];
     foes.forEach((uid, i) => place(uid, 50 + dir * (13 + (i * Math.min(14, 40 / foes.length))), 'struck'));
     place(act.uid, 50 - dir * 13, 'windup');
+    events.filter((e) => e.t === 'join').forEach((e) => place(e.uid, 50 - dir * 27, 'windup')); // 협공하는 단짝
   }
   // 치명타: 번쩍 멎고, 뒤로 빛살이 터지고, 아래에 친 사람의 얼굴이 가로지른다
   function critical(e, by, line) {
@@ -539,6 +546,7 @@
     if (!$('modal').hidden) modalKeep = $('modal').innerHTML;
     modal(`<h2>조작과 규칙</h2><div class="help">
       <section><h3>마을</h3><p>건물을 눌러 회복, 강화, 구입, 모집을 합니다. 「등대 입구」에서 네 명과 갈 곳을 정해 내려갑니다. 탐험하거나 쉴 때마다 밤이 하나 지납니다. 술집에서는 의뢰를 맡거나 한잔하고, 마당에서는 기술을 배워 들고 갈 넷을 바꿉니다.</p></section>
+      <section><h3>실험실</h3><p>새로 넣은 콘텐츠 여덟 가지를 마을 위쪽의 「실험실」에서 하나씩 켜고 끕니다. 켠 만큼 적도 조금 강해집니다.</p></section>
       <section><h3>귀환과 죽음</h3><p>돌파하면 보수를 받고, 도중에 돌아와도 주운 은화는 남습니다. 죽은 동료는 돌아오지 않고, 전멸하면 소지품과 은화를 잃습니다. 진행은 탐험과 전투 도중에도 행동마다 자동 저장됩니다.</p></section>
       <section><h3>탐험</h3><p>지도에서 이웃한 방을 누르거나 방향키로 갈 길을 고릅니다. 걷는 동안 등불이 닳고, 지나온 통로는 절반만 닳습니다. 등불이 밝으면 앞에 있는 것과 함정을 미리 알아냅니다. 도적은 함정을 잘 찾고 확실히 풉니다. 붉은 방의 목표를 이루고 귀환하면 보수를 받습니다.</p></section>
       <section><h3>전투</h3><p>${TOUCH ? '기술을 누르면 설명이 나옵니다. 빛나는 대상을 누르면 사용합니다. 자신에게 쓰는 기술은 한 번 더 누르세요. 기술을 고르기 전에 적이나 동료를 누르면 정보가 나옵니다. 소모품, 유물, 등불도 눌러서 설명을 볼 수 있습니다.' : '<kbd>1</kbd>–<kbd>6</kbd> 기술 선택, <kbd>←</kbd> <kbd>→</kbd> 대상 이동, <kbd>Enter</kbd> 사용, <kbd>Esc</kbd> 취소. 마우스로 기술과 대상을 차례로 눌러도 됩니다.'}</p></section>
@@ -561,7 +569,7 @@
   }
   function showReward() {
     const r = run.reward;
-    modal(`<h2>고요해졌다</h2><p>은화 ${r.silver}개를 주웠다.</p>${r.dark ? '<p>어둠 속에서 이겼다. 보상을 하나 더 고를 수 있다.</p>' : ''}
+    modal(`<h2>고요해졌다</h2><p>은화 ${r.silver}개를 주웠다.</p>${r.trinket ? `<p class="found">${YD.art.icon(r.trinket)}장신구 <b>「${Lab.TRINKETS[r.trinket].name}」</b> ${Lab.TRINKETS[r.trinket].desc}. 마을 숫돌집에서 채울 수 있다.</p>` : ''}${r.dark ? '<p>어둠 속에서 이겼다. 보상을 하나 더 고를 수 있다.</p>' : ''}
       <p><b>${r.picks}개</b>를 고르세요.</p><div class="choices three">${r.options.map((o, i) => {
         const d = o.kind === 'relic' ? D.RELICS[o.id] : D.ITEMS[o.id];
         return `<button type="button" data-reward="${i}"><i>${o.kind === 'relic' ? `유물 · 이번 탐험 동안 (귀환 시 은화 ${D.TOWN.relicPrice})` : '소모품'}</i>${YD.art.icon(o.id)}<b>${d.name}${o.n ? ` ×${o.n}` : ''}</b><small>${d.desc}</small></button>`;
@@ -576,7 +584,7 @@
     S.play(run.end === 'lose' ? 'lose' : 'win');
     if (c.over) return showEnding(c, lines);
     const [over, title, text] = {
-      clear: ['탐험 성공', '돌아가는 길을 찾았다', `「${D.EXPEDITIONS[run.expedition].name}」을 끝까지 돌파했다.`],
+      clear: run.well ? ['밑 빠진 우물', '줄을 당겨 올라왔다', `우물에서 ${run.well.fights}번 이기고 돌아왔다.`] : ['탐험 성공', '돌아가는 길을 찾았다', `「${D.EXPEDITIONS[run.expedition].name}」을 끝까지 돌파했다.`],
       retreat: ['귀환', '여기까지', '등불이 남아 있을 때 돌아섰다. 부끄러운 일은 아니다.'],
       lose: ['전멸', '아무도 올라오지 않았다', '새벽에 빈 밧줄만 끌어 올렸다. 마을은 새 동료들을 구해야 한다.'],
     }[run.end];

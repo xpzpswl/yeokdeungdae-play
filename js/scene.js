@@ -70,7 +70,7 @@
     const light = run ? run.light : 55;
     const fy = H * FLOOR;
     g.fillStyle = '#14130f'; g.fillRect(0, 0, W, H);
-    wall(BACK[run ? run.expedition : 'deep'] || BACK.deep, cam, fy);
+    wall(BACK[run ? (run.well ? 'deep' : run.expedition) : 'deep'] || BACK.deep, cam, fy);
 
     const px = W * 0.46; // 선두의 위치
     if (run) {

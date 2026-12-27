@@ -12,6 +12,6 @@
   const head = (key) => `<img class="bust" src="${src(key, 'face')}" alt="" draggable="false">`;
   const face = (key) => `<span class="face">${head(key)}</span>`;
   // 기술·소모품·유물의 id가 곧 파일 이름이다
-  const icon = (id) => `<img class="icon" src="assets/icons/${id}.webp" alt="" draggable="false">`;
+  const icon = (id) => `<img class="icon" src="assets/icons/${(YD.data.ICON || {})[id] || id}.webp" alt="" draggable="false">`;
   YD.art = { figure, portrait, head, face, icon };
 })(typeof window !== 'undefined' ? window : globalThis);

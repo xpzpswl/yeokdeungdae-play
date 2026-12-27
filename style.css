@@ -222,3 +222,16 @@ kbd { position: absolute; left: -13px; top: -2px; font: 700 13px Consolas, monos
 #stage #banner.critcut, #stage.focus #banner.critcut { height: 76px; background: url(assets/fx/band_gold.webp) 50% / 100% 100% no-repeat; border: 0; overflow: visible; } #stage #banner.critcut.foe, #stage.focus #banner.critcut.foe { background-image: url(assets/fx/band_red.webp); }
 #stage #banner.critcut, #stage.focus #banner.critcut, #stage #banner.critcut.foe, #stage.focus #banner.critcut.foe { background-size: min(820px, 74%) 100%; background-position: 0 50%; right: auto; width: 100%; padding-left: 5%; }
 #stage #banner.critcut:not(.foe) span:not(.face) { color: #24180a; text-shadow: none; } .critfx img, .blow img { filter: drop-shadow(0 0 1px #efe0bd); }
+
+/* 실험실 */
+.labs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; } .labs button { display: grid; grid-template-columns: 44px 1fr auto; gap: 4px 12px; align-items: center; text-align: left; padding: 9px 14px; opacity: .62; } .labs button.sel { opacity: 1; } .labs .icon { width: 44px; height: 44px; } .labs b, .labs small, .labs i { display: block; } .labs b { font-size: 18px; } .labs small { font-size: 14px; line-height: 1.35; } .labs i { font-style: normal; font-size: 13px; color: var(--glass); } .labs em { font-style: normal; font-weight: 700; color: var(--amber); }
+.choices.two { grid-template-columns: 1fr 1fr; }
+.found { color: #ffe0a3; } .found .icon { width: 34px; height: 34px; vertical-align: middle; margin-right: 8px; }
+.trinkets { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; max-height: 130px; overflow-y: auto; } .trinkets p { grid-column: 1 / -1; font-size: 14px; color: var(--dim); } .deals .trinkets button { display: flex; gap: 8px; align-items: center; text-align: left; padding: 4px 10px; font-size: 15px; } .trinkets .icon { width: 30px; height: 30px; flex: none; } .trinkets small { display: block; font-size: 13px; margin: 0; }
+.graves { display: flex; flex-wrap: wrap; gap: 6px 8px; align-items: center; font-size: 15px; } .graves b { color: #ffe0a3; margin-right: 6px; } .graves button { padding: 3px 12px; font-size: 15px; } .graves small { margin-left: 8px; font-size: 13px; color: var(--glass); }
+.exps.five { grid-template-columns: repeat(5, 1fr); } .exp.well b { color: #a9d8e6; } .expinfo .omen { margin-right: 14px; color: #ffe0a3; } .expinfo .omen .icon { width: 22px; height: 22px; vertical-align: -5px; margin-right: 5px; }
+#relics .omen { border-bottom: 3px solid var(--amber); }
+.tags .odd { border-color: #ffb45a; background: #6a3a08; }
+.odd-stone .fig { filter: grayscale(.85) brightness(.95) contrast(1.1); } .odd-hungry .fig { filter: sepia(.6) saturate(2.2) hue-rotate(-35deg); } .odd-quick .fig { filter: hue-rotate(150deg) saturate(1.5); } .odd-blaze .fig { filter: sepia(.7) saturate(3.4) brightness(1.15); } .odd-weeping .fig { filter: hue-rotate(215deg) saturate(1.5) brightness(.95); }
+.tags .got { border-color: #6fa7b5; background: #17313a; }
+.care:has(.trinkets) .deals { grid-template-columns: 1fr 1fr; } .care:has(.trinkets) .deals > button i { display: block; margin: 0; } .trinkets { grid-column: 1 / -1; }

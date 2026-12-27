@@ -1,7 +1,7 @@
 // 전투 규칙. DOM을 전혀 모르며, 모든 함수는 화면이 재생할 이벤트 배열을 돌려줍니다.
 (function (root) {
   const YD = (root.YD = root.YD || {});
-  const D = YD.data;
+  const D = YD.data, Lab = YD.lab;
   const R = D.RULES;
 
   // --- 공용 도구 ---
@@ -41,6 +41,7 @@
         prot: f.prot, res: f.res, boss: !!f.boss, st: newStatus(), charging: null, corpse: 0 });
     });
     b.heroes.forEach((h) => { h.st = newStatus(); h.used = {}; h.door = false; });
+    Lab.mutate(b);
     // 기습: 등불이 밝을수록 우리가, 어두울수록 적이 유리하다
     const L = lightOf(run.light), roll = run.rng.next() * 100;
     if (!enc.boss) b.surprise = roll < L.ambushed ? 'hero' : roll < L.ambushed + L.ambush ? 'foe' : null;
@@ -55,7 +56,7 @@
   const living = (b) => b.foes.filter((f) => !f.corpse);
   const rankOf = (b, u) => (u.side === 'hero' ? b.heroes : b.foes).indexOf(u) + 1;
   const activeUnit = (b) => (b.active ? find(b, b.active) : null);
-  const relicMod = (run, key) => run.relics.reduce((s, id) => s + (D.RELICS[id].mod[key] || 0), 0);
+  const relicMod = (run, key) => run.relics.reduce((s, id) => s + (D.RELICS[id].mod[key] || 0), 0) + Lab.runMod(run, key);
   const mindMod = (h, key) => (h.cracks || []).reduce((s, id) => s + (D.CRACKS[id].mod[key] || 0), 0) + (h.virtue ? D.VIRTUES[h.virtue].mod[key] || 0 : 0) + (h.trait && D.TRAITS[h.trait] ? D.TRAITS[h.trait].mod[key] || 0 : 0) + ((h.born && h.born[key]) || 0);
   const skillsOf = (h) => h.skills || D.HEROES[h.key].skills; // 사람마다 들고 있는 기술이 다르다
   const tempMod = (u, key) => u.st.mods.reduce((s, m) => s + (m.k === key ? m.v : 0), 0);
@@ -65,7 +66,8 @@
   // 최종 능력치: 기본 + 유물 + 마음 상태 + 일시 효과
   function stat(b, u, key) {
     let v = tempMod(u, key);
-    if (u.side === 'hero') v += relicMod(b.run, key) + mindMod(u, key) + (u.door && key === 'acc' ? -5 : 0);
+    if (u.side === 'hero') v += relicMod(b.run, key) + mindMod(u, key) + Lab.heroMod(b, u, key) + (u.door && key === 'acc' ? -5 : 0);
+    else v += Lab.foeMod(b.run, key);
     if (key === 'dodge' || key === 'speed' || key === 'prot') v += u[key];
     return key === 'prot' ? clamp(v, 0, 0.8) : v;
   }
@@ -152,7 +154,7 @@
 
   function addStress(b, h, n) {
     if (h.side !== 'hero' || !n || !b.heroes.includes(h)) return;
-    if (n > 0) n = Math.max(1, Math.round(n * Math.max(0.2, 1 + relicMod(b.run, 'stressTaken') + mindMod(h, 'stressTaken')) * lightOf(b.run.light).stress));
+    if (n > 0) n = Math.max(1, Math.round(n * Math.max(0.2, 1 + relicMod(b.run, 'stressTaken') + mindMod(h, 'stressTaken') + Lab.heroMod(b, h, 'stressTaken')) * lightOf(b.run.light).stress));
     const before = h.stress;
     h.stress = clamp(h.stress + n, 0, R.maxStress);
     if (h.stress !== before) emit(b, 'stress', h, { n: h.stress - before });
@@ -237,6 +239,8 @@
     log(b, `${josa(f.name, '을', '를')} 쓰러뜨렸다.`, 'good');
     b.run.stats.kills = (b.run.stats.kills || 0) + 1;
     f.charging = null;
+    const odd = f.mutant && Lab.MUTANTS[f.mutant], near = b.foes.filter((o) => Math.abs(b.foes.indexOf(o) - b.foes.indexOf(f)) === 1 && !o.corpse);
+    if (odd) { b.run.silver += 10; emit(b, 'status', f, { text: '은화 +10' }); f.mutant = null; }
     if (opt.crit || opt.kind || f.boss || D.FOES[f.key].big) { b.foes.splice(b.foes.indexOf(f), 1); emit(b, 'die', f); }
     else {
       f.corpse = R.corpseRounds;
@@ -245,6 +249,7 @@
       f.prot = 0;
       emit(b, 'corpse', f);
     }
+    if (odd && odd.burst && near.length) { log(b, `${josa(f.name, '이', '가')} 터졌다!`, 'good'); near.forEach((o) => { if (b.foes.includes(o) && !o.corpse) hurt(b, o, odd.burst, {}); }); }
     checkOver(b);
   }
   function checkOver(b) {
@@ -302,7 +307,8 @@
       else if (!b.over) { addStress(b, dst, 8); partyStress(b, 3, dst); }
     }
     if (b.over || wasCorpse || dst.corpse || !find(b, dst.uid)) return;
-    if (s.stress) addStress(b, dst, src.side === 'foe' ? s.stress * R.foeStress : s.stress);
+    const more = src.mutant ? Lab.MUTANTS[src.mutant].stress || 0 : 0;
+    if (s.stress || more) addStress(b, dst, src.side === 'foe' ? ((s.stress || 0) + more) * R.foeStress : s.stress);
     if (!find(b, dst.uid)) return;
     const lands = (kind, base) => {
       if (rng.chance(effectChance(b, dst, kind, base))) return true;
@@ -474,6 +480,10 @@
     if (s.selfBuff) addMods(u, s.selfBuff);
     if (s.riposte) { u.st.riposte = s.riposte; emit(b, 'status', u, { text: '반격 자세' }); }
     if (s.side === 'foe') for (const t of targets) if (b.foes.includes(t) && !b.over) strike(b, u, t, s);
+    if (s.side === 'foe' && !o.aoe && !b.over && b.foes.includes(targets[0]) && !targets[0].corpse) { // 단짝의 협공
+      const p = Lab.partner(b, u);
+      if (p) { emit(b, 'join', p); emit(b, 'status', p, { text: '협공!' }); strike(b, p, targets[0], Lab.JOIN); }
+    }
     if (s.light) changeLight(b, s.light); // 등불은 맞힌 뒤에 닳는다: 예상치가 본 밝기로 판정한다
     if (s.selfMove && b.heroes.includes(u) && !b.over) shift(b, u, s.selfMove);
     if (s.selfStress) addStress(b, u, s.selfStress);

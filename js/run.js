@@ -3,7 +3,7 @@
 // end: win(보스 처치) | clear(목표를 이루고 귀환) | retreat(도중 귀환) | lose(전멸)
 (function (root) {
   const YD = (root.YD = root.YD || {});
-  const D = YD.data, B = YD.battle, R = D.RULES;
+  const D = YD.data, B = YD.battle, Lab = YD.lab, R = D.RULES;
   const { makeRng, clamp, josa } = YD.util;
 
   function makeHero(key, opt) {
@@ -40,15 +40,17 @@
     const expedition = opt.expedition || 'deep';
     const ex = D.EXPEDITIONS[expedition];
     const rng = makeRng(seed);
-    return {
+    const run = {
       seed, rng, phase: 'room', expedition, power: opt.expedition ? ex.power : 1, silver: 0,
       party: opt.party || D.PARTY.map((key) => makeHero(key)),
       fallen: [], light: R.startLight, items: opt.items || Object.assign({}, R.startItems), relics: [],
-      map: buildMap(rng, ex), at: 0, prev: 0, // at: 지금 있는 방, prev: 직전에 있던 방
+      map: ex.maps.length ? buildMap(rng, ex) : null, at: 0, prev: 0, // at: 지금 있는 방, prev: 직전에 있던 방
       hall: null, pos: 0, // 통로를 걷는 중이면 { i, from, to }와 걸은 거리
       goal: false, scouted: 0, // goal: 목표를 이뤘다
       walked: 0, battle: null, event: null, reward: null, end: null, stats: { rounds: 0, wins: 0, kills: 0, crits: 0, traps: 0, elites: 0, events: 0 },
     };
+    if (!run.map) Lab.startWell(run);
+    return run;
   }
 
   // 방과 통로: { kind, id, done, known }. known이면 무엇이 있는지 안다
@@ -168,6 +170,7 @@
     run.scouted = 0;
     if (run.hall) { run.phase = 'walk'; return; }
     run.phase = 'room';
+    if (run.well) Lab.wellDown(run);
     if (s.kind === 'goal') run.goal = true;
     scout(run);
   }
@@ -224,12 +227,13 @@
       if (left.length) { const id = run.rng.pick(left); run.relics.push(id); notes.push(relicNote(id)); }
       else { run.items.oil++; notes.push('등유 +1'); }
     }
+    if (fx.curse) { const id = run.rng.pick(Object.keys(D.RELICS).filter((k) => D.RELICS[k].cursed)); run.relics.push(id); notes.push(relicNote(id)); }
     if (fx.one) touch(run.rng.pick(run.party), fx.one);
     if (fx.who) touch(role || run.rng.pick(run.party), fx.who);
     return { notes, who };
   }
   const relicNote = (id) => `유물 「${D.RELICS[id].name}」: ${D.RELICS[id].desc}`;
-  const unowned = (run) => Object.keys(D.RELICS).filter((id) => !run.relics.includes(id));
+  const unowned = (run) => Object.keys(D.RELICS).filter((id) => !D.RELICS[id].cursed && !run.relics.includes(id));
 
   // 전투가 끝난 뒤 한 번 호출
   function finishBattle(run) {
@@ -249,11 +253,12 @@
     if (b.over === 'lose') { run.phase = 'end'; run.end = 'lose'; return true; }
     run.stats.wins++;
     if (spot(run).kind === 'elite') run.stats.elites = (run.stats.elites || 0) + 1;
-    run.silver += b.enc.silver || 0;
+    const coin = Math.round((b.enc.silver || 0) * (run.well ? 0.5 : 1)); // 우물은 돈벌이가 되지 않게
+    run.silver += coin;
     run.party.forEach(settle);
     if (b.enc.boss) { run.phase = 'end'; run.end = 'win'; return true; }
     const dark = B.lightTier(run.light) === 'dark';
-    run.reward = { options: rollRewards(run, b.enc.relics), picks: (b.enc.picks || 1) + (dark ? 1 : 0), dark, silver: b.enc.silver || 0 };
+    run.reward = { options: rollRewards(run, b.enc.relics), picks: (b.enc.picks || 1) + (dark ? 1 : 0), dark, silver: coin, trinket: Lab.drop(run, spot(run).kind) };
     run.phase = 'reward';
     return true;
   }
