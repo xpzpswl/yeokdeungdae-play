@@ -99,7 +99,7 @@
   for (const k in KIN) KIN[k].forEach((id) => { kindOf[id] = k; });
   const foeKind = (key) => kindOf[key] || null;
   // 종족에 따른 피해 보정. 유물, 장신구, 버릇, 승급의 mod에 vs_human 같은 열쇠를 쓰면 stat이 모아 준다
-  const versus = (b, src, dst) => (on(b.run, 'f_kin') && foeKind(dst.key) ? B().stat(b, src, 'vs_' + foeKind(dst.key)) : 0);
+  const versus = (b, src, dst) => (on(b.run, 'f_kin') && Lab.foeKind(dst.key) ? B().stat(b, src, 'vs_' + Lab.foeKind(dst.key)) : 0);
 
   // ---------- 전투를 만들 때 ----------
   const news = (run) => on(run, 'f_boss');

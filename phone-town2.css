@@ -1,0 +1,13 @@
+/* 마을 묶음과 긴 여정 묶음의 휴대폰 배치. phone.css 다음에 읽는다 (js/phone.js가 켠다) */
+.pier { gap: 6px; } .pier button { padding: 1px 10px; font-size: 13.5px; line-height: 1.3; } .pier button i, .pier button small { font-size: 12.5px; margin-left: 7px; display: inline; }
+.lotrow { gap: 5px; } .lotcard { padding: 3px 5px 4px; gap: 1px; } .lotcard > img { max-height: 58px; } .lotcard h3 { font-size: 14.5px; } .lotcard p { font-size: 12.5px; line-height: 1.2; } .lotcard button { font-size: 13px; padding: 2px 4px; }
+.lotnote { font-size: 13px; margin-top: 4px !important; }
+.tombs, .deeds { gap: 4px; margin-top: 5px; } .tombs > div { grid-template-columns: 42px 1fr; gap: 8px; padding: 3px 8px; line-height: 1.3; } .tombs .face { width: 42px; height: 42px; } .tombs span > small, .deeds small { font-size: 12.5px; } .tombs q { font-size: 13.5px; } .deeds > div { padding: 2px 8px; line-height: 1.25; } .deeds b { font-size: 14px; } .deeds i { font-size: 12.5px; }
+.setup h3 { font-size: 15.5px; margin-top: 4px; } .setup .choices { margin-top: 3px; } .setup .choices button { padding: 5px 12px; } .setup .choices small { font-size: 13px; line-height: 1.25; }
+.depths { gap: 5px; font-size: 12.5px; } .depths button { padding: 0 9px; font-size: 13px; } .depths em { font-size: 11.5px; margin-left: 4px; }
+.lockskin { padding: 6px; } .lockskin small { font-size: 12.5px; } .dress:has(> :nth-child(4)) img { height: 140px; }
+.endpic { max-height: 130px; margin-bottom: 4px; }
+#town:has(.depths) { grid-template-rows: minmax(0, 1fr) 268px !important; } #town:has(.exp.core):not(:has(.depths)) { grid-template-rows: minmax(0, 1fr) 216px !important; } #town:has(.pier) { grid-template-rows: minmax(0, 1fr) 296px !important; } #town:has(.tavern) { grid-template-rows: minmax(0, 1fr) 246px !important; } #town:has(.pets) { grid-template-rows: minmax(0, 1fr) 222px !important; }
+.tavern:has([data-a=w_song]) .card-in button { padding: 0 8px; line-height: 1.22; } .deals .pets p { display: none; } .exps.five .exp { min-width: 0; }
+.exps.five { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+#town:has(.tavern) { grid-template-rows: minmax(0, 1fr) 262px !important; }

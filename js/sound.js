@@ -53,7 +53,7 @@
   // ---------- 화면이 부르는 이름 → [찾아볼 파일들, 대신할 합성음] ----------
   const CUE = {
     hit: [['sfx_hit_blunt'], 'hit'], trap: [['sfx_trap'], 'hit'], down: [['sfx_door'], 'down'],
-    win: [['sfx_goal'], 'win'], reward: [['sfx_loot'], 'win'], ult: [['sfx_ult'], 'win'], perk: [['sfx_rankup'], 'heal'],
+    win: [['sfx_goal'], 'win'], reward: [['sfx_loot'], 'win'], ult: [['sfx_ult'], 'win'], deed: [['sfx_deed', 'sfx_rankup'], 'win'], perk: [['sfx_rankup'], 'heal'],
     pack: [['sfx_pack'], 'click'], secret: [['sfx_secret'], 'heal'], shard: [['sfx_shard'], 'heal'], ember: [['sfx_ember', 'sfx_light'], 'heal'], rescue: [['sfx_rescue'], 'heal'],
     // 소모품과 도구
     'use/oil': [['sfx_light']], 'use/bandage': [['sfx_heal']], 'use/tea': [['sfx_calm', 'sfx_heal']],
@@ -62,6 +62,7 @@
     // 마을에서 치른 값
     'buy/rest': [['sfx_calm']], 'buy/heal': [['sfx_heal']], 'buy/crack': [['sfx_calm', 'sfx_heal']], 'buy/cure': [['sfx_heal']], 'buy/trait': [['sfx_calm', 'sfx_heal']],
     'buy/weapon': [['sfx_forge']], 'buy/mail': [['sfx_forge']], 'buy/drink': [['sfx_drink']], 'buy/feast': [['sfx_drink']], 'buy/bet': [['sfx_dice']],
+    'buy/w_bath': [['sfx_bath', 'sfx_calm']], 'buy/w_walk': [['sfx_shore', 'sfx_calm']], 'buy/w_song': [['sfx_song', 'sfx_drink']], 'buy/w_lot': [['sfx_build', 'sfx_forge']],
     'buy/learn': [['sfx_rankup']], 'buy/train': [['sfx_rankup']], 'buy/build': [['sfx_build', 'sfx_forge']],
   };
   const GROUP = { use: ['sfx_heal'], buy: ['sfx_buy'] }; // 표에 없는 use/…, buy/…
@@ -77,7 +78,8 @@
   // 적의 목소리. 표에 없는 적은 말이 없다
   const VOICE = { wax: 'foe_wax', novice: 'foe_wax', miner: 'foe_wax', hound: 'foe_beast', moth: 'foe_bug', spider: 'foe_bug', shell: 'foe_shell', weight: 'foe_shell', sailor: 'foe_drowned', scale: 'foe_drowned', inspector: 'foe_drowned', bloom: 'foe_plant',
     lungkeeper: 'foe_big', foreman: 'foe_big', gardener: 'foe_big', conductor: 'foe_big', captain: 'foe_big', boss: 'foe_big',
-    f_cart: 'foe_cart foe_beast', f_giant: 'foe_giant foe_drowned', f_crab: 'foe_crab foe_shell', f_guest: 'foe_guest foe_big', f_collector: 'foe_collector foe_big' };
+    f_cart: 'foe_cart foe_beast', f_giant: 'foe_giant foe_drowned', f_crab: 'foe_crab foe_shell', f_guest: 'foe_guest foe_big', f_collector: 'foe_collector foe_big',
+    j_pillar: 'foe_pillar foe_big', j_plug: 'foe_plug foe_drowned', j_ringer: 'foe_ringer foe_bell', j_gate: 'foe_big' };
   let book = null; // 기술 이름 → 기술
   function skillOf(name, side) {
     const D = YD.data;

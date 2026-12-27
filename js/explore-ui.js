@@ -50,11 +50,11 @@
   }
 
   // ---------- 마을 ----------
-  const pay = (c, exp, m) => Math.round(D.EXPEDITIONS[exp].bonus * E.MISSIONS[m].rate * (Lab.lv(c, 'gate') >= 3 ? 1.25 : 1));
+  const pay = (c, exp, m, depth) => Math.round(D.EXPEDITIONS[exp].bonus * (depth === undefined ? 1 : Lab.DEPTHS[depth].pay) * E.MISSIONS[m].rate * (Lab.lv(c, 'gate') >= 3 ? 1.25 : 1));
   // 등대 입구: 고른 탐험지에 걸린 임무
-  function missions(c, exp, cur) {
+  function missions(c, exp, cur, depth) {
     if (!Lab.on(c, 'mission') || E.fixedPlace(exp)) return '';
-    return `<div class="missions">${E.missions(c, exp).map((m) => `<button type="button" class="${m === cur ? 'sel' : ''}" data-t="mis" data-v="${m}" aria-pressed="${m === cur}">${ic(E.MISSIONS[m].icon)}<b>${E.MISSIONS[m].name}</b><small>은화 ${pay(c, exp, m)}${E.MISSIONS[m].extra ? ` · ${E.MISSIONS[m].extra}` : ''}</small></button>`).join('')}${c.cleared[exp] ? '' : '<p>돌파하면 다른 임무도 걸린다</p>'}</div>`;
+    return `<div class="missions">${E.missions(c, exp).map((m) => `<button type="button" class="${m === cur ? 'sel' : ''}" data-t="mis" data-v="${m}" aria-pressed="${m === cur}">${ic(E.MISSIONS[m].icon)}<b>${E.MISSIONS[m].name}</b><small>은화 ${pay(c, exp, m, depth)}${E.MISSIONS[m].extra ? ` · ${E.MISSIONS[m].extra}` : ''}</small></button>`).join('')}${c.cleared[exp] ? '' : '<p>돌파하면 다른 임무도 걸린다</p>'}</div>`;
   }
   const goal = (exp, m) => E.MISSIONS[m].goal || D.EXPEDITIONS[exp].goal;
   const townBag = (c) => (Lab.on(c, 'pack') ? `배낭 ${E.townSlots(c).length}/${E.townSize(c)}` : any(c) ? '짐 살펴보기' : '');

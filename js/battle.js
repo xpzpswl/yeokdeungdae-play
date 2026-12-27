@@ -40,7 +40,7 @@
     if (Lab.haunt(b, spot)) { const n = b.foes.find((o) => o.nem), text = run.rng.pick(Lab.GRUDGE); emit(b, 'say', n, { text }); log(b, `숙적 「${n.name}」: "${text}"`, 'bad'); }
     // 기습: 등불이 밝을수록 우리가, 어두울수록 적이 유리하다
     const L = lightOf(run.light), roll = run.rng.next() * 100;
-    if (!enc.boss) b.surprise = roll < L.ambushed ? 'hero' : roll < L.ambushed + L.ambush ? 'foe' : null;
+    if (!enc.boss) b.surprise = roll < L.ambushed * Lab.ambush(run) ? 'hero' : roll >= L.ambushed && roll < L.ambushed + L.ambush ? 'foe' : null;
     return b;
   }
   function makeFoe(run, key, uid) {
@@ -121,7 +121,7 @@
     let m = 1 + stat(b, src, 'dmg');
     let base;
     if (src.side === 'hero') { base = D.HEROES[src.key].dmg; m += s.mod + (src.weapon || 0) * D.TOWN.weaponDmg + (dst.side === 'foe' ? Lab.study(b.run, dst.key) + Lab.versus(b, src, dst) : 0); }
-    else { base = s.dmg; m = (m + lightOf(b.run.light).foeDmg) * R.foeDamage * (b.run.power || 1); }
+    else { base = s.dmg; m = (m + lightOf(b.run.light).foeDmg) * R.foeDamage * (b.run.power || 1) * Lab.harsh(b.run); }
     if (s.vsMark && dst.st.mark) m *= s.vsMark;
     m *= (1 - stat(b, dst, 'prot')) * Lab.taken(b, dst);
     return base.map((v) => Math.max(1, Math.round(v * Math.max(0.05, m))));
@@ -224,6 +224,7 @@
     b.heroes.splice(b.heroes.indexOf(h), 1);
     b.queue = b.queue.filter((q) => q.uid !== h.uid);
     h.dead = true;
+    h.w_by = b.enc.name;
     b.run.fallen.push(h);
     b.heroes.forEach((o) => { if (o.st.guard && o.st.guard.by === h.uid) o.st.guard = null; });
     emit(b, 'dead', h);
@@ -244,7 +245,7 @@
         if (u.charging.taken >= u.charging.breakAt) interrupt(b, u, '피해로');
       }
     } else if (atDoor) {
-      if (b.run.rng.chance(R.deathResist)) { emit(b, 'status', u, { text: '버텨 냈다!' }); log(b, `${josa(u.name, '이', '가')} 죽음 앞에서 버텼다.`, 'good'); }
+      if (b.run.rng.chance(R.deathResist + Lab.grip(b.run))) { emit(b, 'status', u, { text: '버텨 냈다!' }); log(b, `${josa(u.name, '이', '가')} 죽음 앞에서 버텼다.`, 'good'); }
       else die(b, u);
     } else if (u.hp <= 0) enterDoor(b, u);
   }
@@ -255,6 +256,7 @@
     if (D.FOES[f.key].still) { Lab.shatter(b, f); checkOver(b); return; } // 화분, 닻줄, 보스의 부위
     log(b, `${josa(f.name, '을', '를')} 쓰러뜨렸다.`, 'good');
     b.run.stats.kills = (b.run.stats.kills || 0) + 1;
+    { const u = b.w_who && find(b, b.w_who); if (u) u.w_kills = (u.w_kills || 0) + 1; } // 묘비록에 적는다
     f.charging = null;
     if (b.run.slain) b.run.slain[f.key] = (b.run.slain[f.key] || 0) + 1;
     rush(b, b.heroes[0], 'kill');
@@ -530,6 +532,7 @@
   // 아군 행동. 잘못된 입력은 상태를 바꾸지 않고 { error }를 돌려준다.
   function heroAct(b, skillId, targetUid) {
     const u = activeUnit(b);
+    b.w_who = u && u.uid; // 쓰러뜨린 사람을 묘비록에 적으려고
     if (b.over || !u || u.side !== 'hero') return { error: '지금은 행동할 수 없다' };
     if (!skillsOf(u).includes(skillId) && !D.COMMON.includes(skillId) && Lab.ultOf(b.run, u) !== skillId && !Lab.extras(u).includes(skillId)) return { error: '모르는 기술이다' };
     const o = options(b, u, skillId);
@@ -648,6 +651,7 @@
   }
   function foeAct(b) {
     const f = activeUnit(b);
+    b.w_who = null;
     if (b.over || !f || f.side !== 'foe') return flush(b);
     const broken = f.charging && f.charging.broken;
     const id = chooseFoeSkill(b, f);

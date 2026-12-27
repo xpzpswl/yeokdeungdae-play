@@ -77,7 +77,7 @@
   }
   function showDress(c, h) {
     const cur = Lab.skinOf(c, h);
-    YD.ui.modal(`<h2>${h.name}의 옷 색</h2><div class="choices three dress">${Lab.SKINS[h.key].map((n, i) => `<button type="button" class="${cur === i ? 'sel' : ''}" data-t="skin" data-v="${i}" aria-pressed="${cur === i}">${img('idle', file(h.key, i, 'idle'))}<b>${n}</b></button>`).join('')}</div><div class="row"><button type="button" class="main" data-t="taleEnd">닫기</button></div>`, 'wide');
+    YD.ui.modal(`<h2>${h.name}의 옷 색</h2><div class="choices three dress">${Lab.SKINS[h.key].map((n, i) => Lab.lockedSkin(c, h.key, i) ? `<div class="lockskin"><b>${n}</b><small>업적 「${Lab.DEEDS[Lab.lockOf(c, h.key, i)].name}」<br>${Lab.DEEDS[Lab.lockOf(c, h.key, i)].desc}</small></div>` : `<button type="button" class="${cur === i ? 'sel' : ''}" data-t="skin" data-v="${i}" aria-pressed="${cur === i}">${img('idle', file(h.key, i, 'idle'))}<b>${n}</b></button>`).join('')}</div><div class="row"><button type="button" class="main" data-t="taleEnd">닫기</button></div>`, 'wide');
   }
   const ACT = {
     camps(d, c, h) { showCamps(c, h); return true; },

@@ -1,0 +1,20 @@
+/* 마을 묶음과 긴 여정 묶음. style.css 다음에 읽는다 */
+.offtag { color: #ffd0c2; border-color: #a5533f !important; background: #3a1710 !important; } .outtag { color: #a9d8e6; border-color: #4b7f90 !important; }
+.deals u { text-decoration: none; color: #ffd98a; }
+.pier { display: flex; gap: 10px; align-items: stretch; } .pier button { padding: 4px 14px; font-size: 16px; text-align: left; } .pier button i { font-style: normal; margin-left: 10px; font-size: 14.5px; opacity: .85; } .pier button small { margin-left: 10px; color: var(--amber); }
+.lotrow { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; } .lotcard { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 3px; min-height: 0; padding: 6px 8px 8px; background: #0006; border: 2px solid var(--edge); } .lotcard.own { border-color: var(--amber); }
+.lotcard > img { flex: 1; min-height: 0; max-height: 108px; object-fit: contain; max-width: 100%; } .lotcard h3 { font-size: 18px; } .lotcard p { font-size: 14.5px; line-height: 1.3; flex: none; } .lotcard button { width: 100%; padding: 4px 6px; font-size: 16px; } .lotcard em { font-style: normal; color: var(--amber); font-weight: 700; padding: 6px; }
+.lotcard .price { justify-content: center; } .lotnote { margin: 8px 0 0 !important; font-size: 15px; } .lotnote b { color: var(--amber); }
+.tombs, .deeds { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; text-align: left; } .tombs > div { display: grid; grid-template-columns: 56px 1fr; gap: 10px; align-items: center; background: #0006; padding: 7px 10px; } .tombs .face { width: 56px; height: 56px; filter: grayscale(.8) brightness(.85); } .tombs span > small, .deeds small { display: block; font-size: 14px; } .tombs q { display: block; color: #ffe0a3; font-size: 15px; quotes: '“' '”'; }
+.deeds { grid-template-columns: repeat(3, 1fr); } .deeds > div { background: #0006; padding: 6px 10px; border-left: 4px solid #4c4436; opacity: .8; line-height: 1.35; } .deeds .got { border-color: var(--amber); opacity: 1; } .deeds .got b { color: var(--amber); } .deeds i { font-style: normal; font-size: 13.5px; color: #a9d8e6; }
+.dress:has(> :nth-child(4)) { grid-template-columns: repeat(5, 1fr); } .lockskin { display: flex; flex-direction: column; justify-content: center; text-align: center; gap: 8px; padding: 10px; border: 2px dashed #6b5d45; opacity: .85; } .lockskin small { font-size: 14px; line-height: 1.35; }
+.setup h3 { margin: 12px 0 0; font-size: 19px; color: var(--amber); text-align: left; } .setup .choices { margin-top: 6px; } .setup .choices button { height: 100%; }
+.depths { display: flex; gap: 8px; align-items: center; font-size: 15px; } .depths button { padding: 2px 14px; font-size: 16px; } .depths em { font-style: normal; font-size: 13px; margin-left: 6px; color: var(--glass); } .depths [aria-disabled=true] { opacity: .5; }
+.exp.core b { color: #ff9f88; }
+.endpic { display: block; width: 100%; max-height: 250px; object-fit: cover; margin: 0 0 10px; border: 3px solid #15110e; }
+.depths button.sel { color: var(--amber); outline: 3px solid var(--amber); outline-offset: -4px; background-color: #5a3d10; }
+.dress:has(> :nth-child(4)) { grid-template-columns: repeat(5, minmax(0, 1fr)); } .dress:has(> :nth-child(4)) img { max-width: 100%; object-fit: contain; }
+#town:has(.depths) { grid-template-rows: minmax(0, 1fr) 452px !important; } #town:has(.exp.core):not(:has(.depths)) { grid-template-rows: minmax(0, 1fr) 372px !important; }
+#town:has(.pier) { grid-template-rows: minmax(0, 1fr) 452px !important; } #town:has(.tavern), #town:has(.pets) { grid-template-rows: minmax(0, 1fr) 372px !important; }
+.tavern:has([data-a=w_song]) .card-in button { padding: 3px 10px; line-height: 1.3; } .tavern:has([data-a=w_song]) { grid-template-columns: 1.35fr .9fr 1.2fr; }
+.dress:has(> :nth-child(4)) button { padding-left: 4px; padding-right: 4px; }

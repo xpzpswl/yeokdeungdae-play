@@ -580,7 +580,7 @@
     const s = YD.townUI.saved();
     modal(`<p class="over">땅속으로 거꾸로 지어진 등대</p><h1>역등대</h1>
       <p>등대는 원래 배를 부르는 물건이다. 이것은 다르다. 아래를 향해 지어졌고, 백 년 동안 무언가를 불러 왔다. 어젯밤 그것이 도착해 등을 삼켰다.</p>
-      <p>등대 어귀의 마을 소금목에서 동료를 모으고, 회복하고, 장비를 벼리며 점점 깊이 내려가세요. <b>${D.TOWN.nights}번의 밤 안에 「등을 삼킨 자」를 쓰러뜨리면 승리</b>합니다. 밤이 다하면 마을은 버려집니다.</p>
+      <p>등대 어귀의 마을 소금목에서 동료를 모으고, 회복하고, 장비를 벼리며 점점 깊이 내려가세요. <b>정해진 밤 안에 「등을 삼킨 자」를 쓰러뜨리면 승리</b>합니다. 밤이 다하면 마을은 버려집니다.</p>
       <div class="row">${s ? `<button type="button" class="main" data-do="resume">이어하기 (밤 ${s.night}, ${s.run ? '탐험 중' : `은화 ${s.silver}`})</button>` : ''}<button type="button" class="${s ? '' : 'main'}" data-do="newGame">새로 시작</button><button type="button" data-do="help">조작과 규칙</button></div>`, 'title');
   }
   function showHelp() {
@@ -590,6 +590,8 @@
       <section><h3>마을</h3><p>건물을 눌러 회복, 강화, 구입, 모집을 합니다. 「등대 입구」에서 네 명과 갈 곳을 정해 내려갑니다. 탐험하거나 쉴 때마다 밤이 하나 지납니다. 술집에서는 의뢰를 맡거나 한잔하고, 마당에서는 기술을 배워 들고 갈 넷을 바꿉니다.</p></section>
       <section><h3>증축</h3><p>이긴 싸움마다 자재를 줍습니다. 마을 위쪽의 「증축」에서 은화와 자재로 건물을 3단계까지 넓힙니다. 전멸하면 그 탐험의 자재를 잃습니다.</p></section>
       <section><h3>야영과 병</h3><p>쉼터에서는 여유 3을 나눠 씁니다. 큰 회복은 2, 직업마다 맡는 일은 1입니다. 탐험에서 병을 얻으면 능력이 깎이고, 봉합소에서 고칩니다.</p></section>
+      <section><h3>쉬는 법과 새 구역</h3><p>여관, 술집, 부두에서 쉬는 법이 다섯입니다. 많이 풀릴수록 뒤탈이 있고, 버릇에 따라 좋아하는 곳과 가지 않는 곳이 있습니다. 봉합소에서 버릇이나 병을 고친 사람은 그 밤에 떠나지 못합니다. 건물 단계의 합이 8이 되면 지도 양 끝의 빈터에 새 구역 둘을 짓습니다.</p></section>
+      <section><h3>긴 이야기</h3><p>새로 시작할 때 어려움과 밤의 수를 고릅니다. 24밤에서는 탐험지마다 얕게, 보통, 깊게를 골라 들어가고, 마지막 층은 바깥과 심장부 두 겹입니다. 바깥을 다녀온 사람은 심장부에 갈 수 없으니 두 조를 키우세요. 업적은 새 이야기에도 남습니다.</p></section>
       <section><h3>실험실</h3><p>새로 넣은 콘텐츠를 마을 위쪽의 「실험실」에서 하나씩 켜고 끕니다. 켠 만큼 적도 조금 강해집니다.</p></section>
       <section><h3>임무</h3><p>한 번 돌파한 곳에는 토벌 말고도 밤마다 다른 임무가 둘 걸립니다. 답사는 방의 90%에 들어가기, 소탕은 전투 방 비우기, 수거는 렌즈 조각 3개, 점등은 등잔 3곳, 구조는 길 잃은 사람을 입구까지 데려오기입니다.</p></section>
       <section><h3>배낭과 도구</h3><p>배낭은 12칸이고 소모품, 자재, 귀중품이 나눠 씁니다. 사건의 물건에 맞는 도구를 쓰면 나쁜 일 없이 더 얻고, 알아낸 조합은 도감에 남습니다. 붕대, 약초, 소금, 해독제는 전투에서도 한 차례에 하나씩 씁니다. 가끔 배가 고파지니 마른 빵 4개를 챙기세요.</p></section>
@@ -642,10 +644,10 @@
   }
   // 캠페인의 끝
   function showEnding(c, lines) {
-    const win = c.over === 'win';
-    modal(`<p class="over">${win ? '승리' : '패배'}</p><h1>${win ? '등이 다시 켜졌다' : '소금목이 비었다'}</h1>
-      <p>${win ? '아래에서 켜진 등은 이제 아무도 부르지 않는다. 그날 밤 여관의 창문 하나가 처음으로 바다 쪽으로 났다.' : '마지막 밤, 등대가 불렀고 마을 주민들은 줄지어 내려갔다. 문은 모두 열려 있었다.'}</p>
-      ${report(lines)}<ul class="notes"><li>${Math.min(c.night, D.TOWN.nights)}번째 밤에 끝남 · 남은 은화 ${c.silver}</li><li>살아남은 동료: ${c.roster.map((h) => h.name).join(', ') || '없음'}</li><li>잃은 동료: ${c.lost.join(', ') || '없음'}</li></ul>
+    const win = c.over === 'win', e = win ? YD.journeyUI.ending(c) : {};
+    modal(`${e.pic || ''}<p class="over">${win ? e.over : '패배'}</p><h1>${win ? e.title : '소금목이 비었다'}</h1>
+      <p>${win ? e.text : '마지막 밤, 등대가 불렀고 마을 주민들은 줄지어 내려갔다. 문은 모두 열려 있었다.'}</p>
+      ${report(lines)}<ul class="notes"><li>${Math.min(c.night, YD.town.nights(c))}번째 밤에 끝남 · 남은 은화 ${c.silver}</li><li>살아남은 동료: ${c.roster.map((h) => h.name).join(', ') || '없음'}</li><li>잃은 동료: ${c.lost.join(', ') || '없음'}</li></ul>
       <div class="row"><button type="button" class="main" data-do="newGame">새 이야기를 시작한다</button></div>`, 'title');
   }
 
@@ -721,12 +723,16 @@
   }
 
   // ---------- 입력 ----------
+  // 새 이야기 고르기 창에서 정한 대로 시작한다
+  function begin(opt) {
+    leaveRun(); modalKeep = null; closeModal();
+    YD.townUI.fresh(fixedSeed() || Math.floor(Math.random() * 1e9) + 1, opt);
+  }
   const ACTIONS = {
     newGame() {
       if (YD.townUI.saved() && !askNew) { askNew = true; document.querySelectorAll('#modal [data-do=newGame]').forEach((b) => (b.textContent = '저장이 지워집니다. 다시 눌러 확인')); return; }
       askNew = false;
-      leaveRun(); modalKeep = null; closeModal();
-      YD.townUI.fresh(fixedSeed() || Math.floor(Math.random() * 1e9) + 1);
+      YD.journeyUI.showSetup();
     },
     resume() { closeModal(); YD.townUI.resume(); },
     home() { leaveRun(); closeModal(); YD.townUI.show(); },
@@ -809,7 +815,7 @@
   $('speedBtn').onclick = (e) => { FX.speed = speed = speed === 1 ? 2 : 1; e.currentTarget.textContent = `속도 ${speed}×`; };
   $('soundBtn').onclick = S.panel;
 
-  YD.ui = { keep, refresh, showEvent, moveOn, get shown() { return shown; }, startRun, toast, modal, closeModal, stressPips, showEnding, get run() { return run; } };
+  YD.ui = { begin, showTitle, keep, refresh, showEvent, moveOn, get shown() { return shown; }, startRun, toast, modal, closeModal, stressPips, showEnding, get run() { return run; } };
   showTitle();
   requestAnimationFrame(frame);
 })(window);

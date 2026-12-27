@@ -8,10 +8,12 @@
   // 저장해도 이어지는 난수: 뽑을 때마다 rolls가 늘어난다
   const roll = (c) => makeRng((c.seed + Math.imul(++c.rolls, 0x9e3779b1)) >>> 0);
 
-  function newCampaign(seed) {
+  // opt: { mode, long } 난이도와 긴 이야기 (journey.js)
+  function newCampaign(seed, opt) {
     const c = { v: 4, seed, rolls: 0, night: 1, silver: T.startSilver, items: Object.assign({}, D.RULES.startItems),
       roster: D.PARTY.map((key) => Run.makeHero(key, { uid: 'h_' + key })), recruits: [], party: [], built: {}, cleared: {},
       lost: [], over: null, nextId: 1, did: {}, jobs: [], job: null, tale: null, told: [], open: [] };
+    if (Lab.setup(opt)) c.j = Lab.setup(opt);
     Lab.ready(c);
     const rng = roll(c);
     c.roster.forEach((h) => Run.giveMind(rng, h));
@@ -20,6 +22,7 @@
     postJobs(c);
     return c;
   }
+  const nights = Lab.nights;
   const hero = (c, uid) => c.roster.find((h) => h.uid === uid);
   const fullHp = (h) => D.HEROES[h.key].hp + h.mail * T.mailHp;
 
@@ -97,6 +100,7 @@
       if ((act === 'weapon' || act === 'mail') && h[act] >= gearMax(c)) why = h[act] >= T.cost.gear.length ? '더 벼릴 수 없다' : '숫돌집을 넓혀야 한다';
       if (act === 'trait' && !h.trait) why = '고칠 버릇이 없다';
       if (act === 'drink') why = h.stress < 1 ? '지치지 않았다' : (c.did.drink || []).includes(h.uid) ? '오늘은 이미 마셨다' : '';
+      why = why || Lab.refuse(c, h, act);
       price = why ? 0 : cost[act](c, h);
     } else if (act === 'hire') {
       if (!c.recruits.some((r) => r.uid === arg)) return '이미 떠나고 없다';
@@ -148,10 +152,10 @@
     if (act === 'train') { const [id, skill] = arg.split(':'); c.silver -= cost.train(c, hero(c, id), skill); }
     else c.silver -= cost[act](c, ['item', 'build', 'bet', 'wagon'].includes(act) ? arg : h);
     let text = '';
-    if (act === 'rest') { relax(h, restAmount(c)); text = `${josa(h.name, '이', '가')} 푹 잤다.`; }
+    if (act === 'rest') { relax(h, Math.round(restAmount(c) * Lab.fond(c, h, 'rest'))); text = `${josa(h.name, '이', '가')} 푹 잤다.`; }
     if (act === 'heal') { h.hp = h.maxHp; text = `${h.name}의 상처가 아물었다.`; }
     if (act === 'crack') { h.cracks = []; h.stress = Math.min(h.stress, 60); text = `${josa(h.name, '이', '가')} 제정신을 되찾았다.`; }
-    if (act === 'cure') { text = `${h.name}의 ${josa(Lab.ILLS[h.ill].name, '이', '가')} 나았다.`; h.ill = null; }
+    if (act === 'cure') { text = `${h.name}의 ${josa(Lab.ILLS[h.ill].name, '이', '가')} 나았다.${Lab.admit(c, h)}`; h.ill = null; }
     if (act === 'train') { const [id, skill] = arg.split(':'), o = hero(c, id); o.train = o.train || {}; o.train[skill] = (o.train[skill] || 0) + 1; text = `${o.name}: 「${D.SKILLS[skill].name}」 훈련 ${o.train[skill]}단계.`; }
     if (act === 'wagon') { c.wagon = c.wagon.filter((w) => w.id !== arg); c.trinkets.push(arg); text = `${josa(Lab.TRINKETS[arg].name, '을', '를')} 샀다. 숫돌집에서 채운다.`; }
     if (act === 'weapon') { h.weapon++; text = `${h.name}의 무기를 벼렸다.`; }
@@ -168,10 +172,11 @@
     if (act === 'learn') { const [id, skill] = arg.split(':'), o = hero(c, id); o.known.push(skill); text = `${josa(o.name, '이', '가')} ${josa(`「${D.SKILLS[skill].name}`, '」을', '」를')} 배웠다.`; }
     if (act === 'drink') {
       (c.did.drink = c.did.drink || []).push(h.uid);
-      const n = roll(c).next();
-      if (n < 0.2) { relax(h, 10); h.hp = Math.max(1, h.hp - 4); text = `${josa(h.name, '이', '가')} 싸움에 휘말렸다. 스트레스 −10, 체력 −4`; }
-      else if (n > 0.8) { relax(h, 45); text = `${josa(h.name, '이', '가')} 밤새 노래했다. 스트레스 −45`; }
-      else { relax(h, 28); text = `${josa(h.name, '이', '가')} 한잔 비웠다. 스트레스 −28`; }
+      const rng = roll(c), n = rng.next(), up = Lab.fond(c, h, 'drink'), k = (v) => Math.round(v * up);
+      if (n < 0.2 && Lab.on(c, 'w_ease')) { relax(h, k(28)); text = `${josa(h.name, '이', '가')} 한잔 비웠다. 스트레스 −${k(28)}. 그런데 ${Lab.hangover(c, h, rng)}.`; }
+      else if (n < 0.2) { relax(h, 10); h.hp = Math.max(1, h.hp - 4); text = `${josa(h.name, '이', '가')} 싸움에 휘말렸다. 스트레스 −10, 체력 −4`; }
+      else if (n > 0.8) { relax(h, k(45)); text = `${josa(h.name, '이', '가')} 밤새 노래했다. 스트레스 −${k(45)}`; }
+      else { relax(h, k(28)); text = `${josa(h.name, '이', '가')} 한잔 비웠다. 스트레스 −${k(28)}`; }
     }
     if (act === 'feast') { c.did.feast = true; c.roster.forEach((o) => relax(o, feastAmount(c))); text = `모두 배불리 먹었다. 전원 스트레스 −${feastAmount(c)}`; }
     if (act === 'bet') {
@@ -248,7 +253,7 @@
   function toggleParty(c, uid) {
     const i = c.party.indexOf(uid);
     if (i >= 0) { c.party.splice(i, 1); return true; }
-    if (!hero(c, uid) || c.party.length >= T.partySize) return false;
+    if (!hero(c, uid) || Lab.away(c, hero(c, uid)) || c.party.length >= T.partySize) return false;
     const order = (id) => D.RANK[hero(c, id).key]; // 역할에 맞는 자리에 끼워 넣는다
     let at = c.party.findIndex((o) => order(o) > order(uid));
     if (at < 0) at = c.party.length;
@@ -267,19 +272,21 @@
     if (!need.length || need.some((k) => c.cleared[k]) || (c.open || []).includes(id)) return '';
     return `${need.map((k) => `「${D.EXPEDITIONS[k].name}」`).join(' 또는 ')} 돌파 필요`;
   }
-  function departBlocked(c, id) {
+  function departBlocked(c, id, depth) {
     if (c.over) return '끝난 이야기다';
     if (!D.EXPEDITIONS[id]) return '갈 곳을 고르지 않았다';
     if (id === 'well' && !wellOpen(c)) return '탐험지를 하나 돌파하면 열린다';
     if (expeditionLocked(c, id)) return expeditionLocked(c, id);
+    if (Lab.gateWhy(c, id, depth)) return Lab.gateWhy(c, id, depth);
     if (c.party.length < T.partySize) return `${T.partySize}명을 채워야 한다 (현재 ${c.party.length}명)`;
     return '';
   }
   const wellOpen = (c) => Lab.on(c, 'well') && Object.keys(c.cleared).length > 0;
-  function depart(c, id, mission) {
-    if (departBlocked(c, id)) return null;
+  function depart(c, id, mission, depth) {
+    if (departBlocked(c, id, depth)) return null;
     const run = Run.newRun(roll(c).int(1, 1e9), { party: c.party.map((uid) => hero(c, uid)), items: Object.assign({}, c.items), expedition: id });
     if (E.missions(c, id).includes(mission)) run.mission = mission;
+    if (Lab.hasDepth(c, id)) run.jDepth = depth || 0;
     Lab.pack(c, run);
     return run;
   }
@@ -287,6 +294,10 @@
   // 탐험 결과를 마을에 반영하고 하룻밤을 보낸다. 보고서 문장들을 돌려준다.
   function comeHome(c, run) {
     if (run.phase !== 'end' || run.settled) return [];
+    const lines = homecoming(c, run);
+    return lines.concat(Lab.award(c, run).map((k) => ({ text: `업적 「${Lab.DEEDS[k].name}」: ${Lab.DEEDS[k].desc}. ${Lab.giftText(Lab.DEEDS[k])}` })));
+  }
+  function homecoming(c, run) {
     run.settled = true;
     const ex = D.EXPEDITIONS[run.expedition];
     const lines = [];
@@ -340,15 +351,15 @@
       relax(h, (out ? 5 : 30) + (Lab.lv(c, 'inn') >= 3 ? 10 : 0));
     });
     c.night++;
-    if (c.night > T.nights) { c.over = 'lose'; return [{ bad: true, text: '마지막 밤이 지났다.' }]; }
+    if (c.night > nights(c)) { c.over = 'lose'; return [{ bad: true, text: '마지막 밤이 지났다.' }]; }
     refreshRecruits(c);
     c.did = {};
     postJobs(c);
     Lab.rollOmen(c, roll(c));
     const news = Lab.dawn(c, away, roll(c));
     rollTale(c);
-    if (!c.roster.length) return [{ text: `밤이 지났다. 남은 밤 ${T.nights - c.night + 1}.` }];
-    return [{ text: `밤이 지났다. 남은 밤 ${T.nights - c.night + 1}. 돌아온 동료는 ${Lab.lv(c, 'clinic') >= 2 ? '체력 전부를' : '잃은 체력의 절반을'}, 마을에 남은 동료는 체력 전부와 스트레스 ${Lab.lv(c, 'inn') >= 3 ? 40 : 30}을 회복했다.` }].concat(news);
+    if (!c.roster.length) return [{ text: `밤이 지났다. 남은 밤 ${nights(c) - c.night + 1}.` }];
+    return [{ text: `밤이 지났다. 남은 밤 ${nights(c) - c.night + 1}. 돌아온 동료는 ${Lab.lv(c, 'clinic') >= 2 ? '체력 전부를' : '잃은 체력의 절반을'}, 마을에 남은 동료는 체력 전부와 스트레스 ${Lab.lv(c, 'inn') >= 3 ? 40 : 30}을 회복했다.` }].concat(news);
   }
 
   // --- 저장 ---
@@ -405,5 +416,5 @@
     } catch (e) { return null; }
   }
 
-  YD.town = { newCampaign, hero, fullHp, cost, blocked, buy, itemMax, rosterMax, betMax, feastAmount, jobPay, gearMax, restAmount, toggleParty, swapParty, toggleSkill, takeJob, taleBlocked, answerTale, expeditionLocked, wellOpen, departBlocked, depart, comeHome, passNight, resumeRun, serialize, deserialize };
+  YD.town = { newCampaign, nights, hero, fullHp, cost, blocked, buy, itemMax, rosterMax, betMax, feastAmount, jobPay, gearMax, restAmount, toggleParty, swapParty, toggleSkill, takeJob, taleBlocked, answerTale, expeditionLocked, wellOpen, departBlocked, depart, comeHome, passNight, resumeRun, serialize, deserialize };
 })(typeof window !== 'undefined' ? window : globalThis);
