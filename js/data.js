@@ -404,7 +404,7 @@
   // 마을 '소금목'
   const TOWN = {
     nights: 8, startSilver: 60, partySize: 4, rosterMax: 10, recruits: 2, itemMax: 4, relicPrice: 12, weaponDmg: 0.12, mailHp: 4,
-    cost: { rest: 14, heal: 10, crack: 30, hire: 25, gear: [35, 55, 80], items: { oil: 14, bandage: 12, tea: 12 } },
+    cost: { rest: 14, heal: 10, crack: 30, hire: 25, cure: 22, gear: [35, 55, 80, 110], items: { oil: 14, bandage: 12, tea: 12 } },
     names: ['마렌', '도겐', '실비오', '우르', '페트라', '한스크', '일로', '카린', '토마르', '베스나', '루카', '오딜', '겔다', '니콜로', '아스트', '므네', '로웬', '타샤', '빌모스', '요나'],
     buildings: {
       gate: { name: '등대 입구', desc: '땅에 뚫린 아가리. 함께 갈 넷과 갈 곳을 정해 내려간다.' },

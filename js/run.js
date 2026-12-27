@@ -150,7 +150,7 @@
       if (!seen && !run.rng.chance(spotChance(run))) { const r = applyEffects(run, ev.fx); run.event.result = { text: named(ev.sprung, r.who), notes: r.notes, good: false, sprung: true }; }
       return;
     }
-    if (fights(s.kind)) { run.phase = 'battle'; run.battle = B.createBattle(run, s.id); }
+    if (fights(s.kind)) { run.phase = 'battle'; run.battle = B.createBattle(run, s.id, s); }
     else { run.phase = 'event'; run.event = { id: s.id, result: null }; }
   }
 
@@ -176,25 +176,35 @@
   }
 
   function choiceBlocked(run, c) {
+    if (c.why) return c.why;
+    if (c.dig && Lab.digOver(run)) return '더 팔 곳이 없다';
     if (c.need && !(run.items[c.need] > 0)) return `${D.ITEMS[c.need].name} 필요`;
     if (c.role && !has(run, c.role)) return `${D.HEROES[c.role].role} 필요`;
     if (c.fx.silver < 0 && run.silver < -c.fx.silver) return `주운 은화 ${-c.fx.silver} 필요`;
     if (c.fx.light < 0 && run.light < -c.fx.light) return `등불 ${-c.fx.light} 필요`;
     return '';
   }
+  function campTalk(run, notes) { // 쉬는 동안 오가는 말
+    const h = run.rng.pick(run.party), t = D.TEMPERS[h.temper];
+    if (t) notes.push(`${h.name}: "${run.rng.pick(t.camp)}"`);
+  }
   function chooseEvent(run, i) {
     if (run.phase !== 'event' || run.event.result) return false;
-    const c = D.EVENTS[run.event.id].choices[i];
+    const c = Lab.view(run).choices[i];
     if (!c || choiceBlocked(run, c)) return false;
+    if (Lab.loops(run)) { // 멈출 때까지 되풀이하는 사건: 갱도, 야영
+      const r = Lab.step(run, i, c, (fx, role) => applyEffects(run, fx, role && has(run, role)));
+      if (!r) return true;
+      if (r.rested) campTalk(run, r.notes); else run.stats.events = (run.stats.events || 0) + 1;
+      run.event.result = r;
+      return true;
+    }
     const good = c.chance === undefined || run.rng.chance(c.chance);
     const r = applyEffects(run, good ? c.fx : c.bad, c.role && has(run, c.role));
     const kind = spot(run).kind;
     if (kind === 'trap') { if (good && c.disarm) run.stats.traps = (run.stats.traps || 0) + 1; }
     else if (kind === 'event') run.stats.events = (run.stats.events || 0) + 1;
-    if (kind === 'rest') { // 쉬는 동안 오가는 말
-      const h = run.rng.pick(run.party), t = D.TEMPERS[h.temper];
-      if (t) r.notes.push(`${h.name}: "${run.rng.pick(t.camp)}"`);
-    }
+    if (kind === 'rest') campTalk(run, r.notes);
     run.event.result = { text: named(good ? c.result : c.badResult, r.who), notes: r.notes, good };
     return true;
   }
@@ -228,6 +238,11 @@
       else { run.items.oil++; notes.push('등유 +1'); }
     }
     if (fx.curse) { const id = run.rng.pick(Object.keys(D.RELICS).filter((k) => D.RELICS[k].cursed)); run.relics.push(id); notes.push(relicNote(id)); }
+    if (fx.pet) { const id = Lab.adopt(run); notes.push(id ? `${Lab.PETS[id].name} 「${Lab.PETS[id].nick}」: ${Lab.PETS[id].desc}. 마을까지 데려가면 여관에서 고를 수 있다` : '짐승은 제 갈 길을 갔다'); }
+    if (fx.low) touch(run.party.slice().sort((a, b) => a.hp / a.maxHp - b.hp / b.maxHp)[0], fx.low);
+    if (fx.tired) touch(run.party.slice().sort((a, b) => b.stress - a.stress)[0], fx.tired);
+    if (fx.map) { run.map.rooms.concat(run.map.halls).forEach((s) => { s.known = true; }); notes.push('앞길을 모두 알아냈다'); }
+    if (fx.camp) { Lab.warm(run, fx.camp); notes.push(`다음 두 전투: ${Object.keys(fx.camp).map((k) => `${{ prot: '방어', dmg: '피해', dodge: '회피', crit: '치명타', speed: '속도' }[k]} +${fx.camp[k] < 1 ? Math.round(fx.camp[k] * 100) + '%' : fx.camp[k]}`).join(', ')}`); }
     if (fx.one) touch(run.rng.pick(run.party), fx.one);
     if (fx.who) touch(role || run.rng.pick(run.party), fx.who);
     return { notes, who };
@@ -241,6 +256,8 @@
     if (run.phase !== 'battle' || !b || !b.over) return false;
     run.stats.rounds += b.round;
     run.party.sort((x, y) => b.order.indexOf(x.uid) - b.order.indexOf(y.uid)); // 기습·밀치기로 섞인 대열을 되돌린다
+    const slipped = Lab.slip(run, b);
+    Lab.cool(run);
     if (b.over === 'fled') { // 앞 방으로 물러나고, 다시 가면 전투를 처음부터 치른다
       run.party.forEach((h) => { settle(h); stressOut(h, 10); });
       if (run.hall) run.hall = null; // 통로에서는 떠나온 방으로, 방에서는 직전 방으로 물러난다
@@ -255,10 +272,11 @@
     if (spot(run).kind === 'elite') run.stats.elites = (run.stats.elites || 0) + 1;
     const coin = Math.round((b.enc.silver || 0) * (run.well ? 0.5 : 1)); // 우물은 돈벌이가 되지 않게
     run.silver += coin;
+    const mats = Lab.salvage(run, spot(run).kind);
     run.party.forEach(settle);
     if (b.enc.boss) { run.phase = 'end'; run.end = 'win'; return true; }
     const dark = B.lightTier(run.light) === 'dark';
-    run.reward = { options: rollRewards(run, b.enc.relics), picks: (b.enc.picks || 1) + (dark ? 1 : 0), dark, silver: coin, trinket: Lab.drop(run, spot(run).kind) };
+    run.reward = { options: rollRewards(run, b.enc.relics), picks: (b.enc.picks || 1) + (dark ? 1 : 0), dark, silver: coin, trinket: Lab.drop(run, spot(run).kind), slipped: slipped && Lab.foeName(slipped), mats: mats && Lab.matText(mats) };
     run.phase = 'reward';
     return true;
   }

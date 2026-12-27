@@ -1,4 +1,4 @@
-// 실험실: 켜고 끌 수 있는 콘텐츠 여덟 가지. 자료와 규칙이 여기 모여 있어, 빼기로 한 것은 이 파일에서 지우면 된다.
+// 실험실: 켜고 끌 수 있는 콘텐츠 1~8번. 자료와 규칙이 여기 모여 있어, 빼기로 한 것은 이 파일에서 지우면 된다.
 // 켜짐 여부는 캠페인의 c.lab에 있고, 탐험을 떠날 때 run.lab으로 옮겨 적는다. DOM을 모릅니다.
 (function (root) {
   const YD = (root.YD = root.YD || {}), D = YD.data;
@@ -104,7 +104,7 @@
       const n = w.step + w.ahead.length, kind = WELL.step[n % WELL.step.length], t = turn(n);
       w.ahead.push({ kind, id: kind === 'rest' ? 'rest' : kind === 'elite' ? WELL.boss[t % WELL.boss.length] : rng.pick(t < 1 ? WELL.small : t < 2 ? WELL.mid : WELL.big) });
     }
-    run.power = 1 + w.step * 0.09;
+    run.power = 1 + w.step * (on(run, 'rush') ? 0.105 : 0.09); // 비장의 한 수를 켜면 조금 더 가파르다
     const rooms = [{ name: 'S', x: 0, y: 1, kind: 'start', id: null, done: true, known: true }].concat(w.ahead.map((a, i) => ({ name: 'W' + i, x: i + 1, y: 1, kind: a.kind, id: a.id, done: false, known: true })));
     return { rooms, halls: [0, 1, 2].map((i) => ({ a: i, b: i + 1, kind: 'empty', id: null, done: true, known: true, trod: false })) };
   }

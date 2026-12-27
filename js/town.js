@@ -31,7 +31,7 @@
 
   function refreshRecruits(c, extra) {
     const rng = roll(c);
-    const n = (extra || 0) + Math.max(T.recruits + (c.built.board ? 1 : 0), T.partySize - c.roster.length);
+    const n = (extra || 0) + Math.max(T.recruits + (c.built.board ? 1 : 0) + (Lab.lv(c, 'board') >= 2 ? 1 : 0), T.partySize - c.roster.length);
     const used = new Set(c.roster.map((h) => h.name).concat(c.lost));
     const names = T.names.filter((x) => !used.has(x));
     const classes = Object.keys(D.RANK);
@@ -46,49 +46,63 @@
       const name = names.length ? names.splice(Math.floor(rng.next() * names.length), 1)[0] : `이름 없는 이 ${c.nextId}`;
       const h = Run.rollHero(rng, key, { uid: 'h' + c.nextId++, name });
       if (c.built.board) h.weapon = 1;
+      if (Lab.lv(c, 'board') >= 3) {
+        h.mail = 1; h.maxHp += T.mailHp; h.hp += T.mailHp;
+        h.known.push(rng.pick(D.HEROES[key].pool.filter((k) => !h.known.includes(k))));
+      }
       c.recruits.push(h);
     }
   }
 
   // --- 비용. 살 수 없으면 이유를 돌려준다 ---
   const cost = {
-    rest: () => T.cost.rest,
+    rest: (c) => (Lab.lv(c, 'inn') >= 2 ? 9 : T.cost.rest),
     heal: (c) => (c.built.clinic ? Math.ceil(T.cost.heal / 2) : T.cost.heal),
     crack: (c) => (c.built.clinic ? Math.ceil(T.cost.crack / 2) : T.cost.crack),
-    weapon: (c, h) => T.cost.gear[h.weapon],
-    mail: (c, h) => T.cost.gear[h.mail],
+    cure: (c) => (c.built.clinic ? Math.ceil(T.cost.cure / 2) : T.cost.cure),
+    weapon: (c, h) => gearCost(c, h.weapon),
+    mail: (c, h) => gearCost(c, h.mail),
+    train: (c, h, id) => Math.ceil(Lab.DRILL[(h.train || {})[id] || 0] * (Lab.lv(c, 'yard') >= 2 ? 0.75 : 1)),
+    wagon: (c, id) => (c.wagon.find((w) => w.id === id) || {}).price,
     hire: (c) => (c.roster.length < T.partySize ? 0 : T.cost.hire), // 넷이 안 되면 무료: 막다른 길 방지
     item: (c, id) => T.cost.items[id] - (c.built.shop ? 4 : 0),
-    build: (c, id) => T.buildings[id].cost,
+    build: (c, id) => (Lab.nextUp(c, id) || [0])[0],
     learn: (c) => (c.built.yard ? Math.ceil(T.learn / 2) : T.learn),
     trait: (c) => (c.built.clinic ? Math.ceil(T.retrait / 2) : T.retrait),
     drink: (c) => (c.built.tavern ? Math.ceil(T.drink / 2) : T.drink),
     feast: (c) => (c.built.tavern ? Math.ceil(T.feast / 2) : T.feast),
     bet: (c, n) => +n,
   };
-  const gearMax = (c) => (c.built.forge ? 3 : 2);
+  const gearCost = (c, n) => (T.cost.gear[n] === undefined ? undefined : Math.ceil(T.cost.gear[n] * (Lab.lv(c, 'forge') >= 2 ? 0.75 : 1)));
+  const gearMax = (c) => 2 + (Lab.lv(c, 'forge') >= 1 ? 1 : 0) + (Lab.lv(c, 'forge') >= 3 ? 1 : 0);
+  const itemMax = (c) => (Lab.lv(c, 'shop') >= 2 ? 6 : T.itemMax);
+  const rosterMax = (c) => (Lab.lv(c, 'board') >= 2 ? 12 : T.rosterMax);
+  const betMax = (c) => (Lab.lv(c, 'tavern') >= 2 ? 5 : T.betMax);
+  const feastAmount = (c) => (Lab.lv(c, 'tavern') >= 3 ? 32 : 18);
+  const jobPay = (c, id) => Math.round(D.JOBS[id].pay * (Lab.lv(c, 'tavern') >= 2 ? 1.25 : 1));
   const restAmount = (c) => (c.built.inn ? 85 : 50);
 
   function blocked(c, act, arg) {
     if (c.over) return '끝난 이야기다';
     const h = hero(c, arg);
     let price, why = '';
-    if (['rest', 'heal', 'crack', 'weapon', 'mail', 'trait', 'drink'].includes(act)) {
+    if (['rest', 'heal', 'crack', 'cure', 'weapon', 'mail', 'trait', 'drink'].includes(act)) {
       if (!h) return '그런 동료는 없다';
       if (act === 'rest' && h.stress < 1) why = '지치지 않았다';
       if (act === 'heal' && h.hp >= h.maxHp) why = '다치지 않았다';
       if (act === 'crack' && !h.cracks.length) why = '무너지지 않았다';
-      if ((act === 'weapon' || act === 'mail') && h[act] >= gearMax(c)) why = h[act] >= 3 ? '더 벼릴 수 없다' : '숫돌집을 넓혀야 한다';
+      if (act === 'cure' && !h.ill) why = '앓는 병이 없다';
+      if ((act === 'weapon' || act === 'mail') && h[act] >= gearMax(c)) why = h[act] >= T.cost.gear.length ? '더 벼릴 수 없다' : '숫돌집을 넓혀야 한다';
       if (act === 'trait' && !h.trait) why = '고칠 버릇이 없다';
       if (act === 'drink') why = h.stress < 1 ? '지치지 않았다' : (c.did.drink || []).includes(h.uid) ? '오늘은 이미 마셨다' : '';
       price = why ? 0 : cost[act](c, h);
     } else if (act === 'hire') {
       if (!c.recruits.some((r) => r.uid === arg)) return '이미 떠나고 없다';
-      if (c.roster.length >= T.rosterMax) why = `명단이 가득 찼다 (${T.rosterMax}명)`;
+      if (c.roster.length >= rosterMax(c)) why = `명단이 가득 찼다 (${rosterMax(c)}명)`;
       price = cost.hire(c);
     } else if (act === 'item') {
       if (!D.ITEMS[arg]) return '팔지 않는다';
-      if (c.items[arg] >= T.itemMax) why = `${T.itemMax}개까지만 들 수 있다`;
+      if (c.items[arg] >= itemMax(c)) why = `${itemMax(c)}개까지만 들 수 있다`;
       price = cost.item(c, arg);
     } else if (act === 'learn') { // arg: 'uid:기술'
       const [id, skill] = String(arg).split(':'), o = hero(c, id);
@@ -101,12 +115,21 @@
       price = cost.feast(c);
     } else if (act === 'bet') {
       if (![10, 25].includes(+arg)) return '그런 판은 없다';
-      if ((c.did.bet || 0) >= T.betMax) why = `하룻밤에 ${T.betMax}판까지다`;
+      if ((c.did.bet || 0) >= betMax(c)) why = `하룻밤에 ${betMax(c)}판까지다`;
       price = +arg;
     } else if (act === 'build') {
-      if (!T.buildings[arg] || !T.buildings[arg].cost) return '넓힐 수 없다';
-      if (c.built[arg]) why = '이미 넓혔다';
+      if (!T.buildings[arg]) return '넓힐 수 없다';
+      why = Lab.lacking(c, arg);
       price = cost.build(c, arg);
+    } else if (act === 'train') { // arg: 'uid:기술'
+      const [id, skill] = String(arg).split(':'), o = hero(c, id), n = o && ((o.train || {})[skill] || 0);
+      if (!Lab.on(c, 'train') || !o || !o.known.includes(skill)) return '아는 기술만 갈고닦는다';
+      if (!Lab.drillable(D.SKILLS[skill])) return '더 다듬을 것이 없는 기술이다';
+      if (n >= Lab.drillMax(c)) return n >= Lab.DRILL.length ? '더 갈고닦을 수 없다' : '허수아비 마당을 2단계로 넓혀야 한다';
+      price = cost.train(c, o, skill);
+    } else if (act === 'wagon') {
+      if (!c.wagon.some((w) => w.id === arg)) return '이미 팔렸다';
+      price = cost.wagon(c, arg);
     } else return '모르는 일이다';
     return why || (c.silver < price ? '은화가 모자라다' : '');
   }
@@ -116,11 +139,15 @@
     const why = blocked(c, act, arg);
     if (why) return { ok: false, text: why };
     const h = hero(c, arg);
-    c.silver -= cost[act](c, ['item', 'build', 'bet'].includes(act) ? arg : h);
+    if (act === 'train') { const [id, skill] = arg.split(':'); c.silver -= cost.train(c, hero(c, id), skill); }
+    else c.silver -= cost[act](c, ['item', 'build', 'bet', 'wagon'].includes(act) ? arg : h);
     let text = '';
     if (act === 'rest') { relax(h, restAmount(c)); text = `${josa(h.name, '이', '가')} 푹 잤다.`; }
     if (act === 'heal') { h.hp = h.maxHp; text = `${h.name}의 상처가 아물었다.`; }
     if (act === 'crack') { h.cracks = []; h.stress = Math.min(h.stress, 60); text = `${josa(h.name, '이', '가')} 제정신을 되찾았다.`; }
+    if (act === 'cure') { text = `${h.name}의 ${josa(Lab.ILLS[h.ill].name, '이', '가')} 나았다.`; h.ill = null; }
+    if (act === 'train') { const [id, skill] = arg.split(':'), o = hero(c, id); o.train = o.train || {}; o.train[skill] = (o.train[skill] || 0) + 1; text = `${o.name}: 「${D.SKILLS[skill].name}」 훈련 ${o.train[skill]}단계.`; }
+    if (act === 'wagon') { c.wagon = c.wagon.filter((w) => w.id !== arg); c.trinkets.push(arg); text = `${josa(Lab.TRINKETS[arg].name, '을', '를')} 샀다. 숫돌집에서 채운다.`; }
     if (act === 'weapon') { h.weapon++; text = `${h.name}의 무기를 벼렸다.`; }
     if (act === 'mail') { h.mail++; h.maxHp += T.mailHp; h.hp += T.mailHp; text = `${h.name}의 갑주를 덧댔다.`; }
     if (act === 'hire') {
@@ -140,14 +167,14 @@
       else if (n > 0.8) { relax(h, 45); text = `${josa(h.name, '이', '가')} 밤새 노래했다. 스트레스 −45`; }
       else { relax(h, 28); text = `${josa(h.name, '이', '가')} 한잔 비웠다. 스트레스 −28`; }
     }
-    if (act === 'feast') { c.did.feast = true; c.roster.forEach((o) => relax(o, 18)); text = '모두 배불리 먹었다. 전원 스트레스 −18'; }
+    if (act === 'feast') { c.did.feast = true; c.roster.forEach((o) => relax(o, feastAmount(c))); text = `모두 배불리 먹었다. 전원 스트레스 −${feastAmount(c)}`; }
     if (act === 'bet') {
       c.did.bet = (c.did.bet || 0) + 1;
       const a = roll(c), mine = a.int(1, 6) + a.int(1, 6), his = a.int(1, 6) + a.int(1, 6), win = mine > his;
       if (win) c.silver += arg * 2; else if (mine === his) c.silver += +arg;
       text = `내 주사위 ${mine}, 주인장 ${his}. ${win ? `은화 ${arg}을 땄다!` : mine === his ? '비겼다. 판돈을 돌려받았다.' : `은화 ${arg}을 잃었다.`}`;
     }
-    if (act === 'build') { c.built[arg] = true; text = `${josa(T.buildings[arg].name, '을', '를')} 넓혔다.`; }
+    if (act === 'build') { Lab.raise(c, arg); text = `${josa(T.buildings[arg].name, '을', '를')} ${Lab.lv(c, arg)}단계로 넓혔다. ${Lab.BUILD[arg][Lab.lv(c, arg) - 1][4]}`; }
     return { ok: true, text };
   }
 
@@ -198,7 +225,7 @@
     const strain = (h, n) => { if (n < 0) relax(h, -n); else h.stress = clamp(h.stress + n, 0, h.cracks.length ? 199 : Math.max(99, h.stress)); };
     let who = ch.role ? c.roster.find((h) => h.key === ch.role) : null;
     if (fx.silver) { c.silver = Math.max(0, c.silver + fx.silver); notes.push(`은화 ${sign(fx.silver)}`); }
-    if (fx.item) for (const k in fx.item) { c.items[k] = clamp(c.items[k] + fx.item[k], 0, T.itemMax); notes.push(`${D.ITEMS[k].name} ${sign(fx.item[k])}`); }
+    if (fx.item) for (const k in fx.item) { c.items[k] = clamp(c.items[k] + fx.item[k], 0, Math.max(itemMax(c), c.items[k])); notes.push(`${D.ITEMS[k].name} ${sign(fx.item[k])}`); }
     if (fx.stressAll) { c.roster.forEach((h) => strain(h, fx.stressAll)); notes.push(`모든 동료 스트레스 ${sign(fx.stressAll)}`); }
     const one = fx.one || fx.who;
     if (one) {
@@ -267,11 +294,11 @@
       lines.push({ bad: true, text: '들고 간 소모품과 모은 은화도 함께 사라졌다.' });
     } else {
       c.items = {};
-      for (const k in run.items) c.items[k] = Math.min(T.itemMax, run.items[k]);
+      for (const k in run.items) c.items[k] = Math.min(itemMax(c), run.items[k]);
       const relics = Math.round(run.relics.length * T.relicPrice * (run.well ? 0.5 : 1));
-      const bonus = run.end === 'retreat' ? 0 : ex.bonus;
+      const bonus = run.end === 'retreat' ? 0 : Math.round(ex.bonus * (Lab.lv(c, 'gate') >= 3 ? 1.25 : 1));
       const job = !run.well && c.job && D.JOBS[c.job];
-      if (job && (job.count(run) || 0) >= job.n) { c.silver += job.pay; c.job = null; lines.push({ text: `의뢰 「${job.name}」 완수: 은화 +${job.pay}` }); }
+      if (job && (job.count(run) || 0) >= job.n) { const pay = jobPay(c, c.job); c.silver += pay; c.job = null; lines.push({ text: `의뢰 「${job.name}」 완수: 은화 +${pay}` }); }
       else if (job) lines.push({ text: `의뢰 「${job.name}」은 아직이다. 다음 탐험에서 다시 할 수 있다.` });
       const omen = Lab.pay(run, run.silver + relics + bonus), sum = run.silver + relics + bonus + omen;
       c.silver += sum;
@@ -302,8 +329,8 @@
     away = away || [];
     c.roster.forEach((h) => {
       const out = away.includes(h.uid);
-      h.hp = out ? h.hp + Math.ceil((h.maxHp - h.hp) / 2) : h.maxHp;
-      relax(h, out ? 5 : 30);
+      h.hp = out && Lab.lv(c, 'clinic') < 2 ? h.hp + Math.ceil((h.maxHp - h.hp) / 2) : h.maxHp;
+      relax(h, (out ? 5 : 30) + (Lab.lv(c, 'inn') >= 3 ? 10 : 0));
     });
     c.night++;
     if (c.night > T.nights) { c.over = 'lose'; return [{ bad: true, text: '마지막 밤이 지났다.' }]; }
@@ -311,9 +338,10 @@
     c.did = {};
     postJobs(c);
     Lab.rollOmen(c, roll(c));
+    const news = Lab.dawn(c, away, roll(c));
     rollTale(c);
     if (!c.roster.length) return [{ text: `밤이 지났다. 남은 밤 ${T.nights - c.night + 1}.` }];
-    return [{ text: `밤이 지났다. 남은 밤 ${T.nights - c.night + 1}. 돌아온 동료는 잃은 체력의 절반을, 마을에 남은 동료는 체력 전부와 스트레스 30을 회복했다.` }];
+    return [{ text: `밤이 지났다. 남은 밤 ${T.nights - c.night + 1}. 돌아온 동료는 ${Lab.lv(c, 'clinic') >= 2 ? '체력 전부를' : '잃은 체력의 절반을'}, 마을에 남은 동료는 체력 전부와 스트레스 ${Lab.lv(c, 'inn') >= 3 ? 40 : 30}을 회복했다.` }].concat(news);
   }
 
   // --- 저장 ---
@@ -370,5 +398,5 @@
     } catch (e) { return null; }
   }
 
-  YD.town = { newCampaign, hero, fullHp, cost, blocked, buy, gearMax, restAmount, toggleParty, swapParty, toggleSkill, takeJob, taleBlocked, answerTale, expeditionLocked, wellOpen, departBlocked, depart, comeHome, passNight, resumeRun, serialize, deserialize };
+  YD.town = { newCampaign, hero, fullHp, cost, blocked, buy, itemMax, rosterMax, betMax, feastAmount, jobPay, gearMax, restAmount, toggleParty, swapParty, toggleSkill, takeJob, taleBlocked, answerTale, expeditionLocked, wellOpen, departBlocked, depart, comeHome, passNight, resumeRun, serialize, deserialize };
 })(typeof window !== 'undefined' ? window : globalThis);

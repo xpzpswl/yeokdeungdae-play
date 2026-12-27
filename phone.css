@@ -42,3 +42,15 @@ body { grid-template-rows: minmax(0, 1fr) var(--deck); }
 .exps.five { gap: 2px 5px; } .exps.five .exp { padding: 0 7px; white-space: nowrap; overflow: hidden; } .exps.five .exp b { font-size: 13px; } .exps.five .exp i { font-size: 11.5px; } .room:has(.five) { gap: 3px; } .room:has(.five) header p { display: none; }
 .trinkets { max-height: 66px; } .care:has(.trinkets) .state small { display: none; } .care:has(.trinkets) .state h3 small { display: inline; } .care:has(.trinkets) .big { max-height: 110px; }
 .exps.five { grid-auto-rows: 1fr; } .exps.five .exp { padding: 0 5px; } .exps.five .exp b { font-size: 12.5px; letter-spacing: -.5px; }
+
+.dex { gap: 4px; margin-top: 6px; } .dex > div { grid-template-columns: 36px 1fr; gap: 7px; padding: 3px 6px; } .dex .face { width: 36px; height: 36px; font-size: 18px; } .dex b { font-size: 13.5px; } .dex small { font-size: 12px; line-height: 1.2; }
+.petname { font-size: 13px; }
+#campaign .nights i { display: none; } .omen.foe u { display: none; }
+.trinkets.pets { max-height: none; } .deals .pets button { padding: 1px; font-size: 12.5px; line-height: 1.15; } .pets .icon { width: 30px; height: 30px; } .pets p { font-size: 12.5px; line-height: 1.2; }
+
+.grow .price, .builds .price { font-size: 12.5px; gap: 2px 7px; } .price .icon { width: 17px; height: 17px; } .stock { gap: 2px 14px; margin: 4px 0 !important; } .stock .icon { width: 24px; height: 24px; } .stock b { font-size: 16px; } .stock small { font-size: 12.5px; }
+.builds { gap: 5px; margin-top: 5px; } .builds > div { grid-template-columns: 54px 1fr; gap: 8px; padding: 3px 7px; } .builds img:not(.icon) { width: 54px; height: 54px; } .builds h3 { font-size: 15px; } .builds button { font-size: 12.5px; padding: 2px 8px; margin-top: 1px; }
+.choices.camp { gap: 4px; margin-top: 5px; } .choices.camp button { padding: 3px 10px; line-height: 1.25; } .choices.camp b { font-size: 14.5px; } .choices.camp small { font-size: 12.5px; } .choices.camp .by-role { padding-right: 48px; } .choices.camp .by-role .face { width: 32px; height: 32px; }
+.lesson .les .train { font-size: 12px; padding: 0 7px; line-height: 1.2; }
+.wagon { margin-top: 3px; gap: 5px; } .wagon > b { font-size: 13px; grid-template-columns: 28px auto; } .wagon > b .icon { width: 28px; height: 28px; } .wagon button { font-size: 12.5px; padding: 1px 6px; grid-template-columns: 24px 1fr auto; gap: 5px; } .wagon button .icon { width: 24px; height: 24px; } .wagon button i { font-size: 11.5px; }
+.wares:has(~ .wagon) .ware { grid-template-columns: 34px 1fr auto; gap: 0 7px; padding: 3px 8px; align-items: center; } .wares:has(~ .wagon) .ware > .icon { width: 34px; height: 34px; } .wares:has(~ .wagon) .ware button { grid-column: auto; margin: 0; padding: 3px 8px; font-size: 13px; } .wares:has(~ .wagon) .ware button small { display: block; margin: 0; } .wares:has(~ .wagon) .ware p { font-size: 12px; } .wares:has(~ .wagon) .ware h3 { font-size: 14.5px; }

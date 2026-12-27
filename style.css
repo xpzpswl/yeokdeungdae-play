@@ -94,7 +94,7 @@ small { font-size: 14px; color: var(--dim); }
 .blow { position: absolute; z-index: 6; pointer-events: none; } .blow span, .blow img { position: absolute; inset: 0; width: 100%; height: 100%; }
 .blow i { position: absolute; left: 50%; top: 50%; background: #f0dcb4; border: 2px solid #120d0a; }
 #stage::after { content: ""; position: absolute; inset: 0; z-index: 5; pointer-events: none; opacity: 0; box-shadow: inset 0 0 90px 6px #b3200f; } #stage.ouch::after { animation: ouch .5s ease-out; } @keyframes ouch { 0%, 25% { opacity: .7; } }
-.say { position: absolute; top: calc(var(--floor) - var(--fig) - 40px); transform: translateX(-50%); max-width: 260px; padding: 8px 14px; color: #1a1512; border: 2px solid transparent; border-image: url(assets/ui/paper.svg) 14 fill / 9px / 4px stretch; font-weight: 700; z-index: 7; pointer-events: none; }
+.say { position: absolute; top: max(36px, calc(var(--floor) - var(--fig) - 40px)); transform: translateX(-50%); max-width: 260px; padding: 8px 14px; color: #1a1512; border: 2px solid transparent; border-image: url(assets/ui/paper.svg) 14 fill / 9px / 4px stretch; font-weight: 700; z-index: 7; pointer-events: none; }
 .gone { opacity: 0; pointer-events: none; }
 .walking .hero .fig { animation: step .5s infinite; } .walking .hero:nth-child(even) .fig { animation-delay: -.25s; } @keyframes step { 50% { transform: translateY(-6px) rotate(1deg); } }
 .float { position: absolute; top: calc(var(--floor) - var(--fig) * .75); transform: translateX(-50%); font-weight: 800; font-size: 21px; white-space: nowrap; z-index: 7; pointer-events: none; opacity: 0; animation: rise 1.3s ease-out; -webkit-text-stroke: 6px #000; paint-order: stroke fill; }
@@ -235,3 +235,33 @@ kbd { position: absolute; left: -13px; top: -2px; font: 700 13px Consolas, monos
 .odd-stone .fig { filter: grayscale(.85) brightness(.95) contrast(1.1); } .odd-hungry .fig { filter: sepia(.6) saturate(2.2) hue-rotate(-35deg); } .odd-quick .fig { filter: hue-rotate(150deg) saturate(1.5); } .odd-blaze .fig { filter: sepia(.7) saturate(3.4) brightness(1.15); } .odd-weeping .fig { filter: hue-rotate(215deg) saturate(1.5) brightness(.95); }
 .tags .got { border-color: #6fa7b5; background: #17313a; }
 .care:has(.trinkets) .deals { grid-template-columns: 1fr 1fr; } .care:has(.trinkets) .deals > button i { display: block; margin: 0; } .trinkets { grid-column: 1 / -1; }
+
+/* 실험실 2차: 비장의 한 수, 짐승, 숙적, 도감 */
+.skills.seven { grid-template-columns: repeat(7, 1fr); }
+.skill.ult u { position: absolute; left: 2px; right: 2px; bottom: -1px; height: 7px; background: #000; border: 1px solid #6b5a3c; text-decoration: none; } .skill.ult u i { display: block; height: 100%; background: #c98a2b; }
+.skill.ult.full { color: #ffd98a; } .skill.ult.full .ic { animation: ready 1.1s ease-in-out infinite alternate; } .skill.ult.full u i { background: #ffc75a; }
+@keyframes ready { to { filter: brightness(1.35) drop-shadow(0 0 7px #e09a30); } }
+#stage.ulting::after { box-shadow: none; content: ''; position: absolute; inset: 0; z-index: 1; pointer-events: none; background: radial-gradient(ellipse at 50% 60%, #ffcf7033, #0a0705bb 75%); animation: ulting 1.6s ease-out both; }
+@keyframes ulting { 0% { opacity: 0; } 15% { opacity: 1; } 100% { opacity: 0; } }
+#banner.ult { color: #ffd98a; letter-spacing: 4px; }
+.pet { position: absolute; left: 49%; bottom: calc(100% - var(--floor) - 5%); width: calc(var(--fig) * .43); filter: brightness(1.2) drop-shadow(0 0 1px #d8c7a4); transform: translateX(-50%); z-index: 3; } .pet img { width: 100%; display: block; }
+.walking .pet img { animation: trot .42s ease-in-out infinite alternate; } @keyframes trot { to { transform: translateY(-6%) rotate(-2deg); } }
+.pet.hop img { animation: hop .7s cubic-bezier(.3, 0, .4, 1); } @keyframes hop { 30% { transform: translate(22%, -42%) rotate(8deg) scale(1.12); } 60% { transform: translate(10%, 0); } }
+.petname { position: absolute; left: 49%; bottom: calc(100% - var(--floor) + var(--fig) * .36); transform: translateX(-50%); font-weight: 700; color: #ffd98a; text-shadow: 0 0 4px #000, 0 2px 3px #000; z-index: 8; }
+.focus .pet, .focus .petname { opacity: 0; }
+.nem .fig { filter: sepia(.35) saturate(1.5) hue-rotate(-25deg) drop-shadow(0 0 7px #a3231a); } .nem .fig img { transform-origin: 50% 96%; scale: 1.14; } .nem .nm { color: #ff9d86; } .tags .nemtag { border-color: #d0402c; background: #5a120b; }
+#map .nembox { fill: #6d1510; stroke: #ff7a5c; } #map circle.nemspot { fill: #ff5a3c; r: 9px; }
+.omen.foe { color: #ff9d86; }
+.skills.seven .skill > b { white-space: normal; padding: 0 3px; } .omen.foe u { text-decoration: none; }
+.trinkets.pets { grid-template-columns: repeat(5, 1fr); max-height: none; } .deals .pets button { flex-direction: column; gap: 0; padding: 4px; text-align: center; } .pets .icon { width: 52px; height: 52px; object-fit: contain; filter: brightness(1.45); }
+.dex { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; margin-top: 12px; } .dex > div { display: grid; grid-template-columns: 52px 1fr; gap: 10px; align-items: center; padding: 6px 9px; background: #0006; border: 1px solid #5b4b37; text-align: left; } .dex .face { width: 52px; height: 52px; display: grid; place-items: center; font-size: 26px; } .dex b { display: block; font-size: 15.5px; } .dex em { font-style: normal; color: var(--amber); letter-spacing: 1px; } .dex small { display: block; font-size: 13.5px; line-height: 1.3; color: var(--dim); } .dex .none { opacity: .45; }
+
+/* 증축, 야영, 훈련, 병, 행상 */
+.price { display: flex; gap: 4px 10px; align-items: center; color: var(--amber); font-weight: 700; } .price span { display: inline-flex; align-items: center; } .price .icon { width: 24px; height: 24px; margin-right: 3px; } .price .short { color: #ff8f78; }
+.stock { display: flex; flex-wrap: wrap; gap: 4px 20px; align-items: center; } .stock span { display: inline-flex; align-items: center; gap: 5px; } .stock .icon { width: 34px; height: 34px; } .stock b { color: var(--amber); font-size: 20px; } .stock small { color: var(--dim); font-size: 14px; flex-basis: 100%; }
+.builds { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; margin-top: 10px; } .builds > div { display: grid; grid-template-columns: 92px 1fr; gap: 12px; align-items: center; padding: 7px 10px; background: #0006; border: 1px solid #5b4b37; } .builds img:not(.icon) { width: 92px; height: 92px; object-fit: contain; } .builds h3 { font-size: 18px; } .builds h3 em { font-style: normal; color: var(--amber); font-size: 15px; } .builds button { width: 100%; text-align: left; font-size: 14.5px; line-height: 1.3; padding: 5px 10px; margin-top: 4px; } .builds .done { color: var(--glass); margin: 4px 0; }
+.box .left { color: var(--amber); letter-spacing: 3px; font-size: 18px; } .choices.camp { grid-template-columns: 1fr 1fr; } .choices.camp button { padding: 8px 14px; } .choices.camp button:last-child { grid-column: 1 / -1; }
+.les { display: flex; flex-direction: column; min-width: 0; } .les > button:first-child { flex: 1; } .lesson .les .train { display: flex; justify-content: space-between; padding: 2px 10px; font-size: 13.5px; line-height: 1.3; color: var(--amber); letter-spacing: 1px; } .train span { letter-spacing: 0; color: var(--text, #efe6d6); } .say-skill .drill { font-style: normal; color: var(--amber); font-size: 14px; }
+.tags .ill { border-color: #8fae5a; background: #2c3a14; }
+.wagon { display: grid; grid-template-columns: auto repeat(3, 1fr); gap: 9px; align-items: center; margin-top: 8px; } .wagon > b { display: grid; grid-template-columns: 44px auto; align-items: center; gap: 0 8px; color: var(--amber); } .wagon > b .icon { width: 44px; height: 44px; grid-row: 1 / 3; } .wagon > b small { color: var(--dim); font-weight: 400; } .wagon button { display: grid; grid-template-columns: 34px 1fr auto; gap: 8px; align-items: center; text-align: left; padding: 4px 10px; font-size: 14.5px; line-height: 1.25; } .wagon button .icon { width: 34px; height: 34px; } .wagon button i { display: block; font-style: normal; color: var(--glass); font-size: 13px; } .wagon button small { color: var(--amber); }
+.deals:has(> button:nth-of-type(4)) { grid-template-columns: 1fr 1fr; } .deals:has(> button:nth-of-type(4)) > button i { display: block; margin: 0; }

@@ -46,7 +46,7 @@
     deep: { img: backdrop('assets/scene/bg_deep.jpg'), floor: 0.7 },
   };
   // 소품: 화면에서의 크기(배경 높이 대비)
-  const PROPS = { booth: 0.62, spring: 0.42, fork: 0.72, sacks: 0.4, wall: 0.6, camp: 0.32, valve: 0.62, plate: 0.34, needle: 0.6, chest: 0.34, altar: 0.42 };
+  const PROPS = { booth: 0.62, spring: 0.42, fork: 0.72, sacks: 0.4, wall: 0.6, camp: 0.32, valve: 0.62, plate: 0.34, needle: 0.6, chest: 0.34, altar: 0.42, dig: 0.5 };
   for (const k in PROPS) PROPS[k] = { img: pic(`assets/scene/prop_${k}.webp`), size: PROPS[k] };
 
   // 벽과 바닥 그림을 좌우로 뒤집어 가며 이어 붙인다
