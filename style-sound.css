@@ -1,0 +1,5 @@
+/* 소리 크기 창 */
+#soundPop { position: absolute; top: 52px; right: 14px; z-index: 40; display: grid; gap: 8px; padding: 12px 14px; background: #14110df5; border: 2px solid var(--edge); box-shadow: 0 6px 20px #000a; } #soundPop[hidden] { display: none; }
+#soundPop div { display: flex; align-items: center; gap: 8px; font-size: 16px; } #soundPop div b { width: 54px; } #soundPop div button { width: 40px; height: 38px; padding: 0; font-size: 21px; line-height: 1; }
+#soundPop span { display: flex; gap: 3px; } #soundPop i { width: 9px; height: 20px; background: #000; border: 1px solid #a99a7c; } #soundPop i.on { background: var(--amber); border-color: var(--amber); }
+#soundPop p { font-size: 13px; margin: 0; } #soundPop p:empty { display: none; } #soundPop > button { padding: 6px 10px; font-size: 15px; }

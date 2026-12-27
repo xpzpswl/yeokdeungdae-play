@@ -1,0 +1,15 @@
+/* 3번 영웅 묶음의 휴대폰 배치. phone.css 다음에 읽는다 (js/phone.js가 켠다) */
+.lv { min-width: 16px; font-size: 11.5px; line-height: 15px; right: -3px; bottom: -3px; }
+.roster .tags b { font-size: 11.5px; padding: 0 3px; }
+.habits { max-height: 88px; gap: 4px; } .deals .habits button, .habits p { font-size: 13px; padding: 2px 7px; line-height: 1.2; } .deals .habits button i { font-size: 12px; } .deals .habits button small, .habits p small { font-size: 12px; }
+.care:has(.habits) { grid-template-columns: 90px 1fr 1.9fr; gap: 10px; } .care:has(.habits) .deals { grid-auto-flow: row; gap: 4px; } .care:has(.habits) .deals > button { padding: 2px 10px; font-size: 14px; } .care:has(.habits) .deals > button i { display: none; } .care:has(.habits) .state > small { display: none; }
+.state .tags b { font-size: 11.5px; padding: 0 3px; }
+.grade { font-size: 11px; padding: 0 3px; } .trinkets.worn { max-height: none; } .trinkets .hole { min-height: 26px; font-size: 12.5px; } .trinkets.held { max-height: 62px; } .trinkets .pairs { font-size: 12px; line-height: 1.2; }
+.yard .more { gap: 4px; margin-top: 4px; } .yard .more button { padding: 2px 6px; font-size: 13.5px; } .yard .more small { margin-left: 5px; }
+.dress img { height: 170px; }
+.skills.n8 { gap: 2px; } .skills.n8 .ic, .skills.n8 .ic .icon { width: 38px; height: 38px; } .skills.n8 .skill > b { font-size: 12px; letter-spacing: -1px; padding: 0; }
+.hire .habit { font-size: 12px; }
+
+.yard .who p:nth-of-type(2) { display: none; } .yard .who p { margin: 0; }
+.care:has(.habits) .deals, .care:has(.trinkets.worn) .deals { gap: 4px; } .care:has(.habits) .deals > button, .care:has(.trinkets.worn) .deals > button { padding: 1px 8px; font-size: 13.5px; line-height: 1.25; } .deals > button small { font-size: 13px; }
+.habits, .trinkets.held { max-height: none; }

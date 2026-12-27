@@ -9,7 +9,7 @@
   YD.phone = { touch, phone };
   if (!touch) return;
   doc.classList.add('touch');
-  if (phone) { doc.classList.add('phone'); document.getElementById('phoneCss').media = 'all'; }
+  if (phone) { doc.classList.add('phone'); document.getElementById('phoneCss').media = 'all'; document.querySelectorAll('.phone-css, .phoneCss').forEach((l) => { l.media = 'all'; }); }
   function fit() {
     const w = innerWidth, h = innerHeight, turned = phone && h > w;
     const long = turned ? h : w, short = turned ? w : h;

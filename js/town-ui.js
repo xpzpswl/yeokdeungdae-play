@@ -3,9 +3,11 @@
   const YD = root.YD, D = YD.data, T = YD.town, Lab = YD.lab, TW = D.TOWN;
   const $ = (id) => document.getElementById(id);
   const SAVE = 'yeokdeungdae.save';
+  const HU = YD.heroesUI; // 3번 영웅 묶음의 화면 조각
   let c = null; // 현재 캠페인
   let at = 'gate'; // 열어 둔 시설
   let exp = 'shallow'; // 고른 탐험지
+  let mis = 'hunt'; // 고른 임무
   let armed = false; // '하룻밤 보내기' 확인 상태
 
   // ---------- 저장 ----------
@@ -39,7 +41,7 @@
   const chosen = () => T.hero(c, who) || T.hero(c, c.party[0]) || c.roster[0];
   const vitals = (h) => `<div class="bar hp"><i style="width:${(h.hp / h.maxHp) * 100}%"></i><span>${h.hp}/${h.maxHp}</span></div>${YD.ui.stressPips(h.stress)}`;
   const cracks = (h) => h.cracks.map((k) => `<b class="crack" title="${D.CRACKS[k].desc}">${D.CRACKS[k].name}</b>`).join('') + (Lab.on(c, 'ill') && h.ill ? `<b class="ill" title="병: ${Lab.ILLS[h.ill].desc}">${Lab.ILLS[h.ill].name}</b>` : '');
-  const trait = (h) => (h.trait && D.TRAITS[h.trait] ? `<b class="trait" title="${D.TRAITS[h.trait].desc}">${D.TRAITS[h.trait].name}</b>` : '');
+  const trait = (h, all) => (Lab.on(c, 'quirk') ? HU.habits(c, h, all) : h.trait && D.TRAITS[h.trait] ? `<b class="trait" title="${D.TRAITS[h.trait].desc}">${D.TRAITS[h.trait].name}</b>` : '');
   // 사람마다 다른 점: 타고난 몸, 성격, 무너지는 버릇
   const nature = (h) => (h.temper ? `성격 「${D.TEMPERS[h.temper].name}」 · 무너지면 「${D.CRACKS[h.fate].name}」` : '');
   const born = (h) => {
@@ -57,7 +59,7 @@
     return `<aside class="roster"><h3>동료 <small>${c.roster.length} / ${T.rosterMax(c)}</small></h3><p>${pick ? '눌러서 출발조에 넣고 뺀다' : CARE.includes(at) ? '눌러서 돌볼 동료를 고른다' : '함께 있는 동료'}</p>
       <div class="people">${c.roster.map((h) => {
         const rank = c.party.indexOf(h.uid) + 1;
-        return `<button type="button" class="row-hero ${rank ? 'in' : ''} ${CARE.includes(at) && cur === h ? 'cur' : ''}" data-t="${pick ? 'pick' : 'who'}" data-v="${h.uid}"><span class="mini">${YD.art.head(h.key)}${rank ? `<em class="rank">${rank}</em>` : ''}</span><span class="info"><b>${h.name}<small>${h.role}${gear(h)}</small></b>${vitals(h)}<span class="tags">${trait(h)}${cracks(h)}</span></span></button>`;
+        return `<button type="button" class="row-hero ${rank ? 'in' : ''} ${CARE.includes(at) && cur === h ? 'cur' : ''}" data-t="${pick ? 'pick' : 'who'}" data-v="${h.uid}"><span class="mini">${YD.art.head(h)}${rank ? `<em class="rank">${rank}</em>` : ''}${HU.level(c, h)}</span><span class="info"><b>${h.name}<small>${h.role}${gear(h)}</small></b>${vitals(h)}<span class="tags">${trait(h)}${cracks(h)}</span></span></button>`;
       }).join('') || '<p class="empty">아무도 없다. 「이름 없는 부두」에서 동료를 구하자.</p>'}</div></aside>`;
   }
   function deal(act, arg, label, h) {
@@ -70,11 +72,12 @@
   function care(fn) {
     const h = chosen();
     if (!h) return '<p class="empty">명단이 비었다. 「이름 없는 부두」에서 동료를 구하자.</p>';
-    return `<div class="care"><div class="big">${YD.art.portrait(h.key)}</div><div class="state"><h3>${h.name} <small>${h.role}${gear(h)}</small></h3>${vitals(h)}<p>체력 <b>${h.hp}/${h.maxHp}</b> · 스트레스 <b>${Math.round(h.stress)}</b></p><div class="tags">${trait(h)}${cracks(h)}${Lab.about(c, h).filter((x) => !x[2] && x[1] !== '훈련한 기술').map(([n, t]) => `<b class="got" title="${t}">${n}</b>`).join('')}</div><small>${h.trait ? `${D.TRAITS[h.trait].desc}<br>` : ''}${nature(h)}</small></div><div class="deals">${fn(h)}</div></div>`;
+    return `<div class="care"><div class="big">${YD.art.portrait(h)}</div><div class="state"><h3>${h.name} <small>${h.role}${HU.level(c, h, true)}${gear(h)}</small></h3>${vitals(h)}<p>체력 <b>${h.hp}/${h.maxHp}</b> · 스트레스 <b>${Math.round(h.stress)}</b></p><div class="tags">${trait(h, true)}${cracks(h)}${Lab.about(c, h).filter((x) => !x[2] && x[1] !== '훈련한 기술').map(([n, t]) => `<b class="got" title="${t}">${n}</b>`).join('')}</div><small>${h.trait && !Lab.on(c, 'quirk') ? `${D.TRAITS[h.trait].desc}<br>` : ''}${nature(h)}</small></div><div class="deals">${fn(h)}</div></div>`;
   }
   // 숫돌집의 장신구 칸: 찬 것을 누르면 빼고, 가진 것을 누르면 찬다
   function trinkets(h) {
     if (!Lab.on(c, 'trinket')) return '';
+    if (Lab.on(c, 'twin')) return HU.trinkets(c, h);
     const one = (k, worn) => `<button type="button" class="${worn ? 'sel' : ''}" data-t="wear" data-v="${worn ? '' : k}" title="${Lab.TRINKETS[k].name}: ${Lab.TRINKETS[k].desc}">${YD.art.icon(k)}<span>${Lab.TRINKETS[k].name}<small>${worn ? '차고 있다 · ' : ''}${Lab.TRINKETS[k].desc}</small></span></button>`;
     return `<div class="trinkets">${h.trinket ? one(h.trinket, true) : ''}${c.trinkets.map((k) => one(k)).join('')}${h.trinket || c.trinkets.length ? '' : '<p>장신구가 없다. 강적과 목표의 적이 떨어뜨린다.</p>'}</div>`;
   }
@@ -89,10 +92,10 @@
     YD.ui.modal(`<h2>적 도감 <small>${met.length} / ${keys.length}</small></h2><p>같은 적을 쓰러뜨릴수록 약점을 알아낸다. 한 단계마다 그 적에게 피해 +${Math.round(Lab.STEP * 100)}%, 은화 +10.</p><div class="dex">${keys.map((k) => {
       const n = c.dex[k] || 0, lv = Lab.level(c.dex, k), next = Lab.steps(k)[lv];
       return n ? `<div title="${D.FOES[k].tip}">${YD.art.face(k)}<span><b>${D.FOES[k].name} <em>${'◆'.repeat(lv)}${'◇'.repeat(3 - lv)}</em></b><small>${next ? `${n} / ${next}마리` : `${n}마리 · 다 알아냈다`}${lv ? ` · 피해 +${Math.round(lv * Lab.STEP * 100)}%` : ''}</small><small>잘 통하는 것: ${RES[Lab.weak(k)]}</small></span></div>` : '<div class="none"><span class="face">?</span><span><b>아직 모르는 적</b></span></div>';
-    }).join('')}</div><div class="row"><button type="button" class="main" data-t="taleEnd">닫기</button></div>`, 'wide');
+    }).join('')}</div>${YD.exploreUI.dex(c)}<div class="row"><button type="button" class="main" data-t="taleEnd">닫기</button></div>`, 'wide');
   }
   // 사흘에 한 번 오는 행상
-  const wagon = () => (c.wagon.length && Lab.on(c, 'wagon') ? `<div class="wagon"><b>${YD.art.icon('cart')}외바퀴 행상<small>오늘 하루만</small></b>${c.wagon.map((w) => deal('wagon', w.id, `${YD.art.icon(w.id)}<span>${Lab.TRINKETS[w.id].name}<i>${Lab.TRINKETS[w.id].desc}</i></span>`)).join('')}</div>` : '');
+  const wagon = () => (c.wagon.length && Lab.on(c, 'wagon') ? `<div class="wagon"><b>${YD.art.icon('cart')}외바퀴 행상<small>오늘 하루만</small></b>${c.wagon.map((w) => deal('wagon', w.id, `${YD.art.icon(w.id)}<span>${Lab.TRINKETS[w.id].name}${HU.grade(c, w.id)}<i>${Lab.TRINKETS[w.id].desc}</i></span>`)).join('')}</div>` : '');
   // 증축: 지금 있는 건물의 다음 단계 단추, 그리고 마을 전체를 보는 창
   const price = (n) => `<span class="price">${YD.art.icon('silver')}${n[0]}${Object.keys(Lab.MATS).map((k, i) => (n[i + 1] ? `<span class="${c.mats[k] < n[i + 1] ? 'short' : ''}" title="${Lab.MATS[k].name}">${YD.art.icon(k)}${n[i + 1]}</span>` : '')).join('')}</span>`;
   function growBtn(id) {
@@ -113,10 +116,10 @@
   }
   const ROOMS = {
     inn: () => care((h) => deal('rest', h.uid, `재우기<i>스트레스 −${T.restAmount(c)}</i>`, h) + petBox()),
-    clinic: () => care((h) => deal('heal', h.uid, '체력 치료<i>체력을 모두 회복</i>', h) + deal('crack', h.uid, '붕괴 치료<i>무너진 마음을 되돌린다</i>', h) + (h.ill && Lab.on(c, 'ill') ? deal('cure', h.uid, `병 치료<i>${Lab.ILLS[h.ill].name}: ${Lab.ILLS[h.ill].desc}</i>`, h) : '') + (h.trait ? deal('trait', h.uid, '버릇 고치기<i>다른 버릇으로 바뀐다</i>', h) : '')),
+    clinic: () => care((h) => deal('heal', h.uid, '체력 치료<i>체력을 모두 회복</i>', h) + deal('crack', h.uid, '붕괴 치료<i>무너진 마음을 되돌린다</i>', h) + (h.ill && Lab.on(c, 'ill') ? deal('cure', h.uid, `병 치료<i>${Lab.ILLS[h.ill].name}: ${Lab.ILLS[h.ill].desc}</i>`, h) : '') + (Lab.on(c, 'quirk') ? HU.clinic(c, h, deal) : h.trait ? deal('trait', h.uid, '버릇 고치기<i>다른 버릇으로 바뀐다</i>', h) : '')),
     forge: () => care((h) => deal('weapon', h.uid, `무기 ${h.weapon} → ${Math.min(4, h.weapon + 1)}<i>피해 +12%</i>`, h) + deal('mail', h.uid, `갑주 ${h.mail} → ${Math.min(4, h.mail + 1)}<i>체력 +${TW.mailHp}</i>`, h) + trinkets(h)),
-    shop: () => `<div class="wares">${Object.keys(D.ITEMS).map((id) => `<div class="ware">${YD.art.icon(id)}<div><h3>${D.ITEMS[id].name}</h3><p>${D.ITEMS[id].desc}</p><p>가진 수 <b>${c.items[id]}</b> / ${T.itemMax(c)}</p></div>${deal('item', id, '산다')}</div>`).join('')}</div>${wagon()}`,
-    board: () => (c.recruits.length ? `<div class="wares">${c.recruits.map((h) => `<div class="ware hire"><div class="mini">${YD.art.head(h.key)}</div><div><h3>${h.name} <small>${h.role}${gear(h)}</small></h3><p class="say-hire">“${h.temper ? D.TEMPERS[h.temper].hire : D.HEROES[h.key].tip}”</p></div><div class="about"><p class="born">${born(h)}</p><p class="know">${skillIcons(h.skills)}</p><p class="habit">${h.trait ? `「${D.TRAITS[h.trait].name}」 ${D.TRAITS[h.trait].desc}<br>` : ''}${nature(h)}</p></div>${deal('hire', h.uid, '맞아들인다', h)}</div>`).join('')}</div>` : '<p class="empty">오늘은 더 기다리는 떠돌이가 없다. 하룻밤 지나면 새로 온다.</p>') + graves(),
+    shop: () => YD.exploreUI.shop(c, deal) + wagon(),
+    board: () => (c.recruits.length ? `<div class="wares">${c.recruits.map((h) => `<div class="ware hire"><div class="mini">${YD.art.head(h)}</div><div><h3>${h.name} <small>${h.role}${gear(h)}</small></h3><p class="say-hire">“${h.temper ? D.TEMPERS[h.temper].hire : D.HEROES[h.key].tip}”</p></div><div class="about"><p class="born">${born(h)}</p><p class="know">${skillIcons(h.skills)}</p><p class="habit">${Lab.on(c, 'quirk') ? HU.habitLines(c, h) : h.trait ? `「${D.TRAITS[h.trait].name}」 ${D.TRAITS[h.trait].desc}<br>` : ''}${nature(h)}</p></div>${deal('hire', h.uid, '맞아들인다', h)}</div>`).join('')}</div>` : '<p class="empty">오늘은 더 기다리는 떠돌이가 없다. 하룻밤 지나면 새로 온다.</p>') + graves(),
     tavern: () => {
       const h = chosen(), left = T.betMax(c) - (c.did.bet || 0);
       return `<div class="tavern"><div class="card-in"><h3>한잔하기</h3>${h ? deal('drink', h.uid, `${h.name}에게 한 잔<i>스트레스 −10~45</i>`, h) : ''}${deal('feast', 'all', `잔치 벌이기<i>전원 스트레스 −${T.feastAmount(c)}</i>`)}</div>
@@ -127,7 +130,7 @@
     yard: () => {
       const h = chosen();
       if (!h) return '<p class="empty">명단이 비었다.</p>';
-      return `<div class="yard"><div class="who"><h3>${h.name} <small>${h.role}</small></h3><p>들고 갈 기술 <b>${h.skills.length} / 4</b></p><p>눌러서 넣고 뺀다. 모르는 기술은 배워야 한다.</p></div><div class="lesson">${D.HEROES[h.key].pool.map((k) => {
+      return `<div class="yard"><div class="who"><h3>${h.name} <small>${h.role}</small></h3><p>들고 갈 기술 <b>${h.skills.length} / 4</b></p><p>눌러서 넣고 뺀다. 모르는 기술은 배워야 한다.</p>${HU.yard(c, h)}</div><div class="lesson">${D.HEROES[h.key].pool.map((k) => {
         const s = D.SKILLS[k], own = h.known.includes(k), on = h.skills.includes(k), why = own ? '' : T.blocked(c, 'learn', `${h.uid}:${k}`);
         const n = (h.train || {})[k] || 0, drill = own && Lab.on(c, 'train') && Lab.drillable(s), no = drill && T.blocked(c, 'train', `${h.uid}:${k}`);
         return `<div class="les"><button type="button" class="${on ? 'sel' : ''} ${own ? '' : 'unknown'}" ${own ? `data-t="equip" data-v="${k}"` : `data-t="buy" data-a="learn" data-v="${h.uid}:${k}"`} aria-pressed="${on}" aria-disabled="${!!why}">${YD.art.icon(k)}<b>${s.name}</b><small>${s.desc}</small><em>${on ? '들고 간다' : own ? '두고 간다' : `배우기 은화 ${T.cost.learn(c)}`}</em></button>${drill ? `<button type="button" class="train" data-t="buy" data-a="train" data-v="${h.uid}:${k}" aria-disabled="${!!no}" title="${no || '단계마다 피해나 회복이 오르고 더 잘 맞는다'}">${'◆'.repeat(n)}${'◇'.repeat(3 - n)}<span>${n >= Lab.drillMax(c) ? (n >= 3 ? '끝' : '마당 2단계 필요') : `훈련 ${T.cost.train(c, h, k)}`}</span></button>` : ''}</div>`;
@@ -144,11 +147,12 @@
     const well = Lab.on(c, 'well') ? `<button type="button" class="exp well ${exp === 'well' ? 'sel' : ''}" data-t="exp" data-v="well" aria-disabled="${!open}" aria-pressed="${exp === 'well'}" title="${D.EXPEDITIONS.well.desc}"><b>밑 빠진 우물</b><i>${open ? (c.wellBest ? `${c.wellBest}승` : '끝없음') : '잠김'}</i></button>` : '';
     const slots = [3, 2, 1, 0].map((i) => {
       const h = T.hero(c, c.party[i]);
-      return `<div class="slot ${h ? '' : 'none'}"><em class="rank">${i + 1}</em>${h ? `${YD.art.portrait(h.key)}<b>${h.name}</b>` : '<b>비어 있음</b>'}</div>${i ? `<button type="button" class="swap" data-t="swap" data-v="${i - 1}" ${c.party[i] ? '' : 'disabled'} aria-label="${i}열과 ${i + 1}열 바꾸기">⇄</button>` : ''}`;
+      return `<div class="slot ${h ? '' : 'none'}"><em class="rank">${i + 1}</em>${h ? `${YD.art.portrait(h)}<b>${h.name}</b>` : '<b>비어 있음</b>'}</div>${i ? `<button type="button" class="swap" data-t="swap" data-v="${i - 1}" ${c.party[i] ? '' : 'disabled'} aria-label="${i}열과 ${i + 1}열 바꾸기">⇄</button>` : ''}`;
     }).join('');
-    const why = T.departBlocked(c, exp);
-    return `<div class="exps ${well ? 'five' : ''}">${exps}${well}</div><p class="expinfo">${om ? `<span class="omen" title="${om.desc}">${YD.art.icon(c.omen)}${om.name}: ${om.desc}</span>` : ''}${Lab.on(c, 'nemesis') && c.nemesis && exp !== 'well' ? `<span class="omen foe" title="쓰러뜨리면 현상금 은화 ${Lab.bounty(c.nemesis.lv)}">숙적 <u>${Lab.foeName(c.nemesis)}</u> ${c.nemesis.lv}단계</span>` : ''}<b>${cur.goal}</b> ${cur.info}${cur.bonus ? ` · 보수 은화 ${cur.bonus}` : ''}${c.job ? ` · 의뢰: ${D.JOBS[c.job].text}` : ''}</p><div class="muster"><div class="slots">${slots}</div>
-      <button type="button" id="departBtn" data-t="depart" aria-disabled="${!!why}">내려간다 ▼<small>${why || Object.keys(D.ITEMS).map((k) => `${D.ITEMS[k].name} ${c.items[k]}`).join(' · ')}</small></button></div>`;
+    const why = T.departBlocked(c, exp), XU = YD.exploreUI, bag = XU.townBag(c);
+    if (!YD.explore.missions(c, exp).includes(mis)) mis = 'hunt';
+    return `<div class="exps ${well ? 'five' : ''}">${exps}${well}</div>${XU.missions(c, exp, mis)}<p class="expinfo">${om ? `<span class="omen" title="${om.desc}">${YD.art.icon(c.omen)}${om.name}: ${om.desc}</span>` : ''}${Lab.on(c, 'nemesis') && c.nemesis && exp !== 'well' ? `<span class="omen foe" title="쓰러뜨리면 현상금 은화 ${Lab.bounty(c.nemesis.lv)}">숙적 <u>${Lab.foeName(c.nemesis)}</u> ${c.nemesis.lv}단계</span>` : ''}<b>${XU.goal(exp, mis)}</b> ${mis === 'hunt' ? cur.info : ''}${cur.bonus && !Lab.on(c, 'mission') ? ` · 보수 은화 ${cur.bonus}` : ''}${c.job ? ` · 의뢰: ${D.JOBS[c.job].text}` : ''}</p><div class="muster"><div class="slots">${slots}</div>
+      ${bag ? '<div class="go">' : ''}<button type="button" id="departBtn" data-t="depart" aria-disabled="${!!why}">내려간다 ▼<small>${why || (bag ? (XU.missions(c, exp, mis) ? `임무: ${YD.explore.MISSIONS[mis].name}` : cur.name) : YD.explore.OLD.map((k) => `${D.ITEMS[k].name} ${c.items[k]}`).join(' · '))}</small></button>${bag ? `${XU.bagLine(c)}</div>` : ''}</div>`;
   }
 
   function render() {
@@ -183,7 +187,7 @@
     YD.ui.modal(`<p class="over">승급 ${(h.perks || []).length + 1} / ${Lab.RANKS.length}</p><h2>${YD.util.josa(h.name, '이', '가')} 한 단계 올라섰다</h2><p>${h.role}. 살아 돌아온 탐험 ${h.trips}번. 무엇을 익힐까?</p><div class="choices two">${h.perkPick.map((k, i) => `<button type="button" data-t="perk" data-v="${i}"><b>${Lab.PERKS[k].name}</b><small>${Lab.PERKS[k].desc}</small></button>`).join('')}</div>`);
   }
   function showLab() {
-    YD.ui.modal(`<h2>실험실</h2><p>시험 중인 콘텐츠입니다. 누르면 켜지고 꺼집니다. 꺼도 모아 둔 것은 지워지지 않고, 다음 탐험부터 적용됩니다.</p><div class="labs">${Object.keys(Lab.LIST).map((k, i) => { const l = Lab.LIST[k], on = Lab.on(c, k); return `<button type="button" class="${on ? 'sel' : ''}" data-t="toggle" data-v="${k}" aria-pressed="${on}">${YD.art.icon(l.icon)}<span><b>${i + 1}. ${l.name}</b><small>${l.desc}</small><i>${l.where}</i></span><em>${on ? '켜짐' : '꺼짐'}</em></button>`; }).join('')}</div><div class="row"><button type="button" class="main" data-t="taleEnd">닫기</button></div>`, 'wide');
+    YD.ui.modal(`<h2>실험실</h2><p>시험 중인 콘텐츠입니다. 누르면 켜지고 꺼집니다. 꺼도 모아 둔 것은 지워지지 않고, 다음 탐험부터 적용됩니다.</p><div class="labs">${Object.keys(Lab.LIST).map((k, i) => { const l = Lab.LIST[k], on = Lab.on(c, k); return `<button type="button" class="${on ? 'sel' : ''}" data-t="toggle" data-v="${k}" aria-pressed="${on}">${YD.art.icon(l.icon)}<span><b>${l.no || i + 1}. ${l.name}</b><small>${l.desc}</small><i>${l.where}</i></span><em>${on ? '켜짐' : '꺼짐'}</em></button>`; }).join('')}</div><div class="row"><button type="button" class="main" data-t="taleEnd">닫기</button></div>`, 'wide');
   }
   const ACT = {
     lab() { showLab(); return true; },
@@ -191,9 +195,12 @@
     build() { showBuild(); return true; },
     trade(d) { if (Lab.trade(c, d.v)) { save(); showBuild(); } return true; },
     pet(d) { c.pet = d.v; },
+    mis(d) { mis = d.v; },
+    bag() { YD.exploreUI.showStash(c); return true; },
+    stash(d) { if (!YD.explore.stash(c, d.v, d.a === 'back')) YD.ui.toast('배낭에 자리가 없다'); save(); render(); YD.exploreUI.showStash(c); return true; },
     toggle(d) { c.lab[d.v] = !c.lab[d.v]; if (exp === 'well') exp = 'shallow'; const s = document.querySelector('#modal .box').scrollTop; showLab(); document.querySelector('#modal .box').scrollTop = s; },
-    perk(d) { const h = Lab.choosePerk(c, +d.v); YD.ui.closeModal(); if (h) { YD.sound.play('heal'); YD.ui.toast(`${h.name}: 「${Lab.PERKS[h.perks[h.perks.length - 1]].name}」`); } },
-    wear(d) { Lab.wear(c, chosen().uid, d.v); },
+    perk(d) { const h = Lab.choosePerk(c, +d.v); YD.ui.closeModal(); if (h) { YD.sound.play('perk'); YD.ui.toast(`${h.name}: 「${Lab.PERKS[h.perks[h.perks.length - 1]].name}」`); } },
+    wear(d) { if (Lab.on(c, 'twin')) HU.wear(c, chosen(), d); else Lab.wear(c, chosen().uid, d.v); },
     toast(d) { const why = Lab.toastGrave(c, +d.v); YD.ui.toast(why || `${c.bless.name}의 묘비에 술을 올렸다. 다음 탐험: ${c.bless.text}`); },
     tale(d) {
       const r = T.answerTale(c, +d.v);
@@ -208,7 +215,7 @@
     who(d) { who = d.v; },
     pick(d) { who = d.v; if (!T.toggleParty(c, d.v)) YD.ui.toast('네 명이 모두 찼다. 먼저 한 명을 빼야 한다.'); },
     swap(d) { T.swapParty(c, +d.v); },
-    buy(d) { const r = T.buy(c, d.a, d.v); YD.ui.toast(r.text); if (r.ok) YD.sound.play('heal'); if (building) { const s = document.querySelector('#modal .box').scrollTop; showBuild(); document.querySelector('#modal .box').scrollTop = s; } },
+    buy(d) { const r = T.buy(c, d.a, d.v); YD.ui.toast(r.text); if (r.ok) YD.sound.play('buy/' + d.a); if (building) { const s = document.querySelector('#modal .box').scrollTop; showBuild(); document.querySelector('#modal .box').scrollTop = s; } },
     sleep() {
       if (!armed) { armed = true; return; }
       armed = false;
@@ -216,7 +223,7 @@
       if (c.over) { save(); YD.ui.showEnding(c, lines); } else YD.ui.toast('모두 쉬었다. 밤이 하나 지났다.');
     },
     depart() {
-      const run = T.depart(c, exp);
+      const run = T.depart(c, exp, mis);
       if (!run) { YD.ui.toast(T.departBlocked(c, exp)); return; }
       YD.ui.startRun(run); // 탐험 중에는 ui.js가 행동마다 저장한다
       return true;
@@ -228,7 +235,7 @@
     const d = t.dataset;
     if (d.t !== 'sleep') armed = false;
     if (d.t !== 'buy') YD.sound.play('click');
-    if (ACT[d.t](d)) return;
+    if ((ACT[d.t] || HU.ACT[d.t])(d, c, chosen())) return;
     save();
     render();
   }

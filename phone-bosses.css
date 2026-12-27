@@ -1,0 +1,9 @@
+/* 휴대폰에서만: phone.js가 <html>에 붙이는 .phone 아래에서만 듣는다 */
+.phone { --hulkfig: min(30 * var(--vw), 44 * var(--vh)); }
+.phone .intent.note { font-size: 13.5px; padding: 1px 6px; line-height: 1.15; } .phone .intent.note small { font-size: 12px; }
+.phone .unit.hulk .head { bottom: calc(var(--hulkfig) * .5); }
+/* 저항을 한 줄로 줄여 보스 설명이 잘리지 않게 한다 */
+.phone #info .res span { white-space: nowrap; padding-left: 0; padding-right: 0; } .phone #info .res b { display: inline; margin-left: 3px; font-size: 13px; }
+/* 1열의 키 큰 떠돌이 보스: 머리가 등불 막대에 가리지 않게 */
+.phone .unit[data-key="f_guest"] .fig, .phone .unit[data-key="f_collector"] .fig { scale: .8; transform-origin: 50% 96%; }
+.phone .kin { font-size: 13px; }

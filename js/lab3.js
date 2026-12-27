@@ -186,5 +186,5 @@
   }
 
   Object.assign(D.ICON, { wood: 'planks', iron: 'scrap', plan: 'blueprint' });
-  Object.assign(Lab, { MATS, BUILD, TOP, lv, nextUp, lacking, raise, SWAPS, trade, salvage, matText, DRILL, drillMax, drillable, tuned, loops, step, warm, cool, ILLS, dawn });
+  Object.assign(Lab, { CAMP, MATS, BUILD, TOP, lv, nextUp, lacking, raise, SWAPS, trade, salvage, matText, DRILL, drillMax, drillable, tuned, loops, step, warm, cool, ILLS, dawn });
 })(typeof window !== 'undefined' ? window : globalThis);

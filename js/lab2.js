@@ -66,7 +66,7 @@
   const TITLES = ['두 번 죽은', '귀 잘린', '절뚝이는', '이름을 외는', '웃다 만', '빚 받으러 온', '목이 쉰', '셈이 빠른'];
   const GRUDGE = ['너희 냄새. 잊을 리가.', '지난번엔 내가 봐준 거다.', '찾았다. 넷 다.', '아직도 아프다. 너희도 그래야지.', '이번엔 문을 잠가 뒀다.'];
   const foeName = (n) => `${n.title} ${D.FOES[n.key].name}`;
-  const small = (key) => !D.FOES[key].big && !D.FOES[key].boss;
+  const small = (key) => !D.FOES[key].big && !D.FOES[key].boss && !D.FOES[key].size;
   // 싸움이 끝난 뒤: 이겼으면 가끔, 졌거나 물러났으면 반드시 하나가 살아 나간다
   function slip(run, b) {
     if (!on(run, 'nemesis') || run.well || run.foe || run.escaped || b.enc.boss) return null;

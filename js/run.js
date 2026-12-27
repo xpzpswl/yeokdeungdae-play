@@ -3,7 +3,7 @@
 // end: win(보스 처치) | clear(목표를 이루고 귀환) | retreat(도중 귀환) | lose(전멸)
 (function (root) {
   const YD = (root.YD = root.YD || {});
-  const D = YD.data, B = YD.battle, Lab = YD.lab, R = D.RULES;
+  const D = YD.data, B = YD.battle, Lab = YD.lab, E = YD.explore, R = D.RULES;
   const { makeRng, clamp, josa } = YD.util;
 
   function makeHero(key, opt) {
@@ -94,6 +94,7 @@
     if (run.phase !== 'room') return false;
     const e = exits(run).find((x) => x.to === to);
     if (!e) return false;
+    E.trim(run); // 넘친 배낭으로는 걷지 못한다
     run.hall = { i: e.hall, from: run.at, to };
     run.pos = 0;
     run.phase = 'walk';
@@ -126,9 +127,12 @@
     run.party.forEach((h) => { h.stress = Math.round(h.stress); });
     const r = room(run);
     run.scouted = 0;
+    E.arrived(run);
+    if (Lab.prowl(run)) return; // 떠돌이 보스
     if (!r.done) return enter(run, r);
     r.known = true;
     scout(run);
+    E.idle(run);
   }
   // 등불이 밝을수록 이웃한 방과 통로에 무엇이 있는지 미리 안다
   function scout(run) {
@@ -151,7 +155,7 @@
       return;
     }
     if (fights(s.kind)) { run.phase = 'battle'; run.battle = B.createBattle(run, s.id, s); }
-    else { run.phase = 'event'; run.event = { id: s.id, result: null }; }
+    else { run.phase = 'event'; run.event = { id: s.id, result: null }; Lab.itch(run, chooseEvent, choiceBlocked); }
   }
 
   // 붕괴와 심장마비는 전투에서만 일어난다: 밖에서는 그 직전에서 멈춘다
@@ -163,7 +167,14 @@
 
   // 만난 것을 끝내고 가던 길로 돌아온다
   function leaveSpot(run) {
+    if (run.event && run.event.id === 'x_meal') { run.event = null; run.phase = 'room'; return; } // 식사는 이미 볼일이 끝난 방에서 한다
     const s = spot(run);
+    if (run.rover) { // 떠돌이 보스는 방의 것이 아니다: 물리치면 그 방에 막 들어선 때로 돌아간다
+      run.party.forEach((h) => { h.stress = Math.round(h.stress); });
+      run.rover = run.event = run.reward = run.battle = null;
+      run.phase = 'room';
+      return s.done ? scout(run) : enter(run, s);
+    }
     s.done = true;
     run.party.forEach((h) => { h.stress = Math.round(h.stress); });
     run.event = run.reward = run.battle = null;
@@ -173,12 +184,14 @@
     if (run.well) Lab.wellDown(run);
     if (s.kind === 'goal') run.goal = true;
     scout(run);
+    Lab.raid(run); // 야영 습격
+    E.idle(run);
   }
 
   function choiceBlocked(run, c) {
     if (c.why) return c.why;
     if (c.dig && Lab.digOver(run)) return '더 팔 곳이 없다';
-    if (c.need && !(run.items[c.need] > 0)) return `${D.ITEMS[c.need].name} 필요`;
+    if (c.need && !(run.items[c.need] >= (c.count || 1))) return `${D.ITEMS[c.need].name}${c.count ? ` ${c.count}개` : ''} 필요`;
     if (c.role && !has(run, c.role)) return `${D.HEROES[c.role].role} 필요`;
     if (c.fx.silver < 0 && run.silver < -c.fx.silver) return `주운 은화 ${-c.fx.silver} 필요`;
     if (c.fx.light < 0 && run.light < -c.fx.light) return `등불 ${-c.fx.light} 필요`;
@@ -199,9 +212,10 @@
       run.event.result = r;
       return true;
     }
-    const good = c.chance === undefined || run.rng.chance(c.chance);
+    const good = c.chance === undefined || run.rng.chance(c.chance), was = run.silver;
     const r = applyEffects(run, good ? c.fx : c.bad, c.role && has(run, c.role));
-    const kind = spot(run).kind;
+    Lab.sticky(run, was, r);
+    const kind = run.event.id === 'x_meal' ? 'meal' : spot(run).kind;
     if (kind === 'trap') { if (good && c.disarm) run.stats.traps = (run.stats.traps || 0) + 1; }
     else if (kind === 'event') run.stats.events = (run.stats.events || 0) + 1;
     if (kind === 'rest') campTalk(run, r.notes);
@@ -241,10 +255,12 @@
     if (fx.pet) { const id = Lab.adopt(run); notes.push(id ? `${Lab.PETS[id].name} 「${Lab.PETS[id].nick}」: ${Lab.PETS[id].desc}. 마을까지 데려가면 여관에서 고를 수 있다` : '짐승은 제 갈 길을 갔다'); }
     if (fx.low) touch(run.party.slice().sort((a, b) => a.hp / a.maxHp - b.hp / b.maxHp)[0], fx.low);
     if (fx.tired) touch(run.party.slice().sort((a, b) => b.stress - a.stress)[0], fx.tired);
-    if (fx.map) { run.map.rooms.concat(run.map.halls).forEach((s) => { s.known = true; }); notes.push('앞길을 모두 알아냈다'); }
-    if (fx.camp) { Lab.warm(run, fx.camp); notes.push(`다음 두 전투: ${Object.keys(fx.camp).map((k) => `${{ prot: '방어', dmg: '피해', dodge: '회피', crit: '치명타', speed: '속도' }[k]} +${fx.camp[k] < 1 ? Math.round(fx.camp[k] * 100) + '%' : fx.camp[k]}`).join(', ')}`); }
+    if (fx.map) { run.map.rooms.concat(run.map.halls).forEach((s) => { s.known = true; }); notes.push('앞길을 모두 알아냈다'); E.reveal(run); }
+    if (fx.camp) { Lab.warm(run, fx.camp); notes.push(`다음 두 전투: ${Object.keys(fx.camp).map((k) => `${{ prot: '방어', dmg: '피해', dodge: '회피', crit: '치명타', speed: '속도', acc: '명중' }[k]} +${fx.camp[k] < 1 ? Math.round(fx.camp[k] * 100) + '%' : fx.camp[k]}`).join(', ')}`); }
+    if (fx.h) notes.push(...Lab.extra(run, fx.h));
     if (fx.one) touch(run.rng.pick(run.party), fx.one);
     if (fx.who) touch(role || run.rng.pick(run.party), fx.who);
+    if (fx.x) E.apply(run, fx.x, notes);
     return { notes, who };
   }
   const relicNote = (id) => `유물 「${D.RELICS[id].name}」: ${D.RELICS[id].desc}`;
@@ -276,14 +292,14 @@
     run.party.forEach(settle);
     if (b.enc.boss) { run.phase = 'end'; run.end = 'win'; return true; }
     const dark = B.lightTier(run.light) === 'dark';
-    run.reward = { options: rollRewards(run, b.enc.relics), picks: (b.enc.picks || 1) + (dark ? 1 : 0), dark, silver: coin, trinket: Lab.drop(run, spot(run).kind), slipped: slipped && Lab.foeName(slipped), mats: mats && Lab.matText(mats) };
+    run.reward = { options: rollRewards(run, b.enc.relics), picks: (b.enc.picks || 1) + (dark ? 1 : 0), dark, silver: coin, trinket: Lab.drop(run, spot(run).kind), slipped: slipped && Lab.foeName(slipped), mats: mats && Lab.matText(mats), loot: E.spoils(run, spot(run).kind) };
     run.phase = 'reward';
     return true;
   }
 
   // 전투의 흔적을 지운다. 사경에서 끝났다면 체력 1로 버틴다.
   function settle(h) {
-    h.st = {}; h.used = {};
+    h.st = {}; h.used = {}; delete h.salted;
     if (h.door || h.hp <= 0) { h.door = false; h.hp = 1; }
   }
 
@@ -312,6 +328,8 @@
   const free = (run) => run.phase === 'room' || run.phase === 'walk'; // 전투·사건 밖
   // 소모품은 이동 중에만. 효과가 없을 상황이면 막아서 낭비를 방지한다.
   function itemBlocked(run, id) {
+    const own = E.itemBlocked(run, id);
+    if (own !== null) return own;
     if (!free(run)) return '이동 중에만 쓸 수 있다';
     if (!(run.items[id] > 0)) return '남은 것이 없다';
     if (id === 'oil' && run.light >= 95) return '등불이 이미 가득하다';
@@ -319,9 +337,11 @@
     if (id === 'tea' && run.party.every((h) => h.stress < 1)) return '지친 동료가 없다';
     return '';
   }
-  function useItem(run, id) {
+  function useItem(run, id, who) {
     const why = itemBlocked(run, id);
     if (why) return { ok: false, text: why };
+    const own = E.useItem(run, id, who);
+    if (own) return own;
     run.items[id]--;
     if (id === 'oil') { run.light = clamp(run.light + 30, 0, 100); return { ok: true, text: '등불이 다시 타오른다. 등불 +30' }; }
     if (id === 'bandage') {
@@ -346,9 +366,10 @@
   function retreat(run) {
     if (!free(run)) return false;
     run.party.forEach((h) => { h.stress = Math.round(h.stress); });
+    E.trim(run);
     run.phase = 'end'; run.end = run.goal ? 'clear' : 'retreat';
     return true;
   }
 
-  YD.run = { named, makeHero, rollHero, giveMind, spotChance, retreat, newRun, exits, go, walk, spot, room, free, fights, chooseEvent, continueEvent, choiceBlocked, finishBattle, pickReward, itemBlocked, useItem, swapParty };
+  YD.run = { named, makeHero, rollHero, giveMind, spotChance, retreat, newRun, exits, go, walk, spot, room, free, fights, chooseEvent, continueEvent, choiceBlocked, finishBattle, pickReward, itemBlocked, useItem, swapParty, applyEffects };
 })(typeof window !== 'undefined' ? window : globalThis);
