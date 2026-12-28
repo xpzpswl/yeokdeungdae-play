@@ -1,7 +1,7 @@
 // 이야기 하나(캠페인): 용병, 장비 창고, 재료, 건물 해금, 탐험 출발과 귀환, 유품. DOM을 모릅니다.
 // 정해진 밤은 없다. 용병은 바뀌어도 장비는 이어진다.
 (function (root) {
-  const YD = root.YD, D = YD.data, T = YD.town, TW = D.TOWN, Run = YD.run, Lab = YD.lab, G = YD.gear, U = YD.guild, M = YD.memory, TH = YD.thief, { makeRng, josa } = YD.util;
+  const YD = root.YD, D = YD.data, T = YD.town, TW = D.TOWN, Run = YD.run, Lab = YD.lab, G = YD.gear, U = YD.guild, M = YD.memory, TH = YD.thief, TI = YD.tie, { makeRng, josa } = YD.util;
   const roll = (c) => makeRng((c.seed + Math.imul(++c.rolls, 0x9e3779b1)) >>> 0);
 
   // power: 적의 힘. lost: 전멸한 뒤 n번째 탐험에서 유품 하나가 사라졌을 확률
@@ -55,7 +55,7 @@
   function create(seed, mode, tut) {
     const c = T.newCampaign(seed);
     for (const k in Lab.LIST) c.lab[k] = KEEP.includes(k);
-    Object.assign(c, { g: 1, mem: 1, mode: MODES[mode] ? mode : 'normal', trips: 0, bag: [], mat: {}, piles: [], raids: 0, stock: [], known: {}, lore: {}, jobs: [], job: null, tale: null, wiped: 0, silver: 40 });
+    Object.assign(c, { g: 1, mem: 1, tie: 1, mode: MODES[mode] ? mode : 'normal', trips: 0, bag: [], mat: {}, piles: [], raids: 0, stock: [], known: {}, lore: {}, jobs: [], job: null, tale: null, wiped: 0, silver: 40 });
     c.items = { oil: 2, bandage: 2, tea: 1 };
     c.roster.forEach((h) => { h.w_off = null; G.sync(h); });
     const rng = roll(c); // 첫 장비 둘: 장비를 끼우는 것부터 배운다
@@ -170,7 +170,7 @@
     if (it.nick) return { ok: false, text: '이름을 새긴 장비는 분해할 수 없다' };
     c.bag.splice(i, 1);
     const got = yieldOf(it);
-    gain(c, got);
+    gain(c, got); TI.tend(all(c).concat(TH.field(c)));
     return { ok: true, text: G.matText(got) };
   }
   function scrapAll(c, r) { // 그 등급까지 한꺼번에. 이름 있는 것과 네임드는 남긴다
@@ -230,8 +230,9 @@
     const h = hero(c, uid);
     let n = 0;
     ['w', 'a', 'c'].forEach((s) => {
-      const top = c.bag.filter((it) => G.BASES[it.b].slot === s && G.fits(h, it)).sort((x, y) => G.worth(y) - G.worth(x))[0];
-      if (top && (!h.gear[s] || G.worth(top) > G.worth(h.gear[s]))) { equip(c, uid, top.id); n++; }
+      const val = (it) => G.worth(it) + (TI.wakes(h, it) ? 8 : 0); // 짝이 깨어 있으면 웬만해서는 갈라놓지 않는다
+      const top = c.bag.filter((it) => G.BASES[it.b].slot === s && G.fits(h, it)).sort((x, y) => val(y) - val(x))[0];
+      if (top && (!h.gear[s] || val(top) > val(h.gear[s]))) { equip(c, uid, top.id); n++; }
     });
     return n;
   }
@@ -319,6 +320,7 @@
     Lab.pack(c, run); U.depart(c, run);
     run.k0 = {}; party.forEach((h) => G.items(h).forEach((it) => { run.k0[it.id] = it.log.kills; })); // 귀환 보고에서 이번에 자란 만큼을 보여 준다
     if (id === 'raid') run.map.halls.forEach((h) => { h.kind = 'empty'; h.id = null; h.job = null; }); // 보스에게 가는 길은 비어 있다
+    TI.mark(run);
     lay(c, run);
     return run;
   }
@@ -402,6 +404,7 @@ G.grow(it, c.lore).forEach((g) => {
     }
     // 마지막 기억: 죽은 이가 가장 아끼던 장비 한 점에 남는다. c.cap이 아직 그대로일 때 정한다
     M.leave(c, run, dead, all(c), TH.field(c)).forEach((x) => news.push({ evo: 1, id: x.it.id, big: true, text: x.home ? `${G.tagOf(x.it)}에 ${x.e.name}의 마지막 기억이 남았다. 마을에서 새길 수 있다` : `두고 온 ${G.tagOf(x.it)}에 ${x.e.name}의 마지막 기억이 남았다. 되찾으면 새길 수 있다` }));
+    TI.after(run, dead, back, all(c).concat(TH.field(c)), news, lines); // 함께 다녀온 장비끼리의 인연
     // 사람
     if (dead.length) lines.unshift({ bad: true, text: `돌아오지 못한 용병: ${dead.map((h) => h.name).join(', ')}` });
     c.lost.push(...dead.map((h) => h.name));
@@ -437,7 +440,7 @@ G.grow(it, c.lore).forEach((g) => {
     c.roster.forEach((h) => { const out = back.includes(h) || !!h.away; h.hp = out ? h.hp + Math.ceil((h.maxHp - h.hp) / 2) : h.maxHp; h.stress = Math.max(0, h.stress - (out ? 12 : 35)); if (!h.stress) h.cracks = []; });
     c.party = c.party.filter((u) => hero(c, u));
     if (c.bag.length > BAG) { // 넘치면 못한 것부터 저절로 분해한다
-      const n = c.bag.length - BAG, l = c.bag.filter((it) => it.r <= 1 && !it.x && !it.nick).sort((x, y) => G.worth(x) - G.worth(y)).slice(0, n);
+      const n = c.bag.length - BAG, l = c.bag.filter((it) => it.r <= 1 && !it.x && !it.nick && !it.log.mate).sort((x, y) => G.worth(x) - G.worth(y)).slice(0, n);
       l.forEach((it) => scrap(c, it.id)); if (l.length) lines.push({ text: `창고가 넘쳐 ${l.length}점을 쇳조각으로 바꿨다.` });
     }
     const seen = look(c);
@@ -455,6 +458,7 @@ G.grow(it, c.lore).forEach((g) => {
     for (const k in Lab.LIST) c.lab[k] = KEEP.includes(k);
     if (!c.mem) { M.recall(c, all(c).concat(TH.field(c))); c.mem = 1; }
     c.piles.forEach((p) => { if (p.thief === undefined) TH.seize(roll(c), p, null, 0); }); // 유품을 차지한 괴물이 없던 때의 저장 // 기억이 없던 때의 저장
+    if (!c.tie) { TI.recall(c.roster); c.tie = 1; } // 인연이 없던 때의 저장
     c.lore = c.lore || {}; // 비전서가 없던 때의 저장
     U.ready(c); c.roster.forEach(G.sync); look(c);
     return c;

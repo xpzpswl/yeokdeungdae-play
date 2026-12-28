@@ -36,15 +36,16 @@
   // btn(id): 기술 단추를 그리는 함수. rest: 장비와 상관없는 동작들
   function deck(h, ids, rest, btn, o) {
     const { w, a } = split(h, ids), all = ids.length + rest.length;
-    const card = (s, l) => { const p = s === 'w' ? power(of(h, s)) : ''; return `<section class="arm arm-${s} ${tone(of(h, s))}" style="flex-grow:${s === 'w' ? Math.max(2.4, l.length * 1.15) : Math.max(1.6, l.length)}">${head(h, s, o.dmg)}${p ? `<p class="arm-p">${esc(p)}</p>` : ''}<div class="skills ${o.cls}">${l.map(btn).join('')}</div></section>`; };
-    return `<div class="arms n${all}">${card('w', w)}${card('a', a)}<section class="arm arm-c ${tone(of(h, 'c'))}" style="flex-grow:${Math.max(1.7, rest.length * 0.85)}">${head(h, 'c', o.dmg)}<div class="skills ${o.cls}">${rest.map(btn).join('')}</div></section></div>`;
+    const card = (s, l) => { const p = s === 'w' ? power(of(h, s)) : ''; return `<section class="arm arm-${s} ${tone(of(h, s))} ${tied(h, s)}" style="flex-grow:${s === 'w' ? Math.max(2.4, l.length * 1.15) : Math.max(1.6, l.length)}">${head(h, s, o.dmg)}${p ? `<p class="arm-p">${esc(p)}</p>` : ''}<div class="skills ${o.cls}">${l.map(btn).join('')}</div></section>`; };
+    return `<div class="arms n${all}">${card('w', w)}${card('a', a)}<section class="arm arm-c ${tone(of(h, 'c'))} ${tied(h, 'c')}" style="flex-grow:${Math.max(1.7, rest.length * 0.85)}">${head(h, 'c', o.dmg)}<div class="skills ${o.cls}">${rest.map(btn).join('')}</div></section></div>`;
   }
+  const tied = (h, s) => { const it = of(h, s); return it ? YD.gearUI.tied(h, it) : ''; };
   // 장비 이름을 눌렀을 때 아래 설명 칸에 나오는 글
   function about(h, s) {
     const it = of(h, s);
     if (!it) return `<div class="say-skill arm-say"><h3>${label(h, s)}</h3><p>${s === 'c' ? '장신구는 능력치를 올린다. 던전에서 찾거나 대장간에서 만든다.' : `누구나 처음부터 가진 것. 더 좋은 ${G.SLOT[s]}를 장착하면 쓰는 기술도 바뀐다.`}</p></div>`;
     const past = it.log.who.filter((e) => e.uid !== h.uid).length;
-    return `<div class="say-skill arm-say"><b>${G.RARE[it.r].name}${G.kindName(it) ? ` · ${G.kindName(it)}` : ''} · ${past ? `앞선 주인 ${past}명` : '첫 주인이다'} · 누르면 이력</b><p>${G.lines(it).slice(0, 4).join(' · ')}</p></div>`;
+    return `<div class="say-skill arm-say"><b>${G.RARE[it.r].name}${G.kindName(it) ? ` · ${G.kindName(it)}` : ''} · ${past ? `앞선 주인 ${past}명` : '첫 주인이다'} · 누르면 이력</b><p>${G.lines(it).slice(0, tied(h, s) ? 3 : 4).join(' · ')}${tied(h, s) ? ` · ${YD.tie.nameOf(it.log.mate)} ${YD.tie.text(it.log.mate)}` : ''}</p></div>`;
   }
   // 무대 위 용병의 체력 아래에 붙는 무기 표
   const badge = (h) => `<span class="held ${tone(of(h, 'w'))}" title="${esc(label(h, 'w'))}">${YD.art.icon(of(h, 'w') ? G.iconOf(of(h, 'w')) : G.wornIcon(h.key, 'w'))}<b>${esc(short(h))}</b></span>`;

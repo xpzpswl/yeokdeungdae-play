@@ -83,6 +83,26 @@
     if (!YD.guildUI.next()) YD.ui.closeModal();
   });
 
+  // ---------- 장비끼리의 인연 ----------
+  const TI = YD.tie, tied = (h, it) => { const t = TI.active(h); return t && (t.a === it || t.b === it) ? 'tied' : ''; };
+  const pair = (a, b, cls) => `<span class="ti-pair ${cls || ''}">${U().gi(a)}<i></i>${b ? U().gi(b) : '<span class="g-i none"></span>'}</span>`;
+  // 짝이 지금 어디 있나
+  function whereIs(it, m) {
+    if (!inTown()) { const h = YD.ui.run.party.find((x) => tied(x, it)); return h ? [1, `${h.name}에게서 깨어 있다`] : [0, '함께 장착하면 깨어난다']; }
+    const c = camp(), h = K.holder(c, it.id), o = K.holder(c, m.id), p = c.piles.find((x) => x.thief && x.thief.it.id === m.id);
+    if (h && tied(h, it)) return [1, `${h.name}에게서 깨어 있다`];
+    return [0, p ? `짝은 ${YD.thief.nameOf(p.thief)}의 손에 있다. 이 장비를 지니고 가면 괴물에게 피해 +${Math.round(TI.CALL * 100)}%` : YD.thief.field(c).some((x) => x.id === m.id) ? '짝이 아직 던전에 있다' : o ? `짝은 ${o.name}에게 있다. 한 사람이 함께 장착하면 깨어난다` : '짝은 창고에 있다. 함께 장착하면 깨어난다'];
+  }
+  function ties(it) {
+    const l = it.log, m = l.mate;
+    if (m) {
+      const b = find(m.id), [on, note] = whereIs(it, m), n = TI.depth(it);
+      return `<button type="button" class="ti-row ${on ? 'on' : ''}" data-gear="${m.id}" data-tab="stat" aria-label="짝 ${esc(m.name)} 보기">${pair(it, b, on ? '' : 'off')}<span><b>${TI.nameOf(m)}</b><em>${TI.text(m)}</em><small>짝: ${esc(b ? TI.short(b) : m.name)} · ${note}${m.lv > 1 ? '' : ` · 깊은 인연까지 ${Math.min(n, TI.AT[1])} / ${TI.AT[1]}`}</small></span></button>`;
+    }
+    const k = l.pals && Object.keys(l.pals).filter((x) => find(x)).sort((x, y) => l.pals[y].n - l.pals[x].n)[0], b = k && find(k);
+    return b ? `<button type="button" class="ti-row wait" data-gear="${k}" data-tab="stat" aria-label="${esc(TI.short(b))} 보기">${pair(it, b, 'off')}<span><b>가까워지는 중</b><small>${esc(TI.short(b))}${b.log.mate ? ' (다른 짝이 있다)' : ''}</small><span class="ti-bar"><i style="width:${Math.min(100, (l.pals[k].n / TI.AT[0]) * 100)}%"></i></span></span><em class="ti-n">${Math.min(l.pals[k].n, TI.AT[0])} / ${TI.AT[0]}</em></button>` : '';
+  }
+
   // 비전서 책장: 이름 새기는 집
   function shelf() {
     const c = camp(), Lo = YD.lore, best = (k) => K.all(c).filter((it) => it.log.who.length && !G.opened(it).includes(k)).map((it) => { const q = G.reqs(it, k).slice(0, c.lore[k] || 0); return { it, q, v: q.reduce((s, x) => s + x.n / x.max, 0) }; }).sort((x, y) => y.v - x.v)[0];
@@ -110,6 +130,9 @@
     const s = G.BASES[it.b].slot, old = h.gear[s], a = old ? G.statsOf(old) : {}, b = G.statsOf(it), out = [];
     if (s === 'w') { const mid = (x) => { const [p, q] = YD.lab.armDmg({ key: h.key, gear: { w: x } }); return (p + q) / 2; }, d = Math.round((mid(it) - mid(old)) * 10) / 10; if (d) out.push([`평균 피해 ${d > 0 ? '+' : '−'}${Math.abs(d)}`, d > 0]); }
     new Set(Object.keys(a).concat(Object.keys(b))).forEach((k) => { const d = (b[k] || 0) - (a[k] || 0); if (Math.abs(d) >= (Math.abs(a[k] || b[k]) < 1 ? 0.005 : 0.5)) out.push([G.statText(k, d), k === 'stressTaken' ? d < 0 : d > 0]); });
+    const now = TI.active(h), w = TI.wakes(h, it); // 바꾸면 잠들거나 깨어나는 인연
+    if (now && (now.a === old || now.b === old)) out.push([`인연 「${TI.KIND[now.m.kind].name}」 잠듦`, false]);
+    if (w) out.push([`인연 「${TI.KIND[w.kind].name}」 깨어남`, true]);
     return out;
   }
   const chips = (l) => (l.length ? l.map(([t, ok]) => `<b class="${ok ? 'up' : 'down'}">${t}</b>`).join(' ') : '<b>달라지는 것이 없다</b>');
@@ -130,7 +153,7 @@
   function news(l) {
     if (l.page) return `<li class="gl-li">${pageCard({ k: l.page, text: l.text })}</li>`;
     const it = l.id && find(l.id);
-    return it ? `<li class="g-news ${l.big ? 'gw-grown ' + tone(it) : ''}"><button type="button" data-gear="${it.id}" data-tab="evo" aria-label="${esc(G.nameOf(it))} 진화 보기">${U().gi(it)}</button><span>${esc(l.text)}</span></li>` : `<li class="g-news">${esc(l.text)}</li>`;
+    return it ? `<li class="g-news ${l.big ? 'gw-grown ' + tone(it) : ''}"><button type="button" data-gear="${it.id}" data-tab="${l.tie ? 'stat' : 'evo'}" aria-label="${esc(G.nameOf(it))} 진화 보기">${l.tie && find(l.tie) ? pair(it, find(l.tie)) : U().gi(it)}</button><span>${esc(l.text)}</span></li>` : `<li class="g-news">${esc(l.text)}</li>`;
   }
 
   // ---------- 전투에서 활약하는 순간 ----------
@@ -140,13 +163,13 @@
     let box = stage.querySelector('.g-plates');
     if (!box) { box = document.createElement('div'); box.className = 'g-plates'; box.setAttribute('aria-live', 'polite'); stage.appendChild(box); }
     const el = document.createElement('div');
-    el.className = `g-plate r${o.r} ${o.mem ? 'mem' : ''} ${o.foe ? 'taken' : ''} ${o.evo ? 'evo-' + o.evo : ''} ${o.big ? 'big' : ''}`;
-    el.innerHTML = `${YD.art.icon(o.ico)}<span><b>${esc(o.name)}</b><small>${esc(o.text)}</small></span>`;
+    el.className = `g-plate r${o.r} ${o.mem ? 'mem' : ''} ${o.foe ? 'taken' : ''} ${o.tie ? 'tie' : ''} ${o.evo ? 'evo-' + o.evo : ''} ${o.big ? 'big' : ''}`;
+    el.innerHTML = `${o.ico2 ? `<span class="ti-pair">${YD.art.icon(o.ico)}<i></i>${YD.art.icon(o.ico2)}</span>` : YD.art.icon(o.ico)}<span><b>${esc(o.name)}</b><small>${esc(o.text)}</small></span>`;
     box.appendChild(el);
     while (box.children.length > 3) box.firstChild.remove();
-    setTimeout(() => el.remove(), (o.mem || o.foe ? 4600 : o.big ? 3400 : 2500) / YD.fx.speed);
+    setTimeout(() => el.remove(), (o.mem || o.foe || o.tie ? 4600 : o.big ? 3400 : 2500) / YD.fx.speed);
   }
-  const shine = (e) => plate({ r: e.r, mem: e.mem, foe: e.foe, evo: e.evo, ico: e.ico, name: `「${e.name}」`, text: e.text, big: true });
+  const shine = (e) => plate({ r: e.r, mem: e.mem, foe: e.foe, tie: e.tie, ico2: e.ico2, evo: e.evo, ico: e.ico, name: `「${e.name}」`, text: e.text, big: true });
   function fame(e) {
     const got = e.title && e.n === e.max;
     plate({ r: e.r, evo: e.evo, ico: e.ico, big: got, name: got ? `「${e.title}」 자격을 얻었다` : `처치 ${e.kills}`, text: got ? '살아 돌아가면 칭호가 붙는다' : e.title ? `${e.title} ${e.n} / ${e.max}` : '이력에 새겨졌다' });
@@ -192,5 +215,5 @@
     }
     if (d.gw === 'pack') { YD.sound.play('click'); YD.ui.toReward(); }
   });
-  YD.gearUI = { remember, minds, trace, skillsNow, shelf, pageCard, open, found, news, shine, fame, graves, diff, chips, burst };
+  YD.gearUI = { ties, tied, remember, minds, trace, skillsNow, shelf, pageCard, open, found, news, shine, fame, graves, diff, chips, burst };
 })(window);

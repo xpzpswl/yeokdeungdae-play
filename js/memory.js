@@ -119,5 +119,5 @@
     }
   };
 
-  YD.memory = { MAX, MEM, DEATH, held, wait, still, jobOf, leave, recall, engrave, grit };
+  YD.memory = { big, MAX, MEM, DEATH, held, wait, still, jobOf, leave, recall, engrave, grit };
 })(typeof window !== 'undefined' ? window : globalThis);
