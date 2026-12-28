@@ -122,7 +122,7 @@
       q('.rank').textContent = size > 1 ? `${rank}–${rank + size - 1}` : rank;
       q('.nm').textContent = u.corpse ? '시체' : u.title || u.name;
       q('.hp i').style.width = (u.hp / u.maxHp) * 100 + '%';
-      q('.hp span').textContent = `${u.hp}/${u.maxHp}`;
+      q('.hp span').textContent = u.door && b ? `버팀 ${B.grit(b, u)}%` : `${u.hp}/${u.maxHp}`;
       if (u.side === 'hero') {
         q('.pipbar').outerHTML = stressPips(u.stress);
       }
@@ -179,7 +179,8 @@
     if (u.corpse) return [[u.corpse > 2 ? '길을 막는다' : u.corpse > 1 ? '악취 · 2라운드 뒤 터짐' : '다음 라운드에 터짐', u.corpse > 1 ? '' : 'bad']];
     if (u.nem) t.push([`숙적 ${u.nem}단계`, 'nemtag']);
     if (u.mutant) t.push([Lab.MUTANTS[u.mutant].name, 'odd']);
-    if (u.door) t.push(['사경', 'bad']);
+    if (u.door) t.push(['사경', 'bad']); // 버틸 확률은 체력 막대에 적는다
+    else if (inBattle() && u.doors) t.push([`사경 ${u.doors}번`, 'bad']);
     if (u.salted) t.push(['소금', 'good']);
     t.push(...Lab.signs(inBattle() ? run.battle : calm(), u));
     if (st.mask) t.push(['탈', 'virtue']);
@@ -611,7 +612,7 @@
       <section class="jobhelp"><h3>직업의 손길</h3><p>빈 통로에 놓인 물건은 누르면 쓰고, 그냥 걸으면 지나칩니다. 맞는 직업은 반드시 성공하고, 다른 사람은 45%쯤입니다.</p><ul>${Object.values(Lab.JOBS).map((o) => `<li><b>${D.HEROES[o.job].role}</b> ${o.title}: ${o.gain}<br><small>데려가면 ${Lab.PERK[o.job]}</small></li>`).join('')}${Object.values(Lab.DUOS).map((o) => `<li><b>${o.pair.map((k) => D.HEROES[k].role).join(' + ')}</b> ${o.verb}: ${o.gain}</li>`).join('')}</ul></section>
       ${part('전투', touch)}
       ${part('열과 시체', '1열이 맨 앞이고, 기술마다 쓸 수 있는 열과 닿는 열이 다릅니다. 죽은 적은 시체로 남아 열을 막습니다. 다음 라운드부터 악취로 아군 1·2열의 스트레스를 올리고, 3라운드 뒤에는 터져 양옆의 적과 아군 1·2열에 부식을 남깁니다. 그 전에 부수면 터지지 않습니다. 치명타나 출혈, 부식으로 죽이면 시체가 남지 않습니다.')}
-      ${part('사경', `체력이 0이 되면 사경에 듭니다. 계속 행동할 수 있지만, 피해를 받을 때마다 ${100 - D.RULES.deathResist}% 확률로 죽습니다. 조금이라도 치료하면 벗어납니다.`)}
+      ${part('사경', `체력이 0이 되면 사경에 듭니다. 움직일 수는 있지만 피해 −${-D.RULES.doorMod.dmg * 100}%, 명중 ${D.RULES.doorMod.acc}, 속도 ${D.RULES.doorMod.speed}이고, 피해를 받을 때마다 죽을 수 있습니다. 버틸 확률은 한 전투에서 첫 번째 사경 ${D.RULES.deathResist[0]}%, 두 번째 ${D.RULES.deathResist[1]}%, 세 번째부터 ${D.RULES.deathResist[2]}%입니다. 조금이라도 치료하면 벗어나지만, 사경에 든 횟수는 전투가 끝날 때까지 남습니다.`)}
       ${part('스트레스', '100이 되면 대개 붕괴해 멋대로 행동하고, 드물게 각성합니다. 200이 되면 심장마비로 사경에 들며, 이미 사경이면 죽습니다.')}
       ${part('등불', '밝을수록 안전하고 기습하기 쉽습니다. 어두울수록 적이 강해지지만 치명타와 보상이 늘어납니다.')}
       ${part('저장', '마을에서도 탐험과 전투 도중에도 행동마다 자동으로 저장됩니다. 저장 칸은 셋입니다.')}</div>

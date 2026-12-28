@@ -35,7 +35,7 @@
     const b = { run, id: encounterId, enc, heroes: run.party, foes: [], round: 0, queue: [], active: null, over: null, surprise: null, ev: [],
       order: run.party.map((h) => h.uid) }; // order: 전투가 끝나면 되돌릴 대열
     Lab.troop(run, enc).forEach((key, i) => b.foes.push(makeFoe(run, key, 'f' + i)));
-    b.heroes.forEach((h) => { h.st = newStatus(); h.used = {}; h.door = false; });
+    b.heroes.forEach((h) => { h.st = newStatus(); h.used = {}; h.door = false; h.doors = 0; });
     Lab.mutate(b);
     if (Lab.haunt(b, spot)) { const n = b.foes.find((o) => o.nem), text = run.rng.pick(Lab.GRUDGE); emit(b, 'say', n, { text }); log(b, `숙적 「${n.name}」: "${text}"`, 'bad'); }
     // 기습: 등불이 밝을수록 우리가, 어두울수록 적이 유리하다
@@ -73,7 +73,7 @@
   // 최종 능력치: 기본 + 유물 + 마음 상태 + 일시 효과
   function stat(b, u, key) {
     let v = tempMod(u, key);
-    if (u.side === 'hero') v += relicMod(b.run, key) + mindMod(u, key) + Lab.heroMod(b, u, key) + (u.door && key === 'acc' ? -5 : 0);
+    if (u.side === 'hero') v += relicMod(b.run, key) + mindMod(u, key) + Lab.heroMod(b, u, key) + ((u.door && R.doorMod[key]) || 0);
     else v += Lab.foeMod(b.run, key) + Lab.foeStat(b, u, key);
     if (key === 'dodge' || key === 'speed' || key === 'prot') v += u[key];
     return key === 'prot' ? clamp(v, 0, 0.8) : v;
@@ -211,14 +211,17 @@
     else enterDoor(b, h);
   }
 
+  // 사경에서 피해를 받고도 버틸 확률. 한 전투에서 사경을 거듭할수록 낮아진다. 멀쩡하면 다음에 들 사경의 확률
+  const grit = (b, h) => clamp(R.deathResist[Math.min(R.deathResist.length, Math.max(1, (h.doors || 0) + (h.door ? 0 : 1))) - 1] + Lab.grip(b.run), 0, 95);
   // 체력 0: 쓰러지지 않고 사경에서 버틴다. 이후 피해를 받을 때마다 죽음 판정.
   function enterDoor(b, h) {
     if (Lab.holdOn(b, h)) return;
     h.hp = 0;
     h.door = true;
+    h.doors = (h.doors || 0) + 1; // 치료로 벗어나도 이 전투 동안 남는다
     rush(b, h, 'door');
     emit(b, 'door', h);
-    log(b, `${josa(h.name, '이', '가')} 사경에 들었다! 다음 피해부터는 목숨을 건다.`, 'bad');
+    log(b, `${josa(h.name, '이', '가')} ${h.doors > 1 ? `${h.doors}번째 ` : ''}사경에 들었다! 피해를 받을 때마다 버틸 확률은 ${grit(b, h)}%다.`, 'bad');
     addStress(b, h, 10);
     partyStress(b, 6, h);
   }
@@ -248,7 +251,7 @@
         if (u.charging.taken >= u.charging.breakAt) interrupt(b, u, '피해로');
       }
     } else if (atDoor) {
-      if (b.run.rng.chance(R.deathResist + Lab.grip(b.run))) { emit(b, 'status', u, { text: '버텨 냈다!' }); log(b, `${josa(u.name, '이', '가')} 죽음 앞에서 버텼다.`, 'good'); }
+      if (b.run.rng.chance(grit(b, u))) { emit(b, 'status', u, { text: '버텨 냈다!' }); log(b, `${josa(u.name, '이', '가')} 죽음 앞에서 버텼다.`, 'good'); }
       else die(b, u);
     } else if (u.hp <= 0) enterDoor(b, u);
   }
@@ -713,5 +716,5 @@
 
   YD.util = { makeRng, clamp, josa };
   // 보스 규칙(js/bosses.js)이 쓰는 안쪽 함수
-  YD.battle = { core: { emit, log, hurt, addStress, partyStress, changeLight, makeFoe, checkOver, interrupt, heal, addMods }, sizeOf, ranksOf, createBattle, options, preview, damageRange, next, skillsOf, heroAct, foeAct, flee, activeUnit, rankOf, find, living, stat, dotOf, resist, attacks, lightOf, lightTier, relicMod };
+  YD.battle = { grit, core: { emit, log, hurt, addStress, partyStress, changeLight, makeFoe, checkOver, interrupt, heal, addMods }, sizeOf, ranksOf, createBattle, options, preview, damageRange, next, skillsOf, heroAct, foeAct, flee, activeUnit, rankOf, find, living, stat, dotOf, resist, attacks, lightOf, lightTier, relicMod };
 })(typeof window !== 'undefined' ? window : globalThis);
