@@ -40,7 +40,7 @@
     const { price, why } = K.deal(c, act, arg);
     return `<button type="button" data-t="buy" data-a="${act}" data-v="${arg}" aria-disabled="${!!why}" title="${why}">${label}<small>${why && why !== '은화가 모자라다' ? why : price ? `은화 ${price}` : '무료'}</small></button>`;
   }
-  // 여관과 봉합소: 급한 사람부터 한 줄씩 놓고, 그 자리에서 바로 돌본다
+  // 여관과 치료소: 급한 사람부터 한 줄씩 놓고, 그 자리에서 바로 돌본다
   function ward(l, state, acts, fine) {
     if (!l.length) return '<p class="empty">용병이 없다. 부두에서 고용하자.</p>';
     return `<div class="ward">${l.map((h) => { const a = acts(h); return `<div class="bed ${a ? '' : 'well'}"><span class="mini">${YD.art.head(h)}</span><div class="bed-s"><b>${h.name}<small>${h.role}</small></b>${state(h)}</div>${a ? `<div class="bed-a">${a}</div>` : `<p class="bed-ok">${fine}</p>`}</div>`; }).join('')}</div>`;
@@ -68,7 +68,7 @@
   }
   function sheet(it, extra) {
     const o = G.BASES[it.b], own = it.x && G.NAMED[it.x], h = K.holder(c, it.id);
-    return `<h3 class="${G.RARE[it.r].cls}">${gi(it)}<span>${esc(G.nameOf(it))}<small>${YD.gearUI.named(it)}${G.RARE[it.r].name} · ${o.line ? G.LINES[o.line].name + ' ' : ''}${G.SLOT[o.slot]}${G.kindName(it) ? ` · ${G.kindName(it)}` : ''}${own || it.nick ? ` · ${G.BASES[it.b].name}` : ''}${h ? ` · ${h.name} 착용 중` : ''}</small></span></h3>
+    return `<h3 class="${G.RARE[it.r].cls}">${gi(it)}<span>${esc(G.nameOf(it))}<small>${YD.gearUI.named(it)}${YD.gearUI.kin(it)}${G.RARE[it.r].name} · ${o.line ? G.LINES[o.line].name + ' ' : ''}${G.SLOT[o.slot]}${G.kindName(it) ? ` · ${G.kindName(it)}` : ''}${own || it.nick ? ` · ${G.BASES[it.b].name}` : ''}${h ? ` · ${h.name} 착용 중` : ''}</small></span></h3>
       ${stats(it, extra)}<p class="g-more"><button type="button" data-gear="${it.id}" data-tab="evo">진화 보기</button><button type="button" data-gear="${it.id}" data-tab="past">이력 ${it.log.who.length ? `${it.log.who.length}대` : '없음'}</button></p>`;
   }
 
@@ -180,7 +180,7 @@
     $('campaign').innerHTML = `<b>${YD.guildUI.banner(c.flag, 'mark')}${esc(K.guildOf(c) || '소금목')}</b><span class="silver" title="은화">${YD.art.icon('silver')}<small>은화</small> <b>${c.silver}</b></span>${['m_scrap', 'm_spark'].map((k) => `<span title="${G.MAT[k].name}: ${G.MAT[k].desc}">${YD.art.icon(G.MAT[k].ico)}<small>${G.MAT[k].name}</small> <b>${c.mat[k] || 0}</b></span>`).join('')}<span class="trips">탐험 ${c.trips}번 · ${K.MODES[c.mode].name}</span><button type="button" data-t="title">타이틀로</button>${canSave ? '' : '<span class="badtext">저장 불가</span>'}`;
     const V = YD.hillUI;
     $('town').innerHTML = wide ? `<div class="view">${V.scene(c)}${V.pride(c, gi)}</div>${V.bar(c)}${V.crew(c, { vitals, gi })}`
-      : `<div class="inside" style="background-image:url(assets/scene/in_${at}.jpg)"></div>${V.rail(c, at)}<section class="room at-${at}"><header><h2>${name(at)}</h2><p>${K.HOUSE[at][1]}</p></header>${ROOMS[at]()}</section>${PICK.includes(at) ? rosterList() : ''}`;
+      : `<div class="inside" style="background-image:url(assets/scene/in_${at}.jpg)"></div>${V.rail(c, at)}<section class="room at-${at}"><header><h2>${name(at)}</h2><p>${K.HOUSE[at][1]}</p>${YD.sideUI.call(c, at)}</header>${ROOMS[at]()}</section>${PICK.includes(at) ? rosterList() : ''}`;
     SC.forEach((q, i) => { const el = $('town').querySelector(q); if (el && (i === 0 || same) && (q !== '.g-scroll' || seenItem)) el.scrollTop = was[i]; });
     render.at = at + tab + ytab; render.cur = cur + base;
     if (key) { const el = document.querySelector(key); if (el) el.focus({ preventScroll: true }); }

@@ -6,7 +6,7 @@
   Object.assign(Lab.LIST, {
     train: { name: '기술 훈련', icon: 'dummy', desc: '아는 기술을 은화로 갈고닦아 단계마다 피해·회복과 명중을 올린다.', where: '허수아비 마당' },
     camp: { name: '야영', icon: 'campfire', desc: '쉼터에서 여유 3을 나눠 쓴다. 치료하거나, 함께 간 직업마다 다른 일을 맡긴다.', where: '던전의 쉼터' },
-    ill: { name: '병', icon: 'sick', desc: '깊은 곳에서 병을 얻어 온다. 다친 채 돌아올수록 잘 걸리고, 봉합소에서 고친다.', where: '마을로 돌아왔을 때, 봉합소' },
+    ill: { name: '병', icon: 'sick', desc: '깊은 곳에서 병을 얻어 온다. 다친 채 돌아올수록 잘 걸리고, 치료소에서 고친다.', where: '마을로 돌아왔을 때, 치료소' },
     wagon: { name: '외바퀴 행상', icon: 'cart', desc: '사흘에 한 번 행상이 들러 장신구를 판다.', where: '난파 잡화점' },
   });
   Object.assign(Lab.WEIGHT, { train: 0.01, camp: 0.03, wagon: 0.005 });
@@ -166,7 +166,7 @@
     if (on(c, 'ill') && run.stats.wins) back.forEach((h) => {
       if (h.ill || !rng.chance(8 + (h.hp < h.maxHp * 0.4 ? 14 : 0))) return;
       h.ill = rng.pick(Object.keys(ILLS));
-      lines.push({ bad: true, text: `${josa(h.name, '이', '가')} 병을 얻어 왔다: ${ILLS[h.ill].name} (${ILLS[h.ill].desc}). 봉합소에서 고친다.` });
+      lines.push({ bad: true, text: `${josa(h.name, '이', '가')} 병을 얻어 왔다: ${ILLS[h.ill].name} (${ILLS[h.ill].desc}). 치료소에서 고친다.` });
     });
     return lines;
   };
@@ -176,8 +176,8 @@
     if (lv(c, 'clinic') >= 3) {
       const h = c.roster.find((o) => o.cracks.length) || (on(c, 'ill') && c.roster.find((o) => o.ill));
       if (h) {
-        if (h.cracks.length) { h.cracks = []; h.stress = Math.min(h.stress, 60); lines.push({ text: `봉합소가 밤새 ${josa(h.name, '을', '를')} 돌봤다. 제정신을 되찾았다.` }); }
-        else { h.ill = null; lines.push({ text: `봉합소가 밤새 ${h.name}의 병을 고쳤다.` }); }
+        if (h.cracks.length) { h.cracks = []; h.stress = Math.min(h.stress, 60); lines.push({ text: `치료소가 밤새 ${josa(h.name, '을', '를')} 돌봤다. 제정신을 되찾았다.` }); }
+        else { h.ill = null; lines.push({ text: `치료소가 밤새 ${h.name}의 병을 고쳤다.` }); }
       }
     }
     if (lv(c, 'yard') >= 3) c.roster.forEach((h) => { if (!away.includes(h.uid)) { h.trips++; if (on(c, 'rank')) Lab.offer(h, rng); } });

@@ -24,6 +24,12 @@
   // ---------- 공동 유산 ----------
   const L = YD.legacy, deg = (n) => ['', '첫 세월', '깊은 세월', '전설이 된 세월'][n];
   const span = (it) => { const y = L.years(it), up = L.AT[L.level(it)]; return `세월 ${y}${up ? ` / ${up}` : ''}`; };
+  // 두 종족의 저울: 1부를 마친 뒤부터 보인다. 무엇에 쓰이는지는 적지 않는다
+  function scale(c) {
+    if (!YD.chapter.order.every((k) => YD.chapter.seen(c, k))) return '';
+    const s = YD.tale.scale(K.all(c).concat(L.all(c))), sum = s.sky + s.dem, t = sum ? ((s.dem - s.sky) / sum) * 16 : 0, y = Math.round(Math.sin((t * Math.PI) / 180) * 260) / 10, num = (n) => (n % 1 ? n.toFixed(1) : n);
+    return `<div class="lg-scale" aria-label="천족의 세월 ${num(s.sky)}, 악마족의 세월 ${num(s.dem)}"><span class="sky"><b>천족</b> ${num(s.sky)}</span><svg viewBox="0 0 80 40" aria-hidden="true"><path d="M40 6V35M30 36H50"/><path d="M14 ${10 - y}L66 ${10 + y}"/><path class="sky" d="M14 ${10 - y}l-8 13h16z"/><path class="dem" d="M66 ${10 + y}l-8 13h16z"/></svg><span class="dem"><b>악마족</b> ${num(s.dem)}</span><small>용병단의 장비가 쌓은 세월을 두 종족의 것으로 나누어 단다.</small></div>`;
+  }
   function heir(c, h, { gi }) {
     const on = L.active(c).map((x) => x.id), l = L.all(c), n = L.seats(c), can = L.ready(c, K).length;
     const cell = (i) => {
@@ -32,7 +38,7 @@
       if (i < n) return `<section class="g-card lg-seat empty"><span class="lg-pic none"></span><h4>빈 자리</h4><p>오래 싸운 장비를 모시면 함께 떠나는 모두를 돕는다.</p><button type="button" class="${can ? 'main' : ''}" data-guild="heirs">모실 장비 고르기<small>${can ? `모실 수 있는 장비 ${can}점` : '아직 세월이 모자라다'}</small></button></section>`;
       return '<section class="g-card lg-seat lock"><span class="lg-pic none"></span><h4>닫힌 자리</h4><p>본부를 넓히면 열린다.</p></section>';
     };
-    return `<div class="gu-room lg-room">${[0, 1, 2].map(cell).join('')}</div><p class="note g-foot">세월은 돌파, 처치, 거쳐 간 주인, 이룬 유언으로 쌓인다. 모신 장비는 싸울 수 없지만 잃지 않는다.</p>`;
+    return `<div class="gu-room lg-room">${[0, 1, 2].map(cell).join('')}</div>${scale(c)}<p class="note g-foot">세월은 돌파, 처치, 거쳐 간 주인, 이룬 유언으로 쌓인다. 모신 장비는 싸울 수 없지만 잃지 않는다.</p>`;
   }
   function heirs() {
     const c = camp(), l = L.ready(c, K), near = K.all(c).filter((it) => !it.broken && !L.level(it) && it.log.who.length).sort((a, b) => L.years(b) - L.years(a)).slice(0, 3);

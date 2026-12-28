@@ -109,7 +109,7 @@
     const g = grade(c), l = c.recruits;
     if (!l.length) return;
     if (g >= 2) { const h = l[0]; h.gear.w = G.make(rng, rng.pick(G.byLine(G.lineOf(h.key), 'w')), g >= 4 ? (rng.chance(25) ? 3 : 2) : rng.chance(30) ? 2 : 1); G.sync(h); }
-    if (g >= 3) { const h = l[l.length - 1]; h.trips = G.VETERAN; h.vet = rng.pick(Object.keys(G.SECOND)); h.base += 2; G.sync(h); }
+    if (g >= 3) { const h = l[l.length - 1]; h.trips = h.came = G.VETERAN; h.vet = rng.pick(Object.keys(G.SECOND)); h.base += 2; G.sync(h); }
   }
   const extra = (h) => (h.vet ? 20 : 0) + G.items(h).reduce((s, it) => s + 15 * it.r, 0); // 품삯에 더하는 값
 

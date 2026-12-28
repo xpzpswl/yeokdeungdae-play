@@ -64,7 +64,7 @@
       { l: [['smith', '손님이 "세상에서 가장 가벼운 방패"를 만들어 달랬다.'], ['cap', '만들었소?'], ['smith', '빈손을 내밀고 돈을 받았지.'], ['cap', '…그래서?'], ['smith', '맞고 돌려줬다. 방패가 없어서.']] },
       { l: [['dock', '여관 고양이가 어제 새끼를 낳았어.'], ['mem', '몇 마리요?'], ['dock', '세 마리. 그런데 여관 주인은 한 마리 값을 받겠대. 고양이가 방을 하나만 써서.']] },
       { l: [['shop', '나 어릴 때 꿈이 부자였거든.'], ['mem', '이루셨어요?'], ['shop', '응. 아들이 생겼으니까 부자지. 아버지랑 아들.']] },
-      { l: [['mem', '어제 술통에서 팔씨름을 했는데 제가 다 이겼어요.'], ['cap', '몇 명이었나.'], ['mem', '두 명이요. 근데 둘 다 자고 있었어요.']] },
+      { l: [['mem', '어제 선술집에서 팔씨름을 했는데 제가 다 이겼어요.'], ['cap', '몇 명이었나.'], ['mem', '두 명이요. 근데 둘 다 자고 있었어요.']] },
       { l: [['old', '젊을 땐 한 번 본 얼굴은 안 잊었네.'], ['mem', '지금은요?'], ['old', '지금도 그래. 그런데 자네는 누구였지?']] },
       { l: [['smith', '망치를 잃어버렸다.'], ['mem', '손에 들고 계신 거요?'], ['smith', '…이건 다른 망치다.'], ['mem', '망치가 하나뿐이시잖아요.'], ['smith', '찾았군.']] },
       { l: [['dock', '배를 타기 전에는 꼭 왼발부터 올려.'], ['mem', '그러면 운이 좋아요?'], ['dock', '아니. 오른쪽 널빤지가 빠져 있어.']] },
@@ -136,6 +136,32 @@
       { l: [['old', '자네들 덕에 요즘은 잠이 오네.'], ['cap', '전에는 못 주무셨소?'], ['old', '말하지 않은 것이 있으면 베개가 딱딱하거든.']] },
       { l: [['mem', '우리가 잘하고 있는 걸까요?'], ['dock', '몰라. 그런데 오늘도 넷이 갔다가 왔잖아.'], ['mem', '그거면 돼요?'], ['dock', '오늘은 그거면 돼.']] },
     ],
+    flee: [
+      { l: [['dock', '하나, 둘, 셋, 넷. 다 있네. 그럼 됐어.'], ['mem', '끝까지 못 갔는데요.'], ['dock', '내 장부에는 그런 칸 없어.']] },
+      { l: [['mem', '저희 도망친 거예요?'], ['cap', '돌아온 거다.'], ['mem', '뭐가 달라요?'], ['cap', '도망은 갈 데가 없을 때 하는 거고.']] },
+      { l: [['smith', '날이 나갔군. 이리 줘.'], ['cap', '이기지도 못했는데.'], ['smith', '쇠는 그런 거 안 따진다. 나도 그렇고.']] },
+      { l: [['shop', '신발 끈 풀린 채로 뛰어왔네.'], ['mem', '묶을 틈이 없었어요.'], ['shop', '앉아 봐. 이건 공짜로 묶어 줄게.']] },
+      { l: [['old', '돌아설 때를 아는 게 가장 늦게 배우는 재주라네.'], ['mem', '어르신은 언제 배우셨어요?'], ['old', '두어 번 못 돌아설 뻔한 다음에.']] },
+      { l: [['mem', '퇴각할 때 단장님이 제일 뒤에 계셨죠.'], ['cap', '발이 느려서 그렇다.'], ['mem', '거짓말이신 거 다 알아요.']] },
+      { l: [['dock', '국 데워 놨어.'], ['cap', '우리가 일찍 올 줄 알았소?'], ['dock', '아니. 늘 데워 놔.']] },
+      { l: [['mem', '길은 외웠어요. 다음엔 더 갈 수 있어요.'], ['smith', '그럼 헛걸음은 아니군.'], ['mem', '헛걸음이 아니라 앞 걸음이에요.']] },
+      { l: [['shop', '붕대가 모자랐어?'], ['cap', '넉넉했다.'], ['shop', '그럼?'], ['cap', '다들 웃음이 모자랐다. 그래서 돌아왔다.']] },
+      { l: [['mem', '아까 뛸 때 말이에요, 뒤에서 아무도 안 쫓아왔어요.'], ['cap', '그걸 어떻게 아나.'], ['mem', '한참 뛰다가 돌아봤거든요. 저희끼리만 뛰고 있었어요.']] },
+      { l: [['smith', '가장 좋은 갑옷이 뭔지 아나?'], ['mem', '전설 갑옷이요?'], ['smith', '멀쩡히 걸어 들어오는 갑옷이다.']] },
+      { l: [['old', '옛말에, 문은 들어가라고도 있지만 나오라고도 있다네.'], ['mem', '그런 옛말이 있어요?'], ['old', '방금 지었네.']] },
+      { l: [['dock', '오늘 장부엔 뭐라고 적을까?'], ['mem', '"졌음"이요?'], ['dock', '"저녁 전에 옴"이라고 적었어.']] },
+      { l: [['mem', '저 때문에 돌아온 거죠.'], ['cap', '아니다. 내가 배가 고팠다.'], ['mem', '…단장님 아까 빵 두 개 드셨잖아요.'], ['cap', '세 개째가 필요했다.']] },
+      { l: [['shop', '오늘은 뭘 두고 왔어?'], ['mem', '용기요.'], ['shop', '그건 괜찮아. 자고 나면 또 있어.']] },
+      { l: [['cap', '다음엔 등불을 하나 더 가져가자.'], ['mem', '다음에 또 가요?'], ['cap', '싫으냐?'], ['mem', '아니요. 다음이 있어서 좋아서요.']] },
+      { l: [['mem', '달리기는 저희가 이겼어요!'], ['dock', '누구랑 했는데?'], ['mem', '저희끼리요.']] },
+      { l: [['mem', '퇴각할 때 제일 먼저 챙겨야 하는 게 뭐게요?'], ['cap', '동료.'], ['mem', '…정답이에요. 농담하려고 했는데.']] },
+      { l: [['smith', '방패를 등에 메고 뛰었나?'], ['cap', '그렇소.'], ['smith', '잘했다. 뒤에서 보면 앞으로 가는 줄 알았겠군.']] },
+      { l: [['shop', '"퇴각용 장화"를 팔아 볼까 해.'], ['mem', '뭐가 다른데요?'], ['shop', '뒤꿈치가 앞에 있어. 발자국만 보면 이긴 줄 알 거야.']] },
+      { l: [['dock', '자리는 그대로 둘게. 천천히 앉아.'], ['', '아무도 말하지 않는다. 국이 식지 않게, 부두 중개인이 뚜껑을 덮어 둔다.']] },
+      { l: [['smith', '그 사람 물건, 닦아 두마.'], ['cap', '부탁하오.'], ['smith', '서두르지 않아도 된다. 언제든 찾으러 와라.']] },
+      { l: [['mem', '제가 조금만 더 빨랐으면요.'], ['cap', '나도 같은 생각을 하고 있었다.'], ['mem', '….'], ['cap', '오늘은 같이 앉아 있자.']] },
+      { l: [['old', '이름을 한 번 불러 주게.'], ['cap', '지금 말이오?'], ['old', '부를 수 있을 때 불러야지. 듣는 사람이 많을수록 좋고.']] },
+    ],
   };
   const KEEP = { tale: '옛날이야기', sky: '천족에 대한 기록', dem: '악마족에 대한 기록' }; // 「지난 이야기」에 모으는 것. 사람을 잃은 날에는 이것만 나온다
   // 그날의 형편에 맞아야 나오는 것
@@ -145,21 +171,23 @@
     work11: (c, run) => (ready(c).been[run.expedition] || 0) > 1, // 같은 데를 여러 번 갔다
     work14: (c, run, back) => back.length === 4 && !run.loot.length, // 넷이 빈손으로 돌아왔다
     work15: (c) => !c.legendMade, // 전설을 아직 모른다
+    flee0: (c, run, back) => back.length === 4, flee18: (c, run, back) => { const h = back.find((x) => x.uid === c.cap); return !!h && YD.gear.lineOf(h.key) === 'guard'; }, // 넷을 센다 / 단장이 방패를 멘다
     after9: (c, run, back) => back.length === 4, back26: (c, run, back) => back.length === 4, // 넷이라고 말한다
   };
   const ids = Object.keys(CHAT).flatMap((k) => CHAT[k].map((x, i) => k + i)), kindOf = (id) => id.replace(/\d+$/, ''), of = (id) => (CHAT[kindOf(id)] || [])[+id.match(/\d+$/)] || null;
   const ready = (c) => (c.chat = c.chat || { seen: [], log: [], now: null, been: Object.fromEntries(Object.keys(c.cleared).filter((k) => c.cleared[k]).map((k) => [k, 1])) }); // been: 던전마다 다녀온 횟수
   const says = (id, who) => of(id).l.some((l) => l[0] === who);
-  // 돌아온 날 하나를 고른다. 방금 다녀온 던전의 것이 먼저다. 다 보기 전에는 되풀이하지 않는다
+  const LOSS = 20; // 퇴각 잡담(flee)에서 여기부터는 사람을 잃고 돌아온 날의 것
+  // 돌아온 날 하나를 고른다. 퇴각한 날에는 퇴각 잡담에서만, 전멸한 날에는 고르지 않는다. 방금 다녀온 던전의 것이 먼저다. 다 보기 전에는 되풀이하지 않는다
   function pick(c, run, back, dead) {
-    const s = ready(c), cap = c.roster.find((h) => h.uid === c.cap), rest = c.roster.filter((h) => h !== cap), went = rest.filter((h) => back.includes(h)), l = went.length ? went : rest, mem = l[c.trips % (l.length || 1)];
+    const s = ready(c), flee = run.end === 'retreat', cap = c.roster.find((h) => h.uid === c.cap && (!flee || back.includes(h))), rest = c.roster.filter((h) => h.uid !== c.cap), went = rest.filter((h) => back.includes(h)), l = went.length || flee ? went : rest, mem = l[c.trips % (l.length || 1)];
     const again = s.been[run.expedition] || 0; s.been[run.expedition] = again + 1;
     s.now = null;
-    if (CH.due(c) || (run.nail && run.nail.k === 'deep' && run.end === 'clear')) return null; // 큰 이야기가 나올 차례다
-    const sad = run.end === 'lose' || dead.length > 0, all = CH.order.every((k) => CH.seen(c, k));
-    const can = ids.filter((id) => { const k = kindOf(id); return (k !== 'after' || all) && (!sad || KEEP[k]) && (!says(id, 'mem') || mem) && (!says(id, 'cap') || cap) && (k !== 'back' || (again && of(id).at === run.expedition)) && (!WHEN[id] || WHEN[id](c, run, back)); });
+    if (run.end === 'lose' || CH.due(c) || (run.nail && run.nail.k === 'deep' && run.end === 'clear')) return null; // 큰 이야기가 나올 차례다
+    const sad = dead.length > 0, all = CH.order.every((k) => CH.seen(c, k));
+    const can = ids.filter((id) => { const k = kindOf(id); return (k === 'flee') === flee && (!flee || (+id.slice(4) >= LOSS) === sad) && (k !== 'after' || all) && (!sad || flee || KEEP[k]) && (!says(id, 'mem') || mem) && (!says(id, 'cap') || cap) && (k !== 'back' || (again && of(id).at === run.expedition)) && (!WHEN[id] || WHEN[id](c, run, back)); });
     const near = (id) => kindOf(id) === 'back', left = () => can.filter((id) => !s.seen.includes(id));
-    if (!left().length) { if (sad) return null; s.seen = s.seen.filter((id) => !can.includes(id)); }
+    if (!left().length) { if (sad && !flee) return null; s.seen = s.seen.filter((id) => !can.includes(id)); }
     const now = left(), here = now.filter(near), from = here.length ? here : now;
     if (!from.length) return null;
     const uid = (h) => (h ? { uid: h.uid, name: h.name, key: h.key } : null), r = YD.util.makeRng((c.seed || 1) + c.trips * 7919);

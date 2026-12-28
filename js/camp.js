@@ -18,7 +18,7 @@
   const HOUSE = {
     hall: ['용병단 본부', '단장을 세우고, 단원을 살피고, 떠난 이들을 기억한다.'],
     gate: ['봉인의 틈', '함께 갈 넷과 갈 곳을 정해 내려간다.'], board: ['이름 없는 부두', '새 용병을 고용한다. 네 명이 안 되면 품삯을 받지 않는다.'], forge: ['대장간', '장비를 장착하고, 만들고, 강화한다.'], shop: ['난파 잡화점', '소모품과 떠내려온 장비를 판다.'],
-    inn: ['마른 이불 여관', '스트레스를 던다.'], clinic: ['봉합소', '다친 몸과 무너진 마음을 고친다.'], tavern: ['젖은 술통', '의뢰를 하나 맡는다. 탐험에서 이루면 은화를 받는다.'], yard: ['이름 새기는 집', '좋은 장비에 이름을 새기고, 누가 썼는지 되짚어 본다.'],
+    inn: ['마른 이불 여관', '스트레스를 던다.'], clinic: ['치료소', '다친 몸과 무너진 마음을 고친다.'], tavern: ['선술집', '의뢰를 하나 맡는다. 탐험에서 이루면 은화를 받는다.'], yard: ['이름 새기는 집', '좋은 장비에 이름을 새기고, 누가 썼는지 되짚어 본다.'],
   };
   const GROW = [1, 1, 1.08, 1.18, 1.28, 1.22]; // 층이 깊을수록 적을 더 세게: 장비가 자라는 만큼
   const BAG = 40;
@@ -434,7 +434,7 @@ G.grow(it, c.lore).forEach((g) => {
     c.roster = c.roster.filter((h) => !dead.includes(h));
     if (dead.includes(chief)) lines.push({ bad: true, text: `단장 ${josa(chief.name, '을', '를')} 잃었다.${c.roster.length ? ' 새 단장을 정해야 한다.' : ''}` });
     lines.push(...U.dusk(c, back));
-    YD.chapter.ready(c); YD.chat.ready(c);
+    YD.chapter.ready(c); YD.chat.ready(c); YD.side.day(c, dead);
     if (lose) { c.wiped++; c.items = { oil: 1, bandage: 1, tea: 0 }; lines.push({ bad: true, text: '모으던 재료와 소모품, 주운 은화를 잃었다.' }); }
     else {
       c.items = {}; for (const k in run.items) c.items[k] = Math.min(6, run.items[k]);
@@ -449,7 +449,7 @@ G.grow(it, c.lore).forEach((g) => {
       const CH = YD.chapter, first = raid ? !c.raids : !c.cleared[run.expedition]; CH.ready(c); // 처음 이겼으면 마을에서 이야기가 이어진다
       if (first && (raid ? run.end === 'win' : run.end !== 'retreat')) CH.add(c, run.expedition, back, dead);
       if (run.end !== 'retreat' && P2.home(c, run, back, dead)) lines.unshift({ text: `봉인의 못 ${c.p2} / ${P2.ORDER.length}` });
-      CH.day(c, dead);
+      CH.day(c, dead, run.end === 'retreat');
       if (raid && run.end === 'win') { c.raids++; c.known.raidwin = 1; }
       else if (run.end !== 'retreat') {
         c.cleared[run.expedition] = true;
@@ -469,8 +469,9 @@ G.grow(it, c.lore).forEach((g) => {
       const n = c.bag.length - BAG, l = c.bag.filter((it) => it.r <= 1 && !it.x && !it.nick && !it.log.mate && !WL.open(it).length).sort((x, y) => G.worth(x) - G.worth(y)).slice(0, n);
       l.forEach((it) => scrap(c, it.id)); if (l.length) lines.push({ text: `창고가 넘쳐 ${l.length}점을 쇳조각으로 바꿨다.` });
     }
-    const seen = look(c);
+    const war = YD.war.opened(c), seen = look(c);
     if (seen) lines.push({ text: `장비 도감에 새로 ${seen}종을 적었다.` });
+    if (YD.war.opened(c) > war) lines.push({ text: '도감에 전쟁의 조각이 새로 열렸다.' });
     lines.push(...U.evening(c, run, roll(c)));
     recruits(c); stock(c); postJobs(c);
     if (before && isOpen(c, before)) { c.fresh = before; lines.push({ text: `마을에 「${HOUSE[before][0]}」${josa(HOUSE[before][0], '이', '가').slice(HOUSE[before][0].length)} 문을 열었다.` }); }
@@ -487,7 +488,7 @@ G.grow(it, c.lore).forEach((g) => {
     if (!c.tie) { TI.recall(c.roster); c.tie = 1; } // 인연이 없던 때의 저장
     if (!c.will) { WL.recall(every(c)); c.will = 1; } // 유언이 없던 때의 저장
     c.lore = c.lore || {}; // 비전서가 없던 때의 저장
-    U.ready(c); YD.chapter.ready(c); YD.chat.ready(c); c.roster.forEach(G.sync); look(c);
+    U.ready(c); YD.chapter.ready(c); YD.chat.ready(c); YD.side.ready(c); c.roster.forEach(G.sync); look(c);
     return c;
   }
   // 처음 하는 사람에게 다음 할 일 한 줄

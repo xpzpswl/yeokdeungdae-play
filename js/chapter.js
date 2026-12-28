@@ -68,9 +68,14 @@
   const cap = (c) => c.roster.find((h) => h.uid === c.cap) || null;
   // 큰 이야기의 속도: 한 편을 보면 탐험을 GAP번 더 다녀와야 다음 편이 나온다. 그 전에 생긴 이야기는 순서대로 기다린다
   const GAP = 2;
-  const due = (c) => ready(c).q.length > 0 && (!(c.ch.wait > 0) || more.some((p) => p.rush && p.rush(c)));
+  const due = (c) => ready(c).q.length > 0 && !c.ch.hold && (!(c.ch.wait > 0) || more.some((p) => p.rush && p.rush(c)));
   // 살아서 돌아온 날 한 번 센다. 오늘 나올 이야기의 첫마디는 오늘 사람을 잃었는지에 따른다
-  function day(c, dead) { ready(c); if (c.ch.wait > 0) c.ch.wait--; if (due(c)) c.ch.q.forEach((e, i) => { e.lost = !i && dead.length > 0; }); }
+  function day(c, dead, flee) {
+    ready(c); if (c.ch.wait > 0) c.ch.wait--;
+    const held = c.ch.hold; c.ch.hold = 0;
+    if (flee && !held && due(c)) c.ch.hold = 1; // 퇴각한 날에는 퇴각 잡담을 보이고, 이야기는 다음에 돌아온 날로 한 번만 미룬다
+    if (due(c)) c.ch.q.forEach((e, i) => { e.lost = !i && dead.length > 0; });
+  }
   // 기다리는 이야기에서 말할 마을 사람
   function waiting(c) {
     if (!ready(c).q.length || due(c)) return null;

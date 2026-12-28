@@ -96,7 +96,10 @@
 
   // ---------- 네임드 ----------
   const named = (it) => (it && it.x ? '<u class="nm-tag">네임드</u> ' : '');
-  const tale = (it) => { const t = YD.tale.taleOf(it); return t ? `<div class="nm-tale"><b>${t[0]} · ${t[1]}</b><span>${t[2]}</span></div>` : ''; };
+  // 어느 종족의 것인지
+  const kin = (it) => { const k = YD.tale.kinOf(it); return `<u class="kin-tag ${k}">${k === 'none' ? '주인 모름' : k === 'both' ? '천족 · 악마족' : YD.tale.KIN[k]}</u> `; };
+  const story = (it) => { const a = YD.tale.born(it), b = YD.tale.kinOf(it); return `<div class="nm-tale plain ${b}"><b>${YD.tale.KIN[a]}의 본${a === b ? '' : ` · 깨어나 ${YD.tale.KIN[b]}의 것이 되었다`}</b><span>${YD.tale.storyOf(it)}</span></div>`; };
+  const tale = (it) => { const t = YD.tale.taleOf(it); return !it.x ? story(it) : t ? `<div class="nm-tale"><b>${t[0]} · ${t[1]}</b><span>${t[2]}</span></div>` : ''; };
   // ---------- 승급 ----------
   const RI = YD.rise, gr = (r) => G.RARE[r].name;
   // 능력 칸: 승급까지 남은 것, 또는 태생
@@ -164,7 +167,7 @@
     const it = find(cur);
     if (!it) return;
     const o = G.BASES[it.b], h = K.holder(camp(), it.id), ready = G.ready(it, lore()).length || G.opened(it).length > 1, was = document.querySelector('.gw-body'), top = was && was.dataset.tab === tab ? was.scrollTop : 0;
-    YD.ui.over(`<div class="gw ${tone(it)}"><header>${big(it)}<div><p>${named(it)}${G.RARE[it.r].name} ${o.line ? G.LINES[o.line].name + ' ' : ''}${G.SLOT[o.slot]}${G.kindName(it) ? ` · ${G.kindName(it)}` : ''}${h ? ` · ${h.name} 착용 중` : ''}</p><h2>${esc(G.nameOf(it))}</h2>${G.lastTitle(it) ? `<p class="gw-title">${G.lastTitle(it)}</p>` : ''}${it.log.who.length ? `<p class="gw-sum">${it.log.who.length}대째 · 처치 ${it.log.kills}${it.log.who.some((e) => e.end) ? ` · 떠나보낸 주인 ${it.log.who.filter((e) => e.end).length}명` : ''}</p>` : ''}</div></header>
+    YD.ui.over(`<div class="gw ${tone(it)}"><header>${big(it)}<div><p>${named(it)}${kin(it)}${G.RARE[it.r].name} ${o.line ? G.LINES[o.line].name + ' ' : ''}${G.SLOT[o.slot]}${G.kindName(it) ? ` · ${G.kindName(it)}` : ''}${h ? ` · ${h.name} 착용 중` : ''}</p><h2>${esc(G.nameOf(it))}</h2>${G.lastTitle(it) ? `<p class="gw-title">${G.lastTitle(it)}</p>` : ''}${it.log.who.length ? `<p class="gw-sum">${it.log.who.length}대째 · 처치 ${it.log.kills}${it.log.who.some((e) => e.end) ? ` · 떠나보낸 주인 ${it.log.who.filter((e) => e.end).length}명` : ''}</p>` : ''}</div></header>
       <nav class="gw-tabs">${Object.keys(TABS).map((k) => `<button type="button" class="${k === tab ? 'sel' : ''}" data-gw="tab" data-v="${k}" aria-pressed="${k === tab}">${TABS[k][0]}${k === 'evo' && ready ? ' ●' : k === 'past' && it.log.who.length ? ` ${it.log.who.length}대` : ''}</button>`).join('')}<button type="button" class="main" data-do="closeHelp">닫기</button></nav>
       <div class="gw-body" data-tab="${tab}">${TABS[tab][1](it)}</div></div>`, 'wide gwbox');
     document.querySelector('.gw-body').scrollTop = top;
@@ -265,5 +268,5 @@
     }
     if (d.gw === 'pack') { YD.sound.play('click'); YD.ui.toReward(); }
   });
-  YD.gearUI = { hearts, named, tale, rise, riseSay, risen, heart, mood, tag, wills, owed, ties, tied, remember, minds, trace, skillsNow, shelf, pageCard, open, found, news, shine, fame, graves, diff, chips, burst };
+  YD.gearUI = { hearts, named, kin, tale, rise, riseSay, risen, heart, mood, tag, wills, owed, ties, tied, remember, minds, trace, skillsNow, shelf, pageCard, open, found, news, shine, fame, graves, diff, chips, burst };
 })(window);

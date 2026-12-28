@@ -5,7 +5,7 @@
 
   Object.assign(Lab.LIST, {
     w_ease: { no: 34, name: '쉬는 법 고르기', icon: 'beer', desc: '여관, 술집, 부두에서 쉬는 법이 다섯이다. 많이 풀릴수록 뒤탈이 있고, 버릇에 따라 좋아하거나 싫어하는 곳이 있다.', where: '여관, 술집, 부두' },
-    w_ward: { no: 35, name: '입원', icon: 'sick', desc: '버릇 지우기, 굳히기, 병 치료는 한 밤 걸린다. 그동안 떠날 수 없으니 교대할 사람을 키운다.', where: '봉합소' },
+    w_ward: { no: 35, name: '입원', icon: 'sick', desc: '버릇 지우기, 굳히기, 병 치료는 한 밤 걸린다. 그동안 떠날 수 없으니 교대할 사람을 키운다.', where: '치료소' },
     w_lots: { no: 36, name: '새 구역', icon: 'blueprint', desc: '건물 단계를 모두 더해 8이 넘으면 빈터 두 곳에 다섯 가지 구역 중 둘을 짓는다.', where: '증축' },
     w_tomb: { no: 37, name: '묘비록과 업적', icon: 'book', desc: '떠난 이의 마지막을 적어 둔다. 업적 24개는 새 이야기에서도 남고 옷 색과 짐승을 연다.', where: '이름 없는 부두, 도감' },
   });
@@ -13,7 +13,7 @@
 
   // ---------- 자리 비움: h.w_off = { why, night }. 그 밤이 지나면 저절로 풀린다 ----------
   const OFF = { ward: '입원 중', bath: '몸살', gone: '사라짐' };
-  const OFF_LONG = { ward: '봉합소에 누워 있다', bath: '뜨거운 물에 몸이 풀려 못 떠난다', gone: '어젯밤 노래판에 나가 아직 돌아오지 않았다' };
+  const OFF_LONG = { ward: '치료소에 누워 있다', bath: '뜨거운 물에 몸이 풀려 못 떠난다', gone: '어젯밤 노래판에 나가 아직 돌아오지 않았다' };
   const away = (c, h) => (h && h.w_off && h.w_off.night === c.night ? h.w_off.why : '');
   const awayText = (c, h) => { const w = away(c, h); return w ? `${josa(h.name, '은', '는')} ${OFF_LONG[w]}. 하룻밤 지나면 돌아온다` : ''; };
   const spare = (c, h) => c.roster.filter((o) => o !== h && !away(c, o)).length >= T.partySize; // 이 사람이 빠져도 넷이 떠날 수 있나
@@ -87,7 +87,7 @@
 
   // ---------- 입원 ----------
   const wardWhy = (c, h) => (!on(c, 'w_ward') ? '' : away(c, h) === 'ward' ? '이미 누워 있다' : !spare(c, h) ? '입원하면 떠날 넷이 안 된다' : '');
-  const admit = (c, h) => { if (on(c, 'w_ward')) { leave(c, h, 'ward'); return ' 오늘 밤은 봉합소에 눕는다.'; } return ''; };
+  const admit = (c, h) => { if (on(c, 'w_ward')) { leave(c, h, 'ward'); return ' 오늘 밤은 치료소에 눕는다.'; } return ''; };
   for (const id of ['purge', 'firm']) {
     const old = Lab.DEALS[id];
     const who = (c, arg) => byUid(c, String(arg).split(':')[0]);

@@ -1,1 +1,3 @@
 .nm-tag { font-size: 11.5px; padding: 0 5px; } .nm-tale { padding: 6px 9px; margin: 5px 0; } .nm-tale b { font-size: 13px; } .nm-tale span { font-size: 14px; line-height: 1.4; }
+.kin-tag { font-size: 11.5px; padding: 0 5px; } .lg-scale { margin-top: 3px; gap: 9px; font-size: 14px; } .lg-scale b { font-size: 15px; } .lg-scale svg { width: 60px; height: 30px; } .lg-scale small { font-size: 12.5px; }
+#town.in .split > .g-acts button.main[data-t="on"] { font-size: 15.5px !important; }

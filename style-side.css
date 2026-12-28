@@ -1,0 +1,5 @@
+/* 곁가지 이야기: 건물 안의 말 걸기 단추와 간판의 표시 */
+#town.in .room > header .sd-call { align-self: center; margin-left: auto; padding: 6px 16px; font-size: 16px; white-space: nowrap; text-shadow: none; color: #fff3d8; background: #5f4215; border-color: var(--amber); }
+#town.in .room > header:has(.sd-call) p { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sd-mark { position: absolute; left: -9px; top: -10px; z-index: 1; width: 24px; height: 18px; font: 700 17px/8px "Malgun Gothic", sans-serif; text-align: center; color: #14110e; background: var(--glass); border: 2px solid #14110e; border-radius: 9px 9px 9px 2px; box-sizing: border-box; pointer-events: none; }
+.rail .sd-mark { left: -5px; top: -5px; }
