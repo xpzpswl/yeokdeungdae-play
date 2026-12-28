@@ -129,7 +129,7 @@
     h_t_sanddown: tk(0, '모래시계 아래쪽', 'cog', '명중 +5', { acc: 5 }, { set: 'hour' }),
     h_t_left: tk(0, '왼쪽 단추', 'lead', '방어 +4%', { prot: 0.04 }, { set: 'coat' }),
     h_t_right: tk(0, '오른쪽 단추', 'glass', '회피 +4', { dodge: 4 }, { set: 'coat' }),
-    h_t_fire: tk(2, '등대지기의 반지', 'h_t_fire', '피해 +9%, 받는 스트레스 −8%', { dmg: 0.09, stressTaken: -0.08 }, { set: 'ring' }),
+    h_t_fire: tk(2, '등지기의 반지', 'h_t_fire', '피해 +9%, 받는 스트레스 −8%', { dmg: 0.09, stressTaken: -0.08 }, { set: 'ring' }),
     h_t_wave: tk(1, '파도의 반지', 'h_t_wave', '치명타 +4, 회피 +4', { crit: 4, dodge: 4 }, { set: 'ring' }),
     h_t_ledger: tk(1, '묘지기의 장부', 'book', '사람이던 것에게 피해 +15%, 명중 +4', { vs_human: 0.15, acc: 4 }),
     h_t_worm: tk(2, '톱니 먹는 벌레', 'spring', '장치에게 피해 +25%, 방어 +6%', { vs_machine: 0.25, prot: 0.06 }),

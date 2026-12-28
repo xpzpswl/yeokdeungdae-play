@@ -88,11 +88,11 @@
     n_warm: { b: 'w_censer', r: 3, name: '식지 않는 향로', desc: '전투가 시작될 때 전원 체력 +4', start: (b) => b.heroes.forEach((o) => { if (o.hp < o.maxHp && !o.door) C().heal(b, o, 4); }) },
     n_crack: { b: 'w_fork', r: 3, name: '금 간 소리쇠', desc: '기절한 적에게 피해 +40%', vs: (b, h, f) => (f.st && f.st.stun ? 0.4 : 0) },
     n_empty: { b: 'w_fist', r: 3, name: '빈손', desc: '체력이 절반 아래면 피해 +28%', mod: (b, h) => (h.hp <= h.maxHp / 2 ? { dmg: 0.28 } : {}) },
-    n_watch: { b: 'a_ember', r: 3, name: '마지막 등대지기의 외투', desc: '받는 스트레스 −15%, 전투가 시작될 때 등불 +4', mod: () => ({ stressTaken: -0.15 }), start: (b) => C().changeLight(b, 4) },
+    n_watch: { b: 'a_ember', r: 3, name: '마지막 불침번의 외투', desc: '받는 스트레스 −15%, 전투가 시작될 때 등불 +4', mod: () => ({ stressTaken: -0.15 }), start: (b) => C().changeLight(b, 4) },
     n_third: { b: 'c_coin', r: 3, name: '세 번째 면이 나온 동전', desc: '치명타 피해를 준 다음 차례까지 피해 +15%', hit: (b, h, f, n, crit) => { if (crit) C().addMods(h, [['dmg', 0.15, 2]]); } },
     n_oath: { b: 'a_plate', r: 3, name: '지키지 못한 맹세', desc: '동료가 쓰러져 있거나 죽었으면 피해와 방어 +15%', mod: (b, h) => (b.heroes.length < 4 || b.heroes.some((o) => o !== h && o.door) ? { dmg: 0.15, prot: 0.15 } : {}) },
     // 전설: 레이드 보스의 재료로만 만든다
-    l_guard: { b: 'w_hinge', r: 4, name: '백 년의 빗장', desc: '라운드마다 전원의 방어 +10%. 맨 앞에서는 받은 공격을 되받아친다', round: (b, h) => { b.heroes.forEach((o) => C().addMods(o, [['prot', 0.1, 1]])); if (rank(b, h) === 1) h.st.riposte = Math.max(h.st.riposte || 0, 1); } },
+    l_guard: { b: 'w_hinge', r: 4, name: '칠천 년의 빗장', desc: '라운드마다 전원의 방어 +10%. 맨 앞에서는 받은 공격을 되받아친다', round: (b, h) => { b.heroes.forEach((o) => C().addMods(o, [['prot', 0.1, 1]])); if (rank(b, h) === 1) h.st.riposte = Math.max(h.st.riposte || 0, 1); } },
     l_blade: { b: 'w_sickle', r: 4, name: '목마른 초승달', desc: '준 피해의 30%만큼 체력을 회복한다', hit: (b, h, f, n) => { const v = Math.round(n * 0.3); if (v && h.hp < h.maxHp) C().heal(b, h, v); } },
     l_bow: { b: 'w_long', r: 4, name: '돌아보지 않는 활', desc: '맞힐 때마다 이번 전투 동안 피해 +8% (최대 +40%)', hit: (b, h) => { b.g_bow = b.g_bow || {}; b.g_bow[h.uid] = Math.min(5, (b.g_bow[h.uid] || 0) + 1); }, mod: (b, h) => ({ dmg: 0.08 * ((b.g_bow || {})[h.uid] || 0) }) },
     l_heal: { b: 'w_needle', r: 4, name: '마지막 숨을 꿰맨 바늘', desc: '전투마다 한 번, 죽을 동료를 체력 1로 붙잡는다', save: (b, h, o) => { if (!once(b, h, 'save')) return false; o.door = false; o.hp = 1; say(b, o, '바늘이 숨을 붙잡았다!'); return true; } },
@@ -106,9 +106,9 @@
   const FAME = { famed: 5, dead: 3, owners: 3, each: 3, holy: 8, slayer: 20, breaker: 15 };
   const EVO = {
     famed: { rank: 1, name: '이름난', head: '명', why: `던전을 모두 ${FAME.famed}번 돌파했다`, w: { dmg: 0.06 }, a: { hp: 3, prot: 0.01 }, c: { crit: 2 } },
-    demon: { rank: 2, name: '요사스러운', head: '요', why: `주인 ${FAME.dead}명을 삼켰다`, w: { dmg: 0.2 }, a: { prot: 0.1, dodge: 5 }, c: { crit: 8, dmg: 0.05 }, note: '제 차례마다 주인의 체력 5%를 마신다' },
-    divine: { rank: 3, name: '신령한', head: '신', why: `${FAME.each}번 이상 돌파한 주인이 ${FAME.owners}명이다`, w: { dmg: 0.14, acc: 5 }, a: { prot: 0.07, dodge: 5 }, c: { crit: 4, speed: 1 } },
-    holy: { rank: 3, name: '성스러운', head: '성', why: `한 주인과 던전을 ${FAME.holy}번 돌파했다`, w: { dmg: 0.12 }, a: { hp: 5, prot: 0.05 }, c: { stressTaken: -0.12 }, note: '라운드마다 전원 스트레스 −2' },
+    demon: { rank: 2, name: '요사스러운', head: '요', why: `주인 ${FAME.dead}명을 삼키고 악마족의 피가 깨어났다`, w: { dmg: 0.2 }, a: { prot: 0.1, dodge: 5 }, c: { crit: 8, dmg: 0.05 }, note: '제 차례마다 주인의 체력 5%를 마신다' },
+    divine: { rank: 3, name: '신령한', head: '신', why: `${FAME.each}번 이상 돌파한 주인이 ${FAME.owners}명이라 천족의 빛이 깨어났다`, w: { dmg: 0.14, acc: 5 }, a: { prot: 0.07, dodge: 5 }, c: { crit: 4, speed: 1 } },
+    holy: { rank: 3, name: '성스러운', head: '성', why: `한 주인과 던전을 ${FAME.holy}번 돌파해 천족의 빛이 깨어났다`, w: { dmg: 0.12 }, a: { hp: 5, prot: 0.05 }, c: { stressTaken: -0.12 }, note: '라운드마다 전원 스트레스 −2' },
   };
   const TITLE = {
     human: { name: '망자 사냥꾼', mod: { vs_human: 0.12 } }, beast: { name: '짐승 사냥꾼', mod: { vs_beast: 0.12 } }, sea: { name: '바다 사냥꾼', mod: { vs_sea: 0.12 } }, machine: { name: '기계 사냥꾼', mod: { vs_machine: 0.12 } },
@@ -146,7 +146,7 @@
     m_scrap: { name: '쇳조각', ico: 'scrap', desc: '장비를 분해하거나 싸움에서 얻는다' }, m_spark: { name: '남은 불씨', ico: 'ember', desc: '강적과 던전의 주인에게서 얻는다. 더 좋은 장비를 만들고 옵션을 바꾼다' },
     m_shallow: { name: '젖은 쇠못', ico: 'pin', from: 'shallow' }, m_salt: { name: '소금 결정', ico: 'x_salt', from: 'salt' }, m_archive: { name: '번진 양피지', ico: 'book', from: 'archive' }, m_garden: { name: '유리 꽃잎', ico: 'glass', from: 'garden' }, m_pump: { name: '숨 쉬는 밸브', ico: 'wheel', from: 'pump' }, m_chapel: { name: '굳은 밀랍', ico: 'wickr', from: 'chapel' }, m_ship: { name: '따개비 판', ico: 'planks', from: 'ship' }, m_deep: { name: '검은 심지', ico: 'wick', from: 'deep' },
     m_trace: { name: '보스의 흔적', ico: 'x_eye', desc: '던전의 주인을 쓰러뜨리면 얻는다. 셋을 모으면 레이드에 도전한다' },
-    r_shell: { name: '등대 껍질', ico: 'x_block', raid: true }, r_eye: { name: '꺼진 눈', ico: 'eyelid', raid: true }, r_heart: { name: '거꾸로 뛰는 심장', ico: 'spring', raid: true },
+    r_shell: { name: '봉인의 사슬', ico: 'cog', raid: true }, r_eye: { name: '감긴 하늘 눈', ico: 'eyelid', raid: true }, r_heart: { name: '수장의 심장 조각', ico: 'spring', raid: true },
   };
   for (const k in MAT) if (MAT[k].from) MAT[k].desc = `「${D.EXPEDITIONS[MAT[k].from].name}」의 싸움에서 얻는다`;
   for (const k in MAT) if (MAT[k].raid) MAT[k].desc = '레이드 보스에게서만 얻는다. 전설 장비의 재료';

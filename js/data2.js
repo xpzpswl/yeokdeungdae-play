@@ -46,7 +46,7 @@
     slam: { name: '문짝 덮치기', from: [1], side: 'foe', ranks: [1], mod: 0.35, acc: 82, crit: 4, desc: '맨 앞의 적을 문짝으로 덮친다.' },
     gut: { name: '깊은 상처', from: [1, 2, 3], side: 'foe', ranks: [1, 2, 3], mod: -0.65, acc: 92, crit: 2, bleed: [4, 3, 110], desc: '깊은 출혈을 남긴다.' },
     anchor: { name: '닻 던지기', from: [2, 3, 4], side: 'foe', ranks: [2, 3, 4], mod: -0.2, acc: 90, crit: 4, debuff: [['speed', -3, 2]], desc: '뒤쪽 적을 맞히고 속도를 3 늦춘다.' },
-    beacon: { name: '등대 신호', from: [2, 3, 4], side: 'self', ranks: [1, 2, 3, 4], light: 10, stress: -5, uses: 1, desc: '등불을 10 살리고 자신의 스트레스를 5 던다.' },
+    beacon: { name: '등불 신호', from: [2, 3, 4], side: 'self', ranks: [1, 2, 3, 4], light: 10, stress: -5, uses: 1, desc: '등불을 10 살리고 자신의 스트레스를 5 던다.' },
     scorch: { name: '태워 버리기', from: [2, 3, 4], side: 'foe', ranks: [1, 2], aoe: true, mod: -0.3, acc: 90, crit: 3, light: -6, desc: '등불을 6 태워 앞의 두 열을 불태운다.' },
     patch: { name: '덧꿰매기', from: [2, 3, 4], side: 'ally', ranks: [1, 2, 3, 4], heal: [2, 4], buff: [['prot', 0.15, 3]], desc: '조금 회복하고 3차례 동안 방어 +15%.' },
     snip: { name: '실 끊기', from: [1, 2, 3], side: 'foe', ranks: [1, 2], mod: -0.35, acc: 94, crit: 4, bleed: [2, 3, 110], debuff: [['dmg', -0.15, 2]], desc: '출혈을 남기고 2차례 동안 적의 피해를 15% 줄인다.' },
@@ -144,7 +144,7 @@
     { battle: 12, event: 14, trap: 12 }, { battle: ['bed', 'prowl', 'hedge', 'brood'], elite: ['orchard'], goal: ['gardener'], hallBattle: ['sprout', 'thorn'], event: [] }, [MAPS.waist, MAPS.stair, MAPS.fork]);
   const chapel = place('종 없는 예배당', '깊은 층', 1.68, 100, ['pump', 'garden'], '방 13개 안팎 · 쉼터 · 중간 보스', '「무언 지휘자」를 쓰러뜨린다', '노래는 끝났는데 아무도 앉지 않는다. 여기서는 숨소리도 줄을 선다.',
     { battle: 11, event: 15, trap: 13 }, { battle: ['vesper', 'choirloft', 'penance', 'mourners'], elite: ['vigilkeep'], goal: ['conductor'], hallBattle: ['whisper', 'alms'], event: [] }, [MAPS.ring, MAPS.waist, MAPS.stair]);
-  const ship = place('난파선 묘지', '깊은 층', 1.45, 105, ['pump', 'garden'], '방 13개 안팎 · 쉼터 · 중간 보스', '「가라앉은 선장」을 쓰러뜨린다', '등대가 불러 모은 배들이 여기까지 떠내려왔다. 갑판의 발자국은 모두 안쪽을 향한다.',
+  const ship = place('난파선 묘지', '깊은 층', 1.45, 105, ['pump', 'garden'], '방 13개 안팎 · 쉼터 · 중간 보스', '「가라앉은 선장」을 쓰러뜨린다', '칠천 년 전 하늘에서 떨어진 배와 어제 가라앉은 배가 한데 쌓였다. 갑판의 발자국은 모두 안쪽을 향한다.',
     { battle: 13, event: 12, trap: 13 }, { battle: ['crew', 'mutiny', 'cargo', 'nightshift'], elite: ['watch'], goal: ['captain'], hallBattle: ['bilgeway', 'rats'], event: [] }, [MAPS.fork, MAPS.stair, MAPS.waist]);
   D.EXPEDITIONS = { shallow: EX.shallow, salt, archive: EX.archive, garden, pump: EX.pump, chapel, ship, deep: EX.deep };
   EX.deep.need = ['chapel', 'ship'];

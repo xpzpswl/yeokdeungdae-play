@@ -1,1 +1,1 @@
-{ "name": "전설의 장비를 찾아서", "short_name": "전설의 장비", "lang": "ko", "start_url": "./", "display": "fullscreen", "orientation": "landscape", "background_color": "#0c0a08", "theme_color": "#0c0a08", "icons": [{ "src": "assets/ui/app.png", "sizes": "512x512", "type": "image/png" }] }
+{ "name": "HEIRLOOM", "short_name": "HEIRLOOM", "lang": "ko", "start_url": "./", "display": "fullscreen", "orientation": "landscape", "background_color": "#0c0a08", "theme_color": "#0c0a08", "icons": [{ "src": "assets/ui/app.png", "sizes": "512x512", "type": "image/png" }] }

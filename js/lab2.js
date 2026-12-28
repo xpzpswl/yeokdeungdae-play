@@ -6,7 +6,7 @@
   Object.assign(Lab.LIST, {
     rush: { name: '비장의 한 수', icon: 'u_knight', desc: '치명타와 처치로 기세를 모아 가득 차면, 직업마다 다른 큰 기술을 한 번 쓴다.', where: '전투의 맨 오른쪽 기술' },
     pet: { name: '동행 짐승', icon: 'pet_cat', desc: '짐승 한 마리가 따라다니며 싸움을 거든다. 던전에서 만나 데려온다.', where: '여관, 전투, 던전의 사건' },
-    nemesis: { name: '숙적', icon: 'poster', desc: '달아난 적이 이름을 얻고 더 강해져 돌아온다. 못 잡으면 탐험마다 더 자란다.', where: '등대 입구, 던전 지도' },
+    nemesis: { name: '숙적', icon: 'poster', desc: '달아난 적이 이름을 얻고 더 강해져 돌아온다. 못 잡으면 탐험마다 더 자란다.', where: '봉인의 틈, 던전 지도' },
     dex: { name: '적 도감', icon: 'book', desc: '같은 적을 여러 번 쓰러뜨리면 약점을 알아내 그 적에게 피해가 오르고 은화도 받는다.', where: '마을 위쪽의 「도감」' },
     dig: { name: '흔들리는 갱도', icon: 'dig', desc: '팔수록 은화가 커지고 무너질 위험도 커진다. 언제 멈출지 정한다.', where: '던전의 사건' },
   });
@@ -22,7 +22,7 @@
     u_hook: ult({ name: '모조리 끌어내기', side: 'foe', ranks: ALL, aoe: true, mod: -0.1, acc: 100, crit: 6, bleed: [3, 3, 140], desc: '사슬을 크게 휘둘러 모든 적을 찢는다.' }),
     u_rogue: ult({ name: '그림자 셋', side: 'foe', ranks: ALL, mod: -0.05, acc: 105, crit: 22, hits: 3, desc: '어느 자리의 적이든 급소를 세 번 찌른다.' }),
     u_archer: ult({ name: '하늘 가득', side: 'foe', ranks: ALL, aoe: true, mod: 0, acc: 100, crit: 12, mark: 2, desc: '모든 적에게 화살을 쏟고 표식을 남긴다.' }),
-    u_lamp: ult({ name: '여기가 등대다', side: 'foe', ranks: ALL, aoe: true, mod: 0.05, acc: 105, crit: 8, light: 20, desc: '모든 적을 태우고 등불을 20 되살린다.' }),
+    u_lamp: ult({ name: '여기가 새벽이다', side: 'foe', ranks: ALL, aoe: true, mod: 0.05, acc: 105, crit: 8, light: 20, desc: '모든 적을 태우고 등불을 20 되살린다.' }),
     u_sew: ult({ name: '한 땀에 모두', side: 'ally', ranks: ALL, aoe: true, heal: [11, 15], cure: true, desc: '모두를 한 번에 꿰맨다. 출혈과 부식도 멎는다.' }),
     u_priest: ult({ name: '천 개의 촛불', side: 'ally', ranks: ALL, aoe: true, heal: [6, 8], stress: -18, desc: '모두의 상처와 마음을 함께 달랜다.' }),
     u_tuner: ult({ name: '첫 울림', side: 'ally', ranks: ALL, aoe: true, stress: -10, buff: [['dmg', 0.3, 3], ['speed', 4, 3], ['crit', 8, 3]], desc: '모두의 피해, 속도, 치명타가 세 차례 동안 크게 오른다.' }),

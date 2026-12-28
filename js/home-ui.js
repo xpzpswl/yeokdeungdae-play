@@ -104,7 +104,7 @@
       <div class="g-acts"><button type="button" class="main" data-t="craft" data-v="">만든다<small>고급 66% · 희귀 29% · 영웅 5%</small>${need(K.need.craft(base))}</button><button type="button" data-t="craft" data-v="1">불씨를 더해 만든다<small>희귀 68% · 영웅 32%</small>${need(K.need.craft(base, true))}</button></div>${skillRows(o.sk)}` : ''}</div></div>`;
   }
   function legendTab() {
-    return `<p class="note">전설은 레이드 보스 「등대를 입은 것」의 재료로만 만든다. 던전의 주인을 쓰러뜨려 보스의 흔적 셋을 모으면 도전할 수 있다. 부위를 부수면 재료를 더 얻는다.</p><div class="g-legend">${Object.keys(G.LEGEND).map((x) => { const n = G.NAMED[x], o = G.BASES[n.b]; return `<div class="g-card"><h3 class="r4"><span class="g-i r4">${YD.art.icon(o.sk[0])}</span><span>${n.name}<small>전설 · ${G.LINES[o.line].name} ${G.SLOT[o.slot]}</small></span></h3><p class="g-own">${n.desc}</p><button type="button" data-t="legend" data-v="${x}" aria-disabled="${!K.has(c, K.need.legend(x))}">벼려 낸다${need(K.need.legend(x))}</button></div>`; }).join('')}</div>`;
+    return `<p class="note">전설은 레이드 보스 「먼저 깬 것」의 재료로 두 수장의 무기를 되살린 것이다. 던전의 주인을 쓰러뜨려 보스의 흔적 셋을 모으면 도전할 수 있다. 부위를 부수면 재료를 더 얻는다.</p><div class="g-legend">${Object.keys(G.LEGEND).map((x) => { const n = G.NAMED[x], o = G.BASES[n.b]; return `<div class="g-card"><h3 class="r4"><span class="g-i r4">${YD.art.icon(o.sk[0])}</span><span>${n.name}<small>전설 · ${G.LINES[o.line].name} ${G.SLOT[o.slot]}</small></span></h3><p class="g-own">${n.desc}</p><button type="button" data-t="legend" data-v="${x}" aria-disabled="${!K.has(c, K.need.legend(x))}">벼려 낸다${need(K.need.legend(x))}</button></div>`; }).join('')}</div>`;
   }
   const TABS = () => [['gear', '장비'], ...(c.trips >= K.WORK.craft ? [['make', '만들기']] : []), ...(c.known.m_trace || c.raids ? [['legend', '전설']] : [])];
   function forge() {
@@ -232,7 +232,7 @@
     drop(n) { try { localStorage.removeItem(KEY + n); } catch (e) { /* 저장 불가 */ } },
     fresh(seed, mode, n) {
       slot = n; c = K.create(seed, mode); exp = 'shallow'; save(); show();
-      YD.ui.modal(`<p class="over">${K.MODES[c.mode].name}</p><h2>전설의 장비를 찾아서</h2><p>땅속으로 거꾸로 지어진 등대, 역등대. 그 밑바닥에는 사람이 벼린 적 없는 장비가 있다고 한다.</p><ul class="notes"><li>던전에서 <b>재료</b>를 모아 마을에서 <b>장비</b>를 만든다. 쓰는 기술은 장비에서 나온다.</li><li>용병은 죽으면 돌아오지 않는다. 하지만 장비는 다음 사람이 이어 쓴다.</li><li>던전의 주인을 쓰러뜨려 흔적 셋을 모으면 <b>레이드 보스</b>에 도전한다. 전설은 거기서 나온다.</li></ul><div class="row"><button type="button" class="main" data-t="shutModal">마을로</button></div>`);
+      YD.intro.play(() => YD.ui.modal(`<p class="over">${K.MODES[c.mode].name}</p><h2>첫 번째 장비를 찾아서</h2><p>옛 전장 아래로 틈이 벌어졌다. 그 끝에는 두 수장의 무기가 잠들어 있다고 한다.</p><ul class="notes"><li>던전에서 <b>재료</b>를 모아 마을에서 <b>장비</b>를 만든다. 쓰는 기술은 장비에서 나온다.</li><li>용병은 죽으면 돌아오지 않는다. 하지만 장비는 다음 사람이 이어 쓴다.</li><li>던전의 주인을 쓰러뜨려 흔적 셋을 모으면 <b>레이드 보스</b>에 도전한다. 전설은 거기서 나온다.</li></ul><div class="row"><button type="button" class="main" data-t="shutModal">마을로</button></div>`));
     },
     resume(n) {
       slot = n || last(); c = load(slot); exp = 'shallow';

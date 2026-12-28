@@ -6,8 +6,8 @@
   const PACK = 12, OLD = ['oil', 'bandage', 'tea'];
 
   Object.assign(Lab.LIST, {
-    mission: { name: '여러 임무', icon: 'x_map', desc: '이미 돌파한 곳에는 밤마다 다른 임무가 둘 더 걸린다: 답사, 소탕, 수거, 점등, 구조.', where: '등대 입구' },
-    pack: { name: '배낭', icon: 'x_bag', desc: '소모품, 자재, 귀중품이 배낭 12칸을 나눠 쓴다. 넘치면 버릴 것을 고른다.', where: '등대 입구, 던전의 「배낭」' },
+    mission: { name: '여러 임무', icon: 'x_map', desc: '이미 돌파한 곳에는 밤마다 다른 임무가 둘 더 걸린다: 답사, 소탕, 수거, 점등, 구조.', where: '봉인의 틈' },
+    pack: { name: '배낭', icon: 'x_bag', desc: '소모품, 자재, 귀중품이 배낭 12칸을 나눠 쓴다. 넘치면 버릴 것을 고른다.', where: '봉인의 틈, 던전의 「배낭」' },
     tools: { name: '도구', icon: 'x_key', desc: '열쇠, 삽, 약초, 소금, 해독제, 빵. 던전의 물건에 맞는 도구를 쓰면 나쁜 일 없이 더 얻고, 전투에서는 상태를 지운다.', where: '난파 잡화점, 던전의 사건, 전투' },
     road: { name: '길 위의 변수', icon: 'x_block', desc: '막힌 통로와 비밀 방이 있고, 이긴 싸움에서 가끔 마을에 팔 귀중품이 나온다.', where: '던전' },
     meal: { name: '식사', icon: 'x_meal', desc: '탐험마다 한두 번 배가 고파진다. 마른 빵 4개를 먹거나 굶는다. 「도구」가 켜져 있어야 한다.', where: '던전' },
@@ -54,7 +54,7 @@
 
   // --- 배낭 ---
   const STACK = { item: 3, mat: 6, loot: 2, shard: 1, ember: 3 };
-  const nameOf = (s) => (s.kind === 'item' ? D.ITEMS[s.id] : s.kind === 'mat' ? Lab.MATS[s.id] : s.kind === 'loot' ? LOOT[s.id] : s.kind === 'shard' ? { name: '등대 렌즈 조각' } : { name: '불씨' }).name;
+  const nameOf = (s) => (s.kind === 'item' ? D.ITEMS[s.id] : s.kind === 'mat' ? Lab.MATS[s.id] : s.kind === 'loot' ? LOOT[s.id] : s.kind === 'shard' ? { name: '봉인석 조각' } : { name: '불씨' }).name;
   const iconOf = (s) => (s.kind === 'shard' ? 'x_shard' : s.kind === 'ember' ? 'x_ember' : s.id);
   // 칸마다 { kind, id, n }
   function split(list) {
@@ -107,7 +107,7 @@
     hunt: { name: '토벌', icon: 'x_hunt', rate: 1, goal: '', extra: '' }, // 글은 탐험지의 목표를 쓴다
     scout: { name: '답사', icon: 'x_map', rate: 0.9, goal: '방의 90%에 발을 들인다. 싸우다 물러나도 된다', extra: '도면 1' },
     sweep: { name: '소탕', icon: 'x_sweep', rate: 1.1, goal: '전투 방과 강적 방을 모두 비운다', extra: '쇠붙이 6' },
-    collect: { name: '수거', icon: 'x_collect', rate: 1, goal: '흩어진 렌즈 조각 3개를 모은다. 조각마다 배낭 한 칸', extra: '장신구 1' },
+    collect: { name: '수거', icon: 'x_collect', rate: 1, goal: '흩어진 봉인석 조각 3개를 모은다. 조각마다 배낭 한 칸', extra: '장신구 1' },
     light: { name: '점등', icon: 'x_lantern', rate: 1, goal: '꺼진 등잔 3곳에 불을 붙인다. 켤 때마다 등불 +10', extra: '도면 2' },
     rescue: { name: '구조', icon: 'x_rescue', rate: 0.7, goal: '길 잃은 사람을 찾아 입구로 데려온다', extra: '새 동료 1명' },
   };
@@ -180,7 +180,7 @@
     const m = MISSIONS[q.kind].name;
     if (q.kind === 'scout') return `${m}: 들른 방 ${Math.min(q.n || 1, q.need)} / ${q.need}`;
     if (q.kind === 'sweep') return `${m}: 비운 전투 방 ${q.n} / ${q.need}`;
-    if (q.kind === 'collect') return `${m}: 렌즈 조각 ${q.n} / ${q.need}`;
+    if (q.kind === 'collect') return `${m}: 봉인석 조각 ${q.n} / ${q.need}`;
     if (q.kind === 'light') return `${m}: 켠 등잔 ${q.n} / ${q.need}`;
     return q.found ? `${m}: ${josa(q.who.name, '을', '를')} 입구로 데려간다` : `${m}: 길 잃은 사람을 찾는다`;
   }
@@ -188,11 +188,11 @@
   // --- 새 사건 ---
   const skip = { label: '지나친다', hint: '아무 일도 없다', fx: {}, result: '언젠가 다시 오겠다고 했다. 다들 그렇게 말한다.' };
   Object.assign(D.EVENTS, {
-    x_shard: { title: '깨진 등대 렌즈', prop: 'x_shard', own: true,
+    x_shard: { title: '깨진 봉인석', prop: 'x_shard', own: true,
       text: '돌무더기에 두꺼운 유리 조각이 박혀 있다. 등불을 가까이 대자 조각 속의 불꽃이 반대쪽으로 기운다.',
       choices: [
-        { label: '천으로 감싸 꺼낸다', hint: '렌즈 조각 +1 (배낭 1칸) · 전원 스트레스 +3', fx: { stressAll: 3, x: 'shard' }, result: '천 너머로도 따뜻했다. 누가 방금까지 들고 있던 것처럼.' },
-        { label: '맨손으로 주위까지 뒤진다', hint: '렌즈 조각 +1 (배낭 1칸) · 은화 +10 · 한 사람 체력 −4', fx: { silver: 10, one: { hp: -4 }, x: 'shard' }, result: '{name}의 손바닥에 얇은 금이 갔다. 피는 나중에 났다.' },
+        { label: '천으로 감싸 꺼낸다', hint: '봉인석 조각 +1 (배낭 1칸) · 전원 스트레스 +3', fx: { stressAll: 3, x: 'shard' }, result: '천 너머로도 따뜻했다. 누가 방금까지 들고 있던 것처럼.' },
+        { label: '맨손으로 주위까지 뒤진다', hint: '봉인석 조각 +1 (배낭 1칸) · 은화 +10 · 한 사람 체력 −4', fx: { silver: 10, one: { hp: -4 }, x: 'shard' }, result: '{name}의 손바닥에 얇은 금이 갔다. 피는 나중에 났다.' },
       ] },
     x_lamp: { title: '꺼진 등잔', prop: 'x_lamp', own: true,
       text: '통로를 지키던 등잔이다. 심지에는 거미가 살고, 기름받이에는 누가 동전 대신 단추를 넣어 두었다.',
@@ -230,7 +230,7 @@
   // run.js의 applyEffects가 fx.x를 만나면 부른다. 글에 나올 사람을 돌려줄 수 있다
   function apply(run, id, notes) {
     const q = run.quest, rng = run.rng, found = (n) => find(run, n).forEach((k) => notes.push(`귀중품 「${LOOT[k].name}」 (은화 ${LOOT[k].price})`));
-    if (id === 'shard') { q.n++; notes.push(`렌즈 조각 ${q.n} / ${q.need}`); }
+    if (id === 'shard') { q.n++; notes.push(`봉인석 조각 ${q.n} / ${q.need}`); }
     if (id === 'lamp') { q.n++; notes.push(`켠 등잔 ${q.n} / ${q.need}`); }
     if (id === 'lost') {
       q.found = true;

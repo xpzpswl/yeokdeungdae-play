@@ -5,7 +5,7 @@
   const josa = (...a) => YD.util.josa(...a), B = () => YD.battle, C = () => YD.battle.core; // battle.js는 이 파일보다 늦게 읽힌다
 
   Object.assign(Lab.LIST, {
-    f_big: { name: '큰 적', icon: 'slam', desc: '두 열을 차지하는 적이 나온다. 차지한 열 가운데 하나에만 닿아도 맞힐 수 있다.', where: '소금 갱도, 숨골 양수장, 난파선 묘지, 뒤집힌 등실' },
+    f_big: { name: '큰 적', icon: 'slam', desc: '두 열을 차지하는 적이 나온다. 차지한 열 가운데 하나에만 닿아도 맞힐 수 있다.', where: '소금 갱도, 숨골 양수장, 난파선 묘지, 봉인의 문턱' },
     f_boss: { name: '보스의 새 방식', icon: 'reap', desc: '보스마다 풀이가 다르다. 부하, 화분, 숨, 지목, 닻줄, 부위. 적 정보에 푸는 법이 나온다.', where: '보스 전투' },
     f_kin: { name: '종족', icon: 'book', desc: '적을 사람이던 것, 짐승, 바다 것, 장치로 나눈다. 종족에 강한 장신구와 버릇이 듣는다.', where: '적 정보' },
     f_hide: { name: '은신과 후유증', icon: 'vanish', desc: '숨은 이는 직접 노릴 수 없다. 사경에서 살아나면 그 탐험 동안 몸이 무겁다.', where: '전투, 야영' },

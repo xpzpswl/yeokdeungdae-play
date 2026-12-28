@@ -370,7 +370,7 @@
           halls: 'S-A S-C A-B C-B B-D B-H D-E E-F F-L D-I H-I I-K K-L L-G' },
       ] },
     archive: { name: '가라앉은 서고', depth: '중간 층', power: 1.15, bonus: 70, need: 'shallow', info: '방 14개 안팎 · 쉼터 · 강적', goal: '붉은 방의 무리를 쓰러뜨린다',
-      desc: '등대지기들의 기록이 잠긴 곳. 더 아래로 가는 승강기가 이 안에 있다.',
+      desc: '칠천 년 전쟁의 기록이 물에 잠긴 곳. 더 아래로 가는 승강기가 이 안에 있다.',
       hall: { battle: 12, event: 14 },
       pools: { battle: ['kennel', 'mourners', 'stacks', 'choir', 'vigil'], goal: ['curator'], hallBattle: ['drip', 'fang', 'husk'], event: ['confess', 'letter', 'ledger', 'locker', 'shelf', 'spring'] },
       maps: [ // 가운데를 강적이 막고 있고, 그 뒤에 쉼터가 있다
@@ -389,8 +389,8 @@
         { rooms: ['S 0 1 start', 'A 1 1 event', 'B 1 0 battle', 'C 2 0 empty', 'D 3 0 rest', 'E 4 0 battle', 'F 2 1 elite=pressure', 'H 3 1 event', 'I 4 1 battle', 'J 1 2 event', 'K 2 2 battle', 'G 5 1 goal=lung'],
           halls: 'S-A A-B B-C C-D D-E E-I A-F F-H H-I A-J J-K K-F I-G' },
       ] },
-    deep: { name: '뒤집힌 등실', depth: '심부', power: 1.4, bonus: 0, need: 'pump', info: '방 12개 안팎 · 쉼터 · 보스', goal: '「등을 삼킨 자」를 쓰러뜨린다',
-      desc: '「등을 삼킨 자」가 있는 맨 아래. 쓰러뜨리면 모든 것이 끝난다.',
+    deep: { name: '봉인의 문턱', depth: '심부', power: 1.4, bonus: 0, need: 'pump', info: '방 12개 안팎 · 쉼터 · 보스', goal: '「등을 삼킨 자」를 쓰러뜨린다',
+      desc: '봉인에서 새는 빛을 받아먹고 자란 「등을 삼킨 자」가 지킨다. 그 뒤로 금이 간 문이 하나 보인다.',
       hall: { battle: 8, event: 14 },
       pools: { battle: ['kennel', 'stacks', 'easy', 'vault', 'chainworks'], hallBattle: ['drip', 'husk', 'filter', 'gauge'], event: ['confess', 'letter', 'spring', 'breath', 'cistern', 'shelf', 'lens'] },
       maps: [
@@ -407,7 +407,7 @@
     cost: { rest: 14, heal: 10, crack: 30, hire: 25, cure: 22, gear: [35, 55, 80, 110], items: { oil: 14, bandage: 12, tea: 12 } },
     names: ['마렌', '도겐', '실비오', '우르', '페트라', '한스크', '일로', '카린', '토마르', '베스나', '루카', '오딜', '겔다', '니콜로', '아스트', '므네', '로웬', '타샤', '빌모스', '요나'],
     buildings: {
-      gate: { name: '등대 입구', desc: '땅에 뚫린 아가리. 함께 갈 넷과 갈 곳을 정해 내려간다.' },
+      gate: { name: '봉인의 틈', desc: '땅에 뚫린 아가리. 함께 갈 넷과 갈 곳을 정해 내려간다.' },
       inn: { name: '마른 이불 여관', desc: '창문이 전부 육지 쪽으로 나 있는 여관. 스트레스를 덜어 낸다.', cost: 60, up: '한 번에 줄이는 스트레스 50 → 85' },
       clinic: { name: '봉합소', desc: '몸과 마음의 터진 곳을 꿰맨다. 체력과 붕괴한 마음을 치료한다.', cost: 60, up: '모든 치료비 절반' },
       forge: { name: '숫돌집', desc: '소금에 삭은 쇠를 다시 벼린다. 장비 강화는 그 영웅에게 영구히 남는다.', cost: 70, up: '장비를 3단계까지 강화' },

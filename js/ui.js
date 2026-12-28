@@ -625,14 +625,14 @@
     const lines = YD.townUI.settle(run), c = YD.townUI.campaign;
     refresh();
     S.play(run.end === 'lose' ? 'lose' : 'win');
-    const raid = run.expedition === 'raid', win = [raid ? '레이드 성공' : '탐험 성공', raid ? '등대가 옷을 벗었다' : '심부에서 돌아왔다', raid ? (c.raids === 1 ? '껍질이 떨어져 나가고, 백 년 만에 바닥까지 빛이 닿았다. 그 자리에 심장 하나가 남아 있었다. 사람이 벼린 적 없는 것을 만들 수 있는 재료다. 아래에서는 벌써 다른 것이 등대를 주워 입는 소리가 난다.' : '이번에도 쓰러뜨렸다. 다음에는 더 단단히 입고 올 것이다.') : `「${D.EXPEDITIONS[run.expedition].name}」의 주인을 쓰러뜨렸다.`];
+    const raid = run.expedition === 'raid', win = [raid ? '레이드 성공' : '탐험 성공', raid ? '다시 잠들었다' : '심부에서 돌아왔다', raid ? (c.raids === 1 ? '사슬이 떨어지고 숨소리가 멎었다. 그 자리에 심장 조각 하나가 남아 있었다. 칠천 년 전의 무기를 되살릴 수 있는 재료다. 봉인 너머에서는 벌써 다른 것이 뒤척인다.' : '이번에도 쓰러뜨렸다. 다음에는 더 사납게 깰 것이다.') : `「${D.EXPEDITIONS[run.expedition].name}」의 주인을 쓰러뜨렸다.`];
     const [over, title, text] = {
       win,
       clear: run.well ? ['밑 빠진 우물', '줄을 당겨 올라왔다', `우물에서 ${run.well.fights}번 이기고 돌아왔다.`] : ['탐험 성공', '돌아가는 길을 찾았다', run.quest ? `「${D.EXPEDITIONS[run.expedition].name}」의 임무 ${josa(`「${E.MISSIONS[run.quest.kind].name}`, '」을', '」를')} 마쳤다.` : `「${D.EXPEDITIONS[run.expedition].name}」을 끝까지 돌파했다.`],
       retreat: ['귀환', '여기까지', '등불이 남아 있을 때 돌아섰다. 부끄러운 일은 아니다.'],
       lose: ['전멸', '아무도 올라오지 않았다', '새벽에 빈 밧줄만 끌어 올렸다. 부두에는 벌써 다음 용병들이 기다린다.'],
     }[run.end];
-    modal(`${raid && run.end === 'win' ? '<img class="endpic" src="assets/scene/title.jpg" alt="">' : ''}<p class="over">${over}</p><h2>${title}</h2><p>${text}</p>${report(lines)}<div class="row"><button type="button" class="main" data-do="home">마을로</button></div>`);
+    modal(`${raid && run.end === 'win' ? '<img class="endpic" src="assets/scene/pro5.jpg" alt="">' : ''}<p class="over">${over}</p><h2>${title}</h2><p>${text}</p>${report(lines)}<div class="row"><button type="button" class="main" data-do="home">마을로</button></div>`);
   }
   // 달아난 뒤: 죽은 동료의 장비 가운데 무엇을 챙길지
   let saves = [];
