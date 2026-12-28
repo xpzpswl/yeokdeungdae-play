@@ -2,11 +2,11 @@
 (function (root) {
   const YD = root.YD, D = YD.data, Lab = YD.lab, on = Lab.on;
   Object.assign(Lab.LIST, {
-    r_trap: { no: 41, name: '함정 눌러서 풀기', icon: 'x_key', desc: '알아챈 함정 앞에서 멈춘다. 함정을 누르면 손이 빠른 사람이 풀고, 그대로 밟으면 걸린다. 모르고 밟은 함정은 막을 수 없다.', where: '던전의 통로' },
+    r_trap: { no: 41, name: '함정 눌러서 풀기', icon: 'x_key', desc: '알아챈 함정은 빛난다. 멈춰서 누르면 손이 빠른 사람이 풀고, 계속 걸으면 밟는다. 모르고 밟은 함정은 막을 수 없다.', where: '던전의 통로' },
   });
   Object.assign(Lab.WEIGHT, { r_trap: 0 });
 
-  const NEAR = 9; // 함정 이만큼 앞에서 알아챈다
+  const NEAR = 14; // 함정 이만큼 앞에서 알아챈다
   const THIEF = { rogue: 100, hook: 80, h_mask: 75, h_hound: 70 }; // 손이 빠른 직업. 나머지는 서툴다
   const CLUMSY = 45, PER_LEVEL = 2, DETOUR = 8;
   const mid = D.HALL.dist / 2;

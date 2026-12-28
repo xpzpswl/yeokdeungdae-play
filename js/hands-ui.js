@@ -1,4 +1,4 @@
-// 손으로 하는 조작: 플로팅 조이스틱, 함정 누르기, 마을 지도 끌기. 규칙은 hands.js에 있다.
+// 손으로 하는 조작: 꾹 눌러 걷기, 함정 누르기, 마을 지도 끌기. 규칙은 hands.js에 있다.
 (function (root) {
   const YD = root.YD, D = YD.data, Lab = YD.lab, $ = (id) => document.getElementById(id);
   const point = (e) => YD.phone.point(e.clientX, e.clientY);
@@ -9,51 +9,40 @@
     setTimeout(() => document.removeEventListener('click', eat, true), 60);
   }
 
-  // ---------- 플로팅 조이스틱: 무대를 누르고 끈 자리에 나타난다 ----------
-  const R = 46, DEAD = 0.28;
-  const stick = document.createElement('div');
-  stick.id = 'stick'; stick.hidden = true; stick.setAttribute('aria-hidden', 'true');
-  stick.innerHTML = '<b>◀</b><i></i><b>▶</b>';
-  document.body.appendChild(stick);
-  let held = null; // { id, x, y, on, wait }: wait면 가운데로 돌아올 때까지 움직이지 않는다
+  // ---------- 꾹 눌러서 걷기: 일행 앞쪽을 누르면 앞으로, 일행 쪽을 누르면 뒤로 ----------
+  const WAIT = 160, SPLIT = 0.48; // 톡 누르기와 가르는 시간, 앞뒤를 가르는 자리(무대 너비 대비)
+  const hint = document.createElement('div');
+  hint.id = 'holdHint'; hint.hidden = true; hint.setAttribute('aria-hidden', 'true');
+  hint.innerHTML = '<b>◀<small>꾹</small></b><b>▶<small>꾹</small></b>';
+  $('stage').appendChild(hint);
+  let held = null; // { id, way, on, at }: 처음 누른 쪽으로만 걷는다. 손가락이 밀려도 바뀌지 않는다
   let push = 0;
-  const known = () => { try { return localStorage.getItem('yeokdeungdae.stick') === '1'; } catch (e) { return true; } };
+  const known = () => { try { return localStorage.getItem('yeokdeungdae.hold') === '1'; } catch (e) { return true; } };
   let learned = known();
-  const ready = () => { const r = YD.ui.run; return r && document.body.dataset.mode !== 'town' && (r.phase === 'room' || r.phase === 'walk') && $('modal').hidden ? r : null; };
-  function put(x, y) { stick.style.left = x + 'px'; stick.style.top = y + 'px'; }
-  function drop() { held = null; push = 0; stick.classList.remove('held'); stick.firstChild.nextSibling.style.transform = ''; }
+  const ready = () => { const r = YD.ui.run; return r && document.body.dataset.mode !== 'town' && r.phase === 'walk' && $('modal').hidden ? r : null; };
+  function drop() { if (held) clearTimeout(held.timer); held = null; push = 0; }
+  function begin() {
+    if (!held || !ready()) return drop();
+    held.on = true; push = held.way;
+    YD.ui.halt();
+  }
   $('stage').addEventListener('pointerdown', (e) => {
     if (held || e.button > 0 || !ready() || e.target.closest('button')) return;
-    const [x, y] = point(e);
-    held = { id: e.pointerId, x, y, on: false, wait: false };
+    const s = $('stage'), way = point(e)[0] - s.offsetLeft < s.offsetWidth * SPLIT ? -1 : 1;
+    held = { id: e.pointerId, way, on: false, at: performance.now(), timer: setTimeout(begin, WAIT) };
+    YD.ui.halt(); // 알아서 걷던 중이면 어디를 눌러도 선다
   });
-  document.addEventListener('pointermove', (e) => {
+  const end = (e) => {
     if (!held || e.pointerId !== held.id) return;
-    const run = ready(), [x, y] = point(e), dx = x - held.x, dy = y - held.y, far = Math.hypot(dx, dy);
-    if (!run) return drop();
-    if (!held.on) {
-      if (far < 10) return;
-      held.on = true;
-      stick.classList.add('held'); put(held.x, held.y);
-      YD.ui.halt();
-      if (!learned) { learned = true; try { localStorage.setItem('yeokdeungdae.stick', '1'); } catch (err) { /* 저장 불가 */ } }
+    if (held.on) {
+      if (e.type === 'pointerup') eatClick();
+      if (!learned && performance.now() - held.at > 700) { learned = true; try { localStorage.setItem('yeokdeungdae.hold', '1'); } catch (err) { /* 저장 불가 */ } }
     }
-    const k = Math.min(1, R / (far || 1));
-    stick.firstChild.nextSibling.style.transform = `translate(${dx * k}px, ${dy * k}px)`;
-    const h = Math.max(-1, Math.min(1, dx / R)), v = Math.max(-1, Math.min(1, dy / R));
-    if (Math.abs(h) < DEAD && Math.abs(v) < DEAD) held.wait = false;
-    push = 0;
-    if (held.wait) return;
-    if (run.phase === 'walk') push = Math.abs(h) < DEAD ? 0 : h;
-    else if (Math.max(Math.abs(h), Math.abs(v)) > 0.6) { // 방: 민 쪽에 길이 있으면 그리로
-      const dir = Math.abs(h) >= Math.abs(v) ? (h > 0 ? 'right' : 'left') : v > 0 ? 'down' : 'up', w = YD.run.exits(run).find((q) => q.dir === dir);
-      held.wait = true;
-      if (w) { YD.ui.travel(w.to); YD.ui.halt(); if (dir === 'right') held.wait = false; } // 오른쪽은 민 채로 이어 걷는다
-    }
-  });
-  const end = (e) => { if (held && e.pointerId === held.id) { if (held.on && e.type === 'pointerup') eatClick(); drop(); } };
+    drop();
+  };
   document.addEventListener('pointerup', end);
   document.addEventListener('pointercancel', end);
+  $('stage').addEventListener('contextmenu', (e) => { if (held || YD.phone.touch) e.preventDefault(); }); // 길게 눌러도 메뉴가 뜨지 않게
   addEventListener('blur', drop);
 
   // ---------- 함정: 보이는 자리에 단추를 얹는다 ----------
@@ -64,7 +53,6 @@
   function drawTrap(run) {
     const h = Lab.atTrap(run), v = h ? null : Lab.jobView(run), m = YD.scene.mark;
     trap.hidden = !(h || v) || !m || !$('modal').hidden;
-    document.body.classList.toggle('trapped', !!h && !trap.hidden); // 함정 앞에서는 「전진」 단추를 치운다
     if (trap.hidden) { drawn = ''; return; }
     trap.style.left = m.x + 'px'; trap.style.top = m.y + 'px'; trap.style.setProperty('--trap', m.size * 0.8 + 'px'); trap.style.setProperty('--low', -(m.low || 0) + 'px');
     const duo = Lab.duoView(run), pairBtn = duo ? `<button type="button" class="duo" data-trap="duo">${duo.o.verb}<small>${duo.a.name}+${duo.b.name}: ${duo.o.gain}</small></button>` : '';
@@ -73,7 +61,7 @@
     if (key !== drawn) {
       drawn = key;
       trap.innerHTML = `<button type="button" class="hit" data-trap="disarm" aria-label="${D.EVENTS[h.id].title}: 함정을 푼다"></button>
-        <div class="act${pairBtn ? " side" : ""}"><b>함정! ${D.EVENTS[h.id].title}<small>그대로 걸으면 밟는다</small></b><button type="button" class="main" data-trap="disarm">해체 ${Lab.chanceOf(who)}%<small>${who.name} · ${D.HEROES[who.key].role}${Lab.isThief(who) ? '' : ' (서툴다)'}</small></button><button type="button" data-trap="detour" aria-disabled="${!!no}">비켜 가기<small>${no || `등불 −${Lab.DETOUR}`}</small></button>${tool ? `<button type="button" class="tool" data-trap="open">${D.ITEMS[tool.tool].name}로 연다<small>확실하고 더 얻는다</small></button>` : ''}${pairBtn}</div>`;
+        <div class="act side"><b>함정! ${D.EVENTS[h.id].title}<small>계속 걸으면 밟는다</small></b><button type="button" class="main" data-trap="disarm">해체 ${Lab.chanceOf(who)}%<small>${who.name} · ${D.HEROES[who.key].role}${Lab.isThief(who) ? '' : ' (서툴다)'}</small></button><button type="button" data-trap="detour" aria-disabled="${!!no}">비켜 가기<small>${no || `등불 −${Lab.DETOUR}`}</small></button>${tool ? `<button type="button" class="tool" data-trap="open">${D.ITEMS[tool.tool].name}로 연다<small>확실하고 더 얻는다</small></button>` : ''}${pairBtn}</div>`;
     }
   }
   // 직업의 물건 (jobs.js): 그냥 걸으면 지나친다
@@ -104,16 +92,14 @@
     }
     YD.ui.keep(); YD.ui.refresh();
   });
-  // 함정을 알아채고 멈췄을 때 ui.js가 부른다. 민 채로 지나가지 않게 손을 한 번 떼게 한다
-  function spotted() {
-    push = 0; if (held) held.wait = true;
-    YD.sound.play('mark');
-  }
+  // 함정이나 물건이 눈에 들어왔을 때 ui.js가 부른다. 걸음은 멈추지 않는다: 보고 손을 떼는 것은 사람의 몫이다
+  function spotted(run) { YD.sound.play(Lab.atTrap(run) ? 'mark' : 'click'); }
   function frame(run) {
+    if (held && held.on && !ready()) drop(); // 방에 닿았거나 무슨 일이 생겼다
     drawTrap(run);
-    const show = !!ready() && (held && held.on || (YD.phone.touch && !learned));
-    if (stick.hidden === show) stick.hidden = !show;
-    if (show && !(held && held.on)) { const s = $('stage'); put(110, s.offsetTop + s.offsetHeight - 70); } // 처음 하는 사람에게만 보이는 자리
+    const show = !!ready() && (!!push || !learned);
+    if (hint.hidden === show) hint.hidden = !show;
+    if (show && hint.dataset.way !== String(push)) hint.dataset.way = push;
   }
   document.addEventListener('keydown', (e) => { // F: 앞의 함정이나 물건에 손을 쓴다
     if (e.code === 'KeyF' && !e.repeat && !trap.hidden && $('modal').hidden) trap.querySelector('.hit').click();

@@ -248,7 +248,7 @@
       <div class="supply ${X().bagButton(run) ? 'withbag' : ''}">${E.OLD.map((id) => `<button type="button" data-item="${id}" aria-disabled="${!!R.itemBlocked(run, id)}" title="${D.ITEMS[id].name}: ${D.ITEMS[id].desc}">${YD.art.icon(id)}<b>${run.items[id]}</b><small>${D.ITEMS[id].desc.replace(/^최\S+ (부상자 )?/, '')}</small></button>`).join('')}
       ${X().bagButton(run)}<button type="button" class="home ${run.goal ? 'main' : ''}" data-do="retreat" ${can ? '' : 'disabled'}><b>${askRetreat ? '정말?' : '귀환'}</b><small>${askRetreat ? '다시 누르기' : run.well ? '올라가기' : run.goal ? '보수 받기' : '보수 포기'}</small></button></div>`;
     $('panel').innerHTML = `${heroSheet(b, h, mine, can)}<div class="deck">${skillRow(b, h, mine)}<div id="detail"></div></div><div class="side">${right}</div>`
-      + (b ? '' : run.phase === 'walk' ? `<button type="button" id="walkBtn" data-do="walk">${walking ? '멈추기 ■' : '전진 ▶'}<small>← → 키를 누르거나 화면을 끌어도 됩니다</small></button>` : wayButtons());
+      + (b ? '' : run.phase === 'walk' ? `<button type="button" id="walkBtn" data-do="walk">${walking ? '멈추기 ■' : '전진 ▶'}<small>꾹 누르기 · ← → 키</small></button>` : wayButtons());
     if (!b) drawMap();
     drawDetail();
   }
@@ -598,7 +598,7 @@
       <section><h3>배낭과 도구</h3><p>배낭은 12칸이고 소모품, 자재, 귀중품이 나눠 씁니다. 사건의 물건에 맞는 도구를 쓰면 나쁜 일 없이 더 얻고, 알아낸 조합은 도감에 남습니다. 붕대, 약초, 소금, 해독제는 전투에서도 한 차례에 하나씩 씁니다. 가끔 배가 고파지니 마른 빵 4개를 챙기세요.</p></section>
       <section><h3>버릇과 장신구</h3><p>동료는 좋은 버릇과 나쁜 버릇을 셋씩까지 갖습니다. 봉합소에서 나쁜 것을 지우고 좋은 것 하나를 굳힙니다(◆). 지도의 붉은 느낌표는 누군가의 손이 먼저 나갈 수 있는 곳입니다. 장신구는 둘까지 차고, 함께 차면 힘이 더해지는 짝이 있습니다.</p></section>
       <section><h3>귀환과 죽음</h3><p>돌파하면 보수를 받고, 도중에 돌아와도 주운 은화는 남습니다. 죽은 동료는 돌아오지 않고, 전멸하면 소지품과 은화를 잃습니다. 진행은 탐험과 전투 도중에도 행동마다 자동 저장됩니다.</p></section>
-      <section><h3>탐험</h3><p>지도에서 이웃한 방을 누르거나 방향키로 갈 길을 고릅니다. 걷는 동안 등불이 닳고, 지나온 통로는 절반만 닳습니다. 등불이 밝으면 앞에 있는 것과 함정을 미리 알아냅니다. 화면을 끌면 조이스틱이 나타나 앞뒤로 걷고, 방에서는 민 쪽 길로 갑니다. 함정을 알아채면 그 앞에서 멈춥니다. 함정을 누르면 풀 수 있고, 도적, 갈고리꾼, 탈꾼, 사냥개지기가 잘 풉니다. 그대로 밟으면 걸립니다. 붉은 방의 목표를 이루고 귀환하면 보수를 받습니다.</p></section>
+      <section><h3>탐험</h3><p>지도에서 이웃한 방을 누르거나 방향키로 갈 길을 고릅니다. 걷는 동안 등불이 닳고, 지나온 통로는 절반만 닳습니다. 등불이 밝으면 앞에 있는 것과 함정을 미리 알아냅니다. 통로에서는 일행의 앞쪽을 꾹 누르면 앞으로, 일행 쪽을 꾹 누르면 뒤로 걷고, 떼면 섭니다. 함정을 알아채면 빛나지만 걸음은 멈춰 주지 않습니다. 못 보고 계속 걸으면 밟습니다. 손을 떼고 함정을 누르면 풀 수 있고, 도적, 갈고리꾼, 탈꾼, 사냥개지기가 잘 풉니다. 그대로 밟으면 걸립니다. 붉은 방의 목표를 이루고 귀환하면 보수를 받습니다.</p></section>
       <section><h3>전투</h3><p>${TOUCH ? '기술을 누르면 설명이 나옵니다. 빛나는 대상을 누르면 사용합니다. 자신에게 쓰는 기술은 한 번 더 누르세요. 기술을 고르기 전에 적이나 동료를 누르면 정보가 나옵니다. 소모품, 유물, 등불도 눌러서 설명을 볼 수 있습니다.' : '<kbd>1</kbd>–<kbd>8</kbd> 기술 선택, <kbd>←</kbd> <kbd>→</kbd> 대상 이동, <kbd>Enter</kbd> 사용, <kbd>Esc</kbd> 취소. 마우스로 기술과 대상을 차례로 눌러도 됩니다.'}</p></section>
       <section><h3>열과 시체</h3><p>1열이 맨 앞이고, 기술마다 쓸 수 있는 열과 닿는 열이 다릅니다. 죽은 적은 시체로 남아 열을 막습니다. 치명타나 출혈·부식으로 죽이면 남지 않습니다.</p></section>
       <section><h3>사경</h3><p>체력이 0이 되면 사경에 듭니다. 계속 행동할 수 있지만, 피해를 받을 때마다 ${100 - D.RULES.deathResist}% 확률로 죽습니다. 조금이라도 치료하면 벗어납니다.</p></section>
@@ -678,10 +678,10 @@
     else if (run.phase === 'end') showEnd();
   }
   function arrived() {
+    if (run.phase === 'walk') { keep(); return YD.hands.spotted(run); } // 함정이나 물건이 눈에 들어왔다. 걸음은 이어진다
     walking = false; keyWalk = 0;
     keep();
     refresh();
-    if (run.phase === 'walk') return YD.hands.spotted(run); // 함정을 알아채고 멈췄다
     if (run.phase === 'room' && run.scouted) toast(`정찰: 앞에 있는 것 ${run.scouted}가지를 알아냈다`);
     if (run.phase === 'room') X().news(run);
     if (run.event && run.event.result && run.event.result.sprung) { S.play('trap'); FX.quake($('stage'), true); }
@@ -689,7 +689,7 @@
   }
   // 사건·전투를 마친 뒤: 통로였다면 계속 걷고, 목표였다면 알려 준다
   function moveOn() {
-    walking = run.phase === 'walk';
+    walking = false;
     refresh();
     if (X().guard()) return; // 배낭이 넘쳤으면 버릴 것부터 고른다
     X().news(run);
@@ -701,7 +701,7 @@
     if (!run || !R.go(run, to)) return;
     S.play('click');
     askRetreat = false; peek = null;
-    walking = true; // 고르면 알아서 걷는다. 「멈추기」로 설 수 있다
+    walking = false; // 걷는 것은 손으로: 꾹 누르거나, 키를 누르거나, 「전진」
     keep();
     refresh();
   }
@@ -715,7 +715,7 @@
     $('units').classList.toggle('back', !!go && way < 0);
     $('units').classList.toggle('walking', !!go);
     if (go) {
-      const done = R.walk(run, way * dt * WALK_SPEED * speed);
+      const done = R.walk(run, way * dt * WALK_SPEED * (YD.lab.atTrap(run) ? 1 : speed));
       drawTop();
       const s = run.party.map((h) => Math.round(h.stress)).join();
       if (Math.floor(run.pos) !== lastStep) { lastStep = Math.floor(run.pos); drawMap(); }
@@ -819,7 +819,7 @@
   $('speedBtn').onclick = (e) => { FX.speed = speed = speed === 1 ? 2 : 1; e.currentTarget.textContent = `속도 ${speed}×`; };
   $('soundBtn').onclick = S.panel;
 
-  // 걷던 것을 멈춘다. 조이스틱이 쓴다
+  // 걷던 것을 멈춘다. 꾹 누르기가 쓴다
   function halt() { if (walking || keyWalk) { walking = false; keyWalk = 0; if (run) drawPanel(); } }
   YD.ui = { travel, halt, begin, showTitle, keep, refresh, showEvent, moveOn, get shown() { return shown; }, startRun, toast, modal, closeModal, stressPips, showEnding, get run() { return run; } };
   showTitle();
