@@ -56,7 +56,7 @@
   const beasts = (it, n) => (it.log.foes || []).filter((f) => f.at === n).map((f) => `<li class="th-row"><img src="assets/foes/${f.key}_face.webp" alt=""><span><b>${esc(f.name)}</b><small>「${f.exp}」에서 차지했다${f.kills ? ` · 용병 ${f.kills}명을 쓰러뜨렸다` : ''}<br>${f.won ? '<u class="grad">싸워서 되찾음</u>' : '<u>아직 쥐고 있다</u>'}</small></span></li>`).join('');
   function history(it) {
     if (!it.log.who.length) return '<p class="g-hist empty">아직 아무도 들고 내려간 적이 없다.</p>';
-    return `<div class="g-hist"><h4>거쳐 간 사람들</h4><ol>${it.log.who.map((e, i) => `<li><b>${i + 1}대 사용자 ${esc(e.name)}</b><small>${e.role} · 돌파 ${e.clears || 0}번 · 처치 ${e.kills}${e.end ? `<br><u>향년 ${e.age || 27}세. 「${e.end}」에서 쓰러짐. 사망 원인: ${e.cause || '어둠'}</u>` : e.grad !== undefined ? '<br><u class="grad">무사히 졸업함</u>' : ''}</small>${YD.gearUI.trace(it, e)}</li>${beasts(it, i + 1)}`).join('')}</ol>${it.log.kills || it.log.back ? `<p>던전을 모두 ${G.clears(it)}번 돌파했고, ${it.log.kills}마리를 쓰러뜨렸다.${it.log.back ? ` 죽음의 자리에서 ${it.log.back}번 돌아왔다.` : ''}${it.log.lone ? ` 짝이던 ${esc(YD.util.josa(it.log.lone, '은', '는'))} 돌아오지 않았다.` : ''}</p>` : ''}</div>`;
+    return `<div class="g-hist">${YD.gearUI.riseSay(it)}<h4>거쳐 간 사람들</h4><ol>${it.log.who.map((e, i) => `<li><b>${i + 1}대 사용자 ${esc(e.name)}</b><small>${e.role} · 돌파 ${e.clears || 0}번 · 처치 ${e.kills}${e.end ? `<br><u>향년 ${e.age || 27}세. 「${e.end}」에서 쓰러짐. 사망 원인: ${e.cause || '어둠'}</u>` : e.grad !== undefined ? '<br><u class="grad">무사히 졸업함</u>' : ''}</small>${YD.gearUI.trace(it, e)}</li>${beasts(it, i + 1)}`).join('')}</ol>${it.log.kills || it.log.back ? `<p>던전을 모두 ${G.clears(it)}번 돌파했고, ${it.log.kills}마리를 쓰러뜨렸다.${it.log.back ? ` 죽음의 자리에서 ${it.log.back}번 돌아왔다.` : ''}${it.log.lone ? ` 짝이던 ${esc(YD.util.josa(it.log.lone, '은', '는'))} 돌아오지 않았다.` : ''}</p>` : ''}</div>`;
   }
   // 문에서: 유품을 차지한 괴물
   const wanted = (t) => `<button type="button" class="th-want ${G.RARE[t.it.r].cls}" data-gear="${t.it.id}" data-tab="past" aria-label="빼앗긴 장비 보기"><img src="assets/foes/${t.key}_face.webp" alt=""><span><small>${esc(YD.thief.nameOf(t))} · ${t.lv}단계</small><b>${esc(t.it.nick ? `「${t.it.nick}」` : G.nameOf(t.it))}</b><small>쥐고 있다. 이기면 되찾는다</small></span>${gi(t.it)}</button>`;
@@ -64,7 +64,7 @@
   // 능력: 능력치, 고유 효과, 접두사와 칭호의 효과, 기술
   function stats(it, extra) {
     const own = it.x && G.NAMED[it.x];
-    return `<p class="g-stat">${G.lines(it).filter((t) => (!own || t !== own.desc) && t !== G.evoText(it) && !t.includes('의 기억: ') && !t.includes('의 유언: ') && !(it.log.t || []).some((k) => t === G.sumText(G.TITLE[k].mod))).map((t) => `<b>${t}</b>`).join('')}</p>${own && !it.broken ? `<p class="g-own"><b>고유 효과</b> ${own.desc}</p>` : ''}${it.log.evo ? `<p class="g-own evo-${it.log.evo}"><b>${G.EVO[it.log.evo].name}</b> ${G.EVO[it.log.evo].why}. ${G.evoText(it)}</p>` : ''}${(it.log.t || []).map((k) => `<p class="g-own"><b>${G.TITLE[k].name}</b> ${G.sumText(G.TITLE[k].mod)}</p>`).join('')}${extra === undefined ? YD.gearUI.hearts(it) : ''}${YD.gearUI.ties(it)}${YD.gearUI.wills(it)}${YD.gearUI.minds(it)}${extra || ''}${skillRows(G.skillsOf(it))}`;
+    return `<p class="g-stat">${G.lines(it).filter((t) => (!own || t !== own.desc) && t !== G.evoText(it) && !t.includes('의 기억: ') && !t.includes('의 유언: ') && !(it.log.t || []).some((k) => t === G.sumText(G.TITLE[k].mod))).map((t) => `<b>${t}</b>`).join('')}</p>${own && !it.broken ? `<p class="g-own"><b>고유 효과</b> ${own.desc}</p>` : ''}${it.log.evo ? `<p class="g-own evo-${it.log.evo}"><b>${G.EVO[it.log.evo].name}</b> ${G.EVO[it.log.evo].why}. ${G.evoText(it)}</p>` : ''}${(it.log.t || []).map((k) => `<p class="g-own"><b>${G.TITLE[k].name}</b> ${G.sumText(G.TITLE[k].mod)}</p>`).join('')}${extra === undefined ? YD.gearUI.hearts(it) : ''}${YD.gearUI.rise(it)}${YD.gearUI.ties(it)}${YD.gearUI.wills(it)}${YD.gearUI.minds(it)}${extra || ''}${skillRows(G.skillsOf(it))}`;
   }
   function sheet(it, extra) {
     const o = G.BASES[it.b], own = it.x && G.NAMED[it.x], h = K.holder(c, it.id);
@@ -86,7 +86,7 @@
     let it = cur && K.item(c, cur);
     if (!it || (G.items(h || {}).indexOf(it) < 0 && !bag.includes(it))) it = bag[0] || (h && G.items(h)[0]) || null;
     cur = it && it.id;
-    const row = (x) => `<button type="button" class="g-row ${x === it ? 'sel' : ''}" data-t="item" data-v="${x.id}">${gi(x, h ? YD.gearUI.tied(h, x) : '')}<span><b class="${G.RARE[x.r].cls}">${esc(G.nameOf(x))}</b><small>${h ? YD.gearUI.tag(h, x) : ''}${x.log.mate ? '<u class="ti-tag">인연</u> ' : ''}${G.RARE[x.r].name} ${G.SLOT[G.BASES[x.b].slot]} · ${G.lines(x)[0]}</small></span></button>`;
+    const row = (x) => `<button type="button" class="g-row ${x === it ? 'sel' : ''}" data-t="item" data-v="${x.id}">${gi(x, h ? YD.gearUI.tied(h, x) : '')}<span><b class="${G.RARE[x.r].cls}">${esc(G.nameOf(x))}</b><small>${h ? YD.gearUI.tag(h, x) : ''}${x.log.mate ? '<u class="ti-tag">인연</u> ' : ''}${YD.rise.ready(x) && c.trips >= K.WORK.up ? '<u class="rs-tag">승급 가능</u> ' : ''}${G.RARE[x.r].name} ${G.SLOT[G.BASES[x.b].slot]} · ${G.lines(x)[0]}</small></span></button>`;
     let acts = '', cmp = '';
     if (it) {
       const worn = h && G.items(h).includes(it), s = G.BASES[it.b].slot, now = h && h.gear[s];
@@ -94,7 +94,7 @@
       const lockUp = c.trips < K.WORK.up ? '탐험을 두 번 마치면 할 수 있다' : '';
       acts = `<div class="g-acts">${it.broken ? `<button type="button" class="main" data-t="fix">수리하기${need(K.need.fix())}</button>`
         : `${worn ? '<button type="button" data-t="off">해제하기</button>' : h ? `<button type="button" class="main" data-t="on" aria-disabled="${!G.fits(h, it)}">지금 장착하기</button>` : ''}
-        ${lockUp ? `<p class="note">강화: ${lockUp}</p>` : it.up >= G.UP_MAX ? (K.master(it) ? `<p class="note g-smith">대장장이: “이 ${G.kindName(it)}은…! 나는 이걸 더 강화할 수 없네. 내 능력 밖이야. 이름 새기는 집의 노인을 찾아가 보게.”</p>` : '<p class="note">끝까지 강화했다. 칭호가 붙은 장비라면 더 갈 수 있다고 한다.</p>') : `<button type="button" data-t="up">강화하기 +${it.up + 1} <i>${K.CHANCE[it.up]}%</i>${need(K.need.up(it))}</button>`}`}
+        ${lockUp ? `<p class="note">강화: ${lockUp}</p>` : it.up >= K.upMax(it) ? (YD.rise.ready(it) ? `<button type="button" class="main" data-t="rise">${YD.util.josa(G.RARE[it.r + 1].name, '으로', '로')} 승급하기${need(K.need.rise(it))}</button>` : K.upMax(it, true) > it.up ? `<p class="note g-smith">대장장이: “이 ${G.kindName(it)}은…! 나는 이걸 더 강화할 수 없네. 내 능력 밖이야. 이름 새기는 집의 노인을 찾아가 보게.”</p>` : `<p class="note">${YD.rise.road(it) ? '끝까지 강화했다. 함께 더 싸워 세월을 채우면 승급할 수 있다.' : it.r === 3 && !YD.rise.risen(it) && it.up < 7 ? '대장간에서는 끝까지 강화했다. 오래 쓰면 더 갈 길이 있다.' : '끝까지 강화했다.'}</p>`) : `<button type="button" data-t="up">강화하기 +${it.up + 1} <i>${K.CHANCE[it.up]}%</i>${need(K.need.up(it))}</button>`}`}
         ${worn || it.r === 4 || it.nick ? '' : `<button type="button" data-t="scrap">${once('scrap', '분해하기')}<small>${G.matText(K.yieldOf(it))}</small></button>`}</div>`;
       cmp += `${it.aff.length && !lockUp && !it.broken ? `<div class="g-affs"><small>옵션 하나 바꾸기 (남은 불씨 1, 쇳조각 3)</small>${it.aff.map((a, i) => `<button type="button" data-t="roll" data-v="${i}">${once('roll' + i, G.statText(a.k, a.v))}</button>`).join('')}</div>` : ''}`;
     }
@@ -131,7 +131,7 @@
     if (!l.length) return '<p class="empty">새길 만한 장비가 아직 없다. 영웅 등급부터 이름을 새길 수 있고, 누가 들고 내려간 장비는 이력이 남는다.</p>';
     const it = l.find((x) => x.id === cur) || l[0];
     cur = it.id;
-    const old = K.master(it) && it.up >= G.UP_MAX ? `<p class="note g-smith">노인: “우리 선대의 선대가 벼리던 물건이로군. 이리 주게.”</p>${it.up < K.upMax(it, true) ? `<div class="g-acts"><button type="button" class="main" data-t="up">노인에게 맡긴다 +${it.up + 1} <i>${K.CHANCE[it.up]}%</i>${need(K.need.up(it))}</button></div>` : ''}` : '';
+    const old = K.upMax(it, true) > G.UP_MAX && !YD.rise.risen(it) && it.up >= G.UP_MAX ? `<p class="note g-smith">노인: “우리 선대의 선대가 벼리던 물건이로군. 이리 주게.”</p>${it.up < K.upMax(it, true) ? `<div class="g-acts"><button type="button" class="main" data-t="up">노인에게 맡긴다 +${it.up + 1} <i>${K.CHANCE[it.up]}%</i>${need(K.need.up(it))}</button></div>` : ''}` : '';
     const wake = G.ready(it, c.lore).map((k) => `<button type="button" class="main" data-gear="${it.id}" data-tab="evo">「${G.EVO[k].name}」 것으로 깨울 수 있다<small>진화 보기</small></button>`).join('');
     const form = it.r >= 3 ? `<div class="g-name"><label for="gName">새길 이름 (열 글자까지)</label><input id="gName" maxlength="10" autocomplete="off" value="${esc(it.nick || '')}" placeholder="깜장이"><button type="button" class="main" data-t="name">새긴다</button></div>` : '<p class="note">영웅 등급부터 이름을 새길 수 있다.</p>';
     return `<div class="g-work"><div class="g-left"><div class="g-list">${l.map((x) => { const h = K.holder(c, x.id), n = x.log.who.length; return `<button type="button" class="g-row ${x === it ? 'sel' : ''}" data-t="item" data-v="${x.id}">${gi(x)}<span><b class="${G.RARE[x.r].cls}">${esc(G.nameOf(x))}</b><small>${n ? `${n}대째${G.lastTitle(x) ? ` · ${G.lastTitle(x)}` : ''} · 처치 ${x.log.kills}` : '새것'}${h ? ` · ${h.name}` : ''}</small></span></button>`; }).join('')}</div></div><div class="g-det split"><div class="g-scroll">${sheet(it)}</div>${(wake ? `<div class="g-acts">${wake}</div>` : '') + old + form}</div></div>`;
@@ -217,6 +217,7 @@
     on() { const h = chosen(), why = K.equip(c, h.uid, cur), f = !why && YD.heart.feel(h, K.item(c, cur)); if (why) YD.ui.toast(why); else if (f) YD.ui.toast(`${h.name}: “${f.say}”`); },
     off() { const h = chosen(), it = K.item(c, cur); K.unequip(c, h.uid, G.BASES[it.b].slot); },
     auto() { const n = K.auto(c, chosen().uid); YD.ui.toast(n ? `${n}점을 장착했다` : '지금 장착한 것이 가장 좋다'); },
+    rise() { const r = K.rise(c, cur); if (!r.ok) return told(r); save(); render(); YD.gearUI.risen(r); return true; },
     up() { told(K.upgrade(c, cur, at === 'yard')); }, fix() { told(K.fix(c, cur)); },
     roll(d) { if (sure('roll' + d.v)) told(K.reroll(c, cur, +d.v)); },
     scrap() { const it = K.item(c, cur); if (it.r < 2 || sure('scrap')) told(K.scrap(c, cur), 'buy/mail'); },
@@ -228,7 +229,7 @@
     const t = e.target.closest('[data-t]');
     if (!t || !c || document.body.dataset.mode !== 'town') return;
     const d = t.dataset, held = armed;
-    if (!['buy', 'craft', 'legend', 'up', 'scrap'].includes(d.t)) YD.sound.play('click');
+    if (!['buy', 'craft', 'legend', 'up', 'rise', 'scrap'].includes(d.t)) YD.sound.play('click');
     if (ACT[d.t](d)) return;
     if (held && armed === held) armed = '';
     save(); render();

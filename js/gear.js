@@ -136,7 +136,7 @@
     demon: [{ ask: '쓰러진 주인', n: dead, max: FAME.dead }, { ask: '처치', n: l0('kills'), max: (it) => Math.ceil(FAME.slain * few(it)) }, { ask: '전멸하거나 달아난 자리에서 돌아오기', n: l0('back'), max: FAME.back }],
     dark: [{ ask: `어둠 속에서 처치 (등불 ${DARK} 미만)`, n: l0('dark'), max: (it) => Math.ceil(FAME.dark * few(it)) }, { ask: '강적이나 던전의 주인과 싸워 이기기', n: l0('elite'), max: FAME.elite }, { ask: '강화', n: (it) => it.up, max: UP_MAX }],
     holy: [{ ask: '한 주인과 함께 돌파', n: most, max: FAME.holy }, { ask: '아무도 잃지 않고 돌파', n: l0('clean'), max: FAME.clean }, { ask: '던전의 주인과 싸워 이기기', n: l0('boss'), max: FAME.boss }],
-    divine: [{ ask: `${FAME.each}번 넘게 돌파한 주인`, n: long, max: FAME.owners }, { ask: '레이드 승리', n: l0('raid'), max: 1 }, { ask: '영웅 등급 이상', n: (it) => +(it.r >= 3), max: 1 }],
+    divine: [{ ask: `${FAME.each}번 넘게 돌파한 주인`, n: long, max: FAME.owners }, { ask: '레이드 승리', n: l0('raid'), max: 1 }, { ask: '영웅 등급 이상이거나 승급한 장비', n: (it) => +(it.r >= 3 || !!it.log.rise), max: 1 }],
   };
   const reqs = (it, k) => REQ[k].map((q) => { const max = typeof q.max === 'function' ? q.max(it) : q.max; return { ask: q.ask, n: Math.min(q.n(it), max), max }; });
   const met = (it, k) => reqs(it, k).every((q) => q.n >= q.max);

@@ -88,16 +88,18 @@
   // ---------- 재료와 값 ----------
   const has = (c, need) => Object.keys(need).every((k) => (c.mat[k] || 0) >= need[k]);
   const lack = (c, need) => Object.keys(need).filter((k) => (c.mat[k] || 0) < need[k]).map((k) => `${G.MAT[k].name} ${need[k] - (c.mat[k] || 0)}개`).join(', ');
+  // 던전 재료가 모자라면 어디서 얻는지도 알려 준다
+  const where = (c, need) => { const k = Object.keys(need).find((x) => G.MAT[x].from && (c.mat[x] || 0) < need[x]); return `모자라다: ${lack(c, need)}${k ? `. ${G.MAT[k].name}: 「${D.EXPEDITIONS[G.MAT[k].from].name}」에서 얻는다` : ''}`; };
   const pay = (c, need) => { for (const k in need) c.mat[k] -= need[k]; };
   const gain = (c, got) => { for (const k in got) { c.mat[k] = (c.mat[k] || 0) + got[k]; c.known[k] = 1; } };
   const CHANCE = [100, 90, 75, 60, 50, 45, 35];
   const master = (it) => G.peak(it) >= 2; // 대장간이 손대지 못하는 장비
-  const upMax = (it, old) => (old && master(it) ? G.UP_MAX + 2 : G.UP_MAX);
+  const upMax = (it, old) => YD.rise.top(it, old);
   const need = {
     craft: (b, plus) => Object.assign({ [G.matOf(G.BASES[b].from)]: 3, m_scrap: 3 }, plus ? { m_spark: 1 } : {}),
     legend: (x) => Object.assign({}, G.LEGEND[x], { m_spark: 3 }),
     up: (it) => Object.assign({ m_scrap: 2 + it.up * 2 + (it.r >= 3 ? 2 : 0) }, it.up >= 2 ? { [G.matOf(G.BASES[it.b].from)]: 1 } : {}, it.up >= 4 ? { m_spark: it.up - 3 } : {}),
-    roll: () => ({ m_spark: 1, m_scrap: 3 }), wake: (k) => ({ demon: { m_spark: 3, m_scrap: 10 }, dark: { m_spark: 3, m_ship: 2 }, holy: { m_spark: 4, m_chapel: 2 }, divine: { m_spark: 5, r_eye: 1 } }[k]), fix: () => ({ m_spark: 2, m_scrap: 8 }),
+    roll: () => ({ m_spark: 1, m_scrap: 3 }), rise: (it) => [{ m_scrap: 4 }, { m_scrap: 10, m_spark: 1 }, { m_scrap: 14, [G.matOf(G.BASES[it.b].from)]: 2, m_spark: 3 }][it.r], wake: (k) => ({ demon: { m_spark: 3, m_scrap: 10 }, dark: { m_spark: 3, m_ship: 2 }, holy: { m_spark: 4, m_chapel: 2 }, divine: { m_spark: 5, r_eye: 1 } }[k]), fix: () => ({ m_spark: 2, m_scrap: 8 }),
   };
   const all = (c) => c.bag.concat(c.roster.flatMap(G.items));
   const every = (c) => all(c).concat(TH.field(c), c.shrine || []); // 던전에 남은 것과 본부에 모신 것까지
@@ -132,11 +134,21 @@
     if (c.trips < WORK.up) return { ok: false, text: '아직 할 수 없다' };
     if (it.up >= upMax(it, old)) return { ok: false, text: '더 강화할 수 없다' };
     const n = need.up(it);
-    if (!has(c, n)) return { ok: false, text: `모자라다: ${lack(c, n)}` };
+    if (!has(c, n)) return { ok: false, text: where(c, n) };
     pay(c, n);
     if (!roll(c).chance(CHANCE[it.up])) return { ok: true, fail: true, text: '강화에 실패했다. 장비는 그대로다' };
     it.up++; resync(c, id);
     return { ok: true, text: `${G.tagOf(it)}` };
+  }
+  // 끝까지 강화하고 오래 함께한 장비의 등급을 올린다. 실패는 없다
+  function rise(c, id) {
+    const it = item(c, id);
+    if (!it || c.trips < WORK.up || !YD.rise.ready(it)) return { ok: false, text: '아직 승급할 수 없다' };
+    const n = need.rise(it);
+    if (!has(c, n)) return { ok: false, text: where(c, n) };
+    pay(c, n);
+    const r = YD.rise.lift(it, roll(c)); resync(c, id); look(c);
+    return Object.assign({ ok: true, text: `${G.tagOf(it)} ${G.RARE[it.r].name} 등급이 되었다` }, r);
   }
   // 비전서를 다 모으고 조건을 채운 장비를 이름 새기는 집의 노인이 깨운다
   function awaken(c, id, k) {
@@ -486,5 +498,5 @@ G.grow(it, c.lore).forEach((g) => {
   }
 
   const enshrine = (c, id) => LG.place(c, id, YD.camp), unshrine = (c, id) => LG.take(c, id, YD.camp);
-  YD.camp = { enshrine, unshrine, every, guildOf, found, tutGoods, tutHook, tutSkip, DEX, AWAKE, look, tally, prizes, claim, master, upMax, MODES, GROW, OPEN, WORK, HOUSE, BAG, TRACE, COST, CHANCE, BAD, isOpen, nextOpen, create, need, has, lack, all, item, hero, holder, craft, legend, upgrade, awaken, reroll, fix, yieldOf, scrap, scrapAll, equip, unequip, auto, nameWhy, rename, deal, buy, dismiss, graduate, growHall, canRaid, departBlocked, lostRate, depart, comeHome, load, hint, reach };
+  YD.camp = { rise, enshrine, unshrine, every, guildOf, found, tutGoods, tutHook, tutSkip, DEX, AWAKE, look, tally, prizes, claim, master, upMax, MODES, GROW, OPEN, WORK, HOUSE, BAG, TRACE, COST, CHANCE, BAD, isOpen, nextOpen, create, need, has, lack, all, item, hero, holder, craft, legend, upgrade, awaken, reroll, fix, yieldOf, scrap, scrapAll, equip, unequip, auto, nameWhy, rename, deal, buy, dismiss, graduate, growHall, canRaid, departBlocked, lostRate, depart, comeHome, load, hint, reach };
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -94,6 +94,22 @@
     return love || shun ? `<p class="hr-who">${love ? `<span class="love"><b>아끼는 이</b> ${love}</span>` : ''}${shun ? `<span class="shun"><b>꺼리는 이</b> ${shun}</span>` : ''}</p>` : '';
   }
 
+  // ---------- 승급 ----------
+  const RI = YD.rise, gr = (r) => G.RARE[r].name;
+  // 능력 칸: 승급까지 남은 것, 또는 태생
+  function rise(it) {
+    const r = RI.road(it), bar = (t, n, m) => `<span class="${n >= m ? 'ok' : ''}">${t} ${n}&nbsp;/&nbsp;${m}<i><u style="width:${(n / m) * 100}%"></u></i></span>`;
+    if (r) return `<div class="rs r${r.to}"><b>${gr(it.r)} 태생</b> <small>평생 한 번 ${gr(r.to)} 등급으로 승급할 수 있다. 그러면 +${RI.TOP}까지 강화한다</small><div class="rs-go">${bar('강화', r.up, r.upMax)}${bar('세월', r.years, r.yearsMax)}</div></div>`;
+    if (RI.risen(it)) return `<div class="rs r${it.r}"><b>${gr(RI.born(it))} 태생, ${YD.util.josa(gr(it.r), '으로', '로')} 승급</b> <small>+${RI.TOP}까지 강화할 수 있다</small></div>`;
+    if (it.r === 3) return `<div class="rs r3"><b>영웅 태생</b> <small>${it.sk ? '타고난 기술이 하나 더 있다. ' : ''}${RI.top(it, true) > G.UP_MAX ? `이름 새기는 집의 노인이 +${RI.BORN}까지 벼릴 수 있다` : `${G.peak(it) >= 2 ? '' : '상위 접두사가 깨어나고 '}세월 ${RI.DEEP}을 채우면 이름 새기는 집의 노인이 +${RI.BORN}까지 벼린다`}</small><div class="rs-go">${bar('세월', Math.min(RI.DEEP, YD.legacy.years(it)), RI.DEEP)}</div></div>`;
+    return '';
+  }
+  const riseSay = (it) => (RI.risen(it) ? `<p class="rs-say">${esc(it.log.rise.say)}</p>` : '');
+  function risen(r) {
+    const it = r.it;
+    YD.sound.play('perk');
+    YD.ui.modal(`<div class="g-reveal ${tone(it)}">${burst(it)}<div class="g-new"><p class="over">장비가 승급했다</p><h2>${esc(G.nameOf(it))}</h2><p class="rs-up"><b class="${G.RARE[r.from].cls}">${gr(r.from)}</b><i>▶</i><b class="${G.RARE[r.to].cls}">${gr(r.to)}</b></p>${riseSay(it)}<p>새 옵션: <b class="up">${G.statText(r.add.k, r.add.v)}</b></p><p class="note">이름과 이력은 그대로다. 이제 +${RI.TOP}까지 강화할 수 있다.</p><div class="row"><button type="button" class="main" data-t="shutModal">좋다</button></div></div></div>`, 'wide');
+  }
   // 능력 칸에 적는 기억
   const minds = (it) => M.held(it).map((e) => `<p class="g-own mem">${YD.art.icon('mem_' + e.mem.got)}<span><b>${esc(e.name)}의 기억 「${M.MEM[e.mem.got].name}」</b> ${M.MEM[e.mem.got].desc}</span></p>`).join('') + (inTown() && !away(it) ? M.wait(it).map((e) => `<button type="button" class="gm-wait" data-mem="open" data-id="${it.id}" data-u="${e.uid}">${esc(e.name)}의 마지막 기억이 남아 있다. 눌러서 새기기</button>`).join('') : '');
   // 이력의 그 사람 아래에 적는 한 줄
@@ -246,5 +262,5 @@
     }
     if (d.gw === 'pack') { YD.sound.play('click'); YD.ui.toReward(); }
   });
-  YD.gearUI = { hearts, heart, mood, tag, wills, owed, ties, tied, remember, minds, trace, skillsNow, shelf, pageCard, open, found, news, shine, fame, graves, diff, chips, burst };
+  YD.gearUI = { hearts, rise, riseSay, risen, heart, mood, tag, wills, owed, ties, tied, remember, minds, trace, skillsNow, shelf, pageCard, open, found, news, shine, fame, graves, diff, chips, burst };
 })(window);
