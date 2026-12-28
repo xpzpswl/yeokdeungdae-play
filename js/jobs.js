@@ -5,7 +5,8 @@
     r_jobs1: { no: 42, name: '직업의 손길 1', icon: 'x_shovel', desc: '빈 통로에 도적, 갈고리꾼, 격투가, 궁수, 등지기, 사냥개지기가 잘 다루는 물건이 놓인다. 이들을 데려가면 던전에서 저마다 도움이 된다.', where: '던전의 통로' },
     r_jobs2: { no: 43, name: '직업의 손길 2', icon: 'x_salt', desc: '문지기, 나이트, 사제, 봉합사, 조율공, 탈꾼이 잘 다루는 물건이 놓인다. 이들을 데려가면 던전에서 저마다 도움이 된다.', where: '던전의 통로' },
   });
-  Object.assign(Lab.WEIGHT, { r_jobs1: 0.015, r_jobs2: 0.015 }); // 봇으로 재어 맞춘 값
+  Object.assign(Lab.LIST, { r_duo: { no: 44, name: '둘이 함께', icon: 'x_bag', desc: '도적과 갈고리꾼, 등지기와 궁수, 격투가와 나이트, 사제와 봉합사가 함께 있으면 던전에서 둘이서만 하는 일이 생긴다.', where: '던전의 통로' } });
+  Object.assign(Lab.WEIGHT, { r_jobs1: 0.015, r_jobs2: 0.015, r_duo: 0 }); // 봇으로 재어 맞춘 값
 
   const NEAR = 9, PAST = 4, RATE = 65; // 앞에서 멈추는 거리, 지나쳐도 닿는 거리, 빈 통로에 물건이 놓일 확률 %
   const CLUMSY = 45, PER_LEVEL = 2;
@@ -102,6 +103,64 @@
     return { good, who: tool ? null : who, text: YD.run.named(good ? o.good : o.bad, who), notes };
   }
 
+  // --- 둘이 함께: 둘 다 데려갔을 때만 단추가 하나 더 ---
+  /* at: 어디서 (trap = 알아챈 함정), 언제나 성공한다 */
+  const DUOS = {
+    trap: { pair: ['rogue', 'hook'], at: ['trap'], verb: '떼어 가기', gain: '다음 싸움에 쓴다', text: '{a}이 나사를 풀고 {b}이 통째로 걸어 올렸다. 함정은 새 직장이 마음에 드는 눈치다.' },
+    fire: { pair: ['lamp', 'archer'], at: ['sconce'], verb: '불화살 쏘기', gain: '앞 통로까지 켠다', text: '{a}이 불을 붙이고 {b}이 쏘았다. 저 앞 어둠에서 벽등이 하나씩 눈을 떴다.' },
+    heave: { pair: ['brawler', 'knight'], at: ['crack', 'ceil'], verb: '함께 밀어내기', gain: '숨은 방이나 귀중품 2개', text: '{a}과 {b}이 셋을 세지도 않고 밀었다. 돌이 셋을 세고 넘어갔다.' },
+    save: { pair: ['priest', 'sew'], at: ['fallen'], verb: '함께 살리기', gain: '새 동료 후보가 된다', text: '{a}이 붙들고 {b}이 꿰맸다. 그 사람은 마을 이름을 두 번 되묻고 제 발로 떠났다.' },
+  };
+  // 지금 자리에서 둘이 할 수 있는 일: { id, o, a, b }
+  function duoView(run) {
+    if (!run || !on(run, 'r_duo')) return null;
+    const v = Lab.atTrap(run) ? { id: 'trap' } : jobView(run);
+    if (!v) return null;
+    for (const id in DUOS) {
+      const o = DUOS[id], [a, b] = o.pair.map((k) => run.party.find((h) => h.key === k));
+      if (a && b && o.at.includes(v.id)) return { id, o, a, b };
+    }
+    return null;
+  }
+  function doDuo(run) {
+    const v = duoView(run);
+    if (!v) return null;
+    const h = run.map.halls[run.hall.i], notes = [], A = YD.run.applyEffects;
+    if (v.id === 'trap') { h.done = true; run.kitTrap = (run.kitTrap || 0) + 1; run.stats.traps = (run.stats.traps || 0) + 1; notes.push(...A(run, { silver: 12 }).notes, `다음 싸움에서 맨 앞 적에게 피해 ${KIT}`); }
+    else { h.job.done = h.job.good = true; run.stats.jobs = (run.stats.jobs || 0) + 1; }
+    if (v.id === 'fire') { // 이 통로와, 닿을 방에서 이어지는 통로들
+      const near = run.map.halls.filter((x) => x === h || x.a === run.hall.to || x.b === run.hall.to);
+      near.forEach((x) => { x.lit = true; });
+      notes.push(...A(run, { light: 18 }).notes, `통로 ${near.length}곳에서 등불이 닳지 않는다`);
+    }
+    if (v.id === 'heave') {
+      h.trod = true;
+      if (run.x && run.x.secret) { E.reveal(run); run.x.news = null; run.x.cue = null; notes.push('벽 너머로 비밀 방이 보인다. 지도에 적었다'); }
+      else notes.push(...A(run, { x: 'loot' }).notes, ...A(run, { x: 'loot' }).notes);
+    }
+    if (v.id === 'save') { run.saved = (run.saved || 0) + 1; notes.push(...A(run, { stressAll: -5 }).notes, '무사히 돌아가면 새 동료 후보가 부두에 온다'); }
+    run.party.forEach((p) => { p.stress = Math.round(p.stress); });
+    const say = v.o.text.replace(/\{a\}(.)/, (_, p) => YD.run.named(`{name}${p}`, v.a)).replace(/\{b\}(.)/, (_, p) => YD.run.named(`{name}${p}`, v.b));
+    return { good: true, who: null, text: say, notes };
+  }
+  const KIT = 9;
+  // 살려 보낸 사람은 누구든 살아 돌아온 밤에 부두로 온다
+  const baseDawn = Lab.dawn, baseSettle = Lab.settle;
+  Lab.settle = (c, run, back, dead, rng) => {
+    const lines = baseSettle(c, run, back, dead, rng);
+    if (run.saved && back.length) c.savedMen = (c.savedMen || 0) + run.saved;
+    return lines;
+  };
+  Lab.dawn = (c, away, rng) => {
+    const lines = baseDawn(c, away, rng);
+    for (; c.savedMen > 0; c.savedMen--) {
+      const h = E.stranger(c, rng);
+      Lab.ready(c); c.recruits.push(h); Lab.ready(c);
+      lines.push({ text: `던전에서 살려 보낸 ${YD.run.named('{name}이', h)} (${D.HEROES[h.key].role}) 이름 없는 부두에서 기다린다.` });
+    }
+    return lines;
+  };
+
   // --- 데려가면 ---
   const PERK = {
     rogue: '함정을 더 잘 알아챈다', hook: '막힌 통로를 맨손으로 치워도 절반만 지친다', brawler: '막힌 통로를 맨손으로 치워도 다치지 않는다',
@@ -143,6 +202,11 @@
   const baseMutate = Lab.mutate;
   Lab.mutate = (b) => {
     baseMutate(b);
+    if (b.run.kitTrap && b.foes.length) { // 떼어 온 함정: 맨 앞 적에게. 이것만으로 쓰러지지는 않는다
+      const f = b.foes[0], n = Math.min(KIT * b.run.kitTrap, f.hp - 1);
+      if (n > 0) f.hp -= n;
+      b.run.kitTrap = 0;
+    }
     if (!b.run.blessed) return;
     b.run.blessed = false;
     b.heroes.forEach((h) => { h.st.mods.push({ k: 'acc', v: 8, t: 99 }, { k: 'dmg', v: 0.1, t: 99 }); });
@@ -153,5 +217,5 @@
     if (E.over(run)) { run.items.bandage--; return false; }
     return true;
   }
-  Object.assign(Lab, { JOBS, PERK, jobSet: SET, jobBy: by, jobStop, halted, atJob, jobView, doJob, jobLive: live, lightRate, scoutMore, fleeStress, clawRate, shield, soothe, opening, stitched });
+  Object.assign(Lab, { DUOS, duoView, doDuo, JOBS, PERK, jobSet: SET, jobBy: by, jobStop, halted, atJob, jobView, doJob, jobLive: live, lightRate, scoutMore, fleeStress, clawRate, shield, soothe, opening, stitched });
 })(typeof window !== 'undefined' ? window : globalThis);

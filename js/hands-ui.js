@@ -67,28 +67,29 @@
     document.body.classList.toggle('trapped', !!h && !trap.hidden); // 함정 앞에서는 「전진」 단추를 치운다
     if (trap.hidden) { drawn = ''; return; }
     trap.style.left = m.x + 'px'; trap.style.top = m.y + 'px'; trap.style.setProperty('--trap', m.size * 0.8 + 'px'); trap.style.setProperty('--low', -(m.low || 0) + 'px');
-    if (v) return drawJob(run, v);
-    const who = Lab.trapHand(run), no = Lab.detourWhy(run), tool = Lab.trapKey(run), key = [run.hall.i, !!tool, who.uid, Lab.chanceOf(who), no].join();
+    const duo = Lab.duoView(run), pairBtn = duo ? `<button type="button" class="duo" data-trap="duo">${duo.o.verb}<small>${duo.a.name}+${duo.b.name}: ${duo.o.gain}</small></button>` : '';
+    if (v) return drawJob(run, v, pairBtn);
+    const who = Lab.trapHand(run), no = Lab.detourWhy(run), tool = Lab.trapKey(run), key = [run.hall.i, !!tool, who.uid, Lab.chanceOf(who), no, pairBtn].join();
     if (key !== drawn) {
       drawn = key;
       trap.innerHTML = `<button type="button" class="hit" data-trap="disarm" aria-label="${D.EVENTS[h.id].title}: 함정을 푼다"></button>
-        <div class="act"><b>함정! ${D.EVENTS[h.id].title}<small>그대로 걸으면 밟는다</small></b><button type="button" class="main" data-trap="disarm">해체 ${Lab.chanceOf(who)}%<small>${who.name} · ${D.HEROES[who.key].role}${Lab.isThief(who) ? '' : ' (서툴다)'}</small></button><button type="button" data-trap="detour" aria-disabled="${!!no}">비켜 가기<small>${no || `등불 −${Lab.DETOUR}`}</small></button>${tool ? `<button type="button" class="tool" data-trap="open">${D.ITEMS[tool.tool].name}로 연다<small>확실하고 더 얻는다</small></button>` : ''}</div>`;
+        <div class="act${pairBtn ? " side" : ""}"><b>함정! ${D.EVENTS[h.id].title}<small>그대로 걸으면 밟는다</small></b><button type="button" class="main" data-trap="disarm">해체 ${Lab.chanceOf(who)}%<small>${who.name} · ${D.HEROES[who.key].role}${Lab.isThief(who) ? '' : ' (서툴다)'}</small></button><button type="button" data-trap="detour" aria-disabled="${!!no}">비켜 가기<small>${no || `등불 −${Lab.DETOUR}`}</small></button>${tool ? `<button type="button" class="tool" data-trap="open">${D.ITEMS[tool.tool].name}로 연다<small>확실하고 더 얻는다</small></button>` : ''}${pairBtn}</div>`;
     }
   }
   // 직업의 물건 (jobs.js): 그냥 걸으면 지나친다
-  function drawJob(run, v) {
-    const key = [run.hall.i, v.id, v.who.uid, v.odds, v.tool].join();
+  function drawJob(run, v, pairBtn) {
+    const key = [run.hall.i, v.id, v.who.uid, v.odds, v.tool, pairBtn].join();
     if (key === drawn) return;
     drawn = key;
     trap.innerHTML = `<button type="button" class="hit" data-trap="job" aria-label="${v.o.title}: ${v.o.verb}"></button>
-      <div class="act job"><b>${v.o.title}<small>${v.o.gain}</small></b><button type="button" class="main" data-trap="job">${v.o.verb} ${v.odds}%<small>${v.who.name} · ${D.HEROES[v.who.key].role}${v.expert ? '' : ' (서툴다)'}</small></button>${v.tool ? `<button type="button" class="tool" data-trap="jobTool">${D.ITEMS[v.tool].name} 쓰기<small>반드시 된다</small></button>` : ''}</div>`;
+      <div class="act job"><b>${v.o.title}<small>${v.o.gain}</small></b><button type="button" class="main" data-trap="job">${v.o.verb} ${v.odds}%<small>${v.who.name} · ${D.HEROES[v.who.key].role}${v.expert ? '' : ' (서툴다)'}</small></button>${v.tool ? `<button type="button" class="tool" data-trap="jobTool">${D.ITEMS[v.tool].name} 쓰기<small>반드시 된다</small></button>` : ''}${pairBtn}</div>`;
   }
   trap.addEventListener('click', (e) => {
     const t = e.target.closest('[data-trap]'), run = YD.ui.run;
     if (!t || !run) return;
     e.stopPropagation();
-    if (t.dataset.trap.startsWith('job')) {
-      const r = Lab.doJob(run, t.dataset.trap === 'jobTool');
+    if (t.dataset.trap.startsWith('job') || t.dataset.trap === 'duo') {
+      const r = t.dataset.trap === 'duo' ? Lab.doDuo(run) : Lab.doJob(run, t.dataset.trap === 'jobTool');
       if (!r) return;
       YD.sound.play(r.good ? 'reward' : 'trap');
       YD.ui.toast(`${r.who ? r.who.name + ': ' : ''}${r.text} ${r.notes.join(' · ')}`);

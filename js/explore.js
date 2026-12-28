@@ -438,5 +438,5 @@
   Lab.dawn = (c, away, rng) => { const lines = base.dawn(c, away, rng); post(c, rng); return lines; };
 
   YD.explore = { PACK, STACK, LOOT, MISSIONS, TOOLS, SUPPLY, OLD, wares, itemMax, state, wake, find, slots, townSlots, packUsed, packSize, townSize, over, drop, trim, stash, fits, buyBlocked, nameOf, iconOf,
-    missions, fixedPlace, rate, paths, progress, check, goalText, apply, target, kit, useTool, itemBlocked, useItem, arrived, idle, reveal, spoils, fights };
+    missions, fixedPlace, rate, paths, progress, check, goalText, apply, target, kit, useTool, stranger, itemBlocked, useItem, arrived, idle, reveal, spoils, fights };
 })(typeof window !== 'undefined' ? window : globalThis);
