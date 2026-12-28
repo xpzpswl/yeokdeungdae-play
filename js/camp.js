@@ -13,7 +13,7 @@
   // 새 게임에서 켜 두는 던전의 콘텐츠. 나머지는 이 게임에서 쓰지 않는다
   const KEEP = ['mutant', 'rush', 'pet', 'dealer', 'dig', 'camp', 'road', 'f_big', 'f_boss', 'f_kin', 'f_hide', 'f_rover', 'newbie', 'r_trap', 'r_jobs1', 'r_jobs2', 'r_duo'];
   // 건물은 하나씩 열린다: 마친 탐험의 수
-  const OPEN = { gate: 0, board: 0, forge: 0, shop: 1, inn: 2, clinic: 3, tavern: 4, yard: 5 };
+  const OPEN = { gate: 0, board: 0, forge: 0, shop: 0, inn: 1, clinic: 2, tavern: 3, yard: 4 };
   const WORK = { wear: 0, craft: 1, up: 2, legend: 0 }; // 대장간에서 할 수 있는 일
   const HOUSE = {
     gate: ['봉인의 틈', '함께 갈 넷과 갈 곳을 정해 내려간다.'], board: ['이름 없는 부두', '새 용병을 고용한다. 네 명이 안 되면 품삯을 받지 않는다.'], forge: ['대장간', '장비를 장착하고, 만들고, 강화한다.'], shop: ['난파 잡화점', '소모품과 떠내려온 장비를 판다.'],
@@ -24,7 +24,34 @@
   const isOpen = (c, id) => c.trips >= OPEN[id];
   const nextOpen = (c) => Object.keys(OPEN).find((k) => c.trips < OPEN[k]);
 
-  function create(seed, mode) {
+  // ---------- 첫걸음 (안내 화면은 tutor.js) ----------
+  // 단장 혼자 시작해 셋을 고용하고, 붕대와 낫을 사서 장착하고 떠난다. 다 마치면 안내 없이 시작한 것과 같아진다
+  const guildOf = (c) => (!c.guild ? '' : /단$/.test(c.guild) ? c.guild : `${c.guild} 용병단`);
+  function firstSteps(c) {
+    const it = c.bag.find((x) => x.b === 'w_sickle');
+    c.tut = {};
+    c.recruits = c.roster.splice(1); c.party = [c.roster[0].uid];
+    c.bag = c.bag.filter((x) => x !== it); c.stock[0] = { it, price: PRICE[1] };
+    c.items.bandage--; c.silver += PRICE[1] + COST.bandage;
+    c.dex = {}; look(c);
+  }
+  const tutGoods = (c) => ((c.items.bandage || 0) < 2 ? 'item' : c.stock[0] ? 'gear' : '');
+  const tutHook = (c) => { const h = c.roster.find((x) => x.key === 'hook'); return h && !h.gear.w && c.bag.some((it) => it.b === 'w_sickle') ? h : null; };
+  function found(c, text) { // 용병단 이름
+    const why = nameWhy(text);
+    if (!why) c.guild = String(text).normalize('NFC').trim();
+    return why === '그 말은 쇠에 새기지 않는다' ? '그 이름은 쓸 수 없다' : why;
+  }
+  function tutSkip(c) {
+    if (!c.tut) return;
+    c.guild = c.guild || '이름 없는';
+    while (c.roster.length < TW.partySize && c.recruits.length) buy(c, 'hire', c.recruits[0].uid);
+    if ((c.items.bandage || 0) < 2) buy(c, 'item', 'bandage');
+    if (c.stock[0]) buy(c, 'gear', 0);
+    delete c.tut; look(c);
+  }
+
+  function create(seed, mode, tut) {
     const c = T.newCampaign(seed);
     for (const k in Lab.LIST) c.lab[k] = KEEP.includes(k);
     Object.assign(c, { g: 1, mode: MODES[mode] ? mode : 'normal', trips: 0, bag: [], mat: {}, piles: [], raids: 0, stock: [], known: {}, lore: {}, jobs: [], job: null, tale: null, wiped: 0, silver: 40 });
@@ -33,6 +60,7 @@
     const rng = roll(c); // 첫 장비 둘: 장비를 끼우는 것부터 배운다
     c.bag.push(G.make(rng, 'w_sickle', 1), G.make(rng, 'c_buckle', 1));
     recruits(c); stock(c); postJobs(c); look(c);
+    if (tut) firstSteps(c);
     return c;
   }
 
@@ -251,6 +279,7 @@
     const r = c.recruits.splice(c.recruits.findIndex((x) => x.uid === arg), 1)[0];
     c.roster.push(r);
     if (c.party.length < TW.partySize) T.toggleParty(c, r.uid);
+    if (c.tut) c.party.sort((x, y) => D.PARTY.indexOf(hero(c, x).key) - D.PARTY.indexOf(hero(c, y).key)); // 처음에는 단장이 자리를 정해 준다
     return { ok: true, text: `${josa(r.name, '이', '가')} 합류했다` };
   }
   function dismiss(c, uid) { // 내보내기: 장비는 두고 간다
@@ -272,6 +301,7 @@
   const lostRate = (c, p) => { const l = MODES[c.mode].lost; return l ? l[Math.min(p.age, l.length - 1)] : 0; };
   function depart(c, id) {
     if (departBlocked(c, id)) return null;
+    delete c.tut;
     if (id === 'raid') c.mat.m_trace -= TRACE;
     const ex = D.EXPEDITIONS[id], rng = roll(c), party = c.party.map((u) => hero(c, u));
     party.forEach((h) => { G.sync(h); delete h.g_by; G.items(h).forEach((it) => G.mark(it, h)); });
@@ -414,5 +444,5 @@ G.grow(it, c.lore).forEach((g) => {
     return null;
   }
 
-  YD.camp = { DEX, AWAKE, look, tally, prizes, claim, master, upMax, MODES, GROW, OPEN, WORK, HOUSE, BAG, TRACE, COST, CHANCE, BAD, isOpen, nextOpen, create, need, has, lack, all, item, hero, holder, craft, legend, upgrade, awaken, reroll, fix, yieldOf, scrap, scrapAll, equip, unequip, auto, nameWhy, rename, deal, buy, dismiss, canRaid, departBlocked, lostRate, depart, comeHome, load, hint, reach };
+  YD.camp = { guildOf, found, tutGoods, tutHook, tutSkip, DEX, AWAKE, look, tally, prizes, claim, master, upMax, MODES, GROW, OPEN, WORK, HOUSE, BAG, TRACE, COST, CHANCE, BAD, isOpen, nextOpen, create, need, has, lack, all, item, hero, holder, craft, legend, upgrade, awaken, reroll, fix, yieldOf, scrap, scrapAll, equip, unequip, auto, nameWhy, rename, deal, buy, dismiss, canRaid, departBlocked, lostRate, depart, comeHome, load, hint, reach };
 })(typeof window !== 'undefined' ? window : globalThis);

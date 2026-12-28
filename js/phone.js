@@ -13,7 +13,9 @@
   if (!touch) return;
   doc.classList.add('touch');
   if (phone) { doc.classList.add('phone'); document.getElementById('phoneCss').media = 'all'; document.querySelectorAll('.phone-css, .phoneCss').forEach((l) => { l.media = 'all'; }); }
+  const typing = () => /^(INPUT|TEXTAREA)$/.test((document.activeElement || {}).tagName);
   function fit() {
+    if (typing()) return; // 자판이 올라와 화면이 줄어든 것이다
     const w = innerWidth, h = innerHeight, turned = phone && h > w;
     const long = turned ? h : w, short = turned ? w : h;
     const k = phone ? Math.min(short / TALL, long / 960) : Math.min(1, w / 960, h / 600);
@@ -24,6 +26,7 @@
     s.setProperty('--fit', turned ? `translateX(${w}px) rotate(90deg) scale(${k})` : `scale(${k})`);
   }
   addEventListener('resize', fit);
+  addEventListener('focusout', () => setTimeout(fit, 350));
   addEventListener('orientationchange', () => setTimeout(fit, 300));
   fit();
   // 전체 화면: 되는 기기에서는 가로로 고정까지 한다

@@ -1,0 +1,141 @@
+// 첫걸음 안내: 용병단 창설 → 부두에서 셋 고용 → 잡화점 → 대장간 → 첫 출발. 할 곳만 밝히고 다른 곳을 누르면 비프음만 낸다.
+// 순서를 따로 저장하지 않는다. 지금 형편(c)을 보고 다음 할 일을 정하므로 껐다 켜도 이어진다. 규칙은 camp.js의 '첫걸음'. (모양은 style-tutor.css)
+(function (root) {
+  const YD = root.YD, D = YD.data, K = YD.camp, { josa } = YD.util, $ = (q) => document.querySelector(q);
+  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const camp = () => YD.townUI.campaign;
+  const WHO = { dock: ['부두 중개인', 'npc_dock'], shop: ['잡화점 주인', 'npc_shop'], smith: ['대장장이', 'npc_smith'] };
+  // 말 묶음: [말하는 이, 말]. cap은 단장
+  const TALK = {
+    start: [['cap', '좋아. 오늘부터 우리는 「{G}」이다. …아직은 나 하나뿐이지만.'], ['cap', '저 위에 벌어진 틈이 보이나? 그 끝에 두 수장의 무기가 잠들어 있다고 한다. 우리가 가장 먼저 찾는다.']],
+    dock: [['dock', '처음 보는 얼굴이네. 설마 혼자서 틈에 내려가려고?'], ['cap', '「{G}」의 단장이다. 함께 내려갈 사람을 찾고 있다.'], ['dock', '여기 규칙부터 알려 줄게. 틈에는 넷이 내려간다. 셋이면 셋 다 못 돌아오거든.'], ['dock', '그래서 우리는 네 명이 모일 때까지는 품삯을 받지 않아. 마침 셋이 기다리고 있어. 만나 봐.']],
+    hired: [['dock', '이제 넷이네. 그 얼굴들, 오래 봤으면 좋겠어.'], ['dock', '용병이 더 필요하면 언제든 여기로 와. 넷이 찬 다음부터는 한 사람에 은화 25야. 누가 못 돌아와서 자리가 비면, 넷이 될 때까지는 또 공짜고.']],
+    gate: [['cap', '넷이 모였고, 날도 갈았고, 붕대도 챙겼다.'], ['cap', '기억해라. 사람은 쓰러져도 장비는 다음 사람이 이어 쓴다. 그러니 돌아올 때는 장비부터 챙겨라. …가자.']],
+  };
+  let page = 0, hired = '';
+  const cap = (c) => c.roster[0];
+  const room = () => { const r = $('#town .room'); return r ? (r.className.match(/at-(\w+)/) || [])[1] : ''; };
+  // 그 집으로 가는 길: 다른 집 안이면 먼저 나온다
+  const way = (id, who, text) => (room() ? { sel: '#town .fold', who, text: '마을로 돌아가자.' } : { sel: `.h-sign[data-v="${id}"]`, who, text });
+  function step() {
+    const c = camp();
+    if (!c || !c.tut || document.body.dataset.mode !== 'town' || !$('#modal').hidden) return null;
+    const t = c.tut, said = (k) => t[k], talk = (k) => ({ talk: k });
+    if (!c.guild) return { name: true };
+    if (!said('start')) return talk('start');
+    if (c.roster.length < 4) {
+      if (room() !== 'board') return way('board', 'cap', '먼저 사람을 모아야 한다. 「이름 없는 부두」로 가자.');
+      if (!said('dock')) return talk('dock');
+      return { sel: '.at-board .g-hire', hit: '.at-board [data-a="hire"]', who: 'dock', text: `${hired ? `${hired} ` : ''}함께 갈 사람을 고용하자. 앞으로 ${4 - c.roster.length}명.` };
+    }
+    if (!said('hired')) return talk('hired');
+    const goods = K.tutGoods(c);
+    if (goods) {
+      if (room() !== 'shop') return way('shop', 'cap', '빈손으로 내려갈 수는 없다. 「난파 잡화점」에서 채비를 하자.');
+      return goods === 'item' ? { sel: '.at-shop [data-a="item"][data-v="bandage"]', who: 'shop', text: '첫 출발이라고? 그럼 붕대는 꼭 챙겨야지. 가장 많이 다친 사람의 상처를 아물게 해 줘.' }
+        : { sel: '.at-shop [data-a="gear"][data-v="0"]', who: 'shop', text: '이건 오늘 떠내려온 낫이야. 녹만 벗기면 쓸 만해. 갈고리꾼 손에 딱 맞을걸.' };
+    }
+    const hook = K.tutHook(c);
+    if (hook) {
+      if (room() !== 'forge') return way('forge', 'cap', '새 무기를 샀으니 손에 쥐여 주자. 「대장간」으로.');
+      const row = `.row-hero[data-v="${hook.uid}"]`;
+      return $(`${row}.cur`) ? { sel: '.at-forge [data-t="on"]', who: 'smith', text: '쓰는 기술은 사람이 아니라 장비에서 나온다. 무기를 바꾸면 싸우는 법도 바뀌지. 장착해 봐라.' }
+        : { sel: row, who: 'smith', text: `그 낫, 근접 무기군. ${josa(hook.name, '을', '를')} 골라라.` };
+    }
+    if (room() !== 'gate') return way('gate', 'cap', '준비는 끝났다. 「봉인의 틈」으로 가자.');
+    if (!said('gate')) return talk('gate');
+    return { sel: '#departBtn', who: 'cap', text: `갈 곳은 「${D.EXPEDITIONS.shallow.name}」. 넷이 줄을 섰다. 내려가자!` };
+  }
+
+  // ---------- 그리기 ----------
+  let box = null, now = '', st = null, lost = 0, held = '';
+  function face(who) {
+    const c = camp();
+    if (who === 'cap') return [cap(c).name, YD.art.portrait(cap(c)), '단장'];
+    return [WHO[who][0], `<img src="assets/scene/${WHO[who][1]}.webp" alt="">`, ''];
+  }
+  const NAMES = ['남은 불씨', '녹슨 닻', '첫 번째 장비'];
+  const skip = '<button type="button" class="tu-skip" data-tu="skip">안내 건너뛰기</button>';
+  function paint(s) {
+    const c = camp();
+    if (s.name) {
+      const [n, pic] = face('cap');
+      return `<div class="tu-say tu-name"><div class="tu-pic">${pic}</div><div class="tu-in"><b class="tu-who">${n}<small>${cap(c).role}</small></b><p>틈이 벌어졌다는 소문을 듣고 여기까지 왔다. 혼자서는 무리지. 오늘, 용병단을 세운다. 이름은….</p>
+        <div class="tu-form"><input id="guildName" maxlength="10" autocomplete="off" aria-label="용병단 이름 (열 글자까지)" placeholder="용병단 이름"><button type="button" class="main" data-tu="name">창설한다</button></div><div class="tu-ideas"><small>떠오르는 이름</small>${NAMES.map((x) => `<button type="button" data-tu="idea" data-v="${x}">${x}</button>`).join('')}${skip}</div><p class="tu-why" role="alert"></p></div></div>`;
+    }
+    const [who, text] = s.talk ? TALK[s.talk][Math.min(page, TALK[s.talk].length - 1)] : [s.who, s.text], [n, pic, tag] = face(who);
+    return `${s.talk ? '' : '<div class="tu-hole"></div>'}<div class="tu-say ${s.talk ? 'talk' : 'act'}" aria-live="polite"><div class="tu-pic">${pic}</div><div class="tu-in"><b class="tu-who">${n}${tag ? `<small>${tag}</small>` : ''}</b><p>${esc(text).replace('{G}', esc(K.guildOf(c)))}</p><div class="tu-foot">${skip}${s.talk ? '<button type="button" class="main" data-tu="next">다음 ▶</button>' : '<em>밝은 곳을 누르세요</em>'}</div></div></div>`;
+  }
+  // 화면의 자리 → 줄이고 돌린 화면 안의 자리
+  function rectOf(el) {
+    const r = el.getBoundingClientRect(), p = YD.phone.touch ? YD.phone.point : (x, y) => [x, y], a = p(r.left, r.top), b = p(r.right, r.bottom);
+    return { x: Math.min(a[0], b[0]), y: Math.min(a[1], b[1]), w: Math.abs(a[0] - b[0]), h: Math.abs(a[1] - b[1]) };
+  }
+  function place(el) {
+    const r = rectOf(el), g = 7, hole = box.querySelector('.tu-hole'), say = box.querySelector('.tu-say'), W = box.offsetWidth, H = box.offsetHeight;
+    const x = Math.max(2, r.x - g), y = Math.max(2, r.y - g), w = Math.min(W - 2, r.x + r.w + g) - x, h = Math.min(H - 2, r.y + r.h + g) - y, key = [x, y, w, h, W, H, say.offsetHeight].map(Math.round).join();
+    if (key === held) return;
+    held = key;
+    Object.assign(hole.style, { left: x + 'px', top: y + 'px', width: w + 'px', height: h + 'px' });
+    // 말풍선은 밝은 곳을 가장 덜 가리는 자리에 놓는다
+    const sw = say.offsetWidth, sh = say.offsetHeight, m = 12, mid = (W - sw) / 2, spots = [[mid, H - sh - m], [mid, m], [m, H - sh - m], [W - sw - m, H - sh - m], [m, m], [W - sw - m, m]];
+    const over = ([a, b]) => Math.max(0, Math.min(a + sw, x + w) - Math.max(a, x)) * Math.max(0, Math.min(b + sh, y + h) - Math.max(b, y));
+    const [a, b] = spots.reduce((best, s) => (over(s) < over(best) ? s : best));
+    say.style.left = a + 'px'; say.style.top = b + 'px';
+  }
+  function draw() {
+    const s = step();
+    st = s;
+    if (!s) { if (box) { box.remove(); box = null; now = ''; } return; }
+    if (!box) { box = document.createElement('div'); box.id = 'tutor'; document.body.appendChild(box); now = ''; }
+    const key = JSON.stringify(s) + page;
+    if (key !== now) {
+      now = key; held = ''; lost = 0;
+      box.innerHTML = paint(s); box.className = s.sel ? 'spot' : 'full';
+      const el = s.sel && $(s.sel);
+      if (el) el.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+      const b = box.querySelector('.main') || (el && (el.matches('button') ? el : el.querySelector('button')));
+      if (b && !s.name) b.focus({ preventScroll: true });
+    }
+    if (s.sel) {
+      const el = $(s.sel);
+      if (el) { lost = 0; place(el); } else if (++lost > 90) box.className = 'lost'; // 밝힐 곳이 없으면 막지 않는다
+    }
+  }
+  (function loop() { if (YD.townUI) draw(); requestAnimationFrame(loop); })();
+
+  // ---------- 입력 ----------
+  const ACT = {
+    next() { const l = TALK[st.talk]; if (page < l.length - 1) page++; else { camp().tut[st.talk] = 1; page = 0; YD.townUI.touch(); } },
+    idea(v) { $('#guildName').value = v; },
+    name() {
+      const why = K.found(camp(), $('#guildName').value);
+      if (why) { $('.tu-why').textContent = why; YD.sound.play('beep'); return; }
+      YD.sound.play('perk'); page = 0; YD.townUI.touch();
+    },
+    skip() { K.tutSkip(camp()); page = 0; YD.townUI.touch(); YD.townUI.welcome(); },
+  };
+  function nope(e) {
+    e.preventDefault(); e.stopImmediatePropagation();
+    YD.sound.play('beep');
+    const h = box.querySelector('.tu-hole') || box.querySelector('.tu-say');
+    h.classList.remove('no'); void h.offsetWidth; h.classList.add('no');
+  }
+  // 문서보다 먼저(window) 받아서, 밝은 곳이 아니면 게임에 닿기 전에 막는다
+  root.addEventListener('click', (e) => {
+    draw();
+    if (!st || !box || box.className === 'lost') return;
+    const mine = e.target.closest && e.target.closest('[data-tu]');
+    if (mine) { e.stopPropagation(); if (mine.dataset.tu !== 'name') YD.sound.play('click'); ACT[mine.dataset.tu](mine.dataset.v); draw(); return; }
+    if (e.target.id === 'guildName') return;
+    const ok = st.sel && e.target.closest && e.target.closest(st.hit || st.sel);
+    if (!ok) return nope(e);
+    if (ok.dataset.a === 'hire') { const r = camp().recruits.find((x) => x.uid === ok.dataset.v); hired = r ? `${josa(r.name, '이', '가')} 들어왔네.` : ''; }
+  }, true);
+  root.addEventListener('keydown', (e) => {
+    if (!st || !box || box.className === 'lost') return;
+    if (e.key === 'Enter' && e.target.id === 'guildName') { if (!e.isComposing) { e.preventDefault(); ACT.name(); draw(); } return; }
+    if (e.key === 'Escape') return nope(e);
+  }, true);
+  YD.tutor = { step, get on() { return !!st; } };
+})(window);

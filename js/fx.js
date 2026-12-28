@@ -114,6 +114,18 @@
     }
     setTimeout(() => { box.remove(); top.remove(); }, (HOLD + 400) / YD.fx.speed);
   }
+  // 부푼 시체가 터진다
+  function burst(el) {
+    const f = fig(el), size = f.offsetWidth * 1.65, box = document.createElement('div');
+    box.className = 'burstfx';
+    box.style.cssText = `left:${el.style.left};width:${size}px;height:${size}px;margin-left:${-size / 2}px;top:calc(var(--floor) - ${size * 0.62}px)`;
+    box.innerHTML = '<img src="assets/fx/burst.webp" alt="" draggable="false">';
+    el.parentElement.appendChild(box);
+    f.style.visibility = 'hidden'; f.querySelectorAll('img').forEach((i) => i.style.setProperty('visibility', 'hidden', 'important'));
+    run(box, [{ scale: 0.3, opacity: 1 }, { scale: 1.08, opacity: 1, offset: 0.2 }, { scale: 1.12, opacity: 0.95, offset: 0.6 }, { scale: 1.25, opacity: 0 }], calm ? 400 : 900, { fill: 'forwards' });
+    if (!calm) quake(el.closest('#stage') || document.getElementById('stage'), false);
+    setTimeout(() => box.remove(), 950 / YD.fx.speed);
+  }
   // 장면이 끝나면 밀려난 자리와 자세를 되돌린다
   function settle(el) {
     el.classList.remove('reeling');
@@ -142,5 +154,5 @@
       setTimeout(() => w.remove(), 1100 / YD.fx.speed);
     }
   }
-  YD.fx = { speed: 1, weapon, mark, reel, dodge, fall, mend, quake, camera, crit, settle, HOLD };
+  YD.fx = { speed: 1, weapon, mark, reel, dodge, fall, mend, quake, camera, crit, burst, settle, HOLD };
 })(window);

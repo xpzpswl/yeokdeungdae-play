@@ -4,7 +4,8 @@
   let mode = 'normal', drop = 0, from = '', over = 0;
   const page = (html, cls) => YD.ui.modal(`<div class="t-in ${cls || ''}">${html}</div>`, 'titlepage');
   const btn = (act, label, note, cls, v) => `<button type="button" class="${cls || ''}" data-m="${act}" data-v="${v === undefined ? '' : v}">${label}${note ? `<small>${note}</small>` : ''}</button>`;
-  const about = (c) => `${K.MODES[c.mode].name} · 탐험 ${c.trips}번 · 용병 ${c.roster.length}명${c.raids ? ` · 레이드 ${c.raids}승` : ''}${c.run ? ' · 탐험 중' : ''}`;
+  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const about = (c) => `${c.guild ? `${esc(K.guildOf(c))} · ` : ''}${K.MODES[c.mode].name} · 탐험 ${c.trips}번 · 용병 ${c.roster.length}명${c.raids ? ` · 레이드 ${c.raids}승` : ''}${c.run ? ' · 탐험 중' : ''}`;
   const logo = '<header class="t-logo"><h1>HEIRLOOM</h1><p>사람보다 오래 산 장비들의 이야기</p></header>';
   function show() {
     YD.ui.leave();

@@ -117,7 +117,7 @@
       el.style.width = size > 1 ? size * 11.4 - 0.4 + '%' : '';
       const o = sel && sel.targets.includes(u.uid);
       const picked = o && (sel.aoe || sel.targets[sel.i] === u.uid);
-      el.className = `unit ${u.side} ${u.boss || (kin.big && !kin.still) || size > 1 ? 'boss' : ''} ${size > 1 ? 'wide' : ''} ${u.body && u.boss ? 'hulk' : ''} ${b && Lab.hidden(b, u) ? 'hid' : ''} ${u.nem && !u.corpse ? 'nem' : ''} ${u.mutant ? 'odd odd-' + u.mutant : ''} ${u.door ? 'door' : ''} ${u.corpse ? 'corpse' : ''} ${o ? 'target' : ''} ${picked ? 'picked' : ''} ${sel && !o ? 'dimmed' : ''} ${b && b.active === u.uid ? 'active' : ''} ${u.st.stun ? 'stunned' : ''} ${u.st.mask ? 'masked' : ''} ${el.dataset.fx || ''}`;
+      el.className = `unit ${u.side} ${u.boss || (kin.big && !kin.still) || size > 1 ? 'boss' : ''} ${size > 1 ? 'wide' : ''} ${u.body && u.boss ? 'hulk' : ''} ${b && Lab.hidden(b, u) ? 'hid' : ''} ${u.nem && !u.corpse ? 'nem' : ''} ${u.mutant ? 'odd odd-' + u.mutant : ''} ${u.door ? 'door' : ''} ${u.corpse ? `corpse rot-${u.corpse}` : ''} ${o ? 'target' : ''} ${picked ? 'picked' : ''} ${sel && !o ? 'dimmed' : ''} ${b && b.active === u.uid ? 'active' : ''} ${u.st.stun ? 'stunned' : ''} ${u.st.mask ? 'masked' : ''} ${el.dataset.fx || ''}`;
       const q = (c) => el.querySelector(c);
       q('.rank').textContent = size > 1 ? `${rank}–${rank + size - 1}` : rank;
       q('.nm').textContent = u.corpse ? '시체' : u.title || u.name;
@@ -161,7 +161,7 @@
     el.dataset.uid = u.uid;
     el.dataset.key = u.key;
     el.setAttribute('role', 'button');
-    el.innerHTML = `<div class="head"></div><div class="fig">${YD.art.figure(u)}${u.side === 'foe' ? '<img class="rot" src="assets/fx/corpse.webp" alt="" draggable="false">' : ''}</div>
+    el.innerHTML = `<div class="head"></div><div class="fig">${YD.art.figure(u)}${u.side === 'foe' ? '<img class="rot" src="assets/fx/corpse.webp" alt="" draggable="false"><img class="rot late" src="assets/fx/corpse2.webp" alt="" draggable="false"><u class="stink"><i></i><i></i><i></i></u>' : ''}</div>
       <div class="plate"><div class="nmrow"><em class="rank"></em><span class="nm"></span></div>
       <div class="bar hp"><i></i><span></span></div>${u.side === 'hero' ? stressPips(0) : ''}
       ${u.side === 'hero' ? '<div class="arm-b"></div>' : ''}<div class="tags"></div></div>`;
@@ -176,7 +176,7 @@
   }
   function tags(u) {
     const t = [], st = u.st;
-    if (u.corpse) return [[`${u.corpse}라운드 뒤 사라짐`, '']];
+    if (u.corpse) return [[u.corpse > 2 ? '길을 막는다' : u.corpse > 1 ? '악취 · 2라운드 뒤 터짐' : '다음 라운드에 터짐', u.corpse > 1 ? '' : 'bad']];
     if (u.nem) t.push([`숙적 ${u.nem}단계`, 'nemtag']);
     if (u.mutant) t.push([Lab.MUTANTS[u.mutant].name, 'odd']);
     if (u.door) t.push(['사경', 'bad']);
@@ -321,7 +321,7 @@
     const b = run.battle;
     const u = B.find(b, (peek && peek.uid) || (sel && !peek && sel.targets[sel.i]) || '');
     if (!u) { el.innerHTML = '<div id="log"></div>'; drawLog(); return; }
-    if (u.corpse) { el.innerHTML = `<h3>${u.name}의 시체</h3><p>열을 막고 있다. 부수거나 사라지길 기다려야 뒤의 적이 나온다. 치명타나 출혈·부식으로 죽이면 남지 않는다.</p>`; return; }
+    if (u.corpse) { el.innerHTML = `<h3>${u.name}의 시체</h3><p>${u.corpse > 2 ? '아직은 열을 막을 뿐이다. 다음 라운드부터 악취를 풍긴다.' : u.corpse > 1 ? '라운드마다 아군 1·2열의 스트레스가 오른다. 2라운드 뒤에 터진다.' : '다음 라운드에 터져 양옆의 적과 아군 1·2열에 부식을 남긴다.'} 부수면 터지지 않는다.</p>`; return; }
     const target = sel && sel.targets.includes(u.uid), p = target ? B.preview(b, B.activeUnit(b), u, sel.id) : null;
     const pct = (n) => Math.round(n);
     el.innerHTML = `<h3>${u.name} <small>체력 ${u.hp}/${u.maxHp}</small></h3>
@@ -414,6 +414,7 @@
       if (e.t === 'shine') { const tk = tok; setTimeout(() => { if (tk === token) { YD.gearUI.shine(e); S.play('perk'); } }, blow ? 350 / speed : 0); hold = Math.max(hold, 500); }
       if (e.t === 'fame' && events.filter((x) => x.t === 'fame').pop() === e) { const tk = tok; setTimeout(() => { if (tk === token) YD.gearUI.fame(e); }, blow ? 650 / speed : 0); if (e.title && e.n === e.max) hold = Math.max(hold, 900); }
       if (e.t === 'status') { float(e.uid, e.text, 'status', d); if (e.text === '끊음!') beep('interrupt'); }
+      if (e.t === 'burst' && els[e.uid]) { FX.burst(els[e.uid]); beep('crit'); hold = Math.max(hold, 650); }
       if (e.t === 'door') { float(e.uid, '사경!', 'dmg crit', d); beep('down'); }
       if ((e.t === 'dead' || e.t === 'die') && els[e.uid] && blow) setTimeout(() => { if (tok === token && els[e.uid]) FX.fall(els[e.uid], blow.dir); }, (FX.HOLD - 250) / speed), fell = true;
       if (e.t === 'dead') { float(e.uid, '죽음', 'dmg crit', d); beep('down'); }
@@ -609,7 +610,7 @@
       ${part('탐험', '지도에서 이웃한 방을 누르거나 방향키로 갈 길을 고릅니다. 통로에서는 일행의 앞쪽을 꾹 누르면 앞으로, 일행 쪽을 꾹 누르면 뒤로 걷고, 떼면 섭니다. 함정이 빛나도 걸음은 멈춰 주지 않습니다. 손을 떼고 함정을 누르면 풀 수 있고, 못 보고 계속 걸으면 밟습니다. 들고 다니는 장비는 6점까지이고, 넘치면 가장 못한 것이 쇳조각이 됩니다.')}
       <section class="jobhelp"><h3>직업의 손길</h3><p>빈 통로에 놓인 물건은 누르면 쓰고, 그냥 걸으면 지나칩니다. 맞는 직업은 반드시 성공하고, 다른 사람은 45%쯤입니다.</p><ul>${Object.values(Lab.JOBS).map((o) => `<li><b>${D.HEROES[o.job].role}</b> ${o.title}: ${o.gain}<br><small>데려가면 ${Lab.PERK[o.job]}</small></li>`).join('')}${Object.values(Lab.DUOS).map((o) => `<li><b>${o.pair.map((k) => D.HEROES[k].role).join(' + ')}</b> ${o.verb}: ${o.gain}</li>`).join('')}</ul></section>
       ${part('전투', touch)}
-      ${part('열과 시체', '1열이 맨 앞이고, 기술마다 쓸 수 있는 열과 닿는 열이 다릅니다. 죽은 적은 시체로 남아 열을 막습니다. 치명타나 출혈, 부식으로 죽이면 남지 않습니다.')}
+      ${part('열과 시체', '1열이 맨 앞이고, 기술마다 쓸 수 있는 열과 닿는 열이 다릅니다. 죽은 적은 시체로 남아 열을 막습니다. 다음 라운드부터 악취로 아군 1·2열의 스트레스를 올리고, 3라운드 뒤에는 터져 양옆의 적과 아군 1·2열에 부식을 남깁니다. 그 전에 부수면 터지지 않습니다. 치명타나 출혈, 부식으로 죽이면 시체가 남지 않습니다.')}
       ${part('사경', `체력이 0이 되면 사경에 듭니다. 계속 행동할 수 있지만, 피해를 받을 때마다 ${100 - D.RULES.deathResist}% 확률로 죽습니다. 조금이라도 치료하면 벗어납니다.`)}
       ${part('스트레스', '100이 되면 대개 붕괴해 멋대로 행동하고, 드물게 각성합니다. 200이 되면 심장마비로 사경에 들며, 이미 사경이면 죽습니다.')}
       ${part('등불', '밝을수록 안전하고 기습하기 쉽습니다. 어두울수록 적이 강해지지만 치명타와 보상이 늘어납니다.')}

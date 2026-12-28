@@ -399,11 +399,28 @@
   }
 
   // --- 차례 진행 ---
+  // 시체는 썩을수록 위험하다: 하루째는 길만 막고, 다음에는 악취를 풍기고, 끝내 터져 옆의 적과 아군 앞 열에 부식을 남긴다
+  function rot(b) {
+    const Q = R.rot, front = () => b.heroes.slice(0, Q.reach);
+    let stink = 0;
+    for (const f of b.foes.filter((x) => x.corpse)) {
+      if (--f.corpse > 0) { stink += Q.stress; emit(b, 'status', f, { text: f.corpse > 1 ? '악취' : '부풀었다!' }); continue; }
+      const i = b.foes.indexOf(f), near = [b.foes[i - 1], b.foes[i + 1]].filter((o) => o && !o.corpse);
+      log(b, `${f.name}의 시체가 터졌다!`, 'bad');
+      emit(b, 'burst', f);
+      near.map((o) => [o, Q.foe]).concat(front().map((h) => [h, Q.hero])).forEach(([o, [p, n, t]]) => {
+        if (b.run.rng.chance(effectChance(b, o, 'blight', p))) { o.st.dots.push({ kind: 'blight', n, t }); emit(b, 'status', o, { text: '부식' }); }
+      });
+      b.foes.splice(i, 1); emit(b, 'die', f);
+    }
+    if (stink) { log(b, '시체에서 악취가 난다. 앞 열이 괴로워한다.', 'bad'); front().forEach((h) => addStress(b, h, Math.min(Q.max, stink))); checkOver(b); }
+  }
   function newRound(b) {
     b.round++;
     const rng = b.run.rng;
     if (b.round > 1) {
-      for (const f of b.foes.filter((x) => x.corpse)) if (--f.corpse <= 0) { b.foes.splice(b.foes.indexOf(f), 1); emit(b, 'die', f); }
+      rot(b);
+      if (b.over) return;
       const tire = b.enc.fatigue || R.fatigueRound;
       if (b.round >= tire) {
         log(b, '싸움이 길어진다. 모두가 지쳐 간다.', 'bad');

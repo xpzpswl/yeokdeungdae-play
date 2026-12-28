@@ -7,6 +7,7 @@
   // [파형, 시작 주파수, 끝 주파수, 길이(초), 음량]
   const BANK = {
     click: [['triangle', 420, 380, 0.05, 0.05]],
+    beep: [['square', 620, 610, 0.09, 0.05], ['square', 415, 405, 0.16, 0.04]],
     swing: [['noise', 500, 2600, 0.13, 0.06]],
     hit: [['noise', 2200, 140, 0.15, 0.24], ['triangle', 140, 38, 0.2, 0.26]],
     crit: [['noise', 3600, 90, 0.34, 0.34], ['triangle', 170, 28, 0.42, 0.32], ['square', 90, 30, 0.3, 0.06]],
@@ -52,7 +53,7 @@
 
   // ---------- 화면이 부르는 이름 → [찾아볼 파일들, 대신할 합성음] ----------
   const CUE = {
-    hit: [['sfx_hit_blunt'], 'hit'], trap: [['sfx_trap'], 'hit'], down: [['sfx_door'], 'down'],
+    beep: [[], 'beep'], hit: [['sfx_hit_blunt'], 'hit'], trap: [['sfx_trap'], 'hit'], down: [['sfx_door'], 'down'],
     win: [['sfx_goal'], 'win'], reward: [['sfx_loot'], 'win'], ult: [['sfx_ult'], 'win'], deed: [['sfx_deed', 'sfx_rankup'], 'win'], perk: [['sfx_rankup'], 'heal'],
     pack: [['sfx_pack'], 'click'], secret: [['sfx_secret'], 'heal'], shard: [['sfx_shard'], 'heal'], ember: [['sfx_ember', 'sfx_light'], 'heal'], rescue: [['sfx_rescue'], 'heal'],
     // 소모품과 도구

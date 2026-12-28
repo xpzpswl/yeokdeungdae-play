@@ -14,7 +14,8 @@
     virtueChance: 25, // 각성 확률(%)
     crackActs: 33, // 붕괴한 사람이 차례마다 제멋대로 굴 확률(%)
     deathResist: 67, // 사경에서 피해를 받고도 버틸 확률(%)
-    corpseRounds: 3, // 시체가 남는 라운드
+    corpseRounds: 3, // 시체가 남는 라운드. 셋: 길만 막는다, 둘: 악취, 하나: 부풀었다, 그다음: 터진다
+    rot: { reach: 2, stress: 3, max: 6, hero: [120, 2, 3], foe: [140, 3, 3] }, // 악취와 부식이 닿는 아군의 앞 열 수, 악취 스트레스와 한 라운드의 한도, 터질 때의 부식 [확률, 피해, 차례]
     fleeChance: 70, // 퇴각 성공 확률(%)
     fatigueRound: 10, // 이 라운드부터 매 라운드 추가 스트레스 (무한 지연 방지)
     fatigueStress: 10,

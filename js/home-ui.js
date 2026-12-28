@@ -153,7 +153,7 @@
     if (!K.isOpen(c, at)) at = 'gate';
     if (c.fresh === at) c.fresh = null;
     $('town').className = `${wide ? 'wide' : ''} home ${!wide && TALL.includes(at) ? 'tall' : ''}`;
-    $('campaign').innerHTML = `<b>소금목</b><span class="silver">${YD.art.icon('silver')}은화 ${c.silver}</span>${['m_scrap', 'm_spark'].map((k) => `<span title="${G.MAT[k].name}: ${G.MAT[k].desc}">${G.MAT[k].name} <b>${c.mat[k] || 0}</b></span>`).join('')}<span class="trips">탐험 ${c.trips}번 · ${K.MODES[c.mode].name}</span><button type="button" data-t="title">타이틀로</button>${canSave ? '' : '<span class="badtext">저장 불가</span>'}`;
+    $('campaign').innerHTML = `<b>${esc(K.guildOf(c) || '소금목')}</b><span class="silver">${YD.art.icon('silver')}은화 ${c.silver}</span>${['m_scrap', 'm_spark'].map((k) => `<span title="${G.MAT[k].name}: ${G.MAT[k].desc}">${G.MAT[k].name} <b>${c.mat[k] || 0}</b></span>`).join('')}<span class="trips">탐험 ${c.trips}번 · ${K.MODES[c.mode].name}</span><button type="button" data-t="title">타이틀로</button>${canSave ? '' : '<span class="badtext">저장 불가</span>'}`;
     const V = YD.hillUI;
     $('town').innerHTML = wide ? `<div class="view">${V.scene(c)}${V.pride(c, gi)}</div>${V.bar(c)}${V.crew(c, { vitals, gi })}`
       : `<div class="view">${V.scene(c, at)}</div><section class="room at-${at}"><header><div><h2>${name(at)}</h2><p>${K.HOUSE[at][1]}</p></div><div class="grow"><button type="button" class="fold" data-t="fold">◀ 마을로</button></div></header>${ROOMS[at]()}</section>${rosterList()}`;
@@ -226,9 +226,10 @@
     SAVE_KEY: KEY, slots, last,
     drop(n) { try { localStorage.removeItem(KEY + n); } catch (e) { /* 저장 불가 */ } },
     fresh(seed, mode, n) {
-      slot = n; c = K.create(seed, mode); exp = 'shallow'; save(); show();
-      YD.intro.play(() => YD.ui.modal(`<p class="over">${K.MODES[c.mode].name}</p><h2>첫 번째 장비를 찾아서</h2><p>옛 전장 아래로 틈이 벌어졌다. 그 끝에는 두 수장의 무기가 잠들어 있다고 한다.</p><ul class="notes"><li>던전에서 <b>재료</b>를 모아 마을에서 <b>장비</b>를 만든다. 쓰는 기술은 장비에서 나온다.</li><li>용병은 죽으면 돌아오지 않는다. 하지만 장비는 다음 사람이 이어 쓴다.</li><li>던전의 주인을 쓰러뜨려 흔적 셋을 모으면 <b>레이드 보스</b>에 도전한다. 전설은 거기서 나온다.</li></ul><div class="row"><button type="button" class="main" data-t="shutModal">마을로</button></div>`));
+      slot = n; c = K.create(seed, mode, true); exp = 'shallow'; save(); show();
+      YD.intro.play(() => {}); // 끝나면 첫걸음 안내(tutor.js)가 이어받는다
     },
+    welcome() { YD.ui.modal(`<p class="over">${K.MODES[c.mode].name}</p><h2>첫 번째 장비를 찾아서</h2><p>옛 전장 아래로 틈이 벌어졌다. 그 끝에는 두 수장의 무기가 잠들어 있다고 한다.</p><ul class="notes"><li>던전에서 <b>재료</b>를 모아 마을에서 <b>장비</b>를 만든다. 쓰는 기술은 장비에서 나온다.</li><li>용병은 죽으면 돌아오지 않는다. 하지만 장비는 다음 사람이 이어 쓴다.</li><li>던전의 주인을 쓰러뜨려 흔적 셋을 모으면 <b>레이드 보스</b>에 도전한다. 전설은 거기서 나온다.</li></ul><div class="row"><button type="button" class="main" data-t="shutModal">마을로</button></div>`); },
     resume(n) {
       slot = n || last(); c = load(slot); exp = 'shallow';
       if (!c) return false;
