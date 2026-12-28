@@ -108,6 +108,7 @@
       }
     }
     syncPet();
+    YD.gearUI.graves(run, inBattle(), (r) => xOf('hero', r));
     list.forEach((u) => {
       const rank = u.side === 'hero' ? run.party.indexOf(u) + 1 : B.rankOf(b, u), size = B.sizeOf(u), kin = D.FOES[u.key] || {};
       let el = els[u.uid];
@@ -382,6 +383,7 @@
         await sleep(300);
         if (tok !== token) return;
         lunge(act.uid);
+        if (side === 'hero') swing(act.uid);
         events.filter((e) => e.t === 'join').forEach((e) => lunge(e.uid));
         S.play('swing');
       }
@@ -409,6 +411,8 @@
         const all = events.filter((x) => x.t === 'stress' && x.uid === e.uid), n = all.reduce((a, x) => a + x.n, 0);
         if (all[0] === e && n) { float(e.uid, `스트레스 ${n > 0 ? '+' : '−'}${Math.abs(n)}`, (n > 0 ? 'stress' : 'calm') + (events.some((x) => x.t === 'hit' && x.uid === e.uid) ? ' over' : ''), d); if (n > 0) beep('stress'); }
       }
+      if (e.t === 'shine') { const tk = tok; setTimeout(() => { if (tk === token) { YD.gearUI.shine(e); S.play('perk'); } }, blow ? 350 / speed : 0); hold = Math.max(hold, 500); }
+      if (e.t === 'fame' && events.filter((x) => x.t === 'fame').pop() === e) { const tk = tok; setTimeout(() => { if (tk === token) YD.gearUI.fame(e); }, blow ? 650 / speed : 0); if (e.title && e.n === e.max) hold = Math.max(hold, 900); }
       if (e.t === 'status') { float(e.uid, e.text, 'status', d); if (e.text === '끊음!') beep('interrupt'); }
       if (e.t === 'door') { float(e.uid, '사경!', 'dmg crit', d); beep('down'); }
       if ((e.t === 'dead' || e.t === 'die') && els[e.uid] && blow) setTimeout(() => { if (tok === token && els[e.uid]) FX.fall(els[e.uid], blow.dir); }, (FX.HOLD - 250) / speed), fell = true;
@@ -452,6 +456,13 @@
     b.className = `show critcut ${hero ? '' : 'foe'}`;
     b.innerHTML = `${u ? YD.art.face(B.find(run.battle, by) || u.dataset.key) : ''}<b>치명타!</b>${line ? `<span>${esc(line.text)}</span>` : ''}`;
     banner.t = setTimeout(() => (b.className = ''), (FX.HOLD + 400) / speed);
+  }
+  // 공격할 때 손에 든 무기가 크게 스쳐 지나간다
+  function swing(uid) {
+    const h = run.party.find((x) => x.uid === uid), G = YD.gear;
+    if (!h || !run.g) return;
+    const it = h.gear.w, b = it ? it.b : G.wornIcon(h.key, 'w');
+    FX.weapon(els[uid], it ? G.iconOf(it) : b, b, it ? `r${it.r} ${it.log.evo ? 'evo-' + it.log.evo : ''}` : 'r0');
   }
   function lunge(uid) {
     const el = els[uid];
@@ -577,6 +588,8 @@
     const f = m.querySelector('button:not([disabled])');
     if (f) f.focus({ preventScroll: true });
   }
+  // 지금 창 위에 덮어 연다. closeHelp가 되돌린다
+  function over(html, cls) { if (!$('modal').hidden && !$('modal').querySelector('.gw')) modalKeep = $('modal').innerHTML; modal(html, cls); }
   function closeModal() { $('modal').hidden = true; $('modal').innerHTML = ''; }
 
   const fixedSeed = () => Number(new URLSearchParams(location.search).get('seed'));
@@ -616,13 +629,14 @@
   }
   function showReward() {
     const r = run.reward;
-    modal(`<h2>고요해졌다</h2><p>은화 ${r.silver}개를 주웠다.${r.mats ? ` 재료: <b>${r.mats}</b>` : ''}${r.sewn ? ' 봉합사가 천을 모아 <b>붕대 1개</b>를 만들었다.' : ''}</p>${r.trinket ? `<p class="found">${YD.art.icon(r.trinket)}장신구 <b>「${Lab.TRINKETS[r.trinket].name}」</b>${HU.grade(run, r.trinket)} ${Lab.TRINKETS[r.trinket].desc}. 마을 숫돌집에서 채울 수 있다.</p>` : ''}${r.gear ? `<div class="g-found ${YD.gear.RARE[r.gear.it.r].cls}">${YD.townUI.gi(r.gear.it)}<span><b>${esc(YD.gear.nameOf(r.gear.it))}</b> <em>${YD.gear.RARE[r.gear.it.r].name}</em><small>${YD.gear.lines(r.gear.it).join(' · ')}</small></span></div>${r.gear.broke ? `<p class="itch">가방이 넘쳐 「${esc(YD.gear.nameOf(r.gear.broke))}」${josa(YD.gear.nameOf(r.gear.broke), '을', '를').slice(YD.gear.nameOf(r.gear.broke).length)} 쇳조각으로 바꿨다.</p>` : ''}` : ''}${(r.loot || []).map((k) => `<p class="found">${YD.art.icon(k)}귀중품 <b>「${E.LOOT[k].name}」</b> ${E.LOOT[k].desc}. 마을에서 은화 ${E.LOOT[k].price}에 팔린다.</p>`).join('')}${r.dark ? '<p>어둠 속에서 이겼다. 보상을 하나 더 고를 수 있다.</p>' : ''}
+    if (r.gear && !r.seen && r.gear.it.r >= 2) { r.seen = true; keep(); if (YD.gearUI.found(r.gear.it.id)) return; } // 희귀 이상은 먼저 크게 보여 준다
+    modal(`<h2>고요해졌다</h2><p>은화 ${r.silver}개를 주웠다.${r.mats ? ` 재료: <b>${r.mats}</b>` : ''}${r.sewn ? ' 봉합사가 천을 모아 <b>붕대 1개</b>를 만들었다.' : ''}</p>${r.trinket ? `<p class="found">${YD.art.icon(r.trinket)}장신구 <b>「${Lab.TRINKETS[r.trinket].name}」</b>${HU.grade(run, r.trinket)} ${Lab.TRINKETS[r.trinket].desc}. 마을 숫돌집에서 채울 수 있다.</p>` : ''}${r.gear ? `<div class="g-found ${YD.gear.RARE[r.gear.it.r].cls}">${YD.townUI.gi(r.gear.it)}<span><b>${esc(YD.gear.nameOf(r.gear.it))}</b> <em>${YD.gear.RARE[r.gear.it.r].name}</em><small>${YD.gear.lines(r.gear.it).join(' · ')}</small></span>${run.loot.some((x) => x.id === r.gear.it.id) ? '<button type="button" data-do="seeGear">견주어 끼우기</button>' : run.party.some((h) => YD.gear.items(h).some((x) => x.id === r.gear.it.id)) ? '<em>끼웠다</em>' : ''}</div>${r.gear.broke ? `<p class="itch">가방이 넘쳐 「${esc(YD.gear.nameOf(r.gear.broke))}」${josa(YD.gear.nameOf(r.gear.broke), '을', '를').slice(YD.gear.nameOf(r.gear.broke).length)} 쇳조각으로 바꿨다.</p>` : ''}` : ''}${(r.loot || []).map((k) => `<p class="found">${YD.art.icon(k)}귀중품 <b>「${E.LOOT[k].name}」</b> ${E.LOOT[k].desc}. 마을에서 은화 ${E.LOOT[k].price}에 팔린다.</p>`).join('')}${r.dark ? '<p>어둠 속에서 이겼다. 보상을 하나 더 고를 수 있다.</p>' : ''}
       ${r.slipped ? `<p class="badtext">시체가 하나 모자란다. 「${r.slipped}」… 달아난 모양이다. 다음 탐험에서 다시 만난다.</p>` : ''}<p><b>${r.picks}개</b>를 고르세요.</p><div class="choices three">${r.options.map((o, i) => {
         const d = o.kind === 'relic' ? D.RELICS[o.id] : D.ITEMS[o.id];
         return `<button type="button" data-reward="${i}"><i>${o.kind === 'relic' ? `유물 · 이번 탐험 동안 (귀환 시 은화 ${D.TOWN.relicPrice})` : '소모품'}</i>${YD.art.icon(o.id)}<b>${d.name}${o.n ? ` ×${o.n}` : ''}</b><small>${d.desc}</small></button>`;
       }).join('')}</div><div class="row"><button type="button" data-reward="silver">고르지 않고 은화 ${D.RULES.passSilver} 받기</button></div>`);
   }
-  const report = (lines) => (lines.length ? `<ul class="notes">${lines.map((l) => `<li class="${l.bad ? 'badtext' : l.evo ? 'g-news' : ''}">${esc(l.text)}</li>`).join('')}</ul>` : '');
+  const report = (lines) => (lines.length ? `<ul class="notes">${lines.map((l) => (l.evo ? YD.gearUI.news(l) : `<li class="${l.bad ? 'badtext' : ''}">${esc(l.text)}</li>`)).join('')}</ul>` : '');
   // 탐험 하나가 끝났을 때: 결과를 바로 정산·저장하고 보고한다
   function showEnd() {
     walking = false; keyWalk = 0;
@@ -742,6 +756,7 @@
     YD.townUI.fresh(fixedSeed() || Math.floor(Math.random() * 1e9) + 1, mode, slot);
   }
   const ACTIONS = {
+    seeGear() { YD.gearUI.found(run.reward.gear.it.id); },
     title() { if (run && R.free(run)) keep(); modalKeep = null; showTitle(); },
     grab() { YD.gear.grab(run, saves); keep(); closeModal(); refresh(); if (run.phase === 'end') showEnd(); else toast('앞 방으로 물러났다. 추스르고 다시 갈 수 있다.'); },
     home() { leaveRun(); closeModal(); YD.townUI.show(); },
@@ -770,7 +785,7 @@
     else if (d.arm) { // 장비 이름: 능력과 이력을 모두 펼친다
       const it = (run.party.find((h) => h.uid === shown) || { gear: {} }).gear[d.arm];
       S.play('click');
-      if (it) modal(`<div class="arm-full">${YD.townUI.gearSheet(it)}</div><div class="row"><button type="button" class="main" data-do="closeHelp">닫기</button></div>`, 'wide');
+      if (it) YD.gearUI.open(it.id);
       else { peek = { arm: d.arm }; drawDetail(); }
     }
     else if (d.swap !== undefined) { if (R.swapParty(run, +d.swap)) { keep(); S.play('click'); refresh(); } }
@@ -835,7 +850,7 @@
 
   // 걷던 것을 멈춘다. 꾹 누르기가 쓴다
   function halt() { if (walking || keyWalk) { walking = false; keyWalk = 0; if (run) drawPanel(); } }
-  YD.ui = { travel, halt, begin, showTitle, keep, refresh, showEvent, moveOn, get shown() { return shown; }, startRun, toast, modal, closeModal, stressPips, help: showHelp, leave: leaveRun, get speed() { return speed; }, get run() { return run; } };
+  YD.ui = { travel, halt, begin, showTitle, keep, refresh, showEvent, moveOn, get shown() { return shown; }, startRun, toast, modal, over, closeModal, toReward: () => showReward(), stressPips, help: showHelp, leave: leaveRun, get speed() { return speed; }, get run() { return run; } };
   showTitle();
   requestAnimationFrame(frame);
 })(window);

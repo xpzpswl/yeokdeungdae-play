@@ -65,9 +65,12 @@
     c_coin: t('구멍 난 동전', 't_coin', { crit: 4 }, 'shallow'), c_buckle: t('문지기의 버클', 't_buckle', { prot: 0.06 }, 'shallow'), c_quill: t('젖은 깃펜', 't_quill', { dodge: 6 }, 'archive'), c_bell: t('벙어리 종', 't_bell', { stressTaken: -0.14 }, 'chapel'), c_tooth: t('사냥개 이빨', 't_tooth', { dmg: 0.08 }, 'archive'),
     c_lens: t('금 간 렌즈', 't_lens', { acc: 8 }, 'garden'), c_boot: t('짝짝이 장화', 't_boot', { speed: 2 }, 'ship'), c_key: t('맞는 문 없는 열쇠', 't_key', { prot: 0.03, dodge: 4 }, 'pump'), c_mug: t('바닥 없는 잔', 't_mug', { dmg: 0.05, stressTaken: -0.06 }, 'salt'), c_thimble: t('뼈 골무', 'h_t_thimble', { heal: 0.16, dodge: 2 }, 'garden'),
   };
-  const iconOf = (it) => { const o = BASES[it.b]; return o.ico || o.sk[0]; };
+  const iconOf = (it) => (it.r === 4 && it.x ? it.x : it.b); // 그림 이름은 장비 id와 같다. 전설은 제 그림이 있다
   // 낡은 기본 장비가 주는 기술 셋 (앞의 둘은 무기, 뒤의 하나는 방어구)
   const WORN = { gate: ['latch', 'bash', 'door'], knight: ['cleave', 'pommel', 'riposte'], hook: ['slash', 'reap', 'hook'], rogue: ['stab', 'knife', 'venom'], brawler: ['combo', 'upper', 'breathe'], archer: ['shot', 'aim', 'skirmish'], h_hound: ['h_scent', 'h_hunt', 'h_lick'], priest: ['mend', 'smite', 'hymn'], sew: ['suture', 'jab', 'incense'], lamp: ['wick', 'shine', 'ember'], tuner: ['resonate', 'discord', 'tempo'], h_mask: ['h_fan', 'h_bow', 'h_jest'] };
+
+  // 낡은 기본 장비의 그림: 같은 기술을 주는 장비를 빌린다
+  const wornIcon = (key, s) => { const k = WORN[key][s === 'w' ? 0 : 2], l = Object.keys(BASES).filter((b) => BASES[b].slot === s && BASES[b].line === lineOf(key)); return l.find((b) => BASES[b].sk.includes(k)) || l[0]; };
 
   // ---------- 네임드: 이름과 고유 효과가 정해져 있다 (무작위 옵션은 따로 붙는다) ----------
   const NAMED = {
@@ -81,25 +84,27 @@
     n_stain: { b: 'a_apron', r: 2, name: '얼룩 많은 앞치마', desc: '전투가 시작될 때 체력 +5', start: (b, h) => { if (h.hp < h.maxHp && !h.door) C().heal(b, h, 5); } },
     n_moth: { b: 'c_quill', r: 2, name: '나방이 앉은 깃펜', desc: '등불이 40 아래면 회피 +10', mod: (b) => (b.run.light < 40 ? { dodge: 10 } : {}) },
     // 영웅
-    n_night: { b: 'w_twin', r: 3, name: '밤손님의 단검', desc: '적을 쓰러뜨리면 전투마다 한 번 더 움직인다', slew: (b, h) => { if (once(b, h, 'night') && !b.over) { b.queue.unshift({ uid: h.uid, slot: 2, v: 99 }); say(b, h, '한 번 더!'); } } },
-    n_shut: { b: 'a_door', r: 3, name: '닫히지 않는 문', desc: '전투마다 한 번, 사경에 들 상황에서 체력 6으로 버틴다', hold: (b, h) => { if (!once(b, h, 'shut')) return false; h.hp = Math.min(6, h.maxHp); say(b, h, '문이 버텼다!'); return true; } },
-    n_fang: { b: 'w_great', r: 3, name: '소금송곳니', desc: '때린 적의 방어 −8% (2차례)', hit: (b, h, f) => C().addMods(f, [['prot', -0.08, 2]]) },
-    n_home: { b: 'w_cross', r: 3, name: '돌아오는 화살', desc: '치명타가 터지면 전원 스트레스 −4', hit: (b, h, f, n, crit) => { if (crit) C().partyStress(b, -4); } },
+    n_night: { b: 'w_twin', r: 3, name: '밤손님의 단검', desc: '적을 쓰러뜨리면 전투마다 한 번 더 움직인다', slew: (b, h) => { if (once(b, h, 'night') && !b.over) { b.queue.unshift({ uid: h.uid, slot: 2, v: 99 }); say(b, h, '한 번 더!', 'n_night'); } } },
+    n_shut: { b: 'a_door', r: 3, name: '닫히지 않는 문', desc: '전투마다 한 번, 사경에 들 상황에서 체력 6으로 버틴다', hold: (b, h) => { if (!once(b, h, 'shut')) return false; h.hp = Math.min(6, h.maxHp); say(b, h, '문이 버텼다!', 'n_shut'); return true; } },
+    n_fang: { b: 'w_great', r: 3, name: '소금송곳니', desc: '때린 적의 방어 −8% (2차례)', hit: (b, h, f) => { C().addMods(f, [['prot', -0.08, 2]]); first(b, h, '방어를 갉아먹는다', 'n_fang'); } },
+    n_home: { b: 'w_cross', r: 3, name: '돌아오는 화살', desc: '치명타가 터지면 전원 스트레스 −4', hit: (b, h, f, n, crit) => { if (crit) { C().partyStress(b, -4); say(b, h, '모두가 숨을 돌린다', 'n_home'); } } },
     n_warm: { b: 'w_censer', r: 3, name: '식지 않는 향로', desc: '전투가 시작될 때 전원 체력 +4', start: (b) => b.heroes.forEach((o) => { if (o.hp < o.maxHp && !o.door) C().heal(b, o, 4); }) },
     n_crack: { b: 'w_fork', r: 3, name: '금 간 소리쇠', desc: '기절한 적에게 피해 +40%', vs: (b, h, f) => (f.st && f.st.stun ? 0.4 : 0) },
     n_empty: { b: 'w_fist', r: 3, name: '빈손', desc: '체력이 절반 아래면 피해 +28%', mod: (b, h) => (h.hp <= h.maxHp / 2 ? { dmg: 0.28 } : {}) },
     n_watch: { b: 'a_ember', r: 3, name: '마지막 불침번의 외투', desc: '받는 스트레스 −15%, 전투가 시작될 때 등불 +4', mod: () => ({ stressTaken: -0.15 }), start: (b) => C().changeLight(b, 4) },
-    n_third: { b: 'c_coin', r: 3, name: '세 번째 면이 나온 동전', desc: '치명타 피해를 준 다음 차례까지 피해 +15%', hit: (b, h, f, n, crit) => { if (crit) C().addMods(h, [['dmg', 0.15, 2]]); } },
+    n_third: { b: 'c_coin', r: 3, name: '세 번째 면이 나온 동전', desc: '치명타 피해를 준 다음 차례까지 피해 +15%', hit: (b, h, f, n, crit) => { if (crit) { C().addMods(h, [['dmg', 0.15, 2]]); say(b, h, '피해 +15%', 'n_third'); } } },
     n_oath: { b: 'a_plate', r: 3, name: '지키지 못한 맹세', desc: '동료가 쓰러져 있거나 죽었으면 피해와 방어 +15%', mod: (b, h) => (b.heroes.length < 4 || b.heroes.some((o) => o !== h && o.door) ? { dmg: 0.15, prot: 0.15 } : {}) },
     // 전설: 레이드 보스의 재료로만 만든다
     l_guard: { b: 'w_hinge', r: 4, name: '칠천 년의 빗장', desc: '라운드마다 전원의 방어 +10%. 맨 앞에서는 받은 공격을 되받아친다', round: (b, h) => { b.heroes.forEach((o) => C().addMods(o, [['prot', 0.1, 1]])); if (rank(b, h) === 1) h.st.riposte = Math.max(h.st.riposte || 0, 1); } },
-    l_blade: { b: 'w_sickle', r: 4, name: '목마른 초승달', desc: '준 피해의 30%만큼 체력을 회복한다', hit: (b, h, f, n) => { const v = Math.round(n * 0.3); if (v && h.hp < h.maxHp) C().heal(b, h, v); } },
-    l_bow: { b: 'w_long', r: 4, name: '돌아보지 않는 활', desc: '맞힐 때마다 이번 전투 동안 피해 +8% (최대 +40%)', hit: (b, h) => { b.g_bow = b.g_bow || {}; b.g_bow[h.uid] = Math.min(5, (b.g_bow[h.uid] || 0) + 1); }, mod: (b, h) => ({ dmg: 0.08 * ((b.g_bow || {})[h.uid] || 0) }) },
-    l_heal: { b: 'w_needle', r: 4, name: '마지막 숨을 꿰맨 바늘', desc: '전투마다 한 번, 죽을 동료를 체력 1로 붙잡는다', save: (b, h, o) => { if (!once(b, h, 'save')) return false; o.door = false; o.hp = 1; say(b, o, '바늘이 숨을 붙잡았다!'); return true; } },
+    l_blade: { b: 'w_sickle', r: 4, name: '목마른 초승달', desc: '준 피해의 30%만큼 체력을 회복한다', hit: (b, h, f, n) => { const v = Math.round(n * 0.3); if (v && h.hp < h.maxHp) { C().heal(b, h, v); first(b, h, '피를 마신다', 'l_blade'); } } },
+    l_bow: { b: 'w_long', r: 4, name: '돌아보지 않는 활', desc: '맞힐 때마다 이번 전투 동안 피해 +8% (최대 +40%)', hit: (b, h) => { b.g_bow = b.g_bow || {}; const n = Math.min(5, (b.g_bow[h.uid] || 0) + 1); if (n === 5 && b.g_bow[h.uid] === 4) say(b, h, '피해 +40%', 'l_bow'); b.g_bow[h.uid] = n; }, mod: (b, h) => ({ dmg: 0.08 * ((b.g_bow || {})[h.uid] || 0) }) },
+    l_heal: { b: 'w_needle', r: 4, name: '마지막 숨을 꿰맨 바늘', desc: '전투마다 한 번, 죽을 동료를 체력 1로 붙잡는다', save: (b, h, o) => { if (!once(b, h, 'save')) return false; o.door = false; o.hp = 1; say(b, o, '숨을 붙잡았다!', 'l_heal'); return true; } },
     l_arcane: { b: 'w_lamp', r: 4, name: '삼킨 등불', desc: '등불이 어두울수록 피해가 는다 (0에서 +50%). 명중 +6', mod: (b) => ({ dmg: 0.5 * (1 - b.run.light / 100), acc: 6 }) },
   };
   function once(b, h, key) { const k = key + h.uid; b.g_once = b.g_once || {}; if (b.g_once[k]) return false; b.g_once[k] = 1; return true; }
-  function say(b, u, text) { C().emit(b, 'status', u, { text }); C().log(b, `${u.name}: ${text}`, 'good'); }
+  // 장비의 고유 효과가 터졌다: 화면은 'shine'을 받아 장비 이름을 크게 띄운다. x: 네임드 id
+  function say(b, u, text, x) { const o = NAMED[x]; C().emit(b, 'shine', u, { ico: iconOf(o.r === 4 ? { r: 4, x } : { b: o.b }), r: o.r, name: o.name, text }); C().log(b, `${u.name}: 「${o.name}」 ${text}`, 'good'); }
+  const first = (b, h, text, x) => { if (once(b, h, 'first' + x)) say(b, h, text, x); }; // 때릴 때마다 터지는 것은 전투마다 처음 한 번만 알린다
 
   // ---------- 이력이 만드는 칭호: 장비는 주인들을 거치며 자란다 ----------
   // 횟수는 여기서만 바꾼다
@@ -121,32 +126,40 @@
   const long = (it) => it.log.who.filter((e) => (e.clears || 0) >= FAME.each).length, most = (it) => Math.max(0, ...it.log.who.map((e) => e.clears || 0));
   const sumText = (m) => Object.keys(m).map((k) => statText(k, m[k])).join(', ');
   const evoText = (it) => { const e = EVO[it.log.evo]; return e ? sumText(e[BASES[it.b].slot]) + (e.note ? `. ${e.note}` : '') : ''; };
-  // 이력을 보고 새로 얻은 것을 돌려준다. 요사스러운 것도 좋은 주인을 만나면 신령해지거나 성스러워진다
+  // 진화의 길: 조건을 채우면 열리고, 한 번 열린 길은 마을에서 언제든 골라 쓴다
+  const ROAD = {
+    famed: { n: clears, max: FAME.famed, ask: '던전 돌파' }, demon: { n: dead, max: FAME.dead, ask: '쓰러진 주인' },
+    divine: { n: long, max: FAME.owners, ask: `${FAME.each}번 돌파한 주인` }, holy: { n: most, max: FAME.holy, ask: '한 주인과 함께 돌파' },
+  };
+  const opened = (it) => it.log.open || (it.log.evo ? [it.log.evo] : []);
+  const can = (it, k) => opened(it).includes(k) || ROAD[k].n(it) >= ROAD[k].max;
+  const peak = (it) => Math.max(0, ...opened(it).map((k) => EVO[k].rank));
+  // 이력을 보고 새로 얻은 것을 돌려준다. 요사스러운 것도 좋은 주인을 만나면 신령해지거나 성스러워진다. 손수 고른 접두사(pin)는 바꾸지 않는다
   function grow(it) {
-    const l = it.log, out = [], can = most(it) >= FAME.holy ? 'holy' : long(it) >= FAME.owners ? 'divine' : dead(it) >= FAME.dead ? 'demon' : clears(it) >= FAME.famed ? 'famed' : '';
+    const l = it.log, out = [], kin = l.kin || {}, had = opened(it), old = nameOf(it);
     l.t = l.t || [];
-    if (can && (!l.evo || EVO[can].rank > EVO[l.evo].rank)) { const old = nameOf(it); l.evo = can; out.push({ evo: can, old }); }
-    for (const k in TITLE) if (!l.t.includes(k) && (k === 'breaker' ? clears(it) >= FAME.breaker : ((l.kin || {})[k] || 0) >= FAME.slayer)) { l.t.push(k); out.push({ title: k }); }
+    const fresh = ['holy', 'divine', 'demon', 'famed'].filter((k) => !had.includes(k) && ROAD[k].n(it) >= ROAD[k].max);
+    if (fresh.length) l.open = had.concat(fresh);
+    fresh.forEach((k) => {
+      if (!l.pin && EVO[k].rank > (l.evo ? EVO[l.evo].rank : 0)) { l.evo = k; out.push({ evo: k, old }); } else out.push({ open: k });
+    });
+    for (const k in TITLE) if (!l.t.includes(k) && (k === 'breaker' ? clears(it) >= FAME.breaker : (kin[k] || 0) >= FAME.slayer)) { l.t.push(k); out.push({ title: k }); }
     return out;
   }
-  // 다음 칭호까지 남은 것
-  function goals(it) {
-    const l = it.log, r = l.evo ? EVO[l.evo].rank : 0, out = [], kin = l.kin || {}, top = Object.keys(kin).filter((k) => !(l.t || []).includes(k)).sort((x, y) => kin[y] - kin[x])[0];
-    if (r < 1) out.push(`이름난: 돌파 ${clears(it)}/${FAME.famed}`);
-    if (r < 2) out.push(`요사스러운: 쓰러진 주인 ${dead(it)}/${FAME.dead}`);
-    if (r < 3) out.push(`신령한: ${FAME.each}번 돌파한 주인 ${long(it)}/${FAME.owners}`, `성스러운: 한 주인의 돌파 ${most(it)}/${FAME.holy}`);
-    if (top) out.push(`${TITLE[top].name}: ${kin[top]}/${FAME.slayer}`);
-    if (!(l.t || []).includes('breaker')) out.push(`던전 파괴자: 돌파 ${clears(it)}/${FAME.breaker}`);
-    return out;
-  }
+  // 접두사 고르기. k가 비면 처음 모습
+  function choose(it, k) { if (k && !can(it, k)) return false; it.log.open = [...new Set(opened(it).concat(k || []))]; it.log.evo = k || ''; it.log.pin = true; return true; }
+  function showTitle(it, k) { if (!(it.log.t || []).includes(k)) return false; it.log.show = k; return true; }
+  // 화면에 그릴 진화의 길과 칭호
+  const roads = (it) => Object.keys(ROAD).map((k) => { const e = EVO[k], r = ROAD[k], as = Object.assign({}, it, { log: Object.assign({}, it.log, { evo: k }) }); return { k, name: e.name, kind: kindName(as), effect: evoText(as), why: e.why, ask: r.ask, n: Math.min(r.n(it), r.max), max: r.max, open: can(it, k), on: it.log.evo === k }; });
+  const titles = (it) => Object.keys(TITLE).map((k) => { const max = k === 'breaker' ? FAME.breaker : FAME.slayer, got = (it.log.t || []).includes(k), n = k === 'breaker' ? clears(it) : (it.log.kin || {})[k] || 0; return { k, name: TITLE[k].name, ask: k === 'breaker' ? '던전 돌파' : `${TITLE[k].name.split(' ')[0]} 처치`, effect: sumText(TITLE[k].mod), n: Math.min(n, max), max, got, on: got && lastTitle(it) === TITLE[k].name }; });
   const ageOf = (h) => 21 + ([...(h.uid + h.name)].reduce((s, x) => (s * 31 + x.charCodeAt(0)) >>> 0, 7) % 14);
 
   // ---------- 재료 ----------
   const MAT = {
     m_scrap: { name: '쇳조각', ico: 'scrap', desc: '장비를 분해하거나 싸움에서 얻는다' }, m_spark: { name: '남은 불씨', ico: 'ember', desc: '강적과 던전의 주인에게서 얻는다. 더 좋은 장비를 만들고 옵션을 바꾼다' },
     m_shallow: { name: '젖은 쇠못', ico: 'pin', from: 'shallow' }, m_salt: { name: '소금 결정', ico: 'x_salt', from: 'salt' }, m_archive: { name: '번진 양피지', ico: 'book', from: 'archive' }, m_garden: { name: '유리 꽃잎', ico: 'glass', from: 'garden' }, m_pump: { name: '숨 쉬는 밸브', ico: 'wheel', from: 'pump' }, m_chapel: { name: '굳은 밀랍', ico: 'wickr', from: 'chapel' }, m_ship: { name: '따개비 판', ico: 'planks', from: 'ship' }, m_deep: { name: '검은 심지', ico: 'wick', from: 'deep' },
-    m_trace: { name: '보스의 흔적', ico: 'x_eye', desc: '던전의 주인을 쓰러뜨리면 얻는다. 셋을 모으면 레이드에 도전한다' },
-    r_shell: { name: '봉인의 사슬', ico: 'cog', raid: true }, r_eye: { name: '감긴 하늘 눈', ico: 'eyelid', raid: true }, r_heart: { name: '수장의 심장 조각', ico: 'spring', raid: true },
+    m_trace: { name: '보스의 흔적', ico: 'm_trace', desc: '던전의 주인을 쓰러뜨리면 얻는다. 셋을 모으면 레이드에 도전한다' },
+    r_shell: { name: '봉인의 사슬', ico: 'cog', raid: true }, r_eye: { name: '감긴 하늘 눈', ico: 'eyelid', raid: true }, r_heart: { name: '수장의 심장 조각', ico: 'r_heart', raid: true },
   };
   for (const k in MAT) if (MAT[k].from) MAT[k].desc = `「${D.EXPEDITIONS[MAT[k].from].name}」의 싸움에서 얻는다`;
   for (const k in MAT) if (MAT[k].raid) MAT[k].desc = '레이드 보스에게서만 얻는다. 전설 장비의 재료';
@@ -186,7 +199,8 @@
   // ---------- 장비의 능력 ----------
   const upRate = (it) => 1 + 0.06 * it.up;
   const nameOf = (it) => `${it.nick ? `「${it.nick}」 ` : ''}${it.log.evo ? EVO[it.log.evo].name + ' ' : ''}${it.x ? NAMED[it.x].name : BASES[it.b].name}${it.up ? ` +${it.up}` : ''}`;
-  const lastTitle = (it) => { const t = it.log.t || []; return t.length ? TITLE[t[t.length - 1]].name : ''; };
+  const tagOf = (it) => (it.nick ? nameOf(it) : `「${nameOf(it)}」`); // 새긴 이름은 이미 낫표가 있다
+  const lastTitle = (it) => { const t = it.log.t || [], k = t.includes(it.log.show) ? it.log.show : t[t.length - 1]; return k ? TITLE[k].name : ''; };
   const dmgOf = (it) => { const o = BASES[it.b]; return o.dmg.map((v) => Math.round(v * RARE[it.r].dmg * upRate(it) * 10) / 10); };
   // 늘 걸리는 능력치를 모은 것
   function statsOf(it) {
@@ -251,6 +265,7 @@
       const l = it.log, e = l.who.find((x) => x.uid === h.uid);
       l.kills++; if (e) e.kills++;
       if (kind) { l.kin = l.kin || {}; l.kin[kind] = (l.kin[kind] || 0) + 1; }
+      if (it === h.gear.w) C().emit(b, 'fame', h, { ico: iconOf(it), r: it.r, evo: l.evo || '', kills: l.kills, title: kind && !(l.t || []).includes(kind) ? TITLE[kind].name : '', n: kind ? l.kin[kind] : 0, max: FAME.slayer });
     });
     effects(h).forEach((e) => { if (e.slew) e.slew(b, h); });
   };
@@ -258,7 +273,7 @@
   Lab.turn = (b, u) => {
     if (on(b) && u.side === 'hero' && u.slot === 0 && !u.door) {
       const l = items(u).filter((it) => it.log.evo === 'demon' && !it.broken), n = Math.min(u.hp - 1, Math.max(1, Math.round(u.maxHp * 0.05)) * l.length);
-      if (l.length && n > 0) { u.hp -= n; C().emit(b, 'status', u, { text: `${kindName(l[0])}의 갈증 −${n}` }); C().log(b, `${josa(nameOf(l[0]), '이', '가')} ${u.name}의 피를 마셨다. 체력 −${n}`, 'bad'); }
+      if (l.length && n > 0) { u.hp -= n; C().emit(b, 'shine', u, { ico: iconOf(l[0]), r: l[0].r, evo: 'demon', name: (l[0].nick || nameOf(l[0])).replace(/ \+\d+$/, ''), text: `갈증 −${n}` }); C().log(b, `${josa(nameOf(l[0]), '이', '가')} ${u.name}의 피를 마셨다. 체력 −${n}`, 'bad'); }
     }
     return turn0(b, u);
   };
@@ -325,6 +340,23 @@
   };
   const scrapOf = (it) => [1, 2, 4, 8, 0][it.r] + it.up;
 
+  // 던전에서 막 얻은 장비를 그 자리에서 낀다. 쓰던 것은 챙겨 간다
+  function wear(run, h, id) {
+    const i = run.loot.findIndex((x) => x.id === id), it = run.loot[i];
+    if (!it || run.battle && !run.battle.over || !run.party.includes(h) || !fits(h, it)) return false;
+    const s = BASES[it.b].slot, old = h.gear[s];
+    run.loot.splice(i, 1);
+    if (old) { old.log.cur = null; run.kept.push(old); }
+    h.gear[s] = it; mark(it, h); sync(h);
+    return true;
+  }
+  // 이 장비를 들고 내려간 사람: 처음 쥔 순서가 곧 1대, 2대 사용자다
+  function mark(it, h) {
+    let e = it.log.who.find((x) => x.uid === h.uid);
+    if (!e) it.log.who.push((e = { uid: h.uid, name: h.name, role: h.role, age: ageOf(h), trips: 0, clears: 0, kills: 0 }));
+    it.log.cur = h.uid; e.trips++;
+  }
+
   // ---------- 죽음과 회수 ----------
   const strip = (h) => { const l = items(h); h.gear = { w: null, a: null, c: null }; return l; };
   const placeKey = (run) => (run.hall ? 'h' + run.hall.i : 'r' + run.at);
@@ -376,5 +408,5 @@
   };
 
   for (const k in MAT) (D.ICON = D.ICON || {})[k] = MAT[k].ico;
-  YD.gear = { FAME, EVO, TITLE, grow, goals, kindName, lastTitle, evoText, sumText, ageOf, clears, LINES, lineOf, PASSIVE, SECOND, VETERAN, RARE, STAT, statText, BASES, NAMED, MAT, TIER, ODDS, LEGEND, WORN, SLOT, BAG, UP_MAX, AFF, make, find, affix, byLine, nameOf, iconOf, dmgOf, statsOf, skillsOf, fits, worth, items, sync, lines, scrapOf, strip, grab, best, matOf, matText, dicePct };
+  YD.gear = { FAME, EVO, TITLE, grow, choose, showTitle, roads, titles, opened, peak, wear, mark, wornIcon, kindName, lastTitle, evoText, sumText, ageOf, clears, LINES, lineOf, PASSIVE, SECOND, VETERAN, RARE, STAT, statText, BASES, NAMED, MAT, TIER, ODDS, LEGEND, WORN, SLOT, BAG, UP_MAX, AFF, make, find, affix, byLine, nameOf, tagOf, iconOf, dmgOf, statsOf, skillsOf, fits, worth, items, sync, lines, scrapOf, strip, grab, best, matOf, matText, dicePct };
 })(typeof window !== 'undefined' ? window : globalThis);

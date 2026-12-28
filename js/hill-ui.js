@@ -49,7 +49,7 @@
     return `<button type="button" class="h-pride ${G.RARE[it.r].cls}" data-t="pride" data-v="${it.id}" aria-label="대표 장비 이력 보기">${gi(it)}<span><b>${esc(it.nick ? `「${it.nick}」 ${G.kindName(it)}` : G.nameOf(it).replace(/ \+\d+$/, ''))}</b><small>${n}대 사용자 ${esc(l.who[n - 1].name)}${h ? '' : ' · 창고'}</small><small>처치 ${l.kills}${gone ? ` · 주인 ${gone}명을 보냈다` : ''}</small></span></button>`;
   }
   // 오른쪽: 출발조를 장비와 함께 크게, 나머지는 작게
-  const bare = (h, s) => `<span class="g-i none h-old">${s === 'c' ? '<i>장신구</i>' : YD.art.icon(G.WORN[h.key][s === 'w' ? 0 : 2])}</span>`; // 낡은 기본 장비
+  const bare = (h, s) => `<span class="g-i none h-old">${s === 'c' ? '<i>장신구</i>' : YD.art.icon(G.wornIcon(h.key, s))}</span>`; // 낡은 기본 장비
   function crew(c, kit) {
     const card = (h, i) => `<button type="button" class="h-mate" data-t="dress" data-v="${h.uid}" aria-label="${h.name}의 장비 갈아 끼우기"><span class="mini">${YD.art.head(h)}${i ? `<em class="rank">${i}</em>` : ''}</span><span class="h-who"><b>${h.name}<small>${h.role}</small></b>${kit.vitals(h)}</span><span class="h-kit"><span class="g-three">${['w', 'a', 'c'].map((s) => (h.gear[s] ? kit.gi(h.gear[s]) : bare(h, s))).join('')}</span></span></button>`;
     const team = c.party.map((u) => K.hero(c, u)).filter(Boolean), rest = c.roster.filter((h) => !c.party.includes(h.uid));

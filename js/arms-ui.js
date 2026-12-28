@@ -13,7 +13,7 @@
   }
   const tone = (it) => (it ? `${G.RARE[it.r].cls} ${it.log.evo ? 'evo-' + it.log.evo : ''} ${it.broken ? 'broken' : ''}` : 'worn');
   const pic = (h, s) => {
-    const it = of(h, s), old = s === 'c' ? '' : G.WORN[h.key][s === 'w' ? 0 : 2];
+    const it = of(h, s), old = s === 'c' ? '' : G.wornIcon(h.key, s);
     return `<span class="g-i ${tone(it)}">${it ? YD.art.icon(G.iconOf(it)) : old ? YD.art.icon(old) : `<i>${G.SLOT[s][0]}</i>`}${it && it.up ? `<em>+${it.up}</em>` : ''}</span>`;
   };
   // 강화 수치는 그림에 붙어 있으므로 이름에서는 뺀다
@@ -47,6 +47,6 @@
     return `<div class="say-skill arm-say"><b>${G.RARE[it.r].name}${G.kindName(it) ? ` · ${G.kindName(it)}` : ''} · ${past ? `앞선 주인 ${past}명` : '첫 주인이다'} · 누르면 이력</b><p>${G.lines(it).slice(0, 4).join(' · ')}</p></div>`;
   }
   // 무대 위 용병의 체력 아래에 붙는 무기 표
-  const badge = (h) => `<span class="held ${tone(of(h, 'w'))}" title="${esc(label(h, 'w'))}">${YD.art.icon(of(h, 'w') ? G.iconOf(of(h, 'w')) : G.WORN[h.key][0])}<b>${esc(short(h))}</b></span>`;
+  const badge = (h) => `<span class="held ${tone(of(h, 'w'))}" title="${esc(label(h, 'w'))}">${YD.art.icon(of(h, 'w') ? G.iconOf(of(h, 'w')) : G.wornIcon(h.key, 'w'))}<b>${esc(short(h))}</b></span>`;
   YD.arms = { split, deck, about, badge };
 })(typeof window === 'undefined' ? globalThis : window);

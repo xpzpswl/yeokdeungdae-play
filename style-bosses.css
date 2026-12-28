@@ -1,5 +1,5 @@
 /* 적과 보스 묶음: 큰 적, 보스의 부위, 은신, 예고 */
-:root { --hulkfig: min(31 * var(--vw), 57 * var(--vh)); }
+:root { --hulkfig: min(29 * var(--vw), 51 * var(--vh)); }
 /* 두 열을 차지한 적은 그 폭만큼 바닥 표시도 넓다 */
 .unit.wide .plate { left: 12%; right: 12%; }
 .unit.wide.corpse .fig { transform: translate(-26%, -14%) rotate(82deg) scale(.52); }

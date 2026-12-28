@@ -121,5 +121,26 @@
     f.moving = null;
     f.style.translate = f.style.rotate = f.style.opacity = '';
   }
-  YD.fx = { speed: 1, mark, reel, dodge, fall, mend, quake, camera, crit, settle, HOLD };
+  // 손에 든 무기를 크게 휘두른다. 그림은 손잡이가 왼쪽 아래, 날이 오른쪽 위다
+  const THRUST = ['w_lance', 'w_twin', 'w_venom', 'w_fist', 'w_spin', 'w_needle'], RAISE = ['w_long', 'w_cross', 'w_fan', 'w_horn', 'w_bell', 'w_censer', 'w_lamp', 'w_flash', 'w_fork', 'w_glass'];
+  function weapon(el, icon, b, cls) {
+    if (!el) return;
+    const f = fig(el), size = f.offsetWidth * 0.95, way = THRUST.includes(b) ? 'thrust' : RAISE.includes(b) ? 'raise' : 'arc';
+    const FR = {
+      arc: [{ transform: 'rotate(-105deg) scale(.8)', opacity: 0 }, { transform: 'rotate(-80deg) scale(1)', opacity: 1, offset: 0.08 }, { transform: 'rotate(62deg) scale(1.15)', opacity: 1, offset: 0.24 }, { transform: 'rotate(70deg) scale(1.15)', opacity: 1, offset: 0.7 }, { transform: 'rotate(76deg) scale(1.1)', opacity: 0 }],
+      thrust: [{ transform: 'translateX(-55%) rotate(45deg)', opacity: 0 }, { transform: 'translateX(-40%) rotate(45deg)', opacity: 1, offset: 0.08 }, { transform: 'translateX(42%) rotate(45deg) scale(1.12)', opacity: 1, offset: 0.2 }, { transform: 'translateX(34%) rotate(45deg) scale(1.12)', opacity: 1, offset: 0.7 }, { transform: 'translateX(20%) rotate(45deg)', opacity: 0 }],
+      raise: [{ transform: 'translateY(25%) scale(.7)', opacity: 0 }, { transform: 'translateY(-12%) scale(1.2)', opacity: 1, offset: 0.16 }, { transform: 'translateY(-8%) scale(1.06)', opacity: 1, offset: 0.7 }, { transform: 'translateY(-14%) scale(1)', opacity: 0 }],
+    }[way];
+    for (let i = calm || way === 'raise' ? 0 : 2; i >= 0; i--) { // 뒤따르는 잔상 둘
+      const w = document.createElement('div');
+      w.className = `g-swing ${cls}`;
+      w.style.cssText = `left:${el.style.left};width:${size}px;height:${size}px;margin-left:${f.offsetWidth * (way === 'raise' ? 0.3 : 0.08)}px;top:calc(var(--floor) - ${f.offsetHeight * (way === 'raise' ? 1 : 0.92)}px);opacity:0`;
+      w.innerHTML = `<img src="assets/icons/${icon}.webp" alt="" draggable="false">`;
+      el.parentElement.appendChild(w);
+      const fr = i ? FR.slice(0, 3).map((k) => Object.assign({}, k, { opacity: k.opacity * (i === 1 ? 0.45 : 0.22), offset: undefined })).concat({ transform: FR[2].transform, opacity: 0 }) : calm ? [{ transform: FR[3].transform, opacity: 1 }, { transform: FR[3].transform, opacity: 0 }] : FR;
+      run(w, fr, i ? 330 : 950, { delay: (i * 28) / YD.fx.speed, fill: 'forwards' });
+      setTimeout(() => w.remove(), 1100 / YD.fx.speed);
+    }
+  }
+  YD.fx = { speed: 1, weapon, mark, reel, dodge, fall, mend, quake, camera, crit, settle, HOLD };
 })(window);

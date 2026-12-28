@@ -51,10 +51,15 @@
     return `<div class="g-hist"><h4>거쳐 간 사람들</h4><ol>${it.log.who.map((e, i) => `<li><b>${i + 1}대 사용자 ${esc(e.name)}</b><small>${e.role} · 돌파 ${e.clears || 0}번 · 처치 ${e.kills}${e.end ? `<br><u>향년 ${e.age || 27}세. 「${e.end}」에서 쓰러짐. 사망 원인: ${e.cause || '어둠'}</u>` : ''}</small></li>`).join('')}</ol>${it.log.kills || it.log.back ? `<p>던전을 모두 ${G.clears(it)}번 돌파했고, ${it.log.kills}마리를 쓰러뜨렸다.${it.log.back ? ` 전멸한 자리에서 ${it.log.back}번 돌아왔다.` : ''}</p>` : ''}</div>`;
   }
   const skillRows = (ids) => (ids.length ? `<ul class="g-skills">${ids.map((k) => `<li>${YD.art.icon(k)}<span><b>${D.SKILLS[k].name}</b><small>${D.SKILLS[k].desc}</small></span></li>`).join('')}</ul>` : '');
+  // 능력: 능력치, 고유 효과, 접두사와 칭호의 효과, 기술
+  function stats(it, extra) {
+    const own = it.x && G.NAMED[it.x];
+    return `<p class="g-stat">${G.lines(it).filter((t) => (!own || t !== own.desc) && t !== G.evoText(it) && !(it.log.t || []).some((k) => t === G.sumText(G.TITLE[k].mod))).map((t) => `<b>${t}</b>`).join('')}</p>${own && !it.broken ? `<p class="g-own"><b>고유 효과</b> ${own.desc}</p>` : ''}${it.log.evo ? `<p class="g-own evo-${it.log.evo}"><b>${G.EVO[it.log.evo].name}</b> ${G.EVO[it.log.evo].why}. ${G.evoText(it)}</p>` : ''}${(it.log.t || []).map((k) => `<p class="g-own"><b>${G.TITLE[k].name}</b> ${G.sumText(G.TITLE[k].mod)}</p>`).join('')}${extra || ''}${skillRows(G.skillsOf(it))}`;
+  }
   function sheet(it, extra) {
     const o = G.BASES[it.b], own = it.x && G.NAMED[it.x], h = K.holder(c, it.id);
     return `<h3 class="${G.RARE[it.r].cls}">${gi(it)}<span>${esc(G.nameOf(it))}<small>${G.RARE[it.r].name} · ${o.line ? G.LINES[o.line].name + ' ' : ''}${G.SLOT[o.slot]}${G.kindName(it) ? ` · ${G.kindName(it)}` : ''}${own || it.nick ? ` · ${G.BASES[it.b].name}` : ''}${h ? ` · ${h.name} 착용 중` : ''}</small></span></h3>
-      <p class="g-stat">${G.lines(it).filter((t) => (!own || t !== own.desc) && t !== G.evoText(it) && !(it.log.t || []).some((k) => t === G.sumText(G.TITLE[k].mod))).map((t) => `<b>${t}</b>`).join('')}</p>${own && !it.broken ? `<p class="g-own"><b>고유 효과</b> ${own.desc}</p>` : ''}${it.log.evo ? `<p class="g-own evo-${it.log.evo}"><b>${G.EVO[it.log.evo].name}</b> ${G.EVO[it.log.evo].why}. ${G.evoText(it)}</p>` : ''}${(it.log.t || []).map((k) => `<p class="g-own"><b>${G.TITLE[k].name}</b> ${G.sumText(G.TITLE[k].mod)}</p>`).join('')}${extra || ''}${skillRows(G.skillsOf(it))}${history(it)}`;
+      ${stats(it, extra)}<p class="g-more"><button type="button" data-gear="${it.id}" data-tab="evo">진화 보기</button><button type="button" data-gear="${it.id}" data-tab="past">이력 ${it.log.who.length ? `${it.log.who.length}대` : '없음'}</button></p>`;
   }
 
   // ---------- 숫돌집 ----------
@@ -69,7 +74,7 @@
     let acts = '';
     if (it) {
       const worn = h && G.items(h).includes(it), s = G.BASES[it.b].slot, now = h && h.gear[s];
-      const cmp = !worn && now ? `<p class="g-cmp">지금 ${h.name}: ${esc(G.nameOf(now))} (${G.lines(now).slice(0, 3).join(', ')})</p>` : '';
+      const cmp = !worn && now ? `<p class="g-cmp">${esc(G.nameOf(now))} 대신 끼면${YD.gearUI.chips(YD.gearUI.diff(h, it))}</p>` : '';
       const lockUp = c.trips < K.WORK.up ? '탐험을 두 번 마치면 할 수 있다' : '';
       acts = `${cmp}<div class="g-acts">${it.broken ? `<button type="button" class="main" data-t="fix">고친다${need(K.need.fix())}</button>`
         : `${worn ? '<button type="button" data-t="off">뺀다</button>' : h ? `<button type="button" class="main" data-t="on" aria-disabled="${!G.fits(h, it)}">${josa(h.name, '이', '가')} 낀다</button>` : ''}
@@ -89,12 +94,12 @@
     if (!l.includes(base)) base = l[0] || null;
     const o = base && G.BASES[base];
     return `<div class="g-work"><div class="g-left"><div class="g-chips">${Object.keys(G.LINES).map((k) => [k, G.LINES[k].name]).concat([['c', '장신구']]).map(([k, n]) => `<button type="button" class="${k === line ? 'sel' : ''}" data-t="line" data-v="${k}" aria-pressed="${k === line}">${n}</button>`).join('')}</div>
-      <div class="g-list">${l.map((b) => { const x = G.BASES[b], ok = K.has(c, K.need.craft(b)); return `<button type="button" class="g-row ${b === base ? 'sel' : ''}" data-t="base" data-v="${b}"><span class="g-i r0">${YD.art.icon(x.ico || x.sk[0])}</span><span><b>${x.name}</b><small>${G.SLOT[x.slot]} · ${G.MAT[G.matOf(x.from)].name}</small></span>${ok ? '<em class="ok" title="재료가 있다">가능</em>' : ''}</button>`; }).join('')}${all.length > l.length ? `<p class="note">아직 모르는 도면 ${all.length - l.length}장. 더 깊은 곳의 재료를 찾으면 알게 된다.</p>` : ''}</div></div>
-      <div class="g-det">${o ? `<h3><span class="g-i r0">${YD.art.icon(o.ico || o.sk[0])}</span><span>${o.name}<small>${o.line ? G.LINES[o.line].name + ' ' : ''}${G.SLOT[o.slot]}${o.line ? ` · ${G.LINES[o.line].jobs.map((k) => D.HEROES[k].role).join(', ')}` : ' · 누구나'}</small></span></h3><p class="g-stat">${o.dmg ? `<b>피해 ${o.dmg.join('–')} (일반)</b>` : ''}${o.mod ? Object.keys(o.mod).map((k) => `<b>${G.statText(k, o.mod[k])}</b>`).join('') : ''}</p><p class="note">등급과 옵션은 만들어 봐야 안다. 재료: ${G.MAT[G.matOf(o.from)].desc}.</p>
+      <div class="g-list">${l.map((b) => { const x = G.BASES[b], ok = K.has(c, K.need.craft(b)); return `<button type="button" class="g-row ${b === base ? 'sel' : ''}" data-t="base" data-v="${b}"><span class="g-i r0">${YD.art.icon(b)}</span><span><b>${x.name}</b><small>${G.SLOT[x.slot]} · ${G.MAT[G.matOf(x.from)].name}</small></span>${ok ? '<em class="ok" title="재료가 있다">가능</em>' : ''}</button>`; }).join('')}${all.length > l.length ? `<p class="note">아직 모르는 도면 ${all.length - l.length}장. 더 깊은 곳의 재료를 찾으면 알게 된다.</p>` : ''}</div></div>
+      <div class="g-det">${o ? `<h3><span class="g-i r0">${YD.art.icon(base)}</span><span>${o.name}<small>${o.line ? G.LINES[o.line].name + ' ' : ''}${G.SLOT[o.slot]}${o.line ? ` · ${G.LINES[o.line].jobs.map((k) => D.HEROES[k].role).join(', ')}` : ' · 누구나'}</small></span></h3><p class="g-stat">${o.dmg ? `<b>피해 ${o.dmg.join('–')} (일반)</b>` : ''}${o.mod ? Object.keys(o.mod).map((k) => `<b>${G.statText(k, o.mod[k])}</b>`).join('') : ''}</p><p class="note">등급과 옵션은 만들어 봐야 안다. 재료: ${G.MAT[G.matOf(o.from)].desc}.</p>
       <div class="g-acts"><button type="button" class="main" data-t="craft" data-v="">만든다<small>고급 66% · 희귀 29% · 영웅 5%</small>${need(K.need.craft(base))}</button><button type="button" data-t="craft" data-v="1">불씨를 더해 만든다<small>희귀 68% · 영웅 32%</small>${need(K.need.craft(base, true))}</button></div>${skillRows(o.sk)}` : ''}</div></div>`;
   }
   function legendTab() {
-    return `<p class="note">전설은 레이드 보스 「먼저 깬 것」의 재료로 두 수장의 무기를 되살린 것이다. 던전의 주인을 쓰러뜨려 보스의 흔적 셋을 모으면 도전할 수 있다. 부위를 부수면 재료를 더 얻는다.</p><div class="g-legend">${Object.keys(G.LEGEND).map((x) => { const n = G.NAMED[x], o = G.BASES[n.b]; return `<div class="g-card"><h3 class="r4"><span class="g-i r4">${YD.art.icon(o.sk[0])}</span><span>${n.name}<small>전설 · ${G.LINES[o.line].name} ${G.SLOT[o.slot]}</small></span></h3><p class="g-own">${n.desc}</p><button type="button" data-t="legend" data-v="${x}" aria-disabled="${!K.has(c, K.need.legend(x))}">벼려 낸다${need(K.need.legend(x))}</button></div>`; }).join('')}</div>`;
+    return `<p class="note">전설은 레이드 보스 「먼저 깬 것」의 재료로 두 수장의 무기를 되살린 것이다. 던전의 주인을 쓰러뜨려 보스의 흔적 셋을 모으면 도전할 수 있다. 부위를 부수면 재료를 더 얻는다.</p><div class="g-legend">${Object.keys(G.LEGEND).map((x) => { const n = G.NAMED[x], o = G.BASES[n.b]; return `<div class="g-card"><h3 class="r4"><span class="g-i r4">${YD.art.icon(x)}</span><span>${n.name}<small>전설 · ${G.LINES[o.line].name} ${G.SLOT[o.slot]}</small></span></h3><p class="g-own">${n.desc}</p><button type="button" data-t="legend" data-v="${x}" aria-disabled="${!K.has(c, K.need.legend(x))}">벼려 낸다${need(K.need.legend(x))}</button></div>`; }).join('')}</div>`;
   }
   const TABS = () => [['gear', '장비'], ...(c.trips >= K.WORK.craft ? [['make', '만들기']] : []), ...(c.known.m_trace || c.raids ? [['legend', '전설']] : [])];
   function forge() {
@@ -109,9 +114,8 @@
     const it = l.find((x) => x.id === cur) || l[0];
     cur = it.id;
     const old = K.master(it) && it.up >= G.UP_MAX ? `<p class="note g-smith">노인: “우리 선대의 선대가 벼리던 물건이로군. 이리 주게.”</p>${it.up < K.upMax(it, true) ? `<div class="g-acts"><button type="button" class="main" data-t="up">노인에게 맡긴다 +${it.up + 1} <i>${K.CHANCE[it.up]}%</i>${need(K.need.up(it))}</button></div>` : ''}` : '';
-    const next = G.goals(it), road = next.length ? `<p class="g-goals"><b>다음 칭호</b> ${next.map((t) => `<span>${t}</span>`).join('')}</p>` : '';
     const form = it.r >= 3 ? `<div class="g-name"><label for="gName">새길 이름 (열 글자까지)</label><input id="gName" maxlength="10" autocomplete="off" value="${esc(it.nick || '')}" placeholder="깜장이"><button type="button" class="main" data-t="name">새긴다</button></div>` : '<p class="note">영웅 등급부터 이름을 새길 수 있다.</p>';
-    return `<div class="g-work"><div class="g-left"><div class="g-list">${l.map((x) => { const h = K.holder(c, x.id), n = x.log.who.length; return `<button type="button" class="g-row ${x === it ? 'sel' : ''}" data-t="item" data-v="${x.id}">${gi(x)}<span><b class="${G.RARE[x.r].cls}">${esc(G.nameOf(x))}</b><small>${n ? `${n}대째${G.lastTitle(x) ? ` · ${G.lastTitle(x)}` : ''} · 처치 ${x.log.kills}` : '새것'}${h ? ` · ${h.name}` : ''}</small></span></button>`; }).join('')}</div></div><div class="g-det">${sheet(it, old + form + road)}</div></div>`;
+    return `<div class="g-work"><div class="g-left"><div class="g-list">${l.map((x) => { const h = K.holder(c, x.id), n = x.log.who.length; return `<button type="button" class="g-row ${x === it ? 'sel' : ''}" data-t="item" data-v="${x.id}">${gi(x)}<span><b class="${G.RARE[x.r].cls}">${esc(G.nameOf(x))}</b><small>${n ? `${n}대째${G.lastTitle(x) ? ` · ${G.lastTitle(x)}` : ''} · 처치 ${x.log.kills}` : '새것'}${h ? ` · ${h.name}` : ''}</small></span></button>`; }).join('')}</div></div><div class="g-det">${sheet(it, old + form)}</div></div>`;
   }
 
   // ---------- 다른 집들 ----------
@@ -159,7 +163,7 @@
     if (!r.ok) return YD.ui.toast(r.text);
     YD.sound.play(r.it.r >= 3 ? 'perk' : 'reward');
     cur = r.it.id;
-    YD.ui.modal(`<div class="g-reveal ${G.RARE[r.it.r].cls}"><p class="over">${G.RARE[r.it.r].name} 장비</p>${sheet(r.it)}<div class="row"><button type="button" class="main" data-t="shutModal">좋다</button></div></div>`);
+    YD.ui.modal(`<div class="g-reveal ${G.RARE[r.it.r].cls}">${YD.gearUI.burst(r.it)}<div class="g-new"><p class="over">${G.RARE[r.it.r].name} 장비</p>${sheet(r.it)}</div><div class="row"><button type="button" class="main" data-t="shutModal">좋다</button></div></div>`, 'wide');
   }
   const told = (r, snd) => { YD.ui.toast(r.text); if (r.ok) YD.sound.play(r.fail ? 'miss' : snd || 'buy/weapon'); };
   // 되돌릴 수 없는 일은 한 번 더 눌러야 한다
@@ -171,7 +175,7 @@
     open(d) { at = d.v; wide = false; if (at === 'forge') tab = tab || 'gear'; },
     fold() { wide = true; },
     dress(d) { who = d.v; cur = null; at = 'forge'; tab = 'gear'; wide = false; },
-    pride(d) { YD.ui.modal(`<div class="arm-full">${sheet(K.item(c, d.v))}</div><div class="row"><button type="button" class="main" data-t="shutModal">닫기</button></div>`, 'wide'); return true; },
+    pride(d) { YD.gearUI.open(d.v, 'past'); return true; },
     who(d) { who = d.v; cur = null; if (at === 'forge' && tab !== 'gear') tab = 'gear'; },
     pick(d) { who = d.v; if (!T.toggleParty(c, d.v)) YD.ui.toast('네 명이 모두 찼다. 먼저 한 명을 빼야 한다.'); },
     swap(d) { T.swapParty(c, +d.v); },
@@ -215,7 +219,6 @@
     render();
   }
   YD.townUI = {
-    gearSheet: (it) => sheet(it),
     SAVE_KEY: KEY, slots, last,
     drop(n) { try { localStorage.removeItem(KEY + n); } catch (e) { /* 저장 불가 */ } },
     fresh(seed, mode, n) {
@@ -232,7 +235,7 @@
     },
     saveRun(run) { if (c && run && !run.settled) save(run); },
     settle(run) { const l = K.comeHome(c, run); save(); return l; },
-    show, sheet, gi,
+    show, gi, stats, history, touch() { c.roster.forEach(G.sync); save(); render(); },
     get campaign() { return c; }, get exp() { return exp; },
   };
 })(window);
