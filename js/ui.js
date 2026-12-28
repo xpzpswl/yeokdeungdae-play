@@ -125,6 +125,7 @@
       if (u.side === 'hero') {
         q('.pipbar').outerHTML = stressPips(u.stress);
       }
+      if (u.side === 'hero') q('.arm-b').innerHTML = YD.arms.badge(u);
       q('.tags').innerHTML = tags(u).map(([t, c]) => `<b class="${c}">${t}</b>`).join('');
       const head = q('.head');
       el.classList.toggle('chosen', !b && u.uid === shown);
@@ -162,7 +163,7 @@
     el.innerHTML = `<div class="head"></div><div class="fig">${YD.art.figure(u)}</div>
       <div class="plate"><div class="nmrow"><em class="rank"></em><span class="nm"></span></div>
       <div class="bar hp"><i></i><span></span></div>${u.side === 'hero' ? stressPips(0) : ''}
-      <div class="tags"></div></div>`;
+      ${u.side === 'hero' ? '<div class="arm-b"></div>' : ''}<div class="tags"></div></div>`;
     $('units').appendChild(el);
     el.querySelectorAll('.fig img').forEach((i) => i.decode && i.decode().catch(() => {})); // 자세를 바꾸는 순간 멈칫하지 않게 미리 풀어 둔다
     return el;
@@ -255,24 +256,26 @@
   const calm = () => ({ run, heroes: run.party, foes: [] });
   function heroSheet(b, h, mine, can) {
     const bb = b || calm(), u = Object.assign({}, h, { st: h.st.mods ? h.st : { mods: [], dots: [], mark: 0 } });
-    const i = run.party.indexOf(h), dmg = B.damageRange(bb, u, NEUTRAL, { mod: 0 });
-    const cells = [['피해', dmg.join('–')], ['치명', D.HEROES[h.key].crit + B.stat(bb, u, 'crit') + B.lightOf(run.light).crit + '%'], ['속도', B.stat(bb, u, 'speed')], ['회피', B.stat(bb, u, 'dodge')], ['방어', Math.round(B.stat(bb, u, 'prot') * 100) + '%']];
+    const i = run.party.indexOf(h);
+    const cells = [['치명', Math.round(D.HEROES[h.key].crit + B.stat(bb, u, 'crit') + B.lightOf(run.light).crit) + '%'], ['속도', B.stat(bb, u, 'speed')], ['회피', B.stat(bb, u, 'dodge')], ['방어', Math.round(B.stat(bb, u, 'prot') * 100) + '%']];
     return `<div class="sheet"><div class="pic">${YD.art.head(h)}<em class="rank">${i + 1}</em>${HU.level(run, h)}</div>
       <div class="id"><h2>${h.name}</h2><small>${h.role}</small>
       <p class="vit"><span class="v-hp">체력 <b>${h.hp}/${h.maxHp}</b></span><span class="v-st">스트레스 <b>${Math.round(h.stress)}</b></span></p></div>
       <dl>${cells.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>
-      <div class="order">${b ? (mine ? `<button type="button" class="flee" data-do="flee" title="주사위 둘을 굴려 7 이상이면 달아난다. 10 이상이면 유품을 두 배로 챙긴다">퇴각 주사위 (${Lab.fleeOdds(b) || b.enc.flee || D.RULES.fleeChance}%)</button>${X().bagButton(run)}${sel ? `<button type="button" data-do="cancel">취소${TOUCH ? '' : ' (Esc)'}</button>` : ''}` : '')
+      <div class="order">${b ? (mine ? `<button type="button" class="flee" data-do="flee" title="주사위 둘을 굴려 7 이상이면 달아난다. 10 이상이면 유품을 두 배로 챙긴다">퇴각<i> 주사위</i> ${Lab.fleeOdds(b) || b.enc.flee || D.RULES.fleeChance}%</button>${X().bagButton(run)}${sel ? `<button type="button" data-do="cancel">취소${TOUCH ? '' : ' (Esc)'}</button>` : ''}` : '')
         : `<button type="button" data-swap="${i}" ${can && i + 1 < run.party.length ? '' : 'disabled'}>◀ 뒤로</button><button type="button" data-swap="${i - 1}" ${can && i > 0 ? '' : 'disabled'}>앞으로 ▶</button>`}</div></div>`;
   }
   const skillKeys = (h) => B.skillsOf(h).concat(Lab.extras(h), D.COMMON, Lab.ultOf(run, h) || []); // 맨 끝이 비장의 한 수
   function skillRow(b, h, mine) {
-    const rank = run.party.indexOf(h) + 1;
-    return `<div class="skills ${mine ? '' : 'idle'} ${Lab.ultOf(run, h) ? 'seven' : ''} n${skillKeys(h).length}">` + skillKeys(h).map((id, i) => {
+    const rank = run.party.indexOf(h) + 1, keys = skillKeys(h), own = B.skillsOf(h);
+    const u = Object.assign({}, h, { st: h.st.mods ? h.st : { mods: [], dots: [], mark: 0 } });
+    const btn = (id) => {
       const s = D.SKILLS[id], full = s.ult && (run.rush || 0) >= Lab.FULL, ok = mine ? B.options(b, h, id).ok : s.ult ? full : s.from.includes(rank);
       const left = s.uses ? s.uses - ((h.used && h.used[id]) || 0) : 0;
       return `<button type="button" class="skill ${s.common ? 'common' : ''} ${s.ult ? 'ult' : ''} ${full ? 'full' : ''} ${sel && sel.id === id ? 'sel' : ''}" data-skill="${id}" aria-disabled="${!ok}" aria-label="${s.name}">
-        <span class="ic">${YD.art.icon(id)}<kbd>${i + 1}</kbd>${s.uses ? `<em>${left}</em>` : ''}${s.ult ? `<u title="기세 ${run.rush || 0} / ${Lab.FULL}"><i style="width:${run.rush || 0}%"></i></u>` : ''}</span><b>${s.name}</b></button>`;
-    }).join('') + '</div>';
+        <span class="ic">${YD.art.icon(id)}<kbd>${keys.indexOf(id) + 1}</kbd>${s.uses ? `<em>${left}</em>` : ''}${s.ult ? `<u title="기세 ${run.rush || 0} / ${Lab.FULL}"><i style="width:${run.rush || 0}%"></i></u>` : ''}</span><b>${s.name}</b></button>`;
+    };
+    return YD.arms.deck(h, own, keys.slice(own.length), btn, { cls: mine ? '' : 'idle', dmg: B.damageRange(b || calm(), u, NEUTRAL, { mod: 0 }) });
   }
   function summary(b, u, s) {
     if (B.attacks(s)) return `피해 ${B.damageRange(b, u, NEUTRAL, s).join('–')}${s.hits ? ` ×${s.hits}` : ''}`;
@@ -305,7 +308,8 @@
       if (s.uses) eff.push(`전투당 ${s.uses}회`);
       el.innerHTML = `<div class="say-skill"><h3>${s.name}${Lab.on(run, 'train') && h.train && h.train[s.of || id] ? ` <em class="drill">${'◆'.repeat(h.train[s.of || id])}</em>` : ''}</h3><b>${summary(b || calm(), Object.assign({}, h, { st: h.st.mods ? h.st : { mods: [] } }), s)}${s.acc ? ` · 명중 ${s.acc}` : ''}${eff.length ? ' · ' + eff.join(' · ') : ''}</b><p>${o && !o.ok ? `<span class="badtext">${esc(o.reason)}</span>` : s.desc}</p></div>
         <div class="pips"><div><small>쓰는 자리</small><span>${pips(s.from).reverse().join('')}</span></div>${s.side === 'self' ? '' : `<div><small>${s.side === 'foe' ? '닿는 적' : '닿는 동료'}</small><span>${(s.side === 'foe' ? pips(s.ranks, 'foe') : pips(s.ranks).reverse()).join('')}</span></div>`}</div>`;
-    } else el.innerHTML = `<p class="ask">${b ? (awaiting ? '기술을 고르고, 빛나는 대상을 누르세요.' : '차례가 넘어가는 중…') : h ? D.HEROES[h.key].tip : ''}</p>`;
+    } else if (peek && peek.arm && h) el.innerHTML = YD.arms.about(h, peek.arm);
+    else el.innerHTML = `<p class="ask">${b ? (awaiting ? '기술을 고르고, 빛나는 대상을 누르세요.' : '차례가 넘어가는 중…') : h ? D.HEROES[h.key].tip : ''}</p>`;
     drawInfo();
   }
   const pips = (from, side) => [1, 2, 3, 4].map((r) => `<i class="${from.includes(r) ? 'on' : ''} ${side || ''}">${r}</i>`);
@@ -751,7 +755,7 @@
     continue() { R.continueEvent(run); keep(); closeModal(); moveOn(); },
   };
   document.addEventListener('click', (e) => {
-    const t = e.target.closest('[data-do],[data-go],[data-skill],[data-swap],[data-item],[data-choice],[data-reward],[data-save],.unit');
+    const t = e.target.closest('[data-do],[data-go],[data-skill],[data-arm],[data-swap],[data-item],[data-choice],[data-reward],[data-save],.unit');
     if (TOUCH && !(t && t.dataset.item)) asked = '';
     if (!t) {
       const tip = TOUCH && e.target.closest('[title]');
@@ -763,6 +767,12 @@
     else if (d.do) { S.play('click'); ACTIONS[d.do](); }
     else if (d.go !== undefined) travel(+d.go);
     else if (d.skill) chooseSkill(d.skill);
+    else if (d.arm) { // 장비 이름: 능력과 이력을 모두 펼친다
+      const it = (run.party.find((h) => h.uid === shown) || { gear: {} }).gear[d.arm];
+      S.play('click');
+      if (it) modal(`<div class="arm-full">${YD.townUI.gearSheet(it)}</div><div class="row"><button type="button" class="main" data-do="closeHelp">닫기</button></div>`, 'wide');
+      else { peek = { arm: d.arm }; drawDetail(); }
+    }
     else if (d.swap !== undefined) { if (R.swapParty(run, +d.swap)) { keep(); S.play('click'); refresh(); } }
     else if (d.item && TOUCH && asked !== d.item) { asked = d.item; toast(`${D.ITEMS[d.item].name}: ${D.ITEMS[d.item].desc}. 다시 누르면 사용`); }
     else if (d.item) { asked = ''; const r = R.useItem(run, d.item); toast(r.text); if (r.ok) { keep(); S.play('use/' + d.item); refresh(); } }
@@ -777,8 +787,8 @@
   document.addEventListener('pointerover', (e) => {
     if (!run || inTown()) return;
     if (TOUCH && sel) return; // 대상을 고르는 중에는 누르는 것이 곧 결정
-    const t = e.target.closest('[data-skill],.unit');
-    const nextPeek = !t ? null : t.dataset.skill ? { skill: t.dataset.skill } : { uid: t.dataset.uid };
+    const t = e.target.closest('[data-skill],[data-arm],.unit');
+    const nextPeek = !t ? null : t.dataset.arm ? { arm: t.dataset.arm } : t.dataset.skill ? { skill: t.dataset.skill } : { uid: t.dataset.uid };
     if (JSON.stringify(nextPeek) !== JSON.stringify(peek)) {
       peek = nextPeek;
       const at = sel && !sel.aoe && peek && peek.uid ? sel.targets.indexOf(peek.uid) : -1;

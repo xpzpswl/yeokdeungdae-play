@@ -228,6 +228,7 @@
     render();
   }
   YD.townUI = {
+    gearSheet: (it) => sheet(it),
     SAVE_KEY: KEY, slots, last,
     drop(n) { try { localStorage.removeItem(KEY + n); } catch (e) { /* 저장 불가 */ } },
     fresh(seed, mode, n) {

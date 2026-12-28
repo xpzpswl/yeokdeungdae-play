@@ -1,0 +1,11 @@
+/* 휴대폰: 장비 카드 */
+#panel { grid-template-columns: 172px minmax(0, 1fr) 218px; gap: 5px; } body:not(.fight) #panel { grid-template-columns: 172px minmax(0, 1fr) 262px; }
+.sheet { grid-template-columns: 50px 1fr; gap: 2px 7px; } .sheet .pic { height: 50px; } .id h2 { font-size: 17px; line-height: 1.1; } .id small { display: block; line-height: 1.15; } .order { flex-wrap: nowrap; gap: 3px; } .order i { display: none; } .sheet dt { font-size: 11.5px; } .sheet dd { font-size: 14px; } .vit { font-size: 12.5px; } .vit b { font-size: 13.5px; } .order button { font-size: 13px; padding: 4px 2px; }
+.deck { gap: 3px; } .arms { gap: 4px; } .arm { padding: 3px 4px; gap: 2px; border-width: 1.5px; } .arm-p { display: none; }
+.arm-h { gap: 5px; min-height: 34px; } .arm-h .g-i, .arm-w .arm-h .g-i { width: 32px; height: 32px; } .arm-h > span > b { font-size: 13.5px; } .arm-w .arm-h > span > b { font-size: 15px; } .arm-h small { font-size: 12px; } .arm-h .g-i em { font-size: 11px; right: -3px; bottom: -3px; padding: 0 2px; }
+.arm .skills, .arm .skills.n8 { gap: 2px; } .arm .ic, .arm .ic .icon, .arm .skills.n8 .ic, .arm .skills.n8 .ic .icon { width: 36px; height: 36px; margin-bottom: 1px; } .arm .skill { padding: 3px 0 2px; } .arm .skill > b, .arm .skills.n8 .skill > b { font-size: 12.5px; letter-spacing: -.9px; line-height: 1.08; min-height: 2.16em; padding: 0; }
+.held { margin-top: 2px; line-height: 16px; padding: 0 5px 0 1px; gap: 2px; } .held .icon { width: 16px; height: 16px; } .held b { font-size: 12px; letter-spacing: -.4px; }
+.res { grid-template-columns: 1fr 1fr; gap: 3px 5px; } .phone #info .res span { text-align: center; } .phone #info p.tip { font-size: 12.5px; }
+.arm-a { min-width: 112px; } .order button { font-size: 12.5px; } .arm-full { max-height: calc(68 * var(--vh)); } .arm-full h3 { font-size: 18px; }
+:root { --deck: 176px; }
+.arm-a .arm-h > span > b, .arm-c .arm-h > span > b { letter-spacing: -1px; } .arm-a .arm-h { gap: 4px; }
