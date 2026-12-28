@@ -108,7 +108,7 @@
 
   // ---------- 이력이 만드는 칭호: 장비는 주인들을 거치며 자란다 ----------
   // 횟수는 여기서만 바꾼다
-  const FAME = { famed: 5, first: 15, dead: 3, slain: 25, back: 1, dark: 6, elite: 8, holy: 8, clean: 6, boss: 5, owners: 3, each: 3, slayer: 20, breaker: 15 };
+  const FAME = { famed: 5, first: 15, dead: 3, slain: 25, back: 1, dark: 6, elite: 8, holy: 8, clean: 6, boss: 5, owners: 3, each: 3, slayer: 20, breaker: 15, grad: 2 }; // grad: 무사히 졸업한 주인은 두 번 더 함께 돌파한 것으로 친다
   const EVO = {
     famed: { rank: 1, name: '이름난', head: '명', why: '던전을 거듭 돌파해 이름이 났다', w: { dmg: 0.06 }, a: { hp: 3, prot: 0.01 }, c: { crit: 2 } },
     demon: { rank: 2, name: '요사스러운', head: '요', why: '주인들을 삼키고 악마족의 피가 깨어났다', w: { dmg: 0.2 }, a: { prot: 0.1, dodge: 5 }, c: { crit: 8, dmg: 0.05 }, note: '제 차례마다 주인의 체력 5%를 마신다' },
@@ -124,7 +124,7 @@
   const SORT = { w_bar: '봉', w_hinge: '추', w_great: '검', w_lance: '창', w_fist: '권', w_spin: '권', w_long: '궁', w_cross: '궁', w_fan: '궁', w_horn: '각', w_club: '봉', w_bell: '장', w_needle: '침', w_censer: '로', w_iron: '봉', w_lamp: '등', w_flash: '등', w_fork: '종', w_glass: '종', w_folding: '선' };
   const kindName = (it) => (it.log.evo ? EVO[it.log.evo].head + (BASES[it.b].slot === 'a' ? '갑' : BASES[it.b].slot === 'c' ? '구' : SORT[it.b] || '도') : '');
   const clears = (it) => it.log.who.reduce((s, e) => s + (e.clears || 0), 0), dead = (it) => it.log.who.filter((e) => e.end).length;
-  const long = (it) => it.log.who.filter((e) => (e.clears || 0) >= FAME.each).length, most = (it) => Math.max(0, ...it.log.who.map((e) => e.clears || 0));
+  const long = (it) => it.log.who.filter((e) => (e.clears || 0) >= FAME.each).length, most = (it) => Math.max(0, ...it.log.who.map((e) => (e.clears || 0) + (e.grad !== undefined ? FAME.grad : 0)));
   const sumText = (m) => Object.keys(m).map((k) => statText(k, m[k])).join(', ');
   const evoText = (it) => { const e = EVO[it.log.evo]; return e ? sumText(e[BASES[it.b].slot]) + (e.note ? `. ${e.note}` : '') : ''; };
   // 진화의 길. 조건은 장비가 처음부터 스스로 기억하지만, 사람은 비전서(lore.js)를 주워야 읽을 수 있다.

@@ -81,7 +81,7 @@
   const gearCost = (c, n) => (T.cost.gear[n] === undefined ? undefined : Math.ceil(T.cost.gear[n] * (Lab.lv(c, 'forge') >= 2 ? 0.75 : 1)));
   const gearMax = (c) => 2 + (Lab.lv(c, 'forge') >= 1 ? 1 : 0) + (Lab.lv(c, 'forge') >= 3 ? 1 : 0);
   const itemMax = E.itemMax;
-  const rosterMax = (c) => (Lab.lv(c, 'board') >= 2 ? 12 : T.rosterMax);
+  const rosterMax = (c) => (c.g && YD.guild ? YD.guild.seats(c) : Lab.lv(c, 'board') >= 2 ? 12 : T.rosterMax);
   const betMax = (c) => (Lab.lv(c, 'tavern') >= 2 ? 5 : T.betMax);
   const feastAmount = (c) => (Lab.lv(c, 'tavern') >= 3 ? 32 : 18);
   const jobPay = (c, id) => Math.round(D.JOBS[id].pay * (Lab.lv(c, 'tavern') >= 2 ? 1.25 : 1));

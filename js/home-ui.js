@@ -27,12 +27,12 @@
   const cracks = (h) => h.cracks.map((k) => `<b class="crack" title="${D.CRACKS[k].desc}">${D.CRACKS[k].name}</b>`).join('');
   const passive = (h) => `<p class="g-pass"><b>${G.PASSIVE[h.key].name}</b> ${G.PASSIVE[h.key].desc}</p>${h.vet ? `<p class="g-pass vet"><b>${G.SECOND[h.vet].name}</b> ${G.SECOND[h.vet].desc}</p>` : ''}`;
   const need = (n) => `<span class="g-need">${Object.keys(n).map((k) => `<span class="${(c.mat[k] || 0) < n[k] ? 'short' : ''}" title="${G.MAT[k].name}: ${G.MAT[k].desc}">${YD.art.icon(G.MAT[k].ico)}${G.MAT[k].name} ${c.mat[k] || 0}/${n[k]}</span>`).join('')}</span>`;
-  const PICK = ['forge', 'inn', 'clinic', 'board'];
+  const PICK = ['forge', 'inn', 'clinic', 'hall'];
   function rosterList() {
     const pick = at === 'gate', h0 = chosen();
-    return `<aside class="roster"><h3>용병 <small>${c.roster.length} / 10</small></h3><p>${pick ? '눌러서 출발조에 넣고 뺀다' : PICK.includes(at) ? '눌러서 용병을 고른다' : '함께 있는 용병'}</p><div class="people">${c.roster.map((h) => {
+    return `<aside class="roster"><h3>용병 <small>${c.roster.length} / ${YD.guild.seats(c)}</small></h3><p>${pick ? '눌러서 출발조에 넣고 뺀다' : PICK.includes(at) ? '눌러서 용병을 고른다' : '함께 있는 용병'}</p><div class="people">${c.roster.map((h) => {
       const rank = c.party.indexOf(h.uid) + 1;
-      return `<button type="button" class="row-hero ${rank ? 'in' : ''} ${PICK.includes(at) && h0 === h ? 'cur' : ''}" data-t="${pick ? 'pick' : 'who'}" data-v="${h.uid}"><span class="mini">${YD.art.head(h)}${rank ? `<em class="rank">${rank}</em>` : ''}</span><span class="info"><b>${h.name}<small>${h.role}</small></b>${vitals(h)}<span class="tags">${three(h)}${cracks(h)}${h.vet ? '<b class="got">고참</b>' : ''}</span></span></button>`;
+      return `<button type="button" class="row-hero ${rank ? 'in' : ''} ${PICK.includes(at) && h0 === h ? 'cur' : ''}" data-t="${pick ? 'pick' : 'who'}" data-v="${h.uid}"><span class="mini">${YD.art.head(h)}${rank ? `<em class="rank">${rank}</em>` : ''}</span><span class="info"><b>${h.name}<small>${h.role}</small></b>${vitals(h)}<span class="tags">${three(h)}${cracks(h)}${c.cap === h.uid ? '<b class="got">단장</b>' : ''}${YD.guildUI.tag(h)}${h.vet ? '<b class="got">고참</b>' : ''}</span></span></button>`;
     }).join('') || '<p class="empty">아무도 없다. 부두에서 고용하자.</p>'}</div></aside>`;
   }
   function deal(act, arg, label) {
@@ -42,13 +42,13 @@
   function care(fn) {
     const h = chosen();
     if (!h) return '<p class="empty">용병이 없다. 부두에서 고용하자.</p>';
-    return `<div class="care"><div class="big">${YD.art.portrait(h)}</div><div class="state"><h3>${h.name} <small>${h.role} · ${lineName(h)}</small></h3>${vitals(h)}<p>체력 <b>${h.hp}/${h.maxHp}</b> · 스트레스 <b>${Math.round(h.stress)}</b></p><div class="tags">${cracks(h)}</div>${passive(h)}</div><div class="deals">${fn(h)}</div></div>`;
+    return `<div class="care"><div class="big">${YD.art.portrait(h)}</div><div class="state"><h3>${h.name} <small>${h.role} · ${lineName(h)}</small></h3>${vitals(h)}<p>체력 <b>${h.hp}/${h.maxHp}</b> · 스트레스 <b>${Math.round(h.stress)}</b></p><div class="tags">${cracks(h)}</div>${at === 'clinic' ? YD.guildUI.note(h) : passive(h)}</div><div class="deals">${fn(h)}</div></div>`;
   }
 
   // ---------- 장비 상세: 능력, 기술, 고유 효과, 거쳐 간 사람들 ----------
   function history(it) {
     if (!it.log.who.length) return '<p class="g-hist empty">아직 아무도 들고 내려간 적이 없다.</p>';
-    return `<div class="g-hist"><h4>거쳐 간 사람들</h4><ol>${it.log.who.map((e, i) => `<li><b>${i + 1}대 사용자 ${esc(e.name)}</b><small>${e.role} · 돌파 ${e.clears || 0}번 · 처치 ${e.kills}${e.end ? `<br><u>향년 ${e.age || 27}세. 「${e.end}」에서 쓰러짐. 사망 원인: ${e.cause || '어둠'}</u>` : ''}</small></li>`).join('')}</ol>${it.log.kills || it.log.back ? `<p>던전을 모두 ${G.clears(it)}번 돌파했고, ${it.log.kills}마리를 쓰러뜨렸다.${it.log.back ? ` 죽음의 자리에서 ${it.log.back}번 돌아왔다.` : ''}</p>` : ''}</div>`;
+    return `<div class="g-hist"><h4>거쳐 간 사람들</h4><ol>${it.log.who.map((e, i) => `<li><b>${i + 1}대 사용자 ${esc(e.name)}</b><small>${e.role} · 돌파 ${e.clears || 0}번 · 처치 ${e.kills}${e.end ? `<br><u>향년 ${e.age || 27}세. 「${e.end}」에서 쓰러짐. 사망 원인: ${e.cause || '어둠'}</u>` : e.grad !== undefined ? '<br><u class="grad">무사히 졸업함</u>' : ''}</small></li>`).join('')}</ol>${it.log.kills || it.log.back ? `<p>던전을 모두 ${G.clears(it)}번 돌파했고, ${it.log.kills}마리를 쓰러뜨렸다.${it.log.back ? ` 죽음의 자리에서 ${it.log.back}번 돌아왔다.` : ''}</p>` : ''}</div>`;
   }
   const skillRows = (ids) => (ids.length ? `<ul class="g-skills">${ids.map((k) => `<li>${YD.art.icon(k)}<span><b>${D.SKILLS[k].name}</b><small>${D.SKILLS[k].desc}</small></span></li>`).join('')}</ul>` : '');
   // 능력: 능력치, 고유 효과, 접두사와 칭호의 효과, 기술
@@ -126,12 +126,12 @@
   const ROOMS = {
     forge, yard,
     inn: () => care((h) => deal('rest', h.uid, '푹 재운다<i>스트레스 −50</i>')),
-    clinic: () => care((h) => deal('heal', h.uid, '상처 치료<i>체력을 모두 회복</i>') + deal('crack', h.uid, '붕괴 치료<i>무너진 마음을 되돌린다</i>')),
+    clinic: () => care((h) => deal('heal', h.uid, '상처 치료<i>체력을 모두 회복</i>') + deal('crack', h.uid, '붕괴 치료<i>무너진 마음을 되돌린다</i>') + deal('shade', h.uid, '그림자 지우기<i>1 옅어진다</i>')),
+    hall: () => YD.guildUI.room(c, chosen(), { once, need, gi }),
     shop: () => `<div class="g-shop"><div class="g-goods">${['bandage', 'oil', 'tea'].map((k) => deal('item', k, `${YD.art.icon(k)}<b>${D.ITEMS[k].name} <u>${c.items[k] || 0} / 6</u></b><i>${D.ITEMS[k].desc}</i>`)).join('')}</div><h3>떠내려온 장비 <small>탐험을 마칠 때마다 바뀐다</small></h3><div class="g-goods">${c.stock.map((s, i) => (s ? deal('gear', i, `${gi(s.it)}<b class="${G.RARE[s.it.r].cls}">${G.nameOf(s.it)}</b><i>${G.RARE[s.it.r].name} ${G.BASES[s.it.b].line ? G.LINES[G.BASES[s.it.b].line].name + ' ' : ''}${G.SLOT[G.BASES[s.it.b].slot]} · ${G.lines(s.it).join(', ')}</i>`) : '<p class="empty">팔렸다</p>')).join('')}</div></div>`,
     board() {
-      const h = chosen();
       return `<div class="g-hire">${c.recruits.map((r) => `<div class="g-card"><div class="g-who"><span class="mini">${YD.art.head(r)}</span><span><b>${r.name}</b><small>${r.role} · ${lineName(r)} · 체력 ${r.maxHp}</small></span></div>${passive(r)}${deal('hire', r.uid, '고용한다')}</div>`).join('') || '<p class="empty">오늘은 더 기다리는 이가 없다. 탐험을 다녀오면 새로 온다.</p>'}</div>
-      <p class="note g-foot">용병은 죽으면 돌아오지 않지만 장비는 다음 사람이 이어 쓴다. 살아 돌아온 탐험이 ${G.VETERAN}번이면 패시브를 하나 더 얻는다.${h && c.roster.length > 4 ? ` <button type="button" data-t="dismiss">${once('dismiss', `${josa(h.name, '을', '를')} 내보낸다`)}</button>` : ''}</p>`;
+      <p class="note g-foot">용병은 죽으면 돌아오지 않지만 장비는 다음 사람이 이어 쓴다. 살아 돌아온 탐험이 ${G.VETERAN}번이면 패시브를 하나 더 얻는다. 지금 용병 ${c.roster.length} / ${YD.guild.seats(c)}명.</p>`;
     },
     tavern: () => `<div class="g-hire">${[...new Set([c.job, ...c.jobs])].filter(Boolean).map((id) => { const j = D.JOBS[id]; return `<button type="button" class="g-job ${c.job === id ? 'sel' : ''}" data-t="job" data-v="${id}" aria-pressed="${c.job === id}"><b>${j.name}</b><em>은화 ${j.pay}</em><small>${c.job === id ? '맡았다 · ' : ''}${j.text}</small></button>`; }).join('')}</div>`,
     gate() {
@@ -188,6 +188,7 @@
     job(d) { c.job = c.job === d.v ? null : d.v; },
     buy(d) { told(K.buy(c, d.a, d.v), 'buy/' + d.a); K.look(c); },
     dismiss() { if (sure('dismiss')) { const h = chosen(); if (K.dismiss(c, h.uid)) YD.ui.toast(`${h.name}: 장비를 두고 떠났다`); who = null; } },
+    lead() { const h = chosen(); if (YD.guild.elect(c, h.uid)) { YD.ui.toast(`${YD.guild.nth(c)}대 단장 ${h.name}`); YD.sound.play('perk'); } }, grad() { YD.guildUI.ask(chosen().uid); }, hall() { told(K.growHall(c), 'buy/build'); },
     tab(d) { tab = d.v; }, ytab(d) { ytab = d.v; }, line(d) { line = d.v; }, base(d) { base = d.v; }, item(d) { cur = d.v; }, mine() { mine = !mine; },
     on() { const why = K.equip(c, chosen().uid, cur); if (why) YD.ui.toast(why); },
     off() { const h = chosen(), it = K.item(c, cur); K.unequip(c, h.uid, G.BASES[it.b].slot); },
@@ -221,6 +222,7 @@
     if (c.piles.length) exp = c.piles[0].exp;
     at = 'gate'; wide = true; armed = ''; who = null;
     render();
+    YD.guildUI.next(); // 졸업을 권할 사람, 비어 있는 단장 자리
   }
   YD.townUI = {
     SAVE_KEY: KEY, slots, last,

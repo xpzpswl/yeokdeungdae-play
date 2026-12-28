@@ -181,6 +181,7 @@
     if (u.mutant) t.push([Lab.MUTANTS[u.mutant].name, 'odd']);
     if (u.door) t.push(['사경', 'bad']); // 버틸 확률은 체력 막대에 적는다
     else if (inBattle() && u.doors) t.push([`사경 ${u.doors}번`, 'bad']);
+    if (u.side === 'hero' && YD.guild.marked(u)) t.push([`그림자 ${YD.guild.shade(u)}`, 'bad']);
     if (u.salted) t.push(['소금', 'good']);
     t.push(...Lab.signs(inBattle() ? run.battle : calm(), u));
     if (st.mask) t.push(['탈', 'virtue']);
@@ -613,6 +614,8 @@
       ${part('전투', touch)}
       ${part('열과 시체', '1열이 맨 앞이고, 기술마다 쓸 수 있는 열과 닿는 열이 다릅니다. 죽은 적은 시체로 남아 열을 막습니다. 다음 라운드부터 악취로 아군 1·2열의 스트레스를 올리고, 3라운드 뒤에는 터져 양옆의 적과 아군 1·2열에 부식을 남깁니다. 그 전에 부수면 터지지 않습니다. 치명타나 출혈, 부식으로 죽이면 시체가 남지 않습니다.')}
       ${part('사경', `체력이 0이 되면 사경에 듭니다. 움직일 수는 있지만 피해 −${-D.RULES.doorMod.dmg * 100}%, 명중 ${D.RULES.doorMod.acc}, 속도 ${D.RULES.doorMod.speed}이고, 피해를 받을 때마다 죽을 수 있습니다. 버틸 확률은 한 전투에서 첫 번째 사경 ${D.RULES.deathResist[0]}%, 두 번째 ${D.RULES.deathResist[1]}%, 세 번째부터 ${D.RULES.deathResist[2]}%입니다. 조금이라도 치료하면 벗어나지만, 사경에 든 횟수는 전투가 끝날 때까지 남습니다.`)}
+      ${part('죽음의 그림자', `사경에 들 때마다 1씩, 한 탐험에 많아야 ${YD.guild.SHADE.trip}까지 쌓이고 마을로 돌아와도 남습니다. 1마다 버틸 확률이 ${YD.guild.SHADE.step}%씩 낮아집니다. 탐험을 한 번 쉬거나 봉합소에 맡기면 1 옅어집니다. ${YD.guild.SHADE.ask}가 되면 더는 지울 수 없고 단장이 졸업을 권합니다. 남겠다고 하면 버틸 확률 −${YD.guild.SHADE.deep}%, 피해 +${YD.guild.SHADE.dmg * 100}%이고, ${YD.guild.SHADE.max}이 되면 사경에 드는 순간 죽습니다.`)}
+      ${part('단장', `함께 내려간 단장은 살아 있는 동안 모두를 돕습니다. ${Object.keys(YD.guild.LEAD).map((k) => `<b>${YD.gear.LINES[k].name}</b> ${YD.guild.LEAD[k].text.replace('함께 간 모두 ', '')}`).join(', ')}.`)}
       ${part('스트레스', '100이 되면 대개 붕괴해 멋대로 행동하고, 드물게 각성합니다. 200이 되면 심장마비로 사경에 들며, 이미 사경이면 죽습니다.')}
       ${part('등불', '밝을수록 안전하고 기습하기 쉽습니다. 어두울수록 적이 강해지지만 치명타와 보상이 늘어납니다.')}
       ${part('저장', '마을에서도 탐험과 전투 도중에도 행동마다 자동으로 저장됩니다. 저장 칸은 셋입니다.')}</div>

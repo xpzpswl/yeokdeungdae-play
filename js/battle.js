@@ -212,15 +212,17 @@
   }
 
   // 사경에서 피해를 받고도 버틸 확률. 한 전투에서 사경을 거듭할수록 낮아진다. 멀쩡하면 다음에 들 사경의 확률
-  const grit = (b, h) => clamp(R.deathResist[Math.min(R.deathResist.length, Math.max(1, (h.doors || 0) + (h.door ? 0 : 1))) - 1] + Lab.grip(b.run), 0, 95);
+  const grit = (b, h) => clamp(R.deathResist[Math.min(R.deathResist.length, Math.max(1, (h.doors || 0) + (h.door ? 0 : 1))) - 1] + Lab.grip(b.run) + (YD.guild ? YD.guild.grip(h) + YD.guild.lead(b, 'grit') : 0), YD.guild && YD.guild.doomed(h) ? 0 : 5, YD.guild && YD.guild.doomed(h) ? 0 : 95);
   // 체력 0: 쓰러지지 않고 사경에서 버틴다. 이후 피해를 받을 때마다 죽음 판정.
   function enterDoor(b, h) {
     if (Lab.holdOn(b, h)) return;
     h.hp = 0;
     h.door = true;
     h.doors = (h.doors || 0) + 1; // 치료로 벗어나도 이 전투 동안 남는다
+    h.falls = (h.falls || 0) + 1; // 이 탐험에서: 돌아가면 죽음의 그림자로 쌓인다(guild.js)
     rush(b, h, 'door');
     emit(b, 'door', h);
+    if (YD.guild && YD.guild.doomed(h)) { log(b, `죽음의 그림자가 ${josa(h.name, '을', '를')} 놓아주지 않았다.`, 'bad'); die(b, h); return; }
     log(b, `${josa(h.name, '이', '가')} ${h.doors > 1 ? `${h.doors}번째 ` : ''}사경에 들었다! 피해를 받을 때마다 버틸 확률은 ${grit(b, h)}%다.`, 'bad');
     addStress(b, h, 10);
     partyStress(b, 6, h);

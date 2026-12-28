@@ -1,7 +1,7 @@
 // 이야기 하나(캠페인): 용병, 장비 창고, 재료, 건물 해금, 탐험 출발과 귀환, 유품. DOM을 모릅니다.
 // 정해진 밤은 없다. 용병은 바뀌어도 장비는 이어진다.
 (function (root) {
-  const YD = root.YD, D = YD.data, T = YD.town, TW = D.TOWN, Run = YD.run, Lab = YD.lab, G = YD.gear, { makeRng, josa } = YD.util;
+  const YD = root.YD, D = YD.data, T = YD.town, TW = D.TOWN, Run = YD.run, Lab = YD.lab, G = YD.gear, U = YD.guild, { makeRng, josa } = YD.util;
   const roll = (c) => makeRng((c.seed + Math.imul(++c.rolls, 0x9e3779b1)) >>> 0);
 
   // power: 적의 힘. lost: 전멸한 뒤 n번째 탐험에서 유품 하나가 사라졌을 확률
@@ -13,9 +13,10 @@
   // 새 게임에서 켜 두는 던전의 콘텐츠. 나머지는 이 게임에서 쓰지 않는다
   const KEEP = ['mutant', 'rush', 'pet', 'dealer', 'dig', 'camp', 'road', 'f_big', 'f_boss', 'f_kin', 'f_hide', 'f_rover', 'newbie', 'r_trap', 'r_jobs1', 'r_jobs2', 'r_duo'];
   // 건물은 하나씩 열린다: 마친 탐험의 수
-  const OPEN = { gate: 0, board: 0, forge: 0, shop: 0, inn: 1, clinic: 2, tavern: 3, yard: 4 };
+  const OPEN = { hall: 0, gate: 0, board: 0, forge: 0, shop: 0, inn: 1, clinic: 2, tavern: 3, yard: 4 };
   const WORK = { wear: 0, craft: 1, up: 2, legend: 0 }; // 대장간에서 할 수 있는 일
   const HOUSE = {
+    hall: ['용병단 본부', '단장을 세우고, 단원을 살피고, 떠난 이들을 기억한다.'],
     gate: ['봉인의 틈', '함께 갈 넷과 갈 곳을 정해 내려간다.'], board: ['이름 없는 부두', '새 용병을 고용한다. 네 명이 안 되면 품삯을 받지 않는다.'], forge: ['대장간', '장비를 장착하고, 만들고, 강화한다.'], shop: ['난파 잡화점', '소모품과 떠내려온 장비를 판다.'],
     inn: ['마른 이불 여관', '스트레스를 던다.'], clinic: ['봉합소', '다친 몸과 무너진 마음을 고친다.'], tavern: ['젖은 술통', '의뢰를 하나 맡는다. 탐험에서 이루면 은화를 받는다.'], yard: ['이름 새기는 집', '좋은 장비에 이름을 새기고, 누가 썼는지 되짚어 본다.'],
   };
@@ -59,7 +60,7 @@
     c.roster.forEach((h) => { h.w_off = null; G.sync(h); });
     const rng = roll(c); // 첫 장비 둘: 장비를 끼우는 것부터 배운다
     c.bag.push(G.make(rng, 'w_sickle', 1), G.make(rng, 'c_buckle', 1));
-    recruits(c); stock(c); postJobs(c); look(c);
+    recruits(c); stock(c); postJobs(c); look(c); U.ready(c);
     if (tut) firstSteps(c);
     return c;
   }
@@ -255,16 +256,17 @@
   }
 
   // ---------- 마을의 거래 ----------
-  const COST = { rest: 12, heal: 9, crack: 24, oil: 12, bandage: 10, tea: 10, hire: 25 };
+  const COST = { rest: 12, heal: 9, crack: 24, oil: 12, bandage: 10, tea: 10, hire: 25, shade: 30 };
   function deal(c, act, arg) { // 못 하는 까닭을 돌려준다. price는 값
     const h = hero(c, arg);
     let price = COST[act], why = '';
     if (act === 'rest') why = !isOpen(c, 'inn') ? '아직 닫혀 있다' : !h ? '없는 사람이다' : h.stress < 1 ? '지치지 않았다' : '';
     if (act === 'heal') why = !isOpen(c, 'clinic') ? '아직 닫혀 있다' : !h ? '없는 사람이다' : h.hp >= h.maxHp ? '다치지 않았다' : '';
     if (act === 'crack') why = !isOpen(c, 'clinic') ? '아직 닫혀 있다' : !h ? '없는 사람이다' : !h.cracks.length ? '무너지지 않았다' : '';
+    if (act === 'shade') why = !isOpen(c, 'clinic') ? '아직 닫혀 있다' : !h ? '없는 사람이다' : !U.shade(h) ? '그림자가 없다' : U.marked(h) ? '너무 짙어 지울 수 없다' : '';
     if (act === 'item') { price = COST[arg]; why = !isOpen(c, 'shop') ? '아직 닫혀 있다' : (c.items[arg] || 0) >= 6 ? '여섯 개까지만 든다' : ''; }
     if (act === 'gear') { const s = c.stock[+arg]; price = s ? s.price : 0; why = !isOpen(c, 'shop') ? '아직 닫혀 있다' : !s ? '팔렸다' : c.bag.length >= BAG ? '창고가 가득 찼다' : ''; }
-    if (act === 'hire') { price = c.roster.length < TW.partySize ? 0 : COST.hire; why = !c.recruits.some((r) => r.uid === arg) ? '이미 떠났다' : c.roster.length >= 10 ? '명단이 가득 찼다 (10명)' : ''; }
+    if (act === 'hire') { price = c.roster.length < TW.partySize ? 0 : COST.hire; why = !c.recruits.some((r) => r.uid === arg) ? '이미 떠났다' : c.roster.length >= U.seats(c) ? `명단이 가득 찼다 (${U.seats(c)}명)` : ''; }
     return { price, why: why || (c.silver < price ? '은화가 모자라다' : '') };
   }
   function buy(c, act, arg) {
@@ -274,10 +276,12 @@
     if (act === 'rest') { h.stress = Math.max(0, h.stress - 50); if (!h.stress) h.cracks = []; return { ok: true, text: `${josa(h.name, '이', '가')} 푹 잤다. 스트레스 −50` }; }
     if (act === 'heal') { h.hp = h.maxHp; return { ok: true, text: `${h.name}의 상처가 다 아물었다` }; }
     if (act === 'crack') { h.cracks = []; h.stress = Math.min(h.stress, 40); return { ok: true, text: `${josa(h.name, '이', '가')} 제정신을 되찾았다` }; }
+    if (act === 'shade') { h.gloom--; return { ok: true, text: `${h.name}의 그림자가 옅어졌다. ${h.gloom ? `남은 그림자 ${h.gloom}` : '이제 그림자가 없다'}` }; }
     if (act === 'item') { c.items[arg] = (c.items[arg] || 0) + 1; return { ok: true, text: `${D.ITEMS[arg].name} +1` }; }
     if (act === 'gear') { const it = c.stock[+arg].it; c.stock[+arg] = null; c.bag.push(it); return { ok: true, text: `${G.tagOf(it)} 창고에 넣었다` }; }
     const r = c.recruits.splice(c.recruits.findIndex((x) => x.uid === arg), 1)[0];
     c.roster.push(r);
+    if (c.roster.length === 1 && !U.cap(c)) U.elect(c, r.uid); // 모두 잃은 뒤 처음 온 이가 용병단을 잇는다
     if (c.party.length < TW.partySize) T.toggleParty(c, r.uid);
     if (c.tut) c.party.sort((x, y) => D.PARTY.indexOf(hero(c, x).key) - D.PARTY.indexOf(hero(c, y).key)); // 처음에는 단장이 자리를 정해 준다
     return { ok: true, text: `${josa(r.name, '이', '가')} 합류했다` };
@@ -286,9 +290,11 @@
     const h = hero(c, uid);
     if (!h || c.roster.length <= 1) return false;
     c.bag.push(...G.strip(h));
-    c.roster.splice(c.roster.indexOf(h), 1); c.party = c.party.filter((u) => u !== uid);
+    c.roster.splice(c.roster.indexOf(h), 1); c.party = c.party.filter((u) => u !== uid); if (c.cap === uid) c.cap = null;
     return true;
   }
+
+  const graduate = (c, uid) => U.graduate(c, uid, roll(c)), growHall = (c) => U.grow(c, YD.camp);
 
   // ---------- 출발 ----------
   const TRACE = 3;
@@ -309,7 +315,7 @@
     run.g = { tier: G.TIER[id], mode: c.mode }; run.lore = Object.assign({}, c.lore); run.pages = [];
     run.power = ex.power * (id === 'raid' ? 1 : GROW[run.g.tier]) * MODES[c.mode].power * (id === 'raid' ? 1 + 0.12 * c.raids : 1);
     Object.assign(run, { gm: {}, loot: [], kept: [], left: [], broke: {}, pile: null, pick: null });
-    Lab.pack(c, run);
+    Lab.pack(c, run); U.depart(c, run);
     if (id === 'raid') run.map.halls.forEach((h) => { h.kind = 'empty'; h.id = null; h.job = null; }); // 보스에게 가는 길은 비어 있다
     lay(c, run);
     return run;
@@ -386,7 +392,11 @@ G.grow(it, c.lore).forEach((g) => {
     // 사람
     if (dead.length) lines.unshift({ bad: true, text: `돌아오지 못한 용병: ${dead.map((h) => h.name).join(', ')}` });
     c.lost.push(...dead.map((h) => h.name));
+    const chief = U.cap(c);
+    dead.forEach((h) => U.record(c, h, 'dead', ex.name, h.g_by || '어둠'));
     c.roster = c.roster.filter((h) => !dead.includes(h));
+    if (dead.includes(chief)) lines.push({ bad: true, text: `단장 ${josa(chief.name, '을', '를')} 잃었다.${c.roster.length ? ' 새 단장을 정해야 한다.' : ''}` });
+    lines.push(...U.dusk(c, back));
     if (lose) { c.wiped++; c.items = { oil: 1, bandage: 1, tea: 0 }; lines.push({ bad: true, text: '모으던 재료와 소모품, 주운 은화를 잃었다.' }); }
     else {
       c.items = {}; for (const k in run.items) c.items[k] = Math.min(6, run.items[k]);
@@ -430,11 +440,12 @@ G.grow(it, c.lore).forEach((g) => {
     if (!c || !c.g) return null;
     for (const k in Lab.LIST) c.lab[k] = KEEP.includes(k);
     c.lore = c.lore || {}; // 비전서가 없던 때의 저장
-    c.roster.forEach(G.sync); look(c);
+    U.ready(c); c.roster.forEach(G.sync); look(c);
     return c;
   }
   // 처음 하는 사람에게 다음 할 일 한 줄
   function hint(c) {
+    if (U.vacant(c)) return ['hall', '단장 자리가 비었다. 본부에서 새 단장을 정하자'];
     if (c.roster.length < 4) return ['board', '용병이 모자란다. 부두에서 고용하자'];
     if (!c.trips && c.bag.some((it) => c.roster.some((h) => G.fits(h, it)))) return ['forge', '대장간에서 장비를 장착해 보자'];
     if (c.piles.length) return ['gate', `「${D.EXPEDITIONS[c.piles[0].exp].name}」에 유품이 남아 있다. 늦기 전에 찾으러 가자`];
@@ -444,5 +455,5 @@ G.grow(it, c.lore).forEach((g) => {
     return null;
   }
 
-  YD.camp = { guildOf, found, tutGoods, tutHook, tutSkip, DEX, AWAKE, look, tally, prizes, claim, master, upMax, MODES, GROW, OPEN, WORK, HOUSE, BAG, TRACE, COST, CHANCE, BAD, isOpen, nextOpen, create, need, has, lack, all, item, hero, holder, craft, legend, upgrade, awaken, reroll, fix, yieldOf, scrap, scrapAll, equip, unequip, auto, nameWhy, rename, deal, buy, dismiss, canRaid, departBlocked, lostRate, depart, comeHome, load, hint, reach };
+  YD.camp = { guildOf, found, tutGoods, tutHook, tutSkip, DEX, AWAKE, look, tally, prizes, claim, master, upMax, MODES, GROW, OPEN, WORK, HOUSE, BAG, TRACE, COST, CHANCE, BAD, isOpen, nextOpen, create, need, has, lack, all, item, hero, holder, craft, legend, upgrade, awaken, reroll, fix, yieldOf, scrap, scrapAll, equip, unequip, auto, nameWhy, rename, deal, buy, dismiss, graduate, growHall, canRaid, departBlocked, lostRate, depart, comeHome, load, hint, reach };
 })(typeof window !== 'undefined' ? window : globalThis);
