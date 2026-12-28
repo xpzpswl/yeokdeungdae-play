@@ -1,0 +1,368 @@
+// 이야기 하나(캠페인): 용병, 장비 창고, 재료, 건물 해금, 탐험 출발과 귀환, 유품. DOM을 모릅니다.
+// 정해진 밤은 없다. 용병은 바뀌어도 장비는 이어진다.
+(function (root) {
+  const YD = root.YD, D = YD.data, T = YD.town, TW = D.TOWN, Run = YD.run, Lab = YD.lab, G = YD.gear, { makeRng, josa } = YD.util;
+  const roll = (c) => makeRng((c.seed + Math.imul(++c.rolls, 0x9e3779b1)) >>> 0);
+
+  // power: 적의 힘. lost: 전멸한 뒤 n번째 탐험에서 유품 하나가 사라졌을 확률
+  const MODES = {
+    easy: { name: '쉬움', power: 0.88, lost: null, desc: '적이 약하다. 전멸해도 장비는 모두 마을로 돌아온다. 모으던 재료만 잃는다.' },
+    normal: { name: '보통', power: 1, lost: [0.1, 0.3, 0.6, 1], desc: '전멸하면 장비가 던전에 남는다. 바로 찾으러 가면 거의 되찾지만, 늦을수록 사라진다.' },
+    hard: { name: '어려움', power: 1.1, lost: [0.4, 0.7, 1], desc: '적이 강하고 유품이 빠르게 사라진다. 전설 장비는 사라지는 대신 부서져 돌아온다.' },
+  };
+  // 새 게임에서 켜 두는 던전의 콘텐츠. 나머지는 이 게임에서 쓰지 않는다
+  const KEEP = ['mutant', 'rush', 'pet', 'dealer', 'dig', 'camp', 'road', 'f_big', 'f_boss', 'f_kin', 'f_hide', 'f_rover', 'newbie', 'r_trap', 'r_jobs1', 'r_jobs2', 'r_duo'];
+  // 건물은 하나씩 열린다: 마친 탐험의 수
+  const OPEN = { gate: 0, board: 0, forge: 0, shop: 1, inn: 2, clinic: 3, tavern: 4, yard: 5 };
+  const WORK = { wear: 0, craft: 1, up: 2, legend: 0 }; // 숫돌집에서 할 수 있는 일
+  const HOUSE = {
+    gate: ['등대 입구', '함께 갈 넷과 갈 곳을 정해 내려간다.'], board: ['이름 없는 부두', '새 용병을 고용한다. 네 명이 안 되면 품삯을 받지 않는다.'], forge: ['숫돌집', '장비를 갈아 끼우고, 만들고, 벼린다.'], shop: ['난파 잡화점', '소모품과 떠내려온 장비를 판다.'],
+    inn: ['마른 이불 여관', '스트레스를 던다.'], clinic: ['봉합소', '다친 몸과 무너진 마음을 고친다.'], tavern: ['젖은 술통', '의뢰를 하나 맡는다. 탐험에서 이루면 은화를 받는다.'], yard: ['이름 새기는 집', '좋은 장비에 이름을 새기고, 누가 썼는지 되짚어 본다.'],
+  };
+  const GROW = [1, 1, 1.08, 1.18, 1.28, 1.22]; // 층이 깊을수록 적을 더 세게: 장비가 자라는 만큼
+  const BAG = 40;
+  const isOpen = (c, id) => c.trips >= OPEN[id];
+  const nextOpen = (c) => Object.keys(OPEN).find((k) => c.trips < OPEN[k]);
+
+  function create(seed, mode) {
+    const c = T.newCampaign(seed);
+    for (const k in Lab.LIST) c.lab[k] = KEEP.includes(k);
+    Object.assign(c, { g: 1, mode: MODES[mode] ? mode : 'normal', trips: 0, bag: [], mat: {}, piles: [], raids: 0, stock: [], known: {}, jobs: [], job: null, tale: null, wiped: 0, silver: 40 });
+    c.items = { oil: 2, bandage: 2, tea: 1 };
+    c.roster.forEach((h) => { h.w_off = null; G.sync(h); });
+    const rng = roll(c); // 첫 장비 둘: 장비를 끼우는 것부터 배운다
+    c.bag.push(G.make(rng, 'w_sickle', 1), G.make(rng, 'c_buckle', 1));
+    recruits(c); stock(c); postJobs(c);
+    return c;
+  }
+
+  // ---------- 용병 ----------
+  function recruits(c) {
+    const rng = roll(c), n = Math.max(3, TW.partySize - c.roster.length), used = new Set(c.roster.map((h) => h.name).concat(c.lost.slice(-12)));
+    const names = TW.names.filter((x) => !used.has(x)), all = Object.keys(D.RANK), lines = Object.keys(G.LINES);
+    const miss = lines.filter((l) => !c.roster.some((h) => G.lineOf(h.key) === l)).sort((x, y) => ['heal', 'guard', 'blade', 'arcane', 'bow'].indexOf(x) - ['heal', 'guard', 'blade', 'arcane', 'bow'].indexOf(y));
+    c.recruits = [];
+    for (let i = 0; i < n; i++) {
+      const pool = (miss.length ? G.LINES[miss.shift()].jobs : all).filter((k) => !c.recruits.some((r) => r.key === k));
+      const h = Run.rollHero(rng, rng.pick(pool.length ? pool : all), { uid: 'h' + c.nextId++, name: names.length ? names.splice(rng.int(0, names.length - 1), 1)[0] : `이름 없는 이 ${c.nextId}` });
+      if (c.trips >= 6) { h.maxHp += 2; h.hp += 2; } // 소문이 퍼져 더 단단한 이들이 온다
+      if (c.trips >= 12) { h.maxHp += 2; h.hp += 2; }
+      c.recruits.push(G.sync(h));
+    }
+  }
+  function postJobs(c) { const rng = roll(c), ids = Object.keys(D.JOBS).filter((k) => k !== c.job); c.jobs = [0, 1, 2].map(() => ids.splice(rng.int(0, ids.length - 1), 1)[0]); }
+  const reach = (c) => Math.max(1, ...Object.keys(c.cleared).map((k) => G.TIER[k] || 1));
+  const PRICE = [18, 34, 70, 150];
+  function stock(c) { const rng = roll(c); c.stock = [0, 1, 2].map(() => { const it = G.find(rng, reach(c)); return { it, price: PRICE[it.r] + (it.x ? 20 : 0) }; }); }
+
+  // ---------- 재료와 값 ----------
+  const has = (c, need) => Object.keys(need).every((k) => (c.mat[k] || 0) >= need[k]);
+  const lack = (c, need) => Object.keys(need).filter((k) => (c.mat[k] || 0) < need[k]).map((k) => `${G.MAT[k].name} ${need[k] - (c.mat[k] || 0)}개`).join(', ');
+  const pay = (c, need) => { for (const k in need) c.mat[k] -= need[k]; };
+  const gain = (c, got) => { for (const k in got) { c.mat[k] = (c.mat[k] || 0) + got[k]; c.known[k] = 1; } };
+  const CHANCE = [100, 90, 75, 60, 50, 45, 35];
+  const master = (it) => !!it.log.evo && G.EVO[it.log.evo].rank >= 2; // 숫돌집이 손대지 못하는 장비
+  const upMax = (it, old) => (old && master(it) ? G.UP_MAX + 2 : G.UP_MAX);
+  const need = {
+    craft: (b, plus) => Object.assign({ [G.matOf(G.BASES[b].from)]: 3, m_scrap: 3 }, plus ? { m_spark: 1 } : {}),
+    legend: (x) => Object.assign({}, G.LEGEND[x], { m_spark: 3 }),
+    up: (it) => Object.assign({ m_scrap: 2 + it.up * 2 + (it.r >= 3 ? 2 : 0) }, it.up >= 2 ? { [G.matOf(G.BASES[it.b].from)]: 1 } : {}, it.up >= 4 ? { m_spark: it.up - 3 } : {}),
+    roll: () => ({ m_spark: 1, m_scrap: 3 }), fix: () => ({ m_spark: 2, m_scrap: 8 }),
+  };
+  const all = (c) => c.bag.concat(c.roster.flatMap(G.items));
+  const item = (c, id) => all(c).find((it) => it.id === id);
+  const hero = (c, uid) => c.roster.find((h) => h.uid === uid);
+  const holder = (c, id) => c.roster.find((h) => G.items(h).some((it) => it.id === id));
+
+  // 만들기: 종류는 고르고, 등급과 옵션은 운이다. 불씨를 더하면 희귀 이상이 나온다
+  function craft(c, b, plus) {
+    if (!G.BASES[b] || c.trips < WORK.craft) return { ok: false, text: '아직 만들 수 없다' };
+    const n = need.craft(b, plus);
+    if (!has(c, n)) return { ok: false, text: `모자라다: ${lack(c, n)}` };
+    pay(c, n);
+    const rng = roll(c), p = rng.next() * 100, r = plus ? (p < 68 ? 2 : 3) : p < 66 ? 1 : p < 95 ? 2 : 3, named = Object.keys(G.NAMED).find((k) => G.NAMED[k].b === b && G.NAMED[k].r === r);
+    const it = G.make(rng, b, r, named && rng.chance(25) ? named : null);
+    c.bag.push(it);
+    return { ok: true, it, text: `「${G.nameOf(it)}」 (${G.RARE[r].name})` };
+  }
+  function legend(c, x) {
+    if (!G.LEGEND[x]) return { ok: false, text: '그런 전설은 없다' };
+    const n = need.legend(x);
+    if (!has(c, n)) return { ok: false, text: `모자라다: ${lack(c, n)}` };
+    pay(c, n);
+    const it = G.make(roll(c), G.NAMED[x].b, 4, x);
+    c.bag.push(it);
+    return { ok: true, it, text: `전설 「${G.NAMED[x].name}」` };
+  }
+  const resync = (c, id) => { const h = holder(c, id); if (h) G.sync(h); };
+  function upgrade(c, id, old) { // old: 이름 새기는 집의 노인에게 맡긴다
+    const it = item(c, id);
+    if (!it || it.broken) return { ok: false, text: '벼릴 수 없다' };
+    if (c.trips < WORK.up) return { ok: false, text: '아직 할 수 없다' };
+    if (it.up >= upMax(it, old)) return { ok: false, text: '더 벼릴 수 없다' };
+    const n = need.up(it);
+    if (!has(c, n)) return { ok: false, text: `모자라다: ${lack(c, n)}` };
+    pay(c, n);
+    if (!roll(c).chance(CHANCE[it.up])) return { ok: true, fail: true, text: '날이 서지 않았다. 장비는 그대로다' };
+    it.up++; resync(c, id);
+    return { ok: true, text: `「${G.nameOf(it)}」` };
+  }
+  function reroll(c, id, i) {
+    const it = item(c, id), n = need.roll();
+    if (!it || !it.aff[i] || c.trips < WORK.up) return { ok: false, text: '바꿀 수 없다' };
+    if (!has(c, n)) return { ok: false, text: `모자라다: ${lack(c, n)}` };
+    pay(c, n);
+    const old = it.aff[i], next = G.affix(roll(c), G.BASES[it.b].slot, it.r, it.aff);
+    it.aff[i] = next; resync(c, id);
+    return { ok: true, text: `${G.statText(old.k, old.v)} → ${G.statText(next.k, next.v)}` };
+  }
+  function fix(c, id) {
+    const it = item(c, id), n = need.fix();
+    if (!it || !it.broken) return { ok: false, text: '멀쩡하다' };
+    if (!has(c, n)) return { ok: false, text: `모자라다: ${lack(c, n)}` };
+    pay(c, n); delete it.broken; resync(c, id);
+    return { ok: true, text: `「${G.nameOf(it)}」 다시 쓸 수 있다` };
+  }
+  const yieldOf = (it) => Object.assign({ m_scrap: G.scrapOf(it) }, it.r >= 1 ? { [G.matOf(G.BASES[it.b].from)]: 1 } : {}, it.r >= 3 ? { m_spark: 1 } : {});
+  function scrap(c, id) {
+    const i = c.bag.findIndex((it) => it.id === id), it = c.bag[i];
+    if (!it) return { ok: false, text: '창고에 있는 것만 분해한다' };
+    if (it.r === 4) return { ok: false, text: '전설은 분해할 수 없다' };
+    if (it.nick) return { ok: false, text: '이름을 새긴 장비는 분해할 수 없다' };
+    c.bag.splice(i, 1);
+    const got = yieldOf(it);
+    gain(c, got);
+    return { ok: true, text: G.matText(got) };
+  }
+  function scrapAll(c, r) { // 그 등급까지 한꺼번에. 이름 있는 것과 네임드는 남긴다
+    const l = c.bag.filter((it) => it.r <= r && !it.nick && !it.x), sum = {};
+    l.forEach((it) => { const y = yieldOf(it); for (const k in y) sum[k] = (sum[k] || 0) + y[k]; });
+    c.bag = c.bag.filter((it) => !l.includes(it)); gain(c, sum);
+    return { ok: !!l.length, n: l.length, text: l.length ? `${l.length}점 → ${G.matText(sum)}` : '분해할 것이 없다' };
+  }
+
+  // ---------- 장착 ----------
+  function equip(c, uid, id) {
+    const h = hero(c, uid), i = c.bag.findIndex((it) => it.id === id), it = c.bag[i];
+    if (!h || !it) return '창고에 없다';
+    if (it.broken) return '부서졌다. 먼저 고쳐야 한다';
+    if (!G.fits(h, it)) return `${G.LINES[G.BASES[it.b].line].name} 계열만 쓸 수 있다`;
+    const s = G.BASES[it.b].slot, old = h.gear[s];
+    c.bag.splice(i, 1);
+    if (old) c.bag.push(old);
+    h.gear[s] = it; G.sync(h);
+    return '';
+  }
+  function unequip(c, uid, s) { const h = hero(c, uid), it = h && h.gear[s]; if (!it) return false; h.gear[s] = null; c.bag.push(it); G.sync(h); return true; }
+  // 창고에서 가장 좋은 것으로 채운다
+  function auto(c, uid) {
+    const h = hero(c, uid);
+    let n = 0;
+    ['w', 'a', 'c'].forEach((s) => {
+      const top = c.bag.filter((it) => G.BASES[it.b].slot === s && G.fits(h, it)).sort((x, y) => G.worth(y) - G.worth(x))[0];
+      if (top && (!h.gear[s] || G.worth(top) > G.worth(h.gear[s]))) { equip(c, uid, top.id); n++; }
+    });
+    return n;
+  }
+
+  // ---------- 이름 새기기 ----------
+  const BAD = ['씨발', '시발', '씨빨', '시팔', '씨팔', 'ㅅㅂ', 'ㅆㅂ', '병신', 'ㅂㅅ', '븅신', '지랄', 'ㅈㄹ', '좆', '존나', '졸라', '새끼', 'ㅅㄲ', '개년', '썅', '쌍년', '미친년', '미친놈', '창녀', '걸레년', '보지', '자지', '섹스', '느금', '니애미', '니엄마', '엠창', '애미', '한남충', '김치녀', '빠구리', '강간', 'fuck', 'shit', 'bitch', 'cunt', 'dick', 'pussy', 'nigger', 'faggot', 'sex', 'whore', 'slut', 'asshole'];
+  const plain = (s) => String(s).normalize('NFC').toLowerCase().replace(/[1!|]/g, 'i').replace(/0/g, 'o').replace(/3/g, 'e').replace(/[$5]/g, 's').replace(/[^a-z가-힣ㄱ-ㅎㅏ-ㅣ]/g, '');
+  function nameWhy(text) {
+    const s = String(text || '').normalize('NFC').trim();
+    if (!s) return '이름을 적어야 한다';
+    if ([...s].length > 10) return '열 글자까지다';
+    if (/[<>&"'`\\]/.test(s)) return '쓸 수 없는 글자가 있다';
+    if (BAD.some((x) => plain(s).includes(x))) return '그 말은 쇠에 새기지 않는다';
+    return '';
+  }
+  function rename(c, id, text) {
+    const it = item(c, id);
+    if (!it || it.r < 3) return '영웅 등급부터 이름을 새길 수 있다';
+    if (!String(text || '').trim() && it.nick) { delete it.nick; return ''; }
+    const why = nameWhy(text);
+    if (!why) it.nick = String(text).normalize('NFC').trim();
+    return why;
+  }
+
+  // ---------- 마을의 거래 ----------
+  const COST = { rest: 12, heal: 9, crack: 24, oil: 12, bandage: 10, tea: 10, hire: 25 };
+  function deal(c, act, arg) { // 못 하는 까닭을 돌려준다. price는 값
+    const h = hero(c, arg);
+    let price = COST[act], why = '';
+    if (act === 'rest') why = !isOpen(c, 'inn') ? '아직 닫혀 있다' : !h ? '없는 사람이다' : h.stress < 1 ? '지치지 않았다' : '';
+    if (act === 'heal') why = !isOpen(c, 'clinic') ? '아직 닫혀 있다' : !h ? '없는 사람이다' : h.hp >= h.maxHp ? '다치지 않았다' : '';
+    if (act === 'crack') why = !isOpen(c, 'clinic') ? '아직 닫혀 있다' : !h ? '없는 사람이다' : !h.cracks.length ? '무너지지 않았다' : '';
+    if (act === 'item') { price = COST[arg]; why = !isOpen(c, 'shop') ? '아직 닫혀 있다' : (c.items[arg] || 0) >= 6 ? '여섯 개까지만 든다' : ''; }
+    if (act === 'gear') { const s = c.stock[+arg]; price = s ? s.price : 0; why = !isOpen(c, 'shop') ? '아직 닫혀 있다' : !s ? '팔렸다' : c.bag.length >= BAG ? '창고가 가득 찼다' : ''; }
+    if (act === 'hire') { price = c.roster.length < TW.partySize ? 0 : COST.hire; why = !c.recruits.some((r) => r.uid === arg) ? '이미 떠났다' : c.roster.length >= 10 ? '명단이 가득 찼다 (10명)' : ''; }
+    return { price, why: why || (c.silver < price ? '은화가 모자라다' : '') };
+  }
+  function buy(c, act, arg) {
+    const { price, why } = deal(c, act, arg), h = hero(c, arg);
+    if (why) return { ok: false, text: why };
+    c.silver -= price;
+    if (act === 'rest') { h.stress = Math.max(0, h.stress - 50); if (!h.stress) h.cracks = []; return { ok: true, text: `${josa(h.name, '이', '가')} 푹 잤다. 스트레스 −50` }; }
+    if (act === 'heal') { h.hp = h.maxHp; return { ok: true, text: `${h.name}의 상처가 다 아물었다` }; }
+    if (act === 'crack') { h.cracks = []; h.stress = Math.min(h.stress, 40); return { ok: true, text: `${josa(h.name, '이', '가')} 제정신을 되찾았다` }; }
+    if (act === 'item') { c.items[arg] = (c.items[arg] || 0) + 1; return { ok: true, text: `${D.ITEMS[arg].name} +1` }; }
+    if (act === 'gear') { const it = c.stock[+arg].it; c.stock[+arg] = null; c.bag.push(it); return { ok: true, text: `「${G.nameOf(it)}」 창고에 넣었다` }; }
+    const r = c.recruits.splice(c.recruits.findIndex((x) => x.uid === arg), 1)[0];
+    c.roster.push(r);
+    if (c.party.length < TW.partySize) T.toggleParty(c, r.uid);
+    return { ok: true, text: `${josa(r.name, '이', '가')} 합류했다` };
+  }
+  function dismiss(c, uid) { // 내보내기: 장비는 두고 간다
+    const h = hero(c, uid);
+    if (!h || c.roster.length <= 1) return false;
+    c.bag.push(...G.strip(h));
+    c.roster.splice(c.roster.indexOf(h), 1); c.party = c.party.filter((u) => u !== uid);
+    return true;
+  }
+
+  // ---------- 출발 ----------
+  const TRACE = 3;
+  const canRaid = (c) => (c.mat.m_trace || 0) >= TRACE;
+  function departBlocked(c, id) {
+    if (!D.EXPEDITIONS[id]) return '갈 곳을 고르지 않았다';
+    if (id === 'raid') { if (!canRaid(c)) return `보스의 흔적 ${c.mat.m_trace || 0} / ${TRACE}`; } else if (T.expeditionLocked(c, id)) return T.expeditionLocked(c, id);
+    return c.party.length < TW.partySize ? `네 명을 채워야 한다 (현재 ${c.party.length}명)` : '';
+  }
+  const lostRate = (c, p) => { const l = MODES[c.mode].lost; return l ? l[Math.min(p.age, l.length - 1)] : 0; };
+  function depart(c, id) {
+    if (departBlocked(c, id)) return null;
+    if (id === 'raid') c.mat.m_trace -= TRACE;
+    const ex = D.EXPEDITIONS[id], rng = roll(c), party = c.party.map((u) => hero(c, u));
+    party.forEach((h) => { G.sync(h); delete h.g_by; G.items(h).forEach((it) => mark(it, h)); });
+    const run = Run.newRun(rng.int(1, 1e9), { party, items: Object.assign({}, c.items), expedition: id });
+    run.g = { tier: G.TIER[id], mode: c.mode };
+    run.power = ex.power * (id === 'raid' ? 1 : GROW[run.g.tier]) * MODES[c.mode].power * (id === 'raid' ? 1 + 0.12 * c.raids : 1);
+    Object.assign(run, { gm: {}, loot: [], kept: [], left: [], broke: {}, pile: null, pick: null });
+    Lab.pack(c, run);
+    if (id === 'raid') run.map.halls.forEach((h) => { h.kind = 'empty'; h.id = null; h.job = null; }); // 보스에게 가는 길은 비어 있다
+    lay(c, run);
+    return run;
+  }
+  // 이 장비를 들고 내려간 사람: 처음 쥔 순서가 곧 1대, 2대 사용자다
+  function mark(it, h) {
+    let e = it.log.who.find((x) => x.uid === h.uid);
+    if (!e) it.log.who.push((e = { uid: h.uid, name: h.name, role: h.role, age: G.ageOf(h), trips: 0, clears: 0, kills: 0 }));
+    it.log.cur = h.uid; e.trips++;
+  }
+  // 전에 전멸한 곳이면 유품을 어느 방에 놓는다. 늦을수록 하나씩 사라졌다
+  function lay(c, run) {
+    const p = c.piles.find((x) => x.exp === run.expedition);
+    if (!p) return;
+    const rate = lostRate(c, p), alive = p.items.filter((x) => x.luck >= rate), gone = p.items.filter((x) => x.luck < rate).map((x) => G.nameOf(x.it));
+    if (!alive.length) { run.pile = { items: [], gone, got: true, none: true }; return; }
+    const { rooms } = run.map, far = Math.max(...rooms.map((r) => r.x)), spots = rooms.filter((r) => ['battle', 'event', 'empty'].includes(r.kind) && !r.quest);
+    const r = spots.sort((x, y) => Math.abs(x.x - far * 0.6) - Math.abs(y.x - far * 0.6) || x.y - y.y)[0];
+    Object.assign(r, { kind: 'event', id: 'g_pile', done: false, known: true, quest: true });
+    run.pile = { items: alive.map((x) => x.it), gone, got: false };
+  }
+
+  // ---------- 귀환 ----------
+  const settled = (run) => run.settled;
+  function comeHome(c, run) {
+    if (run.phase !== 'end' || run.settled) return [];
+    run.settled = true;
+    const lines = [], ex = D.EXPEDITIONS[run.expedition], lose = run.end === 'lose', raid = run.expedition === 'raid', rule = MODES[c.mode];
+    const dead = lose ? run.fallen.concat(run.party) : run.fallen, back = lose ? [] : run.party.slice(), was = Object.keys(D.EXPEDITIONS).filter((k) => !T.expeditionLocked(c, k));
+    const before = nextOpen(c), everyone = run.party.concat(run.fallen);
+    if (run.pick) G.grab(run, G.best(run)); // 고르기 전에 끝났다
+    // 장비의 이력: 돌파, 죽음, 칭호
+    const news = [];
+    const gearAll = back.flatMap(G.items).concat(run.kept, run.left.flatMap((l) => l.items), lose ? run.party.concat(run.fallen).flatMap(G.items) : []);
+    gearAll.forEach((it) => {
+      const e = it.log.who.find((x) => x.uid === it.log.cur), h = e && everyone.find((o) => o.uid === e.uid);
+      if (!h) return;
+      if (dead.includes(h)) { e.end = ex.name; e.cause = h.g_by || '어둠'; } else if (!lose && run.end !== 'retreat') e.clears = (e.clears || 0) + 1;
+      const was = G.nameOf(it);
+      G.grow(it).forEach((g) => news.push({ evo: 1, text: g.evo ? `「${was}」${josa(was, '이', '가').slice(was.length)} 변했다! ${G.EVO[g.evo].why}. 이제 「${G.nameOf(it)}」, ${G.kindName(it)}이다. ${G.evoText(it)}` : `「${G.nameOf(it)}」${josa(G.nameOf(it), '이', '가').slice(G.nameOf(it).length)} 칭호 「${G.TITLE[g.title].name}」${josa(G.TITLE[g.title].name, '을', '를').slice(G.TITLE[g.title].name.length)} 얻었다. ${G.sumText(G.TITLE[g.title].mod)}` }));
+    });
+    // 길에서 주운 것: 장신구는 장비로, 자재는 쇳조각으로, 귀중품은 은화로
+    if (!lose) {
+      const rng = roll(c), junk = Object.values(run.mats || {}).reduce((s, n) => s + n, 0), sold = (run.x && run.x.loot) || {}, E = YD.explore.LOOT;
+      (run.found || []).forEach(() => run.loot.push(G.make(rng, rng.pick(G.byLine(null, 'c')), rng.int(1, Math.min(3, 1 + Math.ceil(run.g.tier / 2))))));
+      if (junk) run.gm.m_scrap = (run.gm.m_scrap || 0) + junk;
+      const sum = Object.keys(sold).reduce((s, k) => s + (E[k] ? E[k].price * sold[k] : 0), 0);
+      if (sum) { c.silver += sum; lines.push({ text: `귀중품을 팔았다. 은화 +${sum}` }); }
+    }
+    // 새로 온 장비와 재료
+    const field = run.left.flatMap((l) => l.items); // 던전에 남는 것
+    if (lose) { field.push(...run.kept, ...run.fallen.flatMap(G.strip), ...run.party.flatMap(G.strip)); run.kept = []; }
+    else { gain(c, run.gm); if (Object.keys(run.gm).length) lines.push({ text: `재료: ${G.matText(run.gm)}` }); }
+    if (run.pile && run.pile.got) c.piles = c.piles.filter((x) => x.exp !== run.expedition);
+    if (run.pile && run.pile.none) lines.push({ bad: true, text: `두고 온 유품은 이미 모두 사라졌다: ${run.pile.gone.join(', ')}` });
+    c.piles.forEach((p) => p.age++);
+    c.piles = c.piles.filter((p) => { const l = p.items.filter((x) => x.luck >= lostRate(c, p)); if (!l.length) lines.push({ bad: true, text: `「${D.EXPEDITIONS[p.exp].name}」에 두고 온 장비가 모두 사라졌다.` }); return l.length; });
+    if (!lose) { c.bag.push(...run.kept, ...run.loot); if (run.loot.length) lines.push({ text: `얻은 장비: ${run.loot.map((it) => `「${G.nameOf(it)}」(${G.RARE[it.r].name})`).join(', ')}`, items: 1 }); if (run.kept.length) lines.push({ text: `챙겨 온 유품: ${run.kept.map((it) => `「${G.nameOf(it)}」`).join(', ')}` }); }
+    if (field.length) {
+      const legends = field.filter((it) => it.r === 4), rest = field.filter((it) => it.r < 4), rng = roll(c);
+      if (legends.length) { if (rule.lost) legends.forEach((it) => { it.broken = true; }); c.bag.push(...legends); lines.push({ bad: !!rule.lost, text: `전설 장비는 사라지지 않는다. ${legends.map((it) => `「${G.nameOf(it)}」`).join(', ')}${rule.lost ? ' 부서진 채' : ''} 파도에 밀려 돌아왔다.` }); }
+      if (!rule.lost) { c.bag.push(...rest); if (rest.length) lines.push({ text: `장비 ${rest.length}점은 모두 마을로 돌아왔다.` }); }
+      else if (rest.length) {
+        const old = c.piles.find((p) => p.exp === run.expedition), exp = raid ? 'deep' : run.expedition, near = old || c.piles.find((p) => p.exp === exp);
+        const add = rest.map((it) => ({ it, luck: rng.next() }));
+        if (near) near.items.push(...add); else c.piles.push({ exp, age: 0, items: add });
+        lines.push({ bad: true, text: `장비 ${rest.length}점이 「${D.EXPEDITIONS[exp].name}」에 남았다. 다음 탐험에서 바로 찾으러 가면 ${Math.round((1 - rule.lost[0]) * 100)}%씩 남아 있다. 늦을수록 사라진다.` });
+      }
+    }
+    // 사람
+    if (dead.length) lines.unshift({ bad: true, text: `돌아오지 못한 용병: ${dead.map((h) => h.name).join(', ')}` });
+    c.lost.push(...dead.map((h) => h.name));
+    c.roster = c.roster.filter((h) => !dead.includes(h));
+    if (lose) { c.wiped++; c.items = { oil: 1, bandage: 1, tea: 0 }; lines.push({ bad: true, text: '모으던 재료와 소모품, 주운 은화를 잃었다.' }); }
+    else {
+      c.items = {}; for (const k in run.items) c.items[k] = Math.min(6, run.items[k]);
+      const relics = run.relics.length * TW.relicPrice, bonus = run.end === 'retreat' ? 0 : ex.bonus, job = c.job && D.JOBS[c.job];
+      c.silver += run.silver + relics + bonus;
+      lines.push({ text: `은화 +${run.silver + relics + bonus}${bonus ? ` (돌파 보수 ${bonus} 포함)` : ''}` });
+      if (job && (job.count(run) || 0) >= job.n) { c.silver += job.pay; c.job = null; lines.push({ text: `의뢰 「${job.name}」 완수: 은화 +${job.pay}` }); }
+      back.forEach((h) => {
+        h.st = {}; h.used = {}; h.door = false; h.virtue = null; h.hp = Math.max(1, h.hp); if (run.stats.wins) h.trips++;
+        if (h.trips >= G.VETERAN && !h.vet) { h.vet = roll(c).pick(Object.keys(G.SECOND)); lines.push({ text: `${josa(h.name, '이', '가')} 두 번째 패시브를 얻었다: 「${G.SECOND[h.vet].name}」 ${G.SECOND[h.vet].desc}` }); }
+      });
+      if (raid && run.end === 'win') { c.raids++; c.known.raidwin = 1; }
+      else if (run.end !== 'retreat') {
+        c.cleared[run.expedition] = true;
+        const fresh = Object.keys(D.EXPEDITIONS).filter((k) => !was.includes(k) && !T.expeditionLocked(c, k));
+        if (fresh.length) lines.push({ text: `새로운 길이 열렸다: ${fresh.map((k) => `「${D.EXPEDITIONS[k].name}」`).join(', ')}` });
+      }
+    }
+    if (run.pet && !lose && !c.pets.includes(run.pet)) c.pets.push(run.pet);
+    if (!lose && run.pet) c.pet = run.pet;
+    lines.push(...news);
+    c.roster.forEach(G.sync);
+    // 하루가 지난다
+    c.trips++; c.night = c.trips + 1;
+    c.roster.forEach((h) => { const out = back.includes(h); h.hp = out ? h.hp + Math.ceil((h.maxHp - h.hp) / 2) : h.maxHp; h.stress = Math.max(0, h.stress - (out ? 12 : 35)); if (!h.stress) h.cracks = []; });
+    c.party = c.party.filter((u) => hero(c, u));
+    if (c.bag.length > BAG) { // 넘치면 못한 것부터 저절로 분해한다
+      const n = c.bag.length - BAG, l = c.bag.filter((it) => it.r <= 1 && !it.x && !it.nick).sort((x, y) => G.worth(x) - G.worth(y)).slice(0, n);
+      l.forEach((it) => scrap(c, it.id)); if (l.length) lines.push({ text: `창고가 넘쳐 ${l.length}점을 쇳조각으로 바꿨다.` });
+    }
+    recruits(c); stock(c); postJobs(c);
+    if (before && isOpen(c, before)) { c.fresh = before; lines.push({ text: `마을에 「${HOUSE[before][0]}」${josa(HOUSE[before][0], '이', '가').slice(HOUSE[before][0].length)} 문을 열었다.` }); }
+    return lines;
+  }
+
+  // ---------- 저장 ----------
+  function load(text) {
+    const c = T.deserialize(text);
+    if (!c || !c.g) return null;
+    for (const k in Lab.LIST) c.lab[k] = KEEP.includes(k);
+    return c;
+  }
+  // 처음 하는 사람에게 다음 할 일 한 줄
+  function hint(c) {
+    if (c.roster.length < 4) return ['board', '용병이 모자란다. 부두에서 고용하자'];
+    if (!c.trips && c.bag.some((it) => c.roster.some((h) => G.fits(h, it)))) return ['forge', '숫돌집에서 장비를 끼워 보자'];
+    if (c.piles.length) return ['gate', `「${D.EXPEDITIONS[c.piles[0].exp].name}」에 유품이 남아 있다. 늦기 전에 찾으러 가자`];
+    if (canRaid(c)) return ['gate', '보스의 흔적이 모였다. 레이드에 도전할 수 있다'];
+    if (c.fresh) return [c.fresh, `「${HOUSE[c.fresh][0]}」에 들러 보자`];
+    return null;
+  }
+
+  YD.camp = { master, upMax, MODES, GROW, OPEN, WORK, HOUSE, BAG, TRACE, COST, CHANCE, BAD, isOpen, nextOpen, create, need, has, lack, all, item, hero, holder, craft, legend, upgrade, reroll, fix, yieldOf, scrap, scrapAll, equip, unequip, auto, nameWhy, rename, deal, buy, dismiss, canRaid, departBlocked, lostRate, depart, comeHome, load, hint, reach };
+})(typeof window !== 'undefined' ? window : globalThis);

@@ -291,6 +291,7 @@
     run.stats.rounds += b.round;
     run.party.sort((x, y) => b.order.indexOf(x.uid) - b.order.indexOf(y.uid)); // 기습·밀치기로 섞인 대열을 되돌린다
     const slipped = Lab.slip(run, b);
+    Lab.afterFight(run, b.over);
     Lab.cool(run);
     if (b.over === 'fled') { // 앞 방으로 물러나고, 다시 가면 전투를 처음부터 치른다
       run.party.forEach((h) => { settle(h); stressOut(h, Lab.fleeStress(run)); });
@@ -308,10 +309,10 @@
     run.silver += coin;
     const mats = Lab.salvage(run, spot(run).kind);
     run.party.forEach(settle);
-    if (b.enc.boss) { run.phase = 'end'; run.end = 'win'; return true; }
+    if (b.enc.boss) { Lab.gearDrop(run, spot(run).kind); run.phase = 'end'; run.end = 'win'; return true; }
     const dark = B.lightTier(run.light) === 'dark';
     const sewn = Lab.stitched(run);
-    run.reward = { sewn, options: rollRewards(run, b.enc.relics), picks: (b.enc.picks || 1) + (dark ? 1 : 0), dark, silver: coin, trinket: Lab.drop(run, spot(run).kind), slipped: slipped && Lab.foeName(slipped), mats: mats && Lab.matText(mats), loot: E.spoils(run, spot(run).kind) };
+    run.reward = { sewn, options: rollRewards(run, b.enc.relics), picks: (b.enc.picks || 1) + (dark ? 1 : 0), dark, silver: coin, trinket: Lab.drop(run, spot(run).kind), gear: Lab.gearDrop(run, spot(run).kind), slipped: slipped && Lab.foeName(slipped), mats: mats && Lab.matText(mats), loot: E.spoils(run, spot(run).kind) };
     run.phase = 'reward';
     return true;
   }

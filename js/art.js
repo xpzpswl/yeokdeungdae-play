@@ -3,7 +3,10 @@
 (function (root) {
   const YD = (root.YD = root.YD || {});
   const isHero = (key) => !!YD.data.HEROES[key];
-  const src = (key, pose) => (isHero(key) ? `assets/chars/${key}_${pose}.webp` : `assets/foes/${key}${pose === 'idle' ? '' : '_' + pose}.webp`);
+  // 레이드 보스: 제 그림이 오기 전까지 빌려 쓴다
+  const LEND = { g_titan: 'f_giant', g_arm: 'f_hand', g_eye: 'f_lamp' };
+  const own = (key) => LEND[key] || key;
+  const src = (key, pose) => (isHero(key) ? `assets/chars/${key}_${pose}.webp` : `assets/foes/${own(key)}${pose === 'idle' ? '' : '_' + pose}.webp`);
   const img = (key, pose) => `<img class="${pose}" src="${src(key, pose)}" alt="" draggable="false">`;
   // 전투·이동 화면용: 공격·피격 자세를 미리 넣어 두고 CSS로 바꿔 보여 준다
   const figure = (key) => img(key, 'idle') + img(key, 'attack') + img(key, 'hurt');

@@ -18,7 +18,6 @@
   let walking = false, keyWalk = 0; // keyWalk: 누르고 있는 방향 (1 앞으로, -1 뒤로)
   let logLines = [];
   let askRetreat = false; // 귀환 재확인
-  let askNew = false; // 새로 시작 재확인
   let peek = null; // 자세히 보고 있는 대상
   let asked = ''; // 터치: 설명을 읽은 소모품
   const els = {}; // uid → 유닛 DOM
@@ -262,7 +261,7 @@
       <div class="id"><h2>${h.name}</h2><small>${h.role}</small>
       <p class="vit"><span class="v-hp">체력 <b>${h.hp}/${h.maxHp}</b></span><span class="v-st">스트레스 <b>${Math.round(h.stress)}</b></span></p></div>
       <dl>${cells.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>
-      <div class="order">${b ? (mine ? `<button type="button" class="flee" data-do="flee">퇴각 (${b.enc.flee || D.RULES.fleeChance}%)</button>${X().bagButton(run)}${sel ? `<button type="button" data-do="cancel">취소${TOUCH ? '' : ' (Esc)'}</button>` : ''}` : '')
+      <div class="order">${b ? (mine ? `<button type="button" class="flee" data-do="flee" title="주사위 둘을 굴려 7 이상이면 달아난다. 10 이상이면 유품을 두 배로 챙긴다">퇴각 주사위 (${Lab.fleeOdds(b) || b.enc.flee || D.RULES.fleeChance}%)</button>${X().bagButton(run)}${sel ? `<button type="button" data-do="cancel">취소${TOUCH ? '' : ' (Esc)'}</button>` : ''}` : '')
         : `<button type="button" data-swap="${i}" ${can && i + 1 < run.party.length ? '' : 'disabled'}>◀ 뒤로</button><button type="button" data-swap="${i - 1}" ${can && i > 0 ? '' : 'disabled'}>앞으로 ▶</button>`}</div></div>`;
   }
   const skillKeys = (h) => B.skillsOf(h).concat(Lab.extras(h), D.COMMON, Lab.ultOf(run, h) || []); // 맨 끝이 비장의 한 수
@@ -393,6 +392,7 @@
     for (const e of events) {
       if (e.t === 'log') { logLines.push(e); continue; }
       if (e.t === 'round') { banner(e.surprise === 'hero' ? '기습당했다!' : e.surprise === 'foe' ? '기습 성공!' : `라운드 ${e.n}`, e.surprise === 'hero' ? 'foe' : 'round'); logLines.push({ text: `— 라운드 ${e.n} —`, tone: 'dim' }); moved = true; continue; }
+      if (e.t === 'dice') { dice(e); S.play(e.ok ? 'mark' : 'miss'); hold = 1600; continue; }
       if (e.t === 'light') { $('light').classList.add('pulse'); setTimeout(() => $('light').classList.remove('pulse'), 500); continue; }
       const d = (nth[e.uid] = (nth[e.uid] || 0) + 1) * 170 - 170;
       if (e.t === 'hit') { float(e.uid, `−${e.n}${e.crit ? '!' : ''}`, e.crit ? 'dmg crit' : 'dmg', d); beep(e.crit ? 'crit' : 'hit'); impact(e, blow, d); if (blow && !landed) { landed = true; FX.camera($('stage'), true, FX.HOLD + (crit ? 450 : 0), !!crit); } }
@@ -523,7 +523,8 @@
     R.finishBattle(run);
     keep();
     refresh();
-    if (run.phase === 'end') showEnd();
+    if (run.pick) showPick(true);
+    else if (run.phase === 'end') showEnd();
     else if (run.phase === 'room') toast('앞 방으로 물러났다. 추스르고 다시 갈 수 있다.');
     else { S.play('reward'); showReward(); }
   }
@@ -575,39 +576,28 @@
   function closeModal() { $('modal').hidden = true; $('modal').innerHTML = ''; }
 
   const fixedSeed = () => Number(new URLSearchParams(location.search).get('seed'));
-  function showTitle() {
-    askNew = false;
-    const s = YD.townUI.saved();
-    modal(`<p class="over">땅속으로 거꾸로 지어진 등대</p><h1>역등대</h1>
-      <p>등대는 원래 배를 부르는 물건이다. 이것은 다르다. 아래를 향해 지어졌고, 백 년 동안 무언가를 불러 왔다. 어젯밤 그것이 도착해 등을 삼켰다.</p>
-      <p>등대 어귀의 마을 소금목에서 동료를 모으고, 회복하고, 장비를 벼리며 점점 깊이 내려가세요. <b>정해진 밤 안에 「등을 삼킨 자」를 쓰러뜨리면 승리</b>합니다. 밤이 다하면 마을은 버려집니다.</p>
-      <div class="row">${s ? `<button type="button" class="main" data-do="resume">이어하기 (밤 ${s.night}, ${s.run ? '탐험 중' : `은화 ${s.silver}`})</button>` : ''}<button type="button" class="${s ? '' : 'main'}" data-do="newGame">새로 시작</button><button type="button" data-do="help">조작과 규칙</button></div>`, 'title');
-  }
+  const showTitle = () => YD.titleUI.show();
   function showHelp() {
-    askNew = false;
     if (!$('modal').hidden) modalKeep = $('modal').innerHTML;
+    const touch = TOUCH ? '기술을 누르면 설명이 나오고, 빛나는 대상을 누르면 씁니다. 자신에게 쓰는 기술은 한 번 더 누르세요. 적이나 동료를 누르면 정보가 나옵니다.' : '<kbd>1</kbd>–<kbd>8</kbd> 기술, <kbd>←</kbd> <kbd>→</kbd> 대상, <kbd>Enter</kbd> 사용, <kbd>Esc</kbd> 취소. 마우스로 기술과 대상을 차례로 눌러도 됩니다.';
+    const G = YD.gear, part = (t, x) => `<section><h3>${t}</h3><p>${x}</p></section>`;
     modal(`<h2>조작과 규칙</h2><div class="help">
-      <section><h3>마을</h3><p>건물을 눌러 회복, 강화, 구입, 모집을 합니다. 「등대 입구」에서 네 명과 갈 곳을 정해 내려갑니다. 탐험하거나 쉴 때마다 밤이 하나 지납니다. 술집에서는 의뢰를 맡거나 한잔하고, 마당에서는 기술을 배워 들고 갈 넷을 바꿉니다.</p></section>
-      <section><h3>증축</h3><p>이긴 싸움마다 자재를 줍습니다. 마을 위쪽의 「증축」에서 은화와 자재로 건물을 3단계까지 넓힙니다. 전멸하면 그 탐험의 자재를 잃습니다.</p></section>
-      <section><h3>야영과 병</h3><p>쉼터에서는 여유 3을 나눠 씁니다. 큰 회복은 2, 직업마다 맡는 일은 1입니다. 탐험에서 병을 얻으면 능력이 깎이고, 봉합소에서 고칩니다.</p></section>
-      <section><h3>쉬는 법과 새 구역</h3><p>여관, 술집, 부두에서 쉬는 법이 다섯입니다. 많이 풀릴수록 뒤탈이 있고, 버릇에 따라 좋아하는 곳과 가지 않는 곳이 있습니다. 봉합소에서 버릇이나 병을 고친 사람은 그 밤에 떠나지 못합니다. 건물 단계의 합이 8이 되면 지도 양 끝의 빈터에 새 구역 둘을 짓습니다.</p></section>
-      <section><h3>긴 이야기</h3><p>새로 시작할 때 어려움과 밤의 수를 고릅니다. 24밤에서는 탐험지마다 얕게, 보통, 깊게를 골라 들어가고, 마지막 층은 바깥과 심장부 두 겹입니다. 바깥을 다녀온 사람은 심장부에 갈 수 없으니 두 조를 키우세요. 업적은 새 이야기에도 남습니다.</p></section>
-      <section><h3>실험실</h3><p>새로 넣은 콘텐츠를 마을 위쪽의 「실험실」에서 하나씩 켜고 끕니다. 켠 만큼 적도 조금 강해집니다.</p></section>
-      <section><h3>임무</h3><p>한 번 돌파한 곳에는 토벌 말고도 밤마다 다른 임무가 둘 걸립니다. 답사는 방의 90%에 들어가기, 소탕은 전투 방 비우기, 수거는 렌즈 조각 3개, 점등은 등잔 3곳, 구조는 길 잃은 사람을 입구까지 데려오기입니다.</p></section>
-      <section class="jobhelp"><h3>직업의 손길</h3><p>빈 통로에 놓인 물건은 누르면 쓰고, 그냥 걸으면 지나칩니다. 맞는 직업은 반드시 성공하고, 다른 사람은 45%쯤입니다. 도구가 듣는 것도 있습니다.</p><ul>${Object.values(Lab.JOBS).map((o) => `<li><b>${D.HEROES[o.job].role}</b> ${o.title}: ${o.gain}<br><small>데려가면 ${Lab.PERK[o.job]}</small></li>`).join('')}${Object.values(Lab.DUOS).map((o) => `<li><b>${o.pair.map((k) => D.HEROES[k].role).join(' + ')}</b> ${o.verb}: ${o.gain}</li>`).join('')}</ul></section>
-      <section><h3>배낭과 도구</h3><p>배낭은 12칸이고 소모품, 자재, 귀중품이 나눠 씁니다. 사건의 물건에 맞는 도구를 쓰면 나쁜 일 없이 더 얻고, 알아낸 조합은 도감에 남습니다. 붕대, 약초, 소금, 해독제는 전투에서도 한 차례에 하나씩 씁니다. 가끔 배가 고파지니 마른 빵 4개를 챙기세요.</p></section>
-      <section><h3>버릇과 장신구</h3><p>동료는 좋은 버릇과 나쁜 버릇을 셋씩까지 갖습니다. 봉합소에서 나쁜 것을 지우고 좋은 것 하나를 굳힙니다(◆). 지도의 붉은 느낌표는 누군가의 손이 먼저 나갈 수 있는 곳입니다. 장신구는 둘까지 차고, 함께 차면 힘이 더해지는 짝이 있습니다.</p></section>
-      <section><h3>귀환과 죽음</h3><p>돌파하면 보수를 받고, 도중에 돌아와도 주운 은화는 남습니다. 죽은 동료는 돌아오지 않고, 전멸하면 소지품과 은화를 잃습니다. 진행은 탐험과 전투 도중에도 행동마다 자동 저장됩니다.</p></section>
-      <section><h3>탐험</h3><p>지도에서 이웃한 방을 누르거나 방향키로 갈 길을 고릅니다. 걷는 동안 등불이 닳고, 지나온 통로는 절반만 닳습니다. 등불이 밝으면 앞에 있는 것과 함정을 미리 알아냅니다. 통로에서는 일행의 앞쪽을 꾹 누르면 앞으로, 일행 쪽을 꾹 누르면 뒤로 걷고, 떼면 섭니다. 함정을 알아채면 빛나지만 걸음은 멈춰 주지 않습니다. 못 보고 계속 걸으면 밟습니다. 손을 떼고 함정을 누르면 풀 수 있고, 도적, 갈고리꾼, 탈꾼, 사냥개지기가 잘 풉니다. 그대로 밟으면 걸립니다. 붉은 방의 목표를 이루고 귀환하면 보수를 받습니다.</p></section>
-      <section><h3>전투</h3><p>${TOUCH ? '기술을 누르면 설명이 나옵니다. 빛나는 대상을 누르면 사용합니다. 자신에게 쓰는 기술은 한 번 더 누르세요. 기술을 고르기 전에 적이나 동료를 누르면 정보가 나옵니다. 소모품, 유물, 등불도 눌러서 설명을 볼 수 있습니다.' : '<kbd>1</kbd>–<kbd>8</kbd> 기술 선택, <kbd>←</kbd> <kbd>→</kbd> 대상 이동, <kbd>Enter</kbd> 사용, <kbd>Esc</kbd> 취소. 마우스로 기술과 대상을 차례로 눌러도 됩니다.'}</p></section>
-      <section><h3>열과 시체</h3><p>1열이 맨 앞이고, 기술마다 쓸 수 있는 열과 닿는 열이 다릅니다. 죽은 적은 시체로 남아 열을 막습니다. 치명타나 출혈·부식으로 죽이면 남지 않습니다.</p></section>
-      <section><h3>사경</h3><p>체력이 0이 되면 사경에 듭니다. 계속 행동할 수 있지만, 피해를 받을 때마다 ${100 - D.RULES.deathResist}% 확률로 죽습니다. 조금이라도 치료하면 벗어납니다.</p></section>
-      <section><h3>큰 적과 보스</h3><p>큰 적은 두 열을 차지하고, 한 열에만 닿아도 맞힐 수 있습니다. 적을 가리키거나 누르면 푸는 법이 나오고, 머리 위 표시가 남은 시간과 할 일을 알려 줍니다. 숨은 이는 여럿을 치는 기술로 찾아냅니다.</p></section>
-      <section><h3>밤손님</h3><p>등불이 25 이하이거나 배낭이 가득 차면 떠돌이 보스가 찾아올 수 있습니다. 반드시 달아날 수 있고, 이기면 특별한 장신구를 얻습니다. 망보는 사람 없이 야영하면 20%로 습격당합니다. 사경에서 살아난 동료는 그 탐험 동안 몸이 무겁고, 야영에서 봉합사가 고칩니다.</p></section>
-      <section><h3>소리</h3><p>위쪽의 「소리」에서 배경음과 효과음의 크기를 따로 정합니다. 창을 가리면 소리도 멈춥니다.</p></section>
-      <section><h3>스트레스</h3><p>100이 되면 대개 붕괴해 멋대로 행동하고(사람마다 무너지는 방식이 다릅니다), 드물게 각성합니다. 200이 되면 심장마비로 사경에 들며, 이미 사경이면 죽습니다.</p></section>
-      <section><h3>등불</h3><p>밝을수록 안전하고 기습하기 쉽습니다. 어두울수록 적이 강해지지만 치명타와 보상이 늘어납니다. 전투 중에는 등지기의 기술과 일부 적이 등불을 줄입니다.</p></section></div>
-      <div class="row"><button type="button" class="main" data-do="closeHelp">닫기</button>${YD.townUI.campaign ? '<button type="button" data-do="newGame">새 이야기로 처음부터</button>' : ''}</div>`, 'wide');
+      ${part('무엇을 하나', '던전에서 재료를 모아 장비를 만들고, 더 깊이 내려갑니다. 던전의 주인을 쓰러뜨리면 「보스의 흔적」을 얻고, 셋을 모으면 레이드 보스에게 도전합니다. 전설 장비는 그 재료로만 만듭니다. 정해진 기한은 없습니다.')}
+      ${part('장비', `무기는 기술 둘, 방어구는 기술 하나를 줍니다. 영웅과 전설 무기는 기술이 하나 더 있습니다. 무기와 방어구는 계열이 맞아야 끼고, 장신구는 누구나 낍니다. 빈칸은 낡은 기본 장비로 싸웁니다. 등급은 ${G.RARE.map((r) => `<b class="${r.cls}">${r.name}</b>`).join(', ')} 순입니다.`)}
+      ${part('계열', Object.values(G.LINES).map((l) => `<b>${l.name}</b> ${l.jobs.map((k) => D.HEROES[k].role).join(', ')}`).join('<br>'))}
+      ${part('숫돌집', '만들 때 종류는 고르고 등급과 옵션은 운입니다. 벼리기에 실패해도 재료만 잃습니다. 필요 없는 장비는 분해해 쇳조각으로 바꿉니다. 옵션은 하나씩 다시 뽑을 수 있습니다.')}
+      ${part('이력과 칭호', `모든 장비에는 1대 사용자부터 누가 쓰다 어떻게 쓰러졌는지 남고, 그 이력이 장비를 바꿉니다. ${Object.values(G.EVO).map((e) => `<b>${e.name}</b> ${e.why}`).join(' · ')}. 요사스러운 장비는 아주 강하지만 주인의 피를 마십니다. 같은 종류의 적을 ${G.FAME.slayer}마리 잡으면 사냥꾼 칭호가 붙습니다. 영웅 등급부터는 「이름 새기는 집」에서 이름을 새깁니다.`)}
+      ${part('퇴각 주사위', '주사위 둘을 굴려 7 이상이면 달아납니다. 도적이 살아 있으면 +1, 등불이 60 이상이면 +1입니다. 달아날 때 죽은 동료 한 사람마다 장비 1점을 챙기고, 10 이상이면 2점을 챙깁니다. 실패하면 차례를 잃습니다. 이기면 모두 거둡니다.')}
+      ${part('전멸', Object.values(YD.camp.MODES).map((m) => `<b>${m.name}</b> ${m.desc}`).join('<br>'))}
+      ${part('탐험', '지도에서 이웃한 방을 누르거나 방향키로 갈 길을 고릅니다. 통로에서는 일행의 앞쪽을 꾹 누르면 앞으로, 일행 쪽을 꾹 누르면 뒤로 걷고, 떼면 섭니다. 함정이 빛나도 걸음은 멈춰 주지 않습니다. 손을 떼고 함정을 누르면 풀 수 있고, 못 보고 계속 걸으면 밟습니다. 들고 다니는 장비는 6점까지이고, 넘치면 가장 못한 것이 쇳조각이 됩니다.')}
+      <section class="jobhelp"><h3>직업의 손길</h3><p>빈 통로에 놓인 물건은 누르면 쓰고, 그냥 걸으면 지나칩니다. 맞는 직업은 반드시 성공하고, 다른 사람은 45%쯤입니다.</p><ul>${Object.values(Lab.JOBS).map((o) => `<li><b>${D.HEROES[o.job].role}</b> ${o.title}: ${o.gain}<br><small>데려가면 ${Lab.PERK[o.job]}</small></li>`).join('')}${Object.values(Lab.DUOS).map((o) => `<li><b>${o.pair.map((k) => D.HEROES[k].role).join(' + ')}</b> ${o.verb}: ${o.gain}</li>`).join('')}</ul></section>
+      ${part('전투', touch)}
+      ${part('열과 시체', '1열이 맨 앞이고, 기술마다 쓸 수 있는 열과 닿는 열이 다릅니다. 죽은 적은 시체로 남아 열을 막습니다. 치명타나 출혈, 부식으로 죽이면 남지 않습니다.')}
+      ${part('사경', `체력이 0이 되면 사경에 듭니다. 계속 행동할 수 있지만, 피해를 받을 때마다 ${100 - D.RULES.deathResist}% 확률로 죽습니다. 조금이라도 치료하면 벗어납니다.`)}
+      ${part('스트레스', '100이 되면 대개 붕괴해 멋대로 행동하고, 드물게 각성합니다. 200이 되면 심장마비로 사경에 들며, 이미 사경이면 죽습니다.')}
+      ${part('등불', '밝을수록 안전하고 기습하기 쉽습니다. 어두울수록 적이 강해지지만 치명타와 보상이 늘어납니다.')}
+      ${part('저장', '마을에서도 탐험과 전투 도중에도 행동마다 자동으로 저장됩니다. 저장 칸은 셋입니다.')}</div>
+      <div class="row"><button type="button" class="main" data-do="closeHelp">닫기</button>${YD.townUI.campaign && document.body.dataset.mode ? '<button type="button" data-do="title">타이틀로</button>' : ''}</div>`, 'wide');
   }
   function closeHelp() {
     if (modalKeep) { $('modal').innerHTML = modalKeep; modalKeep = null; } else closeModal();
@@ -622,34 +612,48 @@
   }
   function showReward() {
     const r = run.reward;
-    modal(`<h2>고요해졌다</h2><p>은화 ${r.silver}개를 주웠다.${r.mats ? ` 자재: <b>${r.mats}</b>` : ''}${r.sewn ? ' 봉합사가 천을 모아 <b>붕대 1개</b>를 만들었다.' : ''}</p>${r.trinket ? `<p class="found">${YD.art.icon(r.trinket)}장신구 <b>「${Lab.TRINKETS[r.trinket].name}」</b>${HU.grade(run, r.trinket)} ${Lab.TRINKETS[r.trinket].desc}. 마을 숫돌집에서 채울 수 있다.</p>` : ''}${(r.loot || []).map((k) => `<p class="found">${YD.art.icon(k)}귀중품 <b>「${E.LOOT[k].name}」</b> ${E.LOOT[k].desc}. 마을에서 은화 ${E.LOOT[k].price}에 팔린다.</p>`).join('')}${r.dark ? '<p>어둠 속에서 이겼다. 보상을 하나 더 고를 수 있다.</p>' : ''}
+    modal(`<h2>고요해졌다</h2><p>은화 ${r.silver}개를 주웠다.${r.mats ? ` 재료: <b>${r.mats}</b>` : ''}${r.sewn ? ' 봉합사가 천을 모아 <b>붕대 1개</b>를 만들었다.' : ''}</p>${r.trinket ? `<p class="found">${YD.art.icon(r.trinket)}장신구 <b>「${Lab.TRINKETS[r.trinket].name}」</b>${HU.grade(run, r.trinket)} ${Lab.TRINKETS[r.trinket].desc}. 마을 숫돌집에서 채울 수 있다.</p>` : ''}${r.gear ? `<div class="g-found ${YD.gear.RARE[r.gear.it.r].cls}">${YD.townUI.gi(r.gear.it)}<span><b>${esc(YD.gear.nameOf(r.gear.it))}</b> <em>${YD.gear.RARE[r.gear.it.r].name}</em><small>${YD.gear.lines(r.gear.it).join(' · ')}</small></span></div>${r.gear.broke ? `<p class="itch">가방이 넘쳐 「${esc(YD.gear.nameOf(r.gear.broke))}」${josa(YD.gear.nameOf(r.gear.broke), '을', '를').slice(YD.gear.nameOf(r.gear.broke).length)} 쇳조각으로 바꿨다.</p>` : ''}` : ''}${(r.loot || []).map((k) => `<p class="found">${YD.art.icon(k)}귀중품 <b>「${E.LOOT[k].name}」</b> ${E.LOOT[k].desc}. 마을에서 은화 ${E.LOOT[k].price}에 팔린다.</p>`).join('')}${r.dark ? '<p>어둠 속에서 이겼다. 보상을 하나 더 고를 수 있다.</p>' : ''}
       ${r.slipped ? `<p class="badtext">시체가 하나 모자란다. 「${r.slipped}」… 달아난 모양이다. 다음 탐험에서 다시 만난다.</p>` : ''}<p><b>${r.picks}개</b>를 고르세요.</p><div class="choices three">${r.options.map((o, i) => {
         const d = o.kind === 'relic' ? D.RELICS[o.id] : D.ITEMS[o.id];
         return `<button type="button" data-reward="${i}"><i>${o.kind === 'relic' ? `유물 · 이번 탐험 동안 (귀환 시 은화 ${D.TOWN.relicPrice})` : '소모품'}</i>${YD.art.icon(o.id)}<b>${d.name}${o.n ? ` ×${o.n}` : ''}</b><small>${d.desc}</small></button>`;
       }).join('')}</div><div class="row"><button type="button" data-reward="silver">고르지 않고 은화 ${D.RULES.passSilver} 받기</button></div>`);
   }
-  const report = (lines) => (lines.length ? `<ul class="notes">${lines.map((l) => `<li class="${l.bad ? 'badtext' : ''}">${esc(l.text)}</li>`).join('')}</ul>` : '');
+  const report = (lines) => (lines.length ? `<ul class="notes">${lines.map((l) => `<li class="${l.bad ? 'badtext' : l.evo ? 'g-news' : ''}">${esc(l.text)}</li>`).join('')}</ul>` : '');
   // 탐험 하나가 끝났을 때: 결과를 바로 정산·저장하고 보고한다
   function showEnd() {
     walking = false; keyWalk = 0;
     const lines = YD.townUI.settle(run), c = YD.townUI.campaign;
     refresh();
     S.play(run.end === 'lose' ? 'lose' : 'win');
-    if (c.over) return showEnding(c, lines);
+    const raid = run.expedition === 'raid', win = [raid ? '레이드 성공' : '탐험 성공', raid ? '등대가 옷을 벗었다' : '심부에서 돌아왔다', raid ? (c.raids === 1 ? '껍질이 떨어져 나가고, 백 년 만에 바닥까지 빛이 닿았다. 그 자리에 심장 하나가 남아 있었다. 사람이 벼린 적 없는 것을 만들 수 있는 재료다. 아래에서는 벌써 다른 것이 등대를 주워 입는 소리가 난다.' : '이번에도 쓰러뜨렸다. 다음에는 더 단단히 입고 올 것이다.') : `「${D.EXPEDITIONS[run.expedition].name}」의 주인을 쓰러뜨렸다.`];
     const [over, title, text] = {
+      win,
       clear: run.well ? ['밑 빠진 우물', '줄을 당겨 올라왔다', `우물에서 ${run.well.fights}번 이기고 돌아왔다.`] : ['탐험 성공', '돌아가는 길을 찾았다', run.quest ? `「${D.EXPEDITIONS[run.expedition].name}」의 임무 ${josa(`「${E.MISSIONS[run.quest.kind].name}`, '」을', '」를')} 마쳤다.` : `「${D.EXPEDITIONS[run.expedition].name}」을 끝까지 돌파했다.`],
       retreat: ['귀환', '여기까지', '등불이 남아 있을 때 돌아섰다. 부끄러운 일은 아니다.'],
-      lose: ['전멸', '아무도 올라오지 않았다', '새벽에 빈 밧줄만 끌어 올렸다. 마을은 새 동료들을 구해야 한다.'],
+      lose: ['전멸', '아무도 올라오지 않았다', '새벽에 빈 밧줄만 끌어 올렸다. 부두에는 벌써 다음 용병들이 기다린다.'],
     }[run.end];
-    modal(`<p class="over">${over}</p><h2>${title}</h2><p>${text}</p>${report(lines)}<div class="row"><button type="button" class="main" data-do="home">마을로</button></div>`);
+    modal(`${raid && run.end === 'win' ? '<img class="endpic" src="assets/scene/title.jpg" alt="">' : ''}<p class="over">${over}</p><h2>${title}</h2><p>${text}</p>${report(lines)}<div class="row"><button type="button" class="main" data-do="home">마을로</button></div>`);
   }
-  // 캠페인의 끝
-  function showEnding(c, lines) {
-    const win = c.over === 'win', e = win ? YD.journeyUI.ending(c) : {};
-    modal(`${e.pic || ''}<p class="over">${win ? e.over : '패배'}</p><h1>${win ? e.title : '소금목이 비었다'}</h1>
-      <p>${win ? e.text : '마지막 밤, 등대가 불렀고 마을 주민들은 줄지어 내려갔다. 문은 모두 열려 있었다.'}</p>
-      ${report(lines)}<ul class="notes"><li>${Math.min(c.night, YD.town.nights(c))}번째 밤에 끝남 · 남은 은화 ${c.silver}</li><li>살아남은 동료: ${c.roster.map((h) => h.name).join(', ') || '없음'}</li><li>잃은 동료: ${c.lost.join(', ') || '없음'}</li></ul>
-      <div class="row"><button type="button" class="main" data-do="newGame">새 이야기를 시작한다</button></div>`, 'title');
+  // 달아난 뒤: 죽은 동료의 장비 가운데 무엇을 챙길지
+  let saves = [];
+  function showPick(fresh) {
+    const G = YD.gear, p = run.pick;
+    if (fresh) saves = G.best(run);
+    modal(`<p class="over">${p.n > 1 ? '크게 성공' : '퇴각 성공'}</p><h2>유품을 챙긴다</h2><p>죽은 동료 한 사람마다 <b>${p.n}점</b>까지. 나머지는 그 자리에 남고, 다시 가서 이기면 거둘 수 있다.</p><div class="g-pick">${p.who.map((h) => `<section><h3>${YD.art.face(h.key)} ${h.name}</h3>${h.items.map((it) => `<button type="button" class="g-row ${saves.includes(it.id) ? 'sel' : ''}" data-save="${esc(it.id)}" aria-pressed="${saves.includes(it.id)}">${YD.townUI.gi(it)}<span><b class="${G.RARE[it.r].cls}">${esc(G.nameOf(it))}</b><small>${G.RARE[it.r].name} · ${G.lines(it).slice(0, 2).join(' · ')}</small></span><em>${saves.includes(it.id) ? '챙긴다' : '두고 간다'}</em></button>`).join('')}</section>`).join('')}</div><div class="row"><button type="button" class="main" data-do="grab">이대로 달아난다</button></div>`, 'wide');
+  }
+  function toggleSave(id) {
+    const h = run.pick.who.find((x) => x.items.some((it) => it.id === id));
+    if (saves.includes(id)) saves = saves.filter((x) => x !== id);
+    else { const own = saves.filter((x) => h.items.some((it) => it.id === x)); if (own.length >= run.pick.n) saves = saves.filter((x) => x !== own[0]); saves.push(id); }
+    showPick();
+  }
+  // 퇴각 주사위
+  function dice(e) {
+    const el = document.createElement('div'), pip = (n) => `<i class="d${n}">${'<u></u>'.repeat(n)}</i>`;
+    el.className = `g-dice ${e.ok ? 'ok' : 'no'}`;
+    el.innerHTML = `<p>${pip(e.d[0])}${pip(e.d[1])}${e.plus ? `<b>+${e.plus}</b>` : ''}</p><strong>${e.sum}</strong><span>${e.great ? '크게 성공! 유품 2점씩' : e.ok ? '퇴각 성공' : '실패. 7 이상이어야 한다'}</span>`;
+    $('stage').appendChild(el);
+    setTimeout(() => el.remove(), 1900 / speed);
   }
 
   // ---------- 런 진행 ----------
@@ -668,7 +672,8 @@
     closeModal();
     keep();
     refresh();
-    if (run.phase === 'room') { toast(run.walked ? '탐험을 이어 간다' : '지도의 방이나 방향 단추를 눌러 이동하세요'); X().guard(); }
+    if (run.pick) showPick(true);
+    else if (run.phase === 'room') { toast(run.walked ? '탐험을 이어 간다' : '지도의 방이나 방향 단추를 눌러 이동하세요'); X().guard(); }
     else enter(true);
   }
   function enter(resumed) { // 지금 국면에 맞는 화면을 연다
@@ -728,17 +733,13 @@
 
   // ---------- 입력 ----------
   // 새 이야기 고르기 창에서 정한 대로 시작한다
-  function begin(opt) {
+  function begin(mode, slot) {
     leaveRun(); modalKeep = null; closeModal();
-    YD.townUI.fresh(fixedSeed() || Math.floor(Math.random() * 1e9) + 1, opt);
+    YD.townUI.fresh(fixedSeed() || Math.floor(Math.random() * 1e9) + 1, mode, slot);
   }
   const ACTIONS = {
-    newGame() {
-      if (YD.townUI.saved() && !askNew) { askNew = true; document.querySelectorAll('#modal [data-do=newGame]').forEach((b) => (b.textContent = '저장이 지워집니다. 다시 눌러 확인')); return; }
-      askNew = false;
-      YD.journeyUI.showSetup();
-    },
-    resume() { closeModal(); YD.townUI.resume(); },
+    title() { if (run && R.free(run)) keep(); modalKeep = null; showTitle(); },
+    grab() { YD.gear.grab(run, saves); keep(); closeModal(); refresh(); if (run.phase === 'end') showEnd(); else toast('앞 방으로 물러났다. 추스르고 다시 갈 수 있다.'); },
     home() { leaveRun(); closeModal(); YD.townUI.show(); },
     retreat() {
       if (!askRetreat && !run.goal) { askRetreat = true; walking = false; drawPanel(); return; }
@@ -750,7 +751,7 @@
     continue() { R.continueEvent(run); keep(); closeModal(); moveOn(); },
   };
   document.addEventListener('click', (e) => {
-    const t = e.target.closest('[data-do],[data-go],[data-skill],[data-swap],[data-item],[data-choice],[data-reward],.unit');
+    const t = e.target.closest('[data-do],[data-go],[data-skill],[data-swap],[data-item],[data-choice],[data-reward],[data-save],.unit');
     if (TOUCH && !(t && t.dataset.item)) asked = '';
     if (!t) {
       const tip = TOUCH && e.target.closest('[title]');
@@ -758,7 +759,8 @@
       return;
     }
     const d = t.dataset;
-    if (d.do) { S.play('click'); ACTIONS[d.do](); }
+    if (d.save) { S.play('click'); toggleSave(d.save); }
+    else if (d.do) { S.play('click'); ACTIONS[d.do](); }
     else if (d.go !== undefined) travel(+d.go);
     else if (d.skill) chooseSkill(d.skill);
     else if (d.swap !== undefined) { if (R.swapParty(run, +d.swap)) { keep(); S.play('click'); refresh(); } }
@@ -816,12 +818,14 @@
   $('menuBtn').onclick = (e) => e.currentTarget.setAttribute('aria-expanded', e.currentTarget.parentNode.classList.toggle('open')); // 휴대폰 전투에서만 보인다
   $('helpBtn').onclick = () => { if (!$('modal').querySelector('[data-do=closeHelp]')) showHelp(); };
   if (YD.phone.full) { document.documentElement.classList.add('canfull'); $('fullBtn').onclick = YD.phone.full; }
-  $('speedBtn').onclick = (e) => { FX.speed = speed = speed === 1 ? 2 : 1; e.currentTarget.textContent = `속도 ${speed}×`; };
+  $('speedBtn').onclick = (e) => { setSpeed(speed === 1 ? 2 : 1); };
+  function setSpeed(n) { FX.speed = speed = n; $('speedBtn').textContent = `속도 ${n}×`; try { localStorage.setItem('jeonseol.speed', n); } catch (e) { /* 저장 불가 */ } }
+  try { if (localStorage.getItem('jeonseol.speed') === '2') setSpeed(2); } catch (e) { /* 저장 불가 */ }
   $('soundBtn').onclick = S.panel;
 
   // 걷던 것을 멈춘다. 꾹 누르기가 쓴다
   function halt() { if (walking || keyWalk) { walking = false; keyWalk = 0; if (run) drawPanel(); } }
-  YD.ui = { travel, halt, begin, showTitle, keep, refresh, showEvent, moveOn, get shown() { return shown; }, startRun, toast, modal, closeModal, stressPips, showEnding, get run() { return run; } };
+  YD.ui = { travel, halt, begin, showTitle, keep, refresh, showEvent, moveOn, get shown() { return shown; }, startRun, toast, modal, closeModal, stressPips, help: showHelp, leave: leaveRun, get speed() { return speed; }, get run() { return run; } };
   showTitle();
   requestAnimationFrame(frame);
 })(window);

@@ -122,7 +122,7 @@
   function damageRange(b, src, dst, s) {
     let m = 1 + stat(b, src, 'dmg');
     let base;
-    if (src.side === 'hero') { base = D.HEROES[src.key].dmg; m += s.mod + (src.weapon || 0) * D.TOWN.weaponDmg + (dst.side === 'foe' ? Lab.study(b.run, dst.key) + Lab.versus(b, src, dst) : 0); }
+    if (src.side === 'hero') { base = Lab.armDmg(src) || D.HEROES[src.key].dmg; m += s.mod + (src.weapon || 0) * D.TOWN.weaponDmg + (dst.side === 'foe' ? Lab.study(b.run, dst.key) + Lab.versus(b, src, dst) : 0); }
     else { base = s.dmg; m = (m + lightOf(b.run.light).foeDmg) * R.foeDamage * (b.run.power || 1) * Lab.harsh(b.run); }
     if (s.vsMark && dst.st.mark) m *= s.vsMark;
     m *= (1 - stat(b, dst, 'prot')) * Lab.taken(b, dst);
@@ -213,6 +213,7 @@
 
   // 체력 0: 쓰러지지 않고 사경에서 버틴다. 이후 피해를 받을 때마다 죽음 판정.
   function enterDoor(b, h) {
+    if (Lab.holdOn(b, h)) return;
     h.hp = 0;
     h.door = true;
     rush(b, h, 'door');
@@ -222,7 +223,7 @@
     partyStress(b, 6, h);
   }
   function die(b, h) {
-    if (!b.heroes.includes(h)) return;
+    if (!b.heroes.includes(h) || Lab.cheat(b, h)) return;
     b.heroes.splice(b.heroes.indexOf(h), 1);
     b.queue = b.queue.filter((q) => q.uid !== h.uid);
     h.dead = true;
@@ -258,7 +259,7 @@
     if (D.FOES[f.key].still) { Lab.shatter(b, f); checkOver(b); return; } // 화분, 닻줄, 보스의 부위
     log(b, `${josa(f.name, '을', '를')} 쓰러뜨렸다.`, 'good');
     b.run.stats.kills = (b.run.stats.kills || 0) + 1;
-    { const u = b.w_who && find(b, b.w_who); if (u) u.w_kills = (u.w_kills || 0) + 1; } // 묘비록에 적는다
+    { const u = b.w_who && find(b, b.w_who); if (u) { u.w_kills = (u.w_kills || 0) + 1; Lab.slew(b, u, f); } } // 묘비록에 적는다
     f.charging = null;
     if (b.run.slain) b.run.slain[f.key] = (b.run.slain[f.key] || 0) + 1;
     rush(b, b.heroes[0], 'kill');
@@ -347,7 +348,9 @@
     const wasCorpse = dst.corpse;
     Lab.reveal(b, dst);
     log(b, `${src.name}의 ${s.name}: ${dst.name}${wasCorpse ? '의 시체' : ''}에게 피해 ${n}${crit ? ' (치명타!)' : ''}`);
+    if (dst.side === 'hero') dst.g_by = src.name; // 쓰러지면 사망 원인이 된다
     hurt(b, dst, n, { crit });
+    if (!wasCorpse) Lab.struck(b, src, dst, n, crit);
     if (s.loot && !wasCorpse) { b.run.silver += s.loot; emit(b, 'status', src, { text: `은화 +${s.loot}` }); }
     if (crit && src.side === 'hero') { b.run.stats.crits = (b.run.stats.crits || 0) + 1; mutter(b, src, 'crit', 45); rush(b, src, 'crit'); }
     if (crit && dst.side === 'hero') rush(b, dst, 'hurt');
@@ -401,9 +404,10 @@
     const rng = b.run.rng;
     if (b.round > 1) {
       for (const f of b.foes.filter((x) => x.corpse)) if (--f.corpse <= 0) { b.foes.splice(b.foes.indexOf(f), 1); emit(b, 'die', f); }
-      if (b.round >= R.fatigueRound) {
+      const tire = b.enc.fatigue || R.fatigueRound;
+      if (b.round >= tire) {
         log(b, '싸움이 길어진다. 모두가 지쳐 간다.', 'bad');
-        partyStress(b, R.fatigueStress + (b.round - R.fatigueRound) * 3); // 갈수록 심해진다: 끝나지 않는 싸움은 없다
+        partyStress(b, R.fatigueStress + (b.round - tire) * 3); // 갈수록 심해진다: 끝나지 않는 싸움은 없다
         checkOver(b);
         if (b.over) return;
       }
@@ -581,7 +585,7 @@
         emit(b, 'status', t, { text: '뿌리침' }); log(b, `${josa(t.name, '이', '가')} 도움을 뿌리쳤다.`, 'bad'); continue;
       }
       if (s.heal || s.cure || s.stress < 0) Lab.soothed(b, t);
-      if (s.heal) { const r = healRange(b, s, u); heal(b, t, b.run.rng.int(r[0], r[1])); }
+      if (s.heal) { const r = healRange(b, s, u); heal(b, t, b.run.rng.int(r[0], r[1])); Lab.mended(b, u, t); }
       if (s.cure && t.st.dots.length) { t.st.dots = []; emit(b, 'status', t, { text: '지혈' }); }
       if (s.stress) addStress(b, t, s.stress);
       if (s.mark) { t.st.mark = s.mark; emit(b, 'status', t, { text: '표식' }); }
@@ -620,7 +624,9 @@
     if (b.over || !u || u.side !== 'hero') return { error: '지금은 물러날 수 없다' };
     endTurn(b, u);
     emit(b, 'act', u, { name: '퇴각' });
-    if (b.run.rng.chance(b.enc.flee || R.fleeChance)) { log(b, '등을 돌려 달아났다.'); b.over = 'fled'; }
+    const dice = Lab.fleeDice(b);
+    if (dice) { emit(b, 'dice', u, dice); log(b, `퇴각 주사위 ${dice.d.join(' + ')}${dice.plus ? ` + ${dice.plus}` : ''} = ${dice.sum}`); }
+    if (dice ? dice.ok : b.run.rng.chance(b.enc.flee || R.fleeChance)) { log(b, '등을 돌려 달아났다.'); b.over = 'fled'; }
     else { log(b, '퇴로가 막혔다! 퇴각에 실패했다.', 'bad'); emit(b, 'status', u, { text: '퇴각 실패' }); addStress(b, u, 6); }
     return { events: flush(b) };
   }
