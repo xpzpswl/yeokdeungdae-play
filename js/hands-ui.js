@@ -62,23 +62,37 @@
   $('stage').appendChild(trap);
   let drawn = '';
   function drawTrap(run) {
-    const h = Lab.atTrap(run), m = YD.scene.mark;
-    trap.hidden = !h || !m || !$('modal').hidden;
-    document.body.classList.toggle('trapped', !trap.hidden); // 함정 앞에서는 「전진」 단추를 치운다
+    const h = Lab.atTrap(run), v = h ? null : Lab.jobView(run), m = YD.scene.mark;
+    trap.hidden = !(h || v) || !m || !$('modal').hidden;
+    document.body.classList.toggle('trapped', !!h && !trap.hidden); // 함정 앞에서는 「전진」 단추를 치운다
     if (trap.hidden) { drawn = ''; return; }
+    trap.style.left = m.x + 'px'; trap.style.top = m.y + 'px'; trap.style.setProperty('--trap', m.size * 0.8 + 'px'); trap.style.setProperty('--low', -(m.low || 0) + 'px');
+    if (v) return drawJob(run, v);
     const who = Lab.trapHand(run), no = Lab.detourWhy(run), tool = Lab.trapKey(run), key = [run.hall.i, !!tool, who.uid, Lab.chanceOf(who), no].join();
     if (key !== drawn) {
       drawn = key;
       trap.innerHTML = `<button type="button" class="hit" data-trap="disarm" aria-label="${D.EVENTS[h.id].title}: 함정을 푼다"></button>
         <div class="act"><b>함정! ${D.EVENTS[h.id].title}<small>그대로 걸으면 밟는다</small></b><button type="button" class="main" data-trap="disarm">해체 ${Lab.chanceOf(who)}%<small>${who.name} · ${D.HEROES[who.key].role}${Lab.isThief(who) ? '' : ' (서툴다)'}</small></button><button type="button" data-trap="detour" aria-disabled="${!!no}">비켜 가기<small>${no || `등불 −${Lab.DETOUR}`}</small></button>${tool ? `<button type="button" class="tool" data-trap="open">${D.ITEMS[tool.tool].name}로 연다<small>확실하고 더 얻는다</small></button>` : ''}</div>`;
     }
-    trap.style.left = m.x + 'px'; trap.style.top = m.y + 'px'; trap.style.setProperty('--trap', m.size * 0.8 + 'px');
+  }
+  // 직업의 물건 (jobs.js): 그냥 걸으면 지나친다
+  function drawJob(run, v) {
+    const key = [run.hall.i, v.id, v.who.uid, v.odds, v.tool].join();
+    if (key === drawn) return;
+    drawn = key;
+    trap.innerHTML = `<button type="button" class="hit" data-trap="job" aria-label="${v.o.title}: ${v.o.verb}"></button>
+      <div class="act job"><b>${v.o.title}<small>${v.o.gain}</small></b><button type="button" class="main" data-trap="job">${v.o.verb} ${v.odds}%<small>${v.who.name} · ${D.HEROES[v.who.key].role}${v.expert ? '' : ' (서툴다)'}</small></button>${v.tool ? `<button type="button" class="tool" data-trap="jobTool">${D.ITEMS[v.tool].name} 쓰기<small>반드시 된다</small></button>` : ''}</div>`;
   }
   trap.addEventListener('click', (e) => {
     const t = e.target.closest('[data-trap]'), run = YD.ui.run;
     if (!t || !run) return;
     e.stopPropagation();
-    if (t.dataset.trap === 'detour') {
+    if (t.dataset.trap.startsWith('job')) {
+      const r = Lab.doJob(run, t.dataset.trap === 'jobTool');
+      if (!r) return;
+      YD.sound.play(r.good ? 'reward' : 'trap');
+      YD.ui.toast(`${r.who ? r.who.name + ': ' : ''}${r.text} ${r.notes.join(' · ')}`);
+    } else if (t.dataset.trap === 'detour') {
       if (!Lab.detour(run)) return YD.ui.toast(Lab.detourWhy(run));
       YD.sound.play('click'); YD.ui.toast('한 걸음씩, 빛이 닿는 곳만 밟았다.');
     } else {
@@ -100,8 +114,8 @@
     if (stick.hidden === show) stick.hidden = !show;
     if (show && !(held && held.on)) { const s = $('stage'); put(110, s.offsetTop + s.offsetHeight - 70); } // 처음 하는 사람에게만 보이는 자리
   }
-  document.addEventListener('keydown', (e) => { // F: 앞의 함정을 푼다
-    if (e.code === 'KeyF' && !e.repeat && !trap.hidden && $('modal').hidden) trap.querySelector('[data-trap=disarm]').click();
+  document.addEventListener('keydown', (e) => { // F: 앞의 함정이나 물건에 손을 쓴다
+    if (e.code === 'KeyF' && !e.repeat && !trap.hidden && $('modal').hidden) trap.querySelector('.hit').click();
   });
   YD.hands = { get push() { return push; }, frame, spotted };
 

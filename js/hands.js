@@ -23,7 +23,7 @@
   const hand = (run) => run.party.slice().sort((a, b) => chanceOf(b) - chanceOf(a))[0];
   // 다음에 멈출 자리와 까닭. 알아챌지는 한 번만 굴린다
   function stopAt(run, h, stop, spot) {
-    if (!live(run, h)) return stop;
+    if (!live(run, h)) return Lab.jobStop(run, h, stop);
     if (h.look !== 0 && run.pos < mid - NEAR) return mid - NEAR; // 물러났다 다시 와도 앞에서 멈춘다
     if (h.look === undefined) { h.look = h.known || run.rng.chance(spot(run)) ? 1 : 0; if (h.look) h.known = true; }
     return stop;

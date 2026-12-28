@@ -46,7 +46,8 @@
     deep: { img: backdrop('assets/scene/bg_deep.jpg'), floor: 0.7 },
   };
   // 소품: 화면에서의 크기(배경 높이 대비)
-  const PROPS = { booth: 0.62, spring: 0.42, fork: 0.72, sacks: 0.4, wall: 0.6, camp: 0.32, valve: 0.62, plate: 0.34, needle: 0.6, chest: 0.34, altar: 0.42, dig: 0.5, x_block: 0.5, x_secret: 0.62, x_lamp: 0.66, x_lost: 0.36, x_shard: 0.36 };
+  const PROPS = { booth: 0.62, spring: 0.42, fork: 0.72, sacks: 0.4, wall: 0.6, camp: 0.32, valve: 0.62, plate: 0.34, needle: 0.6, chest: 0.34, altar: 0.42, dig: 0.5, x_block: 0.5, x_secret: 0.62, x_lamp: 0.66, x_lost: 0.36, x_shard: 0.36,
+    r_gap: 0.5, r_crack: 0.62, r_hang: 0.36, r_sconce: 0.62, r_tracks: 0.4, r_door: 0.66, r_ceil: 0.66, r_fallen: 0.36, r_tramp: 0.56 }; // r_: 직업의 물건 (jobs.js)
   for (const k in PROPS) PROPS[k] = { img: pic(`assets/scene/prop_${k}.webp`), size: PROPS[k] };
 
   // 벽과 바닥 그림을 좌우로 뒤집어 가며 이어 붙인다
@@ -88,6 +89,7 @@
         const h = run.map.halls[run.hall.i];
         if (h.kind !== 'empty' && !(h.kind === 'trap' && !h.known) && // 모르는 함정은 보이지 않는다
            !(h.done && h.kind === 'battle')) thing(h, spotX(D.HALL.dist / 2));
+        if (h.kind === 'empty' && h.job && YD.lab.JOBS[h.job.id]) job(h, spotX(D.HALL.dist / 2), fy, t);
         thing(rooms[run.hall.to], spotX(D.HALL.dist));
       } else thing(rooms[run.at], spotX(0));
     }
@@ -125,13 +127,21 @@
     }
   }
 
-  function prop(kind, x, fy, t) {
+  // 직업의 물건: 쓰고 나면 사라지거나, 벽등이면 켜진다
+  function job(h, x, fy, t) {
+    const o = YD.lab.JOBS[h.job.id], y = fy - H * (o.up || 0), size = H * PROPS[o.prop].size;
+    if (h.job.done && o.gone) return;
+    if (!h.job.done) YD.scene.mark = { x, y, size, low: fy - y };
+    if (o.up) { g.strokeStyle = '#15110e'; g.lineWidth = 5; g.beginPath(); g.moveTo(x, 0); g.lineTo(x, y - size * 0.86); g.stroke(); }
+    prop(o.prop, x, y, t, h.lit);
+  }
+  function prop(kind, x, fy, t, lit) {
     const p = PROPS[kind];
     if (!p || !p.img.naturalWidth) return;
-    if (kind === 'camp') {
-      const glow = g.createRadialGradient(x, fy - 40, 0, x, fy - 40, 150 + (calm ? 0 : Math.sin(t / 90) * 8));
+    if (kind === 'camp' || lit) {
+      const gy = lit ? fy - H * 0.38 : fy - 40, glow = g.createRadialGradient(x, gy, 0, x, gy, 150 + (calm ? 0 : Math.sin(t / 90) * 8));
       glow.addColorStop(0, 'rgba(235,150,60,.45)'); glow.addColorStop(1, 'rgba(235,150,60,0)');
-      g.fillStyle = glow; g.fillRect(x - 170, fy - 200, 340, 210);
+      g.fillStyle = glow; g.fillRect(x - 170, gy - 170, 340, 340);
     }
     const size = H * p.size;
     g.drawImage(p.img, x - size / 2, fy + 8 - size * 0.965, size, size);

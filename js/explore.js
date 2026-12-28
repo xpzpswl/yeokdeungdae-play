@@ -240,7 +240,7 @@
       const calm = way.filter((h) => h.done);
       if (calm.length) { Object.assign(rng.pick(calm), { kind: 'battle', id: rng.pick(pool), done: false, known: true }); notes.push('돌아가는 길에서 발소리가 난다'); }
     }
-    if (id === 'claw') { pct(run, -0.1, notes); const was = Math.round(run.light); run.light = Math.max(0, run.light - 15); notes.push(`등불 −${was - Math.round(run.light)}`); }
+    if (id === 'claw') { const w = Lab.clawRate(run); if (w.hp) pct(run, w.hp, notes); const was = Math.round(run.light); run.light = Math.max(0, run.light - w.light); notes.push(`등불 −${was - Math.round(run.light)}`); }
     if (id === 'eat') pct(run, 0.05, notes);
     if (id === 'starve') pct(run, -0.08, notes);
     if (id === 'loot') found(1);
@@ -369,7 +369,7 @@
     if (!x) return;
     run.map.rooms[run.at].seen = true;
     x.steps = (x.steps || 0) + 1;
-    if (x.secret && x.secret.at === run.at && run.light >= BRIGHT) reveal(run);
+    if (x.secret && x.secret.at === run.at && (run.light >= BRIGHT || Lab.jobBy(run, 'tuner'))) reveal(run);
     check(run);
   }
   // 방에서 볼일이 끝나 다시 길을 고를 때. 배가 고프면 사건을 연다

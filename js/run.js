@@ -109,19 +109,19 @@
     const step = Math.min(dist, stop - run.pos);
     run.pos += step;
     run.walked += step;
-    const rate = R.lightPerUnit * (h.trod ? 0.5 : 1) * Math.max(0.1, 1 + B.relicMod(run, 'lightCost')); // 아는 길은 덜 닳는다
-    const lit = clamp((run.light - R.dark) / rate, 0, step); // 어둠에 들기 전까지 걸은 거리: 몇 번에 나눠 걸어도 결과가 같다
+    const rate = R.lightPerUnit * (h.trod ? 0.5 : 1) * Math.max(0.1, 1 + B.relicMod(run, 'lightCost')) * Lab.lightRate(run); // 아는 길은 덜 닳는다
+    const lit = rate ? clamp((run.light - R.dark) / rate, 0, step) : run.light > R.dark ? step : 0; // 어둠에 들기 전까지 걸은 거리: 몇 번에 나눠 걸어도 결과가 같다
     run.light = clamp(run.light - step * rate, 0, 100);
     if (step > lit) run.party.forEach((o) => stressOut(o, (step - lit) * 0.08));
     if (run.pos < stop) return false;
-    if (stop < end) { Lab.stopAt(run, h, end, spotChance); return h.look === 1; } // 함정을 알아챘으면 그 앞에서 멈춘다
+    if (stop < end) return Lab.halted(run, h, spotChance); // 알아챈 함정이나 쓸 만한 물건 앞에서 멈춘다
     if (h.done) arrive(run);
     else enter(run, h);
     return true;
   }
   // 온 길로 되돌아 걷는다. 떠나온 방에 닿으면 true
   function back(run, dist) {
-    const step = Math.min(dist, run.pos), rate = R.lightPerUnit * 0.5 * Math.max(0.1, 1 + B.relicMod(run, 'lightCost'));
+    const step = Math.min(dist, run.pos), rate = R.lightPerUnit * 0.5 * Math.max(0.1, 1 + B.relicMod(run, 'lightCost')) * Lab.lightRate(run);
     run.pos -= step;
     run.walked -= step;
     run.light = clamp(run.light - step * rate, 0, 100);
@@ -153,7 +153,7 @@
   }
   // 등불이 밝을수록 이웃한 방과 통로에 무엇이 있는지 미리 안다
   function scout(run) {
-    const p = B.lightOf(run.light).scout;
+    const p = B.lightOf(run.light).scout + Lab.scoutMore(run);
     exits(run).forEach((e) => [run.map.rooms[e.to], run.map.halls[e.hall]].forEach((s) => {
       if (!s.known && run.rng.chance(p)) { s.known = true; if (!s.done) run.scouted++; }
     }));
@@ -168,7 +168,7 @@
       const ev = D.EVENTS[s.id];
       run.phase = 'event';
       run.event = { id: s.id, result: null };
-      if (Lab.trapLive(run, s) || (!seen && !run.rng.chance(spotChance(run)))) { const r = applyEffects(run, ev.fx); run.event.result = { text: named(ev.sprung, r.who), notes: r.notes, good: false, sprung: true }; }
+      if (Lab.trapLive(run, s) || (!seen && !run.rng.chance(spotChance(run)))) { const r = applyEffects(run, ...Lab.shield(run, ev.fx)); run.event.result = { text: named(ev.sprung, r.who), notes: r.notes, good: false, sprung: true }; }
       return;
     }
     if (fights(s.kind)) { run.phase = 'battle'; run.battle = B.createBattle(run, s.id, s); }
@@ -249,6 +249,7 @@
   // 효과를 적용하고 { notes, who: 글에 나올 사람 }을 돌려준다. role: 직업 선택지를 맡은 사람
   function applyEffects(run, fx, role) {
     const notes = [];
+    fx = Lab.soothe(run, fx);
     let who = role || null;
     const touch = (h, e) => {
       who = h;
@@ -292,7 +293,7 @@
     const slipped = Lab.slip(run, b);
     Lab.cool(run);
     if (b.over === 'fled') { // 앞 방으로 물러나고, 다시 가면 전투를 처음부터 치른다
-      run.party.forEach((h) => { settle(h); stressOut(h, 10); });
+      run.party.forEach((h) => { settle(h); stressOut(h, Lab.fleeStress(run)); });
       if (run.hall) run.hall = null; // 통로에서는 떠나온 방으로, 방에서는 직전 방으로 물러난다
       else run.at = run.prev;
       run.pos = 0;
@@ -309,7 +310,8 @@
     run.party.forEach(settle);
     if (b.enc.boss) { run.phase = 'end'; run.end = 'win'; return true; }
     const dark = B.lightTier(run.light) === 'dark';
-    run.reward = { options: rollRewards(run, b.enc.relics), picks: (b.enc.picks || 1) + (dark ? 1 : 0), dark, silver: coin, trinket: Lab.drop(run, spot(run).kind), slipped: slipped && Lab.foeName(slipped), mats: mats && Lab.matText(mats), loot: E.spoils(run, spot(run).kind) };
+    const sewn = Lab.stitched(run);
+    run.reward = { sewn, options: rollRewards(run, b.enc.relics), picks: (b.enc.picks || 1) + (dark ? 1 : 0), dark, silver: coin, trinket: Lab.drop(run, spot(run).kind), slipped: slipped && Lab.foeName(slipped), mats: mats && Lab.matText(mats), loot: E.spoils(run, spot(run).kind) };
     run.phase = 'reward';
     return true;
   }

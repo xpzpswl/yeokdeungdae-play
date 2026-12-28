@@ -40,7 +40,9 @@
     if (Lab.haunt(b, spot)) { const n = b.foes.find((o) => o.nem), text = run.rng.pick(Lab.GRUDGE); emit(b, 'say', n, { text }); log(b, `숙적 「${n.name}」: "${text}"`, 'bad'); }
     // 기습: 등불이 밝을수록 우리가, 어두울수록 적이 유리하다
     const L = lightOf(run.light), roll = run.rng.next() * 100;
-    if (!enc.boss) b.surprise = roll < L.ambushed * Lab.ambush(run) ? 'hero' : roll >= L.ambushed && roll < L.ambushed + L.ambush ? 'foe' : null;
+    const open = enc.boss ? null : Lab.opening(run);
+    if (open === 'foe') b.surprise = 'foe';
+    else if (!enc.boss) b.surprise = roll < L.ambushed * Lab.ambush(run) ? (open === 'safe' ? null : 'hero') : roll >= L.ambushed && roll < L.ambushed + L.ambush ? 'foe' : null;
     return b;
   }
   function makeFoe(run, key, uid) {

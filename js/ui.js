@@ -594,6 +594,7 @@
       <section><h3>긴 이야기</h3><p>새로 시작할 때 어려움과 밤의 수를 고릅니다. 24밤에서는 탐험지마다 얕게, 보통, 깊게를 골라 들어가고, 마지막 층은 바깥과 심장부 두 겹입니다. 바깥을 다녀온 사람은 심장부에 갈 수 없으니 두 조를 키우세요. 업적은 새 이야기에도 남습니다.</p></section>
       <section><h3>실험실</h3><p>새로 넣은 콘텐츠를 마을 위쪽의 「실험실」에서 하나씩 켜고 끕니다. 켠 만큼 적도 조금 강해집니다.</p></section>
       <section><h3>임무</h3><p>한 번 돌파한 곳에는 토벌 말고도 밤마다 다른 임무가 둘 걸립니다. 답사는 방의 90%에 들어가기, 소탕은 전투 방 비우기, 수거는 렌즈 조각 3개, 점등은 등잔 3곳, 구조는 길 잃은 사람을 입구까지 데려오기입니다.</p></section>
+      <section class="jobhelp"><h3>직업의 손길</h3><p>빈 통로에 놓인 물건은 누르면 쓰고, 그냥 걸으면 지나칩니다. 맞는 직업은 반드시 성공하고, 다른 사람은 45%쯤입니다. 도구가 듣는 것도 있습니다.</p><ul>${Object.values(Lab.JOBS).map((o) => `<li><b>${D.HEROES[o.job].role}</b> ${o.title}: ${o.gain}<br><small>데려가면 ${Lab.PERK[o.job]}</small></li>`).join('')}</ul></section>
       <section><h3>배낭과 도구</h3><p>배낭은 12칸이고 소모품, 자재, 귀중품이 나눠 씁니다. 사건의 물건에 맞는 도구를 쓰면 나쁜 일 없이 더 얻고, 알아낸 조합은 도감에 남습니다. 붕대, 약초, 소금, 해독제는 전투에서도 한 차례에 하나씩 씁니다. 가끔 배가 고파지니 마른 빵 4개를 챙기세요.</p></section>
       <section><h3>버릇과 장신구</h3><p>동료는 좋은 버릇과 나쁜 버릇을 셋씩까지 갖습니다. 봉합소에서 나쁜 것을 지우고 좋은 것 하나를 굳힙니다(◆). 지도의 붉은 느낌표는 누군가의 손이 먼저 나갈 수 있는 곳입니다. 장신구는 둘까지 차고, 함께 차면 힘이 더해지는 짝이 있습니다.</p></section>
       <section><h3>귀환과 죽음</h3><p>돌파하면 보수를 받고, 도중에 돌아와도 주운 은화는 남습니다. 죽은 동료는 돌아오지 않고, 전멸하면 소지품과 은화를 잃습니다. 진행은 탐험과 전투 도중에도 행동마다 자동 저장됩니다.</p></section>
@@ -621,7 +622,7 @@
   }
   function showReward() {
     const r = run.reward;
-    modal(`<h2>고요해졌다</h2><p>은화 ${r.silver}개를 주웠다.${r.mats ? ` 자재: <b>${r.mats}</b>` : ''}</p>${r.trinket ? `<p class="found">${YD.art.icon(r.trinket)}장신구 <b>「${Lab.TRINKETS[r.trinket].name}」</b>${HU.grade(run, r.trinket)} ${Lab.TRINKETS[r.trinket].desc}. 마을 숫돌집에서 채울 수 있다.</p>` : ''}${(r.loot || []).map((k) => `<p class="found">${YD.art.icon(k)}귀중품 <b>「${E.LOOT[k].name}」</b> ${E.LOOT[k].desc}. 마을에서 은화 ${E.LOOT[k].price}에 팔린다.</p>`).join('')}${r.dark ? '<p>어둠 속에서 이겼다. 보상을 하나 더 고를 수 있다.</p>' : ''}
+    modal(`<h2>고요해졌다</h2><p>은화 ${r.silver}개를 주웠다.${r.mats ? ` 자재: <b>${r.mats}</b>` : ''}${r.sewn ? ' 봉합사가 천을 모아 <b>붕대 1개</b>를 만들었다.' : ''}</p>${r.trinket ? `<p class="found">${YD.art.icon(r.trinket)}장신구 <b>「${Lab.TRINKETS[r.trinket].name}」</b>${HU.grade(run, r.trinket)} ${Lab.TRINKETS[r.trinket].desc}. 마을 숫돌집에서 채울 수 있다.</p>` : ''}${(r.loot || []).map((k) => `<p class="found">${YD.art.icon(k)}귀중품 <b>「${E.LOOT[k].name}」</b> ${E.LOOT[k].desc}. 마을에서 은화 ${E.LOOT[k].price}에 팔린다.</p>`).join('')}${r.dark ? '<p>어둠 속에서 이겼다. 보상을 하나 더 고를 수 있다.</p>' : ''}
       ${r.slipped ? `<p class="badtext">시체가 하나 모자란다. 「${r.slipped}」… 달아난 모양이다. 다음 탐험에서 다시 만난다.</p>` : ''}<p><b>${r.picks}개</b>를 고르세요.</p><div class="choices three">${r.options.map((o, i) => {
         const d = o.kind === 'relic' ? D.RELICS[o.id] : D.ITEMS[o.id];
         return `<button type="button" data-reward="${i}"><i>${o.kind === 'relic' ? `유물 · 이번 탐험 동안 (귀환 시 은화 ${D.TOWN.relicPrice})` : '소모품'}</i>${YD.art.icon(o.id)}<b>${d.name}${o.n ? ` ×${o.n}` : ''}</b><small>${d.desc}</small></button>`;
