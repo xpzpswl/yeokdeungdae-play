@@ -49,12 +49,12 @@
     }).join('')}</div><h3>사냥 쪽지 <small>칭호의 조건이 한 쪽에 하나씩 적혀 있다</small></h3><div class="gl-notes">${Lo.TITLES.map((k) => (c.lore[k] ? `<span><b>${G.TITLE[k].name}</b> ${G.titleAsk(k)} ${G.titleMax(k)} · ${G.sumText(G.TITLE[k].mod)}</span>` : '<span class="none">? ? ?</span>')).join('')}</div></div>`;
   }
   const pageCard = (p) => (p ? `<p class="gl-got evo-${p.k}">${YD.art.icon('blueprint')}<span><b>비전서를 주웠다</b>${esc(p.text)}</span></p>` : '');
-  const TABS = { stat: ['능력', (it) => U().stats(it)], evo: ['진화', tree], past: ['이력', (it) => U().history(it)] };
+  const TABS = { stat: ['능력', (it) => `<div class="gw-two"><div>${U().stats(it)}</div><aside>${U().history(it)}</aside></div>`], evo: ['진화', tree], past: ['이력', (it) => U().history(it)] };
   function draw() {
     const it = find(cur);
     if (!it) return;
     const o = G.BASES[it.b], h = K.holder(camp(), it.id), ready = G.ready(it, lore()).length || G.opened(it).length > 1, was = document.querySelector('.gw-body'), top = was && was.dataset.tab === tab ? was.scrollTop : 0;
-    YD.ui.over(`<div class="gw ${tone(it)}"><header>${big(it)}<div><p>${G.RARE[it.r].name} ${o.line ? G.LINES[o.line].name + ' ' : ''}${G.SLOT[o.slot]}${G.kindName(it) ? ` · ${G.kindName(it)}` : ''}${h ? ` · ${h.name} 착용 중` : ''}</p><h2>${esc(G.nameOf(it))}</h2>${G.lastTitle(it) ? `<p class="gw-title">${G.lastTitle(it)}</p>` : ''}</div></header>
+    YD.ui.over(`<div class="gw ${tone(it)}"><header>${big(it)}<div><p>${G.RARE[it.r].name} ${o.line ? G.LINES[o.line].name + ' ' : ''}${G.SLOT[o.slot]}${G.kindName(it) ? ` · ${G.kindName(it)}` : ''}${h ? ` · ${h.name} 착용 중` : ''}</p><h2>${esc(G.nameOf(it))}</h2>${G.lastTitle(it) ? `<p class="gw-title">${G.lastTitle(it)}</p>` : ''}${it.log.who.length ? `<p class="gw-sum">${it.log.who.length}대째 · 처치 ${it.log.kills}${it.log.who.some((e) => e.end) ? ` · 떠나보낸 주인 ${it.log.who.filter((e) => e.end).length}명` : ''}</p>` : ''}</div></header>
       <nav class="gw-tabs">${Object.keys(TABS).map((k) => `<button type="button" class="${k === tab ? 'sel' : ''}" data-gw="tab" data-v="${k}" aria-pressed="${k === tab}">${TABS[k][0]}${k === 'evo' && ready ? ' ●' : k === 'past' && it.log.who.length ? ` ${it.log.who.length}대` : ''}</button>`).join('')}<button type="button" class="main" data-do="closeHelp">닫기</button></nav>
       <div class="gw-body" data-tab="${tab}">${TABS[tab][1](it)}</div></div>`, 'wide gwbox');
     document.querySelector('.gw-body').scrollTop = top;
@@ -147,5 +147,5 @@
     }
     if (d.gw === 'pack') { YD.sound.play('click'); YD.ui.toReward(); }
   });
-  YD.gearUI = { shelf, pageCard, open, found, news, shine, fame, graves, diff, chips, burst };
+  YD.gearUI = { skillsNow, shelf, pageCard, open, found, news, shine, fame, graves, diff, chips, burst };
 })(window);

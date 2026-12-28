@@ -174,7 +174,7 @@
     return { ok: true, text: G.matText(got) };
   }
   function scrapAll(c, r) { // 그 등급까지 한꺼번에. 이름 있는 것과 네임드는 남긴다
-    const l = c.bag.filter((it) => it.r <= r && !it.nick && !it.x), sum = {};
+    const l = c.bag.filter((it) => it.r <= r && !it.nick && !it.x && !it.log.who.length), sum = {};
     l.forEach((it) => { const y = yieldOf(it); for (const k in y) sum[k] = (sum[k] || 0) + y[k]; });
     c.bag = c.bag.filter((it) => !l.includes(it)); gain(c, sum);
     return { ok: !!l.length, n: l.length, text: l.length ? `${l.length}점 → ${G.matText(sum)}` : '분해할 것이 없다' };
@@ -317,6 +317,7 @@
     run.power = ex.power * (id === 'raid' ? 1 : GROW[run.g.tier]) * MODES[c.mode].power * (id === 'raid' ? 1 + 0.12 * c.raids : 1);
     Object.assign(run, { gm: {}, loot: [], kept: [], left: [], broke: {}, pile: null, pick: null });
     Lab.pack(c, run); U.depart(c, run);
+    run.k0 = {}; party.forEach((h) => G.items(h).forEach((it) => { run.k0[it.id] = it.log.kills; })); // 귀환 보고에서 이번에 자란 만큼을 보여 준다
     if (id === 'raid') run.map.halls.forEach((h) => { h.kind = 'empty'; h.id = null; h.job = null; }); // 보스에게 가는 길은 비어 있다
     lay(c, run);
     return run;

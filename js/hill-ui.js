@@ -23,7 +23,7 @@
     if (id === 'gate') return c.piles.length ? '유품이 남아 있다' : K.canRaid(c) ? '레이드 도전 가능' : '';
     if (id === 'hall') { const l = c.roster.filter((h) => YD.guild.marked(h)).length; return YD.guild.vacant(c) ? '단장이 없다' : l ? `졸업할 용병 ${l}명` : `용병 ${c.roster.length} / ${YD.guild.seats(c)}`; }
     if (id === 'board') return n(c.recruits.length, '새 용병', '명');
-    if (id === 'forge') return c.trips < K.WORK.craft ? '' : n(craftable(c).length, '만들 수 있는 장비', '');
+    if (id === 'forge') return c.trips < K.WORK.craft ? '' : (craftable(c).length ? '장비를 만들 수 있다' : '');
     if (id === 'inn') return n(c.roster.filter((h) => h.stress >= 50).length, '지친 용병', '명');
     if (id === 'clinic') return n(c.roster.filter((h) => h.hp < h.maxHp * 0.6 || h.cracks.length || (YD.guild.shade(h) > 1 && !YD.guild.marked(h))).length, '다친 용병', '명');
     if (id === 'shop') return n(c.stock.filter(Boolean).length, '장비', '점');
@@ -37,12 +37,22 @@
     const fame = (it) => (it.log.evo ? G.EVO[it.log.evo].rank * 60 : 0) + it.r * 12 + it.log.who.length * 6 + it.log.kills + (it.nick ? 15 : 0);
     return K.all(c).filter((it) => it.log.who.length).sort((a, b) => fame(b) - fame(a))[0] || null;
   }
-  // at: 들어가 있는 집(없으면 전체 풍경)
-  function scene(c, at) {
-    const open = (id) => K.isOpen(c, id), p = at && PLACE[at].at, Z = 1.8;
-    const clamp = (v, lo) => Math.min(1 - lo, Math.max(lo, v)), near = p ? `style="width:${Z * 100}%;left:50%;top:50%;transform:translate(${-clamp(p[0] / W, 0.28) * 100}%,${-clamp((p[1] - 60) / H, 0.26) * 100}%)"` : '';
-    return `<div class="hill ${at ? 'near' : ''}"><div class="h-pic" ${near}><img src="assets/scene/hill.jpg" alt="" draggable="false"><svg viewBox="0 0 ${W} ${H}" aria-hidden="true">${ids.map((id) => `<g class="h-area ${open(id) ? '' : 'shut'} ${c.fresh === id ? 'fresh' : ''}" data-t="${open(id) ? 'open' : 'shut'}" data-v="${id}">${open(id) ? (PLACE[id].lit || []).map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}"/>`).join('') : ''}<polygon points="${PLACE[id].area}"/></g>`).join('')}</svg><span class="h-flag">${YD.guildUI.banner(c.flag)}</span>
-      ${at ? '' : ids.map((id) => { const [x, y] = PLACE[id].at, t = todo(c, id); return `<button type="button" class="h-sign ${open(id) ? '' : 'shut'} ${id === 'gate' ? 'go' : ''} ${c.fresh === id ? 'fresh' : ''}" data-t="${open(id) ? 'open' : 'shut'}" data-v="${id}" style="left:${(x / W) * 100}%;top:${(y / H) * 100}%"><b>${K.HOUSE[id][0]}</b>${t ? `<small>${t}</small>` : ''}</button>`; }).join('')}</div></div>`;
+  function scene(c) {
+    const open = (id) => K.isOpen(c, id);
+    return `<div class="hill"><div class="h-pic"><img src="assets/scene/hill.jpg" alt="" draggable="false"><svg viewBox="0 0 ${W} ${H}" aria-hidden="true">${ids.map((id) => `<g class="h-area ${open(id) ? '' : 'shut'} ${c.fresh === id ? 'fresh' : ''}" data-t="${open(id) ? 'open' : 'shut'}" data-v="${id}">${open(id) ? (PLACE[id].lit || []).map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}"/>`).join('') : ''}<polygon points="${PLACE[id].area}"/></g>`).join('')}</svg><span class="h-flag">${YD.guildUI.banner(c.flag)}</span>
+      ${ids.map((id) => { const [x, y] = PLACE[id].at, t = todo(c, id); return `<button type="button" class="h-sign ${open(id) ? '' : 'shut'} ${id === 'gate' ? 'go' : ''} ${c.fresh === id ? 'fresh' : ''}" data-t="${open(id) ? 'open' : 'shut'}" data-v="${id}" style="left:${(x / W) * 100}%;top:${(y / H) * 100}%"><b>${mark(id)}${K.HOUSE[id][0]}</b>${t ? `<small>${t}</small>` : ''}</button>`; }).join('')}</div></div>`;
+  }
+  // 건물 표시 그림과 바로가기
+  const ICO = ['gate', 'forge', 'inn', 'clinic', 'shop', 'tavern', 'board', 'yard', 'hall'], SHORT = { gate: '봉인의 틈', forge: '대장간', board: '부두', shop: '잡화점', inn: '여관', clinic: '봉합소', tavern: '술통', yard: '새기는 집', hall: '본부' };
+  const mark = (id) => `<img class="pl" src="assets/ui/pl_${ICO.indexOf(id)}.webp" alt="" draggable="false">`;
+  // 지금 들를 까닭이 있는 집
+  function urgent(c, id) {
+    if (!K.isOpen(c, id)) return false;
+    const U = YD.guild;
+    return { gate: () => c.piles.length || K.canRaid(c), hall: () => U.vacant(c) || c.roster.some(U.marked), inn: () => c.roster.some((h) => h.stress >= 50), clinic: () => c.roster.some((h) => h.hp < h.maxHp * 0.6 || h.cracks.length), board: () => c.recruits.length && c.roster.length < 4, yard: () => K.all(c).some((it) => G.ready(it, c.lore).length), tavern: () => !c.job && c.jobs.length, forge: () => c.bag.some((it) => it.broken), shop: () => false }[id]();
+  }
+  function rail(c, at) {
+    return `<nav class="rail" aria-label="건물 바로가기"><button type="button" class="fold" data-t="fold">◀ 마을로</button>${Object.keys(SHORT).map((id) => { const o = K.isOpen(c, id); return `<button type="button" class="${id === at ? 'sel' : ''} ${o ? '' : 'shut'} ${urgent(c, id) ? 'call' : ''}" data-t="${o ? 'open' : 'shut'}" data-v="${id}" ${id === at ? 'aria-current="page"' : ''}>${mark(id)}<span>${SHORT[id]}</span></button>`; }).join('')}</nav>`;
   }
   function pride(c, gi) {
     const it = champion(c);
@@ -59,7 +69,8 @@
   }
   function bar(c) {
     const tip = K.hint(c), far = c.known.m_trace || c.raids ? `보스의 흔적 ${Math.min(c.mat.m_trace || 0, K.TRACE)} / ${K.TRACE}` : '던전의 주인을 쓰러뜨려 흔적을 얻는다';
-    return `<nav class="h-bar" aria-label="할 일"><button type="button" data-t="open" data-v="hall">용병단 ${c.roster.length}</button><button type="button" data-t="open" data-v="forge">창고 ${c.bag.length}</button><button type="button" class="h-dex ${K.prizes(c).some((p) => !p.got && p.n >= p.at) ? 'gift' : ''}" data-dex="open">도감 ${K.tally(c).found}</button>${tip ? `<button type="button" class="h-goal" data-t="open" data-v="${tip[0]}">${tip[1]} ▶</button>` : `<p class="h-goal">다음 목표: ${far}</p>`}<button type="button" class="main" data-t="open" data-v="gate">탐험 떠나기</button></nav>`;
+    const hurt = c.roster.filter((h) => h.hp < h.maxHp * 0.6 || h.cracks.length).length, worn = c.roster.filter((h) => h.stress >= 50).length, chip = (id, t) => (K.isOpen(c, id) ? `<button type="button" class="h-chip" data-t="open" data-v="${id}">${mark(id)}${t}</button>` : '');
+    return `<nav class="h-bar" aria-label="할 일"><button type="button" class="h-dex ${K.prizes(c).some((p) => !p.got && p.n >= p.at) ? 'gift' : ''}" data-dex="open">도감 ${K.tally(c).found}</button>${hurt ? chip('clinic', `다친 용병 ${hurt}`) : ''}${worn ? chip('inn', `지친 용병 ${worn}`) : ''}${tip ? `<button type="button" class="h-goal" data-t="open" data-v="${tip[0]}">${tip[1]} ▶</button>` : `<p class="h-goal">다음 목표: ${far}</p>`}<button type="button" class="main" data-t="open" data-v="gate">탐험 떠나기</button></nav>`;
   }
-  YD.hillUI = { scene, pride, crew, bar, champion, PLACE };
+  YD.hillUI = { scene, rail, mark, pride, crew, bar, champion, PLACE };
 })(typeof window === 'undefined' ? globalThis : window);
