@@ -34,7 +34,7 @@
       const e = document.createElement('div'), p = u.foe ? `${A}foes/${FOE[u.id].pic}` : `${A}chars/${u.id}_`;
       e.className = 'un' + (u.foe ? ' foe' : ''); e.dataset.id = u.id;
       e.innerHTML = `<i class="sh"></i><div class="b"><img data-p="idle" src="${p}${u.foe ? '' : 'idle'}.webp"><img data-p="attack" src="${p}${u.foe ? '_attack' : 'attack'}.webp"><img data-p="hurt" src="${p}${u.foe ? '_hurt' : 'hurt'}.webp"></div><div class="foot"><div class="hp"><u></u></div><div class="nm"></div></div><div class="tg"></div>${u.foe ? '<div class="it"></div>' : ''}<div class="hitbox"></div>`;
-      e.onclick = () => aim(u.id);
+      e.onclick = (v) => aim(near(v) || u.id);
       $('stage').append(e); els[u.id] = e; pose(u.id, 'idle');
     });
     $('hand').innerHTML = S.heroes.map((h) => `<div class="own" data-own="${h.id}"><img src="${A}chars/${h.id}_face.webp" alt="">${HERO[h.id].gear.map((g) => `<button class="ic" data-g="${g}" aria-label="${GEAR[g].name}">${icon(g)}</button>`).join('')}</div>`).join('');
@@ -105,6 +105,12 @@
     });
     const own = T.find(S, G.own);
     hint(s.melee && own.row === 'b' ? `${ga(own.name)} 뒷줄이라 피해가 줄어든다` : need ? (list[0].foe ? '때릴 적을 누르세요' : '동료를 누르세요') : s.to === 'foes' ? '적이나 기술을 누르면 모두 공격한다' : '기술을 누르면 쓴다');
+  }
+  // 그림이 겹쳐 있어도 누른 곳에서 가장 가까운 대상을 고른다
+  function near(v) {
+    let best = null, d = 1e9;
+    document.querySelectorAll('.un.can').forEach((e) => { const r = e.querySelector('.hitbox').getBoundingClientRect(), n = Math.hypot(v.clientX - r.x - r.width / 2, v.clientY - r.y - r.height / 2); if (n < d) { d = n; best = e.dataset.id; } });
+    return best;
   }
   function aim(id) { if (busy || !sel) return; const s = T.skillOf(sel.g, sel.i), l = T.targets(S, sel.g, sel.i); if (s.to === 'foes' ? T.find(S, id).foe : l.some((u) => u.id === id)) act(sel.g, sel.i, id); }
   async function act(g, i, to) {
