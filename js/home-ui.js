@@ -20,7 +20,7 @@
   // ---------- 조각 ----------
   const chosen = () => K.hero(c, who) || K.hero(c, c.party[0]) || c.roster[0];
   const lineName = (h) => G.LINES[G.lineOf(h.key)].name;
-  const gi = (it, cls) => `<span class="g-i ${G.RARE[it.r].cls} ${it.log.evo ? 'evo-' + it.log.evo : ''} ${it.broken ? 'broken' : ''} ${cls || ''}">${YD.art.icon(G.iconOf(it))}${it.up ? `<em>+${it.up}</em>` : ''}</span>`;
+  const gi = (it, cls) => `<span class="g-i ${it.x ? 'nm' : ''} ${G.RARE[it.r].cls} ${it.log.evo ? 'evo-' + it.log.evo : ''} ${it.broken ? 'broken' : ''} ${cls || ''}">${YD.art.icon(G.iconOf(it))}${it.up ? `<em>+${it.up}</em>` : ''}</span>`;
   const none = (s) => `<span class="g-i none" title="낡은 기본 ${G.SLOT[s]}"><i>${G.SLOT[s][0]}</i></span>`;
   const three = (h) => `<span class="g-three">${['w', 'a', 'c'].map((s) => (h.gear[s] ? gi(h.gear[s], YD.gearUI.tied(h, h.gear[s])) : none(s))).join('')}</span>`;
   const vitals = (h) => `<div class="bar hp"><i style="width:${(h.hp / h.maxHp) * 100}%"></i><span>${h.hp}/${h.maxHp}</span></div>${YD.ui.stressPips(h.stress)}`;
@@ -64,11 +64,11 @@
   // 능력: 능력치, 고유 효과, 접두사와 칭호의 효과, 기술
   function stats(it, extra) {
     const own = it.x && G.NAMED[it.x];
-    return `<p class="g-stat">${G.lines(it).filter((t) => (!own || t !== own.desc) && t !== G.evoText(it) && !t.includes('의 기억: ') && !t.includes('의 유언: ') && !(it.log.t || []).some((k) => t === G.sumText(G.TITLE[k].mod))).map((t) => `<b>${t}</b>`).join('')}</p>${own && !it.broken ? `<p class="g-own"><b>고유 효과</b> ${own.desc}</p>` : ''}${it.log.evo ? `<p class="g-own evo-${it.log.evo}"><b>${G.EVO[it.log.evo].name}</b> ${G.EVO[it.log.evo].why}. ${G.evoText(it)}</p>` : ''}${(it.log.t || []).map((k) => `<p class="g-own"><b>${G.TITLE[k].name}</b> ${G.sumText(G.TITLE[k].mod)}</p>`).join('')}${extra === undefined ? YD.gearUI.hearts(it) : ''}${YD.gearUI.rise(it)}${YD.gearUI.ties(it)}${YD.gearUI.wills(it)}${YD.gearUI.minds(it)}${extra || ''}${skillRows(G.skillsOf(it))}`;
+    return `<p class="g-stat">${G.lines(it).filter((t) => (!own || t !== own.desc) && t !== G.evoText(it) && !t.includes('의 기억: ') && !t.includes('의 유언: ') && !(it.log.t || []).some((k) => t === G.sumText(G.TITLE[k].mod))).map((t) => `<b>${t}</b>`).join('')}</p>${own && !it.broken ? `<p class="g-own"><b>고유 효과</b> ${own.desc}</p>` : ''}${extra === undefined ? YD.gearUI.tale(it) : ''}${it.log.evo ? `<p class="g-own evo-${it.log.evo}"><b>${G.EVO[it.log.evo].name}</b> ${G.EVO[it.log.evo].why}. ${G.evoText(it)}</p>` : ''}${(it.log.t || []).map((k) => `<p class="g-own"><b>${G.TITLE[k].name}</b> ${G.sumText(G.TITLE[k].mod)}</p>`).join('')}${extra === undefined ? YD.gearUI.hearts(it) : ''}${YD.gearUI.rise(it)}${YD.gearUI.ties(it)}${YD.gearUI.wills(it)}${YD.gearUI.minds(it)}${extra || ''}${skillRows(G.skillsOf(it))}${extra === undefined ? '' : YD.gearUI.tale(it)}`;
   }
   function sheet(it, extra) {
     const o = G.BASES[it.b], own = it.x && G.NAMED[it.x], h = K.holder(c, it.id);
-    return `<h3 class="${G.RARE[it.r].cls}">${gi(it)}<span>${esc(G.nameOf(it))}<small>${G.RARE[it.r].name} · ${o.line ? G.LINES[o.line].name + ' ' : ''}${G.SLOT[o.slot]}${G.kindName(it) ? ` · ${G.kindName(it)}` : ''}${own || it.nick ? ` · ${G.BASES[it.b].name}` : ''}${h ? ` · ${h.name} 착용 중` : ''}</small></span></h3>
+    return `<h3 class="${G.RARE[it.r].cls}">${gi(it)}<span>${esc(G.nameOf(it))}<small>${YD.gearUI.named(it)}${G.RARE[it.r].name} · ${o.line ? G.LINES[o.line].name + ' ' : ''}${G.SLOT[o.slot]}${G.kindName(it) ? ` · ${G.kindName(it)}` : ''}${own || it.nick ? ` · ${G.BASES[it.b].name}` : ''}${h ? ` · ${h.name} 착용 중` : ''}</small></span></h3>
       ${stats(it, extra)}<p class="g-more"><button type="button" data-gear="${it.id}" data-tab="evo">진화 보기</button><button type="button" data-gear="${it.id}" data-tab="past">이력 ${it.log.who.length ? `${it.log.who.length}대` : '없음'}</button></p>`;
   }
 
@@ -86,7 +86,7 @@
     let it = cur && K.item(c, cur);
     if (!it || (G.items(h || {}).indexOf(it) < 0 && !bag.includes(it))) it = bag[0] || (h && G.items(h)[0]) || null;
     cur = it && it.id;
-    const row = (x) => `<button type="button" class="g-row ${x === it ? 'sel' : ''}" data-t="item" data-v="${x.id}">${gi(x, h ? YD.gearUI.tied(h, x) : '')}<span><b class="${G.RARE[x.r].cls}">${esc(G.nameOf(x))}</b><small>${h ? YD.gearUI.tag(h, x) : ''}${x.log.mate ? '<u class="ti-tag">인연</u> ' : ''}${YD.rise.ready(x) && c.trips >= K.WORK.up ? '<u class="rs-tag">승급 가능</u> ' : ''}${G.RARE[x.r].name} ${G.SLOT[G.BASES[x.b].slot]} · ${G.lines(x)[0]}</small></span></button>`;
+    const row = (x) => `<button type="button" class="g-row ${x === it ? 'sel' : ''}" data-t="item" data-v="${x.id}">${gi(x, h ? YD.gearUI.tied(h, x) : '')}<span><b class="${G.RARE[x.r].cls}">${esc(G.nameOf(x))}</b><small>${YD.gearUI.named(x)}${h ? YD.gearUI.tag(h, x) : ''}${x.log.mate ? '<u class="ti-tag">인연</u> ' : ''}${YD.rise.ready(x) && c.trips >= K.WORK.up ? '<u class="rs-tag">승급 가능</u> ' : ''}${G.RARE[x.r].name} ${G.SLOT[G.BASES[x.b].slot]} · ${G.lines(x)[0]}</small></span></button>`;
     let acts = '', cmp = '';
     if (it) {
       const worn = h && G.items(h).includes(it), s = G.BASES[it.b].slot, now = h && h.gear[s];
@@ -115,7 +115,7 @@
       <div class="g-acts stack"><button type="button" class="main" data-t="craft" data-v="">만들기<small>고급 66% · 희귀 29% · 영웅 5%</small>${need(K.need.craft(base))}</button><button type="button" data-t="craft" data-v="1">불씨를 더해 만들기<small>희귀 68% · 영웅 32%</small>${need(K.need.craft(base, true))}</button></div>` : ''}</div></div>`;
   }
   function legendTab() {
-    return `<p class="note">전설은 레이드 보스 「먼저 깬 것」의 재료로 두 수장의 무기를 되살린 것이다. 던전의 주인을 쓰러뜨려 보스의 흔적 셋을 모으면 도전할 수 있다. 부위를 부수면 재료를 더 얻는다.</p><div class="g-legend">${Object.keys(G.LEGEND).map((x) => { const n = G.NAMED[x], o = G.BASES[n.b]; return `<div class="g-card"><h3 class="r4"><span class="g-i r4">${YD.art.icon(x)}</span><span>${n.name}<small>전설 · ${G.LINES[o.line].name} ${G.SLOT[o.slot]}</small></span></h3><p class="g-own">${n.desc}</p><button type="button" data-t="legend" data-v="${x}" aria-disabled="${!K.has(c, K.need.legend(x))}">만들기${need(K.need.legend(x))}</button></div>`; }).join('')}</div>`;
+    return `<p class="note">전설은 레이드 보스 「먼저 깬 것」의 재료로 두 수장과 그 장군들의 무기를 되살린 것이다. 던전의 주인을 쓰러뜨려 보스의 흔적 셋을 모으면 도전할 수 있다. 부위를 부수면 재료를 더 얻는다.</p><div class="g-legend">${Object.keys(G.LEGEND).map((x) => { const n = G.NAMED[x], o = G.BASES[n.b]; return `<div class="g-card"><h3 class="r4"><span class="g-i r4">${YD.art.icon(x)}</span><span>${n.name}<small>전설 · ${G.LINES[o.line].name} ${G.SLOT[o.slot]}</small></span></h3><p class="g-own">${n.desc}</p><button type="button" data-t="legend" data-v="${x}" aria-disabled="${!K.has(c, K.need.legend(x))}">만들기${need(K.need.legend(x))}</button>${YD.gearUI.tale({ x })}</div>`; }).join('')}</div>`;
   }
   const TABS = () => [['gear', '장비'], ...(c.trips >= K.WORK.craft ? [['make', '만들기']] : []), ...(c.known.m_trace || c.raids ? [['legend', '전설']] : [])];
   function forge() {

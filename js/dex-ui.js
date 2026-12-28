@@ -2,7 +2,7 @@
 (function (root) {
   const YD = root.YD, D = YD.data, G = YD.gear, K = YD.camp, camp = () => YD.townUI.campaign;
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-  const slotOf = (id) => G.BASES[G.NAMED[id] ? G.NAMED[id].b : id].slot, nameOf = (id) => (G.NAMED[id] || G.BASES[id]).name, picOf = (id) => (G.NAMED[id] ? (G.NAMED[id].r === 4 ? id : G.NAMED[id].b) : id);
+  const slotOf = (id) => G.BASES[G.NAMED[id] ? G.NAMED[id].b : id].slot, nameOf = (id) => (G.NAMED[id] || G.BASES[id]).name, picOf = (id) => (G.NAMED[id] ? G.iconOf({ x: id, b: G.NAMED[id].b }) : id);
   const TABS = { w: ['무기', (id) => !G.NAMED[id] && slotOf(id) === 'w'], a: ['방어구', (id) => !G.NAMED[id] && slotOf(id) === 'a'], c: ['장신구', (id) => !G.NAMED[id] && slotOf(id) === 'c'], x: ['네임드·전설', (id) => !!G.NAMED[id]], gift: ['보상', null] };
   let tab = 'w', cur = null;
   const as = (id, k) => ({ b: G.NAMED[id] ? G.NAMED[id].b : id, r: 0, up: 0, aff: [], log: { evo: k, who: [], kills: 0, back: 0 } });
@@ -12,14 +12,14 @@
   // 못 본 장비는 어디로 가면 얻는지만 알려 준다
   function where(id) {
     const n = G.NAMED[id], from = G.BASES[n ? n.b : id].from, open = !YD.town.expeditionLocked(camp(), from);
-    if (n) return n.r === 4 ? '레이드 보스의 재료로 만드는 전설 장비다.' : `${G.RARE[n.r].name} 등급의 이름 있는 장비다. 던전에서만 나온다.`;
+    if (n) return n.r === 4 ? '레이드 보스의 재료로 만드는 전설 장비다.' : `${G.RARE[n.r].name} 등급의 이름 있는 장비다. 던전에서 줍거나, 대장간에서 같은 종류를 만들 때 가끔 나온다.`;
     return open ? `「${D.EXPEDITIONS[from].name}」의 재료로 대장간에서 만들거나, 던전에서 줍는다.` : '아직 가 보지 못한 곳의 재료로 만든다. 던전에서 줍기도 한다.';
   }
   function info(id) {
     const e = seen(id), n = G.NAMED[id], o = G.BASES[n ? n.b : id], lore = camp().lore, line = o.line ? `${G.LINES[o.line].name} ` : '';
     if (!e) return `<div class="dx-in"><h3 class="dim"><span class="g-i">${YD.art.icon(picOf(id))}</span><span>? ? ?<small>${line}${G.SLOT[o.slot]}</small></span></h3><p>${where(id)}</p></div>`;
     const skills = o.sk.map((k) => D.SKILLS[k].name).join(', ');
-    return `<div class="dx-in"><h3 class="${G.RARE[e.r].cls}"><span class="g-i ${G.RARE[e.r].cls}">${YD.art.icon(picOf(id))}</span><span>${nameOf(id)}<small>${line}${G.SLOT[o.slot]} · 가장 좋은 것: ${G.RARE[e.r].name}</small></span></h3>${n ? `<p class="g-own"><b>고유 효과</b> ${n.desc}</p>` : ''}${skills ? `<p>기술: <b>${skills}</b></p>` : ''}
+    return `<div class="dx-in"><h3 class="${G.RARE[e.r].cls}"><span class="g-i ${G.RARE[e.r].cls}">${YD.art.icon(picOf(id))}</span><span>${nameOf(id)}<small>${line}${G.SLOT[o.slot]} · 가장 좋은 것: ${G.RARE[e.r].name}</small></span></h3>${n ? `<p class="g-own"><b>고유 효과</b> ${n.desc}</p>${YD.gearUI.tale({ x: id })}` : ''}${skills ? `<p>기술: <b>${skills}</b></p>` : ''}
       <ul class="dx-evo">${K.AWAKE.map((k) => { const s = e.evo[k], it = as(id, k), sk = G.evoSkill(it); return s ? `<li class="on evo-${k}"><b>${G.kindName(it)}</b><span>${s[0] ? `「${esc(s[0])}」` : nameOf(id)}${s[1] ? ` · ${esc(s[1])}의 손에서 깨어났다` : ''}${sk ? `<small>전용 기술 「${D.SKILLS[sk].name}」</small>` : ''}</span></li>` : `<li class="evo-${k}"><b>${lore[k] ? G.kindName(it) : '?'}</b><span>${lore[k] ? '아직 깨우지 못했다' : '아직 모르는 모습'}</span></li>`; }).join('')}</ul></div>`;
   }
   const giftText = (g) => (g.silver ? `은화 ${g.silver}` : g.page ? '비전서 한 쪽' : G.matText(g));

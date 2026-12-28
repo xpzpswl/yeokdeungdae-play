@@ -65,7 +65,8 @@
     c_coin: t('구멍 난 동전', 't_coin', { crit: 4 }, 'shallow'), c_buckle: t('문지기의 버클', 't_buckle', { prot: 0.06 }, 'shallow'), c_quill: t('젖은 깃펜', 't_quill', { dodge: 6 }, 'archive'), c_bell: t('벙어리 종', 't_bell', { stressTaken: -0.14 }, 'chapel'), c_tooth: t('사냥개 이빨', 't_tooth', { dmg: 0.08 }, 'archive'),
     c_lens: t('금 간 렌즈', 't_lens', { acc: 8 }, 'garden'), c_boot: t('짝짝이 장화', 't_boot', { speed: 2 }, 'ship'), c_key: t('맞는 문 없는 열쇠', 't_key', { prot: 0.03, dodge: 4 }, 'pump'), c_mug: t('바닥 없는 잔', 't_mug', { dmg: 0.05, stressTaken: -0.06 }, 'salt'), c_thimble: t('뼈 골무', 'h_t_thimble', { heal: 0.16, dodge: 2 }, 'garden'),
   };
-  const iconOf = (it) => (it.r === 4 && it.x ? it.x : it.b); // 그림 이름은 장비 id와 같다. 전설은 제 그림이 있다
+  const PIC = new Set(); // 제 그림이 있는 네임드. 그림이 들어오면 여기에 적는다
+  const iconOf = (it) => (it.x && (it.x[0] === 'l' || PIC.has(it.x)) ? it.x : it.b); // 그림 이름은 장비 id와 같다
   // 낡은 기본 장비가 주는 기술 셋 (앞의 둘은 무기, 뒤의 하나는 방어구)
   const WORN = { gate: ['latch', 'bash', 'door'], knight: ['cleave', 'pommel', 'riposte'], hook: ['slash', 'reap', 'hook'], rogue: ['stab', 'knife', 'venom'], brawler: ['combo', 'upper', 'breathe'], archer: ['shot', 'aim', 'skirmish'], h_hound: ['h_scent', 'h_hunt', 'h_lick'], priest: ['mend', 'smite', 'hymn'], sew: ['suture', 'jab', 'incense'], lamp: ['wick', 'shine', 'ember'], tuner: ['resonate', 'discord', 'tempo'], h_mask: ['h_fan', 'h_bow', 'h_jest'] };
 
@@ -103,7 +104,7 @@
   };
   function once(b, h, key) { const k = key + h.uid; b.g_once = b.g_once || {}; if (b.g_once[k]) return false; b.g_once[k] = 1; return true; }
   // 장비의 고유 효과가 터졌다: 화면은 'shine'을 받아 장비 이름을 크게 띄운다. x: 네임드 id
-  function say(b, u, text, x) { const o = NAMED[x]; C().emit(b, 'shine', u, { ico: iconOf(o.r === 4 ? { r: 4, x } : { b: o.b }), r: o.r, name: o.name, text }); C().log(b, `${u.name}: 「${o.name}」 ${text}`, 'good'); }
+  function say(b, u, text, x) { const o = NAMED[x]; C().emit(b, 'shine', u, { ico: iconOf({ x, b: o.b }), r: o.r, name: o.name, text }); C().log(b, `${u.name}: 「${o.name}」 ${text}`, 'good'); }
   const first = (b, h, text, x) => { if (once(b, h, 'first' + x)) say(b, h, text, x); }; // 때릴 때마다 터지는 것은 전투마다 처음 한 번만 알린다
 
   // ---------- 이력이 만드는 칭호: 장비는 주인들을 거치며 자란다 ----------
@@ -444,5 +445,5 @@
   };
 
   for (const k in MAT) (D.ICON = D.ICON || {})[k] = MAT[k].ico;
-  YD.gear = { FAME, EVO, TITLE, REQ, DARK, reqs, met, whole, ready, hums, wake, titleMax, titleAsk, grow, choose, showTitle, roads, titles, opened, peak, wear, mark, wornIcon, kindName, lastTitle, evoText, sumText, ageOf, clears, LINES, lineOf, PASSIVE, SECOND, VETERAN, RARE, STAT, statText, BASES, NAMED, MAT, TIER, ODDS, LEGEND, WORN, SLOT, BAG, UP_MAX, AFF, make, find, affix, byLine, nameOf, tagOf, iconOf, dmgOf, statsOf, skillsOf, evoSkill, fits, worth, items, sync, lines, scrapOf, strip, grab, best, matOf, matText, dicePct };
+  YD.gear = { PIC, FAME, EVO, TITLE, REQ, DARK, reqs, met, whole, ready, hums, wake, titleMax, titleAsk, grow, choose, showTitle, roads, titles, opened, peak, wear, mark, wornIcon, kindName, lastTitle, evoText, sumText, ageOf, clears, LINES, lineOf, PASSIVE, SECOND, VETERAN, RARE, STAT, statText, BASES, NAMED, MAT, TIER, ODDS, LEGEND, WORN, SLOT, BAG, UP_MAX, AFF, make, find, affix, byLine, nameOf, tagOf, iconOf, dmgOf, statsOf, skillsOf, evoSkill, fits, worth, items, sync, lines, scrapOf, strip, grab, best, matOf, matText, dicePct };
 })(typeof window !== 'undefined' ? window : globalThis);
