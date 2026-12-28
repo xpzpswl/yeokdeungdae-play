@@ -1,0 +1,51 @@
+// 1부 이야기: 던전을 처음 돌파하거나 레이드를 처음 이기고 돌아오면 마을에서 대화가 한 번 나온다. (화면은 chapter-ui.js, 글은 docs/worldbook.md의 「확정」)
+// 저장: c.ch = { q: [아직 나오지 않은 것], log: [본 것] }. 하나는 { k, back: 함께 돌아온 이들, lost: 사람을 잃었나, cast: 본 뒤에 남는 { cap, mem } }. DOM을 모릅니다.
+(function (root) {
+  const YD = root.YD, D = YD.data;
+  // [말하는 이, 말, 몸짓]. cap은 그때의 단장, mem은 함께 살아 돌아온 단원
+  const TALK = {
+    shallow: [['dock', '하나, 둘, 셋, 넷. …좋아. 오늘은 장부에 줄을 긋지 않아도 되겠네.'], ['mem', '계단에 신발이 있었어요. 벗겨진 게 아니라, 가지런히 놓여 있던데요.'], ['dock', '신발을? 이상하네. 급히 달아난 사람은 신발을 챙기지도, 가지런히 놓지도 않아.'], ['cap', '다음에는 더 자세히 보자. 물론, 다 같이 돌아오는 게 먼저다.']],
+    salt: [['smith', '그 소금 좀 보자. …짜기만 한 게 아니군. 꼭 눈물 맛이야.'], ['mem', '광부들이 번호를 불렀어요. 우리를 보고도 번호를 부르던데요.'], ['smith', '품삯 번호겠지. 그런데 이 갱도, 소금을 캔 자리가 아니다. 벽마다 쇠를 뽑아낸 구멍이 있어.'], ['cap', '구멍이 몇 개였지?'], ['smith', '부르던 번호만큼.']],
+    archive: [['shop', '책을 가져왔다고? 젖은 책은 반값인데… 어라, 이거 장사꾼 장부 같네. 죄다 무기 이름이야.'], ['mem', '줄이 그어진 이름도 있어요. 이건… 우리 창고에 있는 것과 비슷한데요.'], ['shop', '팔린 물건에 줄을 긋는 건 나도 하는 일이야. 그런데 이건 누가, 누구에게 판 거지?'], ['cap', '팔린 게 아니라, 없어진 걸 적은 것 같다.']],
+    garden: [['mem', '꽃이 꺾일 때 노랫소리가 났어요. 군가 같았어요. 저만 들은 거 아니죠?'], ['dock', '어젯밤 부두 사람들이 다 같은 꿈을 꿨어. 모르는 하늘 아래 줄을 서 있는 꿈.'], ['cap', '온실지기는 우리를 막은 게 아니라 꽃을 막아선 것 같았다.'], ['dock', '괴물이 꽃을 지킨다고? …그런 말은 처음 들어 봐.']],
+    pump: [['old', '기계가 멎었더군. 여기까지 들렸어. 아니, 들리던 것이 안 들렸지.', '틈 앞까지 나와 있다'], ['mem', '물을 퍼내는 기계 아니었어요?'], ['old', '물이 숨소리를 내던가?'], ['cap', '뭔가 아는 게 있으면 말해 주시오.'], ['old', '아직은 짐작이야. 틀렸으면 좋겠다고, 평생 바란 짐작.']],
+    chapel: [['smith', '종을 떼어 간 자국이 아니다. 종지기가 제 손으로 풀어 내린 거야. 매듭이 얌전해.'], ['mem', '거기 있던 이들, 우리에게 자꾸 손가락을 입에 댔어요. 조용히 하라고.'], ['smith', '누가 자고 있으면 그러지.'], ['cap', '…그 아래에, 누가 자고 있다는 건가.']],
+    ship: [['shop', '내가 파는 물건이 다 거기서 떠내려온 거였어? 어쩐지 닻이 하늘색이더라.'], ['mem', '갑판에 글이 새겨져 있었어요. "우리는 잠들겠다고 한 적이 없다."'], ['shop', '…이거, 떠내려온 단추야. 오늘은 안 팔래. 주인이 있을 것 같아.'], ['cap', '잠든 게 두 수장만이 아니었군.']],
+    deep: [['cap', '마지막에 우리에게 물었다. 교대냐고.'], ['dock', '교대? 괴물이?'], ['old', '괴물이 아니었네. 옛 문서에 한 줄이 있어. "봉인의 밤, 루벤이 남아 지켰다." 다음 사람은 끝내 오지 않았지.'], ['mem', '그럼 우리가 쓰러뜨린 건….'], ['old', '이제 보내 준 걸세. 다만, 그 자리가 비었어.']],
+    raid: [['smith', '심장 조각을 화로 곁에 두었더니 창고의 장비가 전부 떨었다. 한 점도 빠짐없이.'], ['old', '그 무기들은 버려진 게 아니야. 봉인을 붙들던 못이지. 처음 하나를 뽑은 사람이 내 선대의 선대라네. 가족을 살리려고 뽑았어.'], ['mem', '그럼 몬스터들은….'], ['old', '못을 지키던 파수꾼이야. 우리는 살려고 뽑았고, 저들은 지키려고 막았지. 아무도 서로에게 설명하지 않았어.'], ['cap', '몰랐다고 끝날 일은 아니다. 하지만 알았으니, 이제 우리가 할 일을 하자. 다 같이.']],
+  };
+  const LOST = ['dock', '…자리 하나가 비었네. 이름을 알려 줘. 내가 적어 둘게.'];
+  const nameOf = (k) => D.EXPEDITIONS[k].name, order = Object.keys(TALK);
+  // 이야기가 없던 때의 저장: 이미 돌파한 곳은 띄우지 않고 「지난 이야기」에 넣는다
+  function ready(c) {
+    if (!c.ch) c.ch = { q: [], log: order.filter((k) => (k === 'raid' ? c.raids > 0 : c.cleared[k])).map((k) => ({ k, back: [], lost: false })) };
+    return c.ch;
+  }
+  const has = (c, k) => ready(c).q.concat(c.ch.log).some((e) => e.k === k);
+  // 귀환할 때 부른다
+  function add(c, k, back, dead) { if (TALK[k] && !has(c, k)) c.ch.q.push({ k, back: back.map((h) => h.uid), lost: dead.length > 0 }); }
+  const cap = (c) => c.roster.find((h) => h.uid === c.cap) || null;
+  // 단장 자리가 비었으면 새 단장을 정할 때까지 기다린다
+  const next = (c) => (cap(c) ? ready(c).q[0] || null : null);
+  // 배역. 단원: 함께 돌아온 이 → 마을의 다른 용병 → 없으면 null(부두 중개인이 맡는다)
+  function cast(c, e) {
+    if (e.cast) return e.cast;
+    const boss = cap(c), rest = c.roster.filter((h) => h !== boss), went = rest.filter((h) => e.back.includes(h.uid)), l = went.length ? went : rest;
+    const id = (h) => (h ? { uid: h.uid, name: h.name, key: h.key } : null);
+    return { cap: id(boss), mem: id(l[order.indexOf(e.k) % (l.length || 1)]) };
+  }
+  // 지금 이 이야기의 대사: [{ who, text, act }]
+  function lines(c, e) {
+    const p = cast(c, e);
+    const own = e.lost && e.k === 'shallow' ? TALK.shallow.slice(1) : TALK[e.k]; // 넷이 다 왔다고 세는 첫마디는 사람을 잃은 날에는 맞지 않는다
+    return (e.lost ? [LOST] : []).concat(own).map(([who, text, act]) => ({ who: who === 'mem' && !p.mem ? 'dock' : who, text, act: act || '' }));
+  }
+  // 끝까지 봤거나 건너뛰었다
+  function done(c, k) {
+    const i = ready(c).q.findIndex((e) => e.k === k);
+    if (i < 0) return;
+    const [e] = c.ch.q.splice(i, 1); e.cast = cast(c, e); delete e.back; c.ch.log.push(e);
+  }
+  const seen = (c, k) => ready(c).log.find((e) => e.k === k) || null;
+  YD.chapter = { TALK, LOST, order, nameOf, ready, add, next, cast, lines, done, seen };
+})(typeof window === 'undefined' ? globalThis : window);

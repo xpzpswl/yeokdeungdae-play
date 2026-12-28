@@ -441,6 +441,8 @@ G.grow(it, c.lore).forEach((g) => {
         h.st = {}; h.used = {}; h.door = false; h.virtue = null; h.hp = Math.max(1, h.hp); if (run.stats.wins) h.trips++;
         if (h.trips >= G.VETERAN && !h.vet) { h.vet = roll(c).pick(Object.keys(G.SECOND)); lines.push({ text: `${josa(h.name, '이', '가')} 두 번째 패시브를 얻었다: 「${G.SECOND[h.vet].name}」 ${G.SECOND[h.vet].desc}` }); }
       });
+      const CH = YD.chapter, first = raid ? !c.raids : !c.cleared[run.expedition]; CH.ready(c); // 처음 이겼으면 마을에서 이야기가 이어진다
+      if (first && (raid ? run.end === 'win' : run.end !== 'retreat')) CH.add(c, run.expedition, back, dead);
       if (raid && run.end === 'win') { c.raids++; c.known.raidwin = 1; }
       else if (run.end !== 'retreat') {
         c.cleared[run.expedition] = true;
@@ -478,7 +480,7 @@ G.grow(it, c.lore).forEach((g) => {
     if (!c.tie) { TI.recall(c.roster); c.tie = 1; } // 인연이 없던 때의 저장
     if (!c.will) { WL.recall(every(c)); c.will = 1; } // 유언이 없던 때의 저장
     c.lore = c.lore || {}; // 비전서가 없던 때의 저장
-    U.ready(c); c.roster.forEach(G.sync); look(c);
+    U.ready(c); YD.chapter.ready(c); c.roster.forEach(G.sync); look(c);
     return c;
   }
   // 처음 하는 사람에게 다음 할 일 한 줄

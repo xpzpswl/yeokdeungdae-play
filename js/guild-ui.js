@@ -9,8 +9,8 @@
   // ---------- 본부 ----------
   // once: 한 번 더 눌러야 하는 단추의 글
   let tab = 'crew';
-  const TABS = { crew: '용병단', send: '파견', heir: '공동 유산', flag: '명성과 깃발' };
-  const SIDE = { crew, send, heir, flag };
+  const TABS = { crew: '용병단', send: '파견', heir: '공동 유산', flag: '명성과 깃발', past: '지난 이야기' };
+  const SIDE = { crew, send, heir, flag, past: (c) => YD.chapterUI.room(c) };
   function room(c, h, kit) {
     const note = { send: U.slots(c) - c.roster.filter((o) => o.away).length };
     return `<nav class="g-tabs">${Object.keys(TABS).map((k) => `<button type="button" class="${k === tab ? 'sel' : ''}" data-guild="tab" data-v="${k}" aria-pressed="${k === tab}">${TABS[k]}</button>`).join('')}<span class="gu-note">${tab === 'send' ? `더 보낼 수 있는 수 ${note.send}` : ''}</span></nav>${SIDE[tab](c, h, kit)}`;
