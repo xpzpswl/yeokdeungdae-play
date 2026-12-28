@@ -65,7 +65,7 @@
     c_coin: t('구멍 난 동전', 't_coin', { crit: 4 }, 'shallow'), c_buckle: t('문지기의 버클', 't_buckle', { prot: 0.06 }, 'shallow'), c_quill: t('젖은 깃펜', 't_quill', { dodge: 6 }, 'archive'), c_bell: t('벙어리 종', 't_bell', { stressTaken: -0.14 }, 'chapel'), c_tooth: t('사냥개 이빨', 't_tooth', { dmg: 0.08 }, 'archive'),
     c_lens: t('금 간 렌즈', 't_lens', { acc: 8 }, 'garden'), c_boot: t('짝짝이 장화', 't_boot', { speed: 2 }, 'ship'), c_key: t('맞는 문 없는 열쇠', 't_key', { prot: 0.03, dodge: 4 }, 'pump'), c_mug: t('바닥 없는 잔', 't_mug', { dmg: 0.05, stressTaken: -0.06 }, 'salt'), c_thimble: t('뼈 골무', 'h_t_thimble', { heal: 0.16, dodge: 2 }, 'garden'),
   };
-  const PIC = new Set(); // 제 그림이 있는 네임드. 그림이 들어오면 여기에 적는다
+  const PIC = new Set('n_bark n_bolt n_crack n_empty n_fang n_home n_moth n_night n_oath n_shut n_soot n_stain n_third n_twice n_warm n_watch n_wet n_wind'.split(' ')); // 제 그림이 있는 네임드
   const iconOf = (it) => (it.x && (it.x[0] === 'l' || PIC.has(it.x)) ? it.x : it.b); // 그림 이름은 장비 id와 같다
   // 낡은 기본 장비가 주는 기술 셋 (앞의 둘은 무기, 뒤의 하나는 방어구)
   const WORN = { gate: ['latch', 'bash', 'door'], knight: ['cleave', 'pommel', 'riposte'], hook: ['slash', 'reap', 'hook'], rogue: ['stab', 'knife', 'venom'], brawler: ['combo', 'upper', 'breathe'], archer: ['shot', 'aim', 'skirmish'], h_hound: ['h_scent', 'h_hunt', 'h_lick'], priest: ['mend', 'smite', 'hymn'], sew: ['suture', 'jab', 'incense'], lamp: ['wick', 'shine', 'ember'], tuner: ['resonate', 'discord', 'tempo'], h_mask: ['h_fan', 'h_bow', 'h_jest'] };

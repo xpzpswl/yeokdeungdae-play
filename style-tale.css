@@ -3,3 +3,4 @@
 .g-i.nm::before, .gw-pic.nm::before { content: ''; position: absolute; z-index: 2; left: -3px; top: -3px; width: 34%; height: 34%; background: #ffc957; clip-path: polygon(0 0, 100% 0, 0 100%); filter: drop-shadow(0 0 2px #000); }
 .nm-tale { margin: 8px 0; padding: 9px 12px; border: 1px solid #5d4a26; border-left: 4px solid #d9a441; background: #1b150c; } .nm-tale b { display: block; color: #ffd27a; font-size: 14px; } .nm-tale span { display: block; margin-top: 3px; line-height: 1.5; color: #dccfb0; }
 .g-legend .g-card > button { margin-top: 0; }
+.nm img[src*="/n_"] { filter: brightness(1.22) drop-shadow(0 0 1px #efe0bd) drop-shadow(0 0 1px #efe0bd99); }
