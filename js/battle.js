@@ -212,7 +212,7 @@
   }
 
   // 사경에서 피해를 받고도 버틸 확률. 한 전투에서 사경을 거듭할수록 낮아진다. 멀쩡하면 다음에 들 사경의 확률
-  const grit = (b, h) => clamp(R.deathResist[Math.min(R.deathResist.length, Math.max(1, (h.doors || 0) + (h.door ? 0 : 1))) - 1] + Lab.grip(b.run) + (YD.guild ? YD.guild.grip(h) + YD.guild.lead(b, 'grit') : 0) + (YD.memory ? YD.memory.grit(h) + YD.tie.grit(h) : 0), YD.guild && YD.guild.doomed(h) ? 0 : 5, YD.guild && YD.guild.doomed(h) ? 0 : 95);
+  const grit = (b, h) => clamp(R.deathResist[Math.min(R.deathResist.length, Math.max(1, (h.doors || 0) + (h.door ? 0 : 1))) - 1] + Lab.grip(b.run) + (YD.guild ? YD.guild.grip(h) + YD.guild.lead(b, 'grit') : 0) + (YD.memory ? YD.memory.grit(h) + YD.tie.grit(h) + YD.legacy.grit(b) : 0), YD.guild && YD.guild.doomed(h) ? 0 : 5, YD.guild && YD.guild.doomed(h) ? 0 : 95);
   // 체력 0: 쓰러지지 않고 사경에서 버틴다. 이후 피해를 받을 때마다 죽음 판정.
   function enterDoor(b, h) {
     if (Lab.holdOn(b, h)) return;

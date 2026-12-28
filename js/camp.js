@@ -1,7 +1,7 @@
 // 이야기 하나(캠페인): 용병, 장비 창고, 재료, 건물 해금, 탐험 출발과 귀환, 유품. DOM을 모릅니다.
 // 정해진 밤은 없다. 용병은 바뀌어도 장비는 이어진다.
 (function (root) {
-  const YD = root.YD, D = YD.data, T = YD.town, TW = D.TOWN, Run = YD.run, Lab = YD.lab, G = YD.gear, U = YD.guild, M = YD.memory, TH = YD.thief, TI = YD.tie, WL = YD.will, HR = YD.heart, { makeRng, josa } = YD.util;
+  const YD = root.YD, D = YD.data, T = YD.town, TW = D.TOWN, Run = YD.run, Lab = YD.lab, G = YD.gear, U = YD.guild, M = YD.memory, TH = YD.thief, TI = YD.tie, WL = YD.will, HR = YD.heart, LG = YD.legacy, { makeRng, josa } = YD.util;
   const roll = (c) => makeRng((c.seed + Math.imul(++c.rolls, 0x9e3779b1)) >>> 0);
 
   // power: 적의 힘. lost: 전멸한 뒤 n번째 탐험에서 유품 하나가 사라졌을 확률
@@ -100,6 +100,7 @@
     roll: () => ({ m_spark: 1, m_scrap: 3 }), wake: (k) => ({ demon: { m_spark: 3, m_scrap: 10 }, dark: { m_spark: 3, m_ship: 2 }, holy: { m_spark: 4, m_chapel: 2 }, divine: { m_spark: 5, r_eye: 1 } }[k]), fix: () => ({ m_spark: 2, m_scrap: 8 }),
   };
   const all = (c) => c.bag.concat(c.roster.flatMap(G.items));
+  const every = (c) => all(c).concat(TH.field(c), c.shrine || []); // 던전에 남은 것과 본부에 모신 것까지
   const item = (c, id) => all(c).find((it) => it.id === id);
   const hero = (c, uid) => c.roster.find((h) => h.uid === uid);
   const holder = (c, id) => c.roster.find((h) => G.items(h).some((it) => it.id === id));
@@ -170,7 +171,7 @@
     if (it.nick) return { ok: false, text: '이름을 새긴 장비는 분해할 수 없다' };
     c.bag.splice(i, 1);
     const got = yieldOf(it);
-    gain(c, got); TI.tend(all(c).concat(TH.field(c)));
+    gain(c, got); TI.tend(every(c));
     return { ok: true, text: G.matText(got) };
   }
   function scrapAll(c, r) { // 그 등급까지 한꺼번에. 이름 있는 것과 네임드는 남긴다
@@ -320,7 +321,7 @@
     Lab.pack(c, run); U.depart(c, run);
     run.k0 = {}; party.forEach((h) => G.items(h).forEach((it) => { run.k0[it.id] = it.log.kills; })); // 귀환 보고에서 이번에 자란 만큼을 보여 준다
     if (id === 'raid') run.map.halls.forEach((h) => { h.kind = 'empty'; h.id = null; h.job = null; }); // 보스에게 가는 길은 비어 있다
-    TI.mark(run);
+    TI.mark(run); LG.depart(c, run);
     lay(c, run);
     return run;
   }
@@ -403,12 +404,12 @@ G.grow(it, c.lore).forEach((g) => {
       }
     }
     // 마지막 기억: 죽은 이가 가장 아끼던 장비 한 점에 남는다. c.cap이 아직 그대로일 때 정한다
-    const every = all(c).concat(TH.field(c)); WL.trip(run, dead, back, every); // 전 주인의 유언을 이뤘나. 새 유언은 그 다음에 남는다
+    WL.trip(run, dead, back, every(c)); // 전 주인의 유언을 이뤘나. 새 유언은 그 다음에 남는다
     WL.pay(c, all(c), news, (n) => U.praise(c, n));
     const last = M.leave(c, run, dead, all(c), TH.field(c)); WL.leave(run, dead, last);
     last.forEach((x) => news.push({ evo: 1, id: x.it.id, big: true, text: x.home ? `${G.tagOf(x.it)}에 ${x.e.name}의 마지막 기억과 유언이 남았다. 마을에서 새길 수 있다` : `두고 온 ${G.tagOf(x.it)}에 ${x.e.name}의 마지막 기억과 유언이 남았다. 되찾으면 새길 수 있다` }));
     HR.after(run, dead, back, lines); // 함께 다닌 동료와 꺼리던 장비
-    TI.after(run, dead, back, all(c).concat(TH.field(c)), news, lines); // 함께 다녀온 장비끼리의 인연
+    TI.after(run, dead, back, every(c), news, lines); // 함께 다녀온 장비끼리의 인연
     // 사람
     if (dead.length) lines.unshift({ bad: true, text: `돌아오지 못한 용병: ${dead.map((h) => h.name).join(', ')}` });
     c.lost.push(...dead.map((h) => h.name));
@@ -460,10 +461,10 @@ G.grow(it, c.lore).forEach((g) => {
     const c = T.deserialize(text);
     if (!c || !c.g) return null;
     for (const k in Lab.LIST) c.lab[k] = KEEP.includes(k);
-    if (!c.mem) { M.recall(c, all(c).concat(TH.field(c))); c.mem = 1; }
+    if (!c.mem) { M.recall(c, every(c)); c.mem = 1; }
     c.piles.forEach((p) => { if (p.thief === undefined) TH.seize(roll(c), p, null, 0); }); // 유품을 차지한 괴물이 없던 때의 저장 // 기억이 없던 때의 저장
     if (!c.tie) { TI.recall(c.roster); c.tie = 1; } // 인연이 없던 때의 저장
-    if (!c.will) { WL.recall(all(c).concat(TH.field(c))); c.will = 1; } // 유언이 없던 때의 저장
+    if (!c.will) { WL.recall(every(c)); c.will = 1; } // 유언이 없던 때의 저장
     c.lore = c.lore || {}; // 비전서가 없던 때의 저장
     U.ready(c); c.roster.forEach(G.sync); look(c);
     return c;
@@ -484,5 +485,6 @@ G.grow(it, c.lore).forEach((g) => {
     return null;
   }
 
-  YD.camp = { guildOf, found, tutGoods, tutHook, tutSkip, DEX, AWAKE, look, tally, prizes, claim, master, upMax, MODES, GROW, OPEN, WORK, HOUSE, BAG, TRACE, COST, CHANCE, BAD, isOpen, nextOpen, create, need, has, lack, all, item, hero, holder, craft, legend, upgrade, awaken, reroll, fix, yieldOf, scrap, scrapAll, equip, unequip, auto, nameWhy, rename, deal, buy, dismiss, graduate, growHall, canRaid, departBlocked, lostRate, depart, comeHome, load, hint, reach };
+  const enshrine = (c, id) => LG.place(c, id, YD.camp), unshrine = (c, id) => LG.take(c, id, YD.camp);
+  YD.camp = { enshrine, unshrine, every, guildOf, found, tutGoods, tutHook, tutSkip, DEX, AWAKE, look, tally, prizes, claim, master, upMax, MODES, GROW, OPEN, WORK, HOUSE, BAG, TRACE, COST, CHANCE, BAD, isOpen, nextOpen, create, need, has, lack, all, item, hero, holder, craft, legend, upgrade, awaken, reroll, fix, yieldOf, scrap, scrapAll, equip, unequip, auto, nameWhy, rename, deal, buy, dismiss, graduate, growHall, canRaid, departBlocked, lostRate, depart, comeHome, load, hint, reach };
 })(typeof window !== 'undefined' ? window : globalThis);

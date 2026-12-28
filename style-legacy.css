@@ -1,0 +1,5 @@
+/* 본부의 공동 유산 */
+.lg-room.lg-room { grid-template-columns: repeat(3, 1fr); } .lg-seat { align-items: center; text-align: center; } .lg-seat h4 { margin: 0; font: 700 19px/1.2 var(--brush); color: var(--r, #d8cdb4); } .lg-seat p small { color: var(--dim); } .lg-seat.on { border-color: #d9a441; background: radial-gradient(circle at 50% 22%, #4d3a16, #17130e 62%); } .lg-seat.lock { opacity: .5; } .lg-seat > button:last-child { width: 100%; margin-top: auto; }
+.gu-room .lg-pic.lg-pic { display: grid; place-items: center; flex: none; width: 92px; height: 92px; margin: 2px auto; padding: 0; border: 0; background: none; } .lg-pic .g-i { width: 84px; height: 84px; } .lg-pic.none { border: 2px dashed #6b5f49 !important; border-radius: 8px; }
+.lg-in.lg-in { margin: 6px 0; padding: 8px 11px; border-left: 4px solid #d9a441; background: #282010; } .lg-in b { color: #ffd27a; }
+.lg-list button { border-color: #7a6030; background: #211a10; } .lg-list b { color: var(--r, #ffd27a); } .lg-list button.no { opacity: .55; }

@@ -8,7 +8,7 @@
   // 마을과 탐험 어디에 있든 id로 찾는다
   function find(id) {
     const c = camp(), run = !inTown() && YD.ui.run;
-    const l = (c ? K.all(c).concat(YD.thief.field(c)) : []).concat(run && run.g ? [].concat(run.loot, run.kept, ...run.left.map((x) => x.items), ...(run.pick ? run.pick.who.map((h) => h.items) : []), ...run.party.concat(run.fallen).map(G.items)) : []);
+    const l = (c ? K.every(c) : []).concat(run && run.g ? [].concat(run.loot, run.kept, ...run.left.map((x) => x.items), ...(run.pick ? run.pick.who.map((h) => h.items) : []), ...run.party.concat(run.fallen).map(G.items)) : []);
     return l.find((x) => x.id === id) || null;
   }
   const tone = (it) => `${G.RARE[it.r].cls} ${it.log.evo ? 'evo-' + it.log.evo : ''}`;
@@ -42,7 +42,7 @@
   }
   // ---------- 전 주인의 마지막 기억 ----------
   const M = YD.memory, later = new Set(); // 「나중에」를 누른 것: 이 창을 닫을 때까지 다시 묻지 않는다
-  const away = (it) => !!camp() && !K.all(camp()).includes(it) && YD.thief.field(camp()).includes(it); // 아직 던전에 있다
+  const away = (it) => !!camp() && !K.all(camp()).includes(it) && K.every(camp()).includes(it); // 아직 던전에 있거나 본부에 모셨다
   const waiting = () => K.all(camp()).flatMap((it) => M.wait(it).map((e) => ({ it, e })));
   const place = (it, e) => it.log.who.indexOf(e) + 1;
   // 남은 기억이 있으면 묻는다. all: 미뤄 둔 것까지
@@ -86,7 +86,8 @@
   const heart = (h, it) => { const f = HR.feel(h, it); return f ? `<p class="hr-say ${f.k}"><span class="mini">${YD.art.head(h)}</span><span>“${esc(f.say)}”<small><b>${HR.KIND[f.k].name}</b> ${esc(f.why)}. ${HR.text(f)}${HR.left(f) ? `. ${HR.left(f)}` : ''}</small></span></p>` : ''; };
   // 장비 창: 지닌 이의 마음. 창고에 있으면 누가 아끼고 누가 꺼리는지
   function hearts(it) {
-    const c = camp(), h = inTown() ? c && K.holder(c, it.id) : YD.ui.run.party.find((x) => G.items(x).includes(it));
+    const c = camp(); if (inTown() && c && YD.legacy.all(c).includes(it)) return `<p class="lg-in"><b>공동 유산 「${YD.legacy.KIND[YD.legacy.kindOf(it)].name}」</b> ${YD.legacy.text(YD.legacy.kindOf(it), YD.legacy.level(it))}</p>`;
+    const h = inTown() ? c && K.holder(c, it.id) : YD.ui.run.party.find((x) => G.items(x).includes(it));
     if (h) return heart(h, it);
     if (!inTown() || !c || away(it)) return '';
     const by = (k) => c.roster.filter((x) => G.fits(x, it) && (HR.feel(x, it) || {}).k === k).map((x) => esc(x.name)).join(', '), love = by('love'), shun = by('shun');
@@ -227,13 +228,13 @@
     if (d.gw === 'evo' || d.gw === 'title') {
       if (t.classList.contains('shut')) return YD.ui.toast('아직 열리지 않았다');
       if (!inTown()) return YD.ui.toast('마을에서 바꿀 수 있다');
-      if (away(it)) return YD.ui.toast('되찾아야 바꿀 수 있다');
+      if (away(it)) return YD.ui.toast('창고에 있어야 바꿀 수 있다');
       if (t.classList.contains('on')) return;
       if (d.gw === 'evo') G.choose(it, d.v); else G.showTitle(it, d.v);
       YD.sound.play('perk'); U().touch(); draw();
     }
     if (d.gw === 'wake') {
-      if (away(it)) return YD.ui.toast('되찾아야 깨울 수 있다');
+      if (away(it)) return YD.ui.toast('창고에 있어야 깨울 수 있다');
       const r = K.awaken(camp(), cur, d.v);
       if (!r.ok) return YD.ui.toast(r.text);
       YD.ui.closeModal(); U().touch(); woke(r);
