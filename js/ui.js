@@ -123,6 +123,7 @@
       const q = (c) => el.querySelector(c);
       q('.rank').textContent = size > 1 ? `${rank}–${rank + size - 1}` : rank;
       q('.nm').textContent = u.corpse ? '시체' : u.title || u.name;
+      q('.nm').classList.toggle('long', u.side === 'foe' && q('.nm').textContent.length > 6);
       q('.hp i').style.width = (u.hp / u.maxHp) * 100 + '%';
       q('.hp span').textContent = u.door && b ? `버팀 ${B.grit(b, u)}%` : `${u.hp}/${u.maxHp}`;
       if (u.side === 'hero') {
@@ -692,7 +693,7 @@
     const raid = run.expedition === 'raid', win = [raid ? '레이드 성공' : '탐험 성공', raid ? '다시 잠들었다' : '심부에서 돌아왔다', raid ? (c.raids === 1 ? '사슬이 떨어지고 숨소리가 멎었다. 그 자리에 심장 조각 하나가 남아 있었다. 칠천 년 전의 무기를 되살릴 수 있는 재료다. 봉인 너머에서는 벌써 다른 것이 뒤척인다.' : '이번에도 쓰러뜨렸다. 다음에는 더 사납게 깰 것이다.') : `「${D.EXPEDITIONS[run.expedition].name}」의 주인을 쓰러뜨렸다.`];
     const [over, title, text] = {
       win,
-      clear: run.well ? ['밑 빠진 우물', '줄을 당겨 올라왔다', `우물에서 ${run.well.fights}번 이기고 돌아왔다.`] : ['탐험 성공', '돌아가는 길을 찾았다', run.quest ? `「${D.EXPEDITIONS[run.expedition].name}」의 임무 ${josa(`「${E.MISSIONS[run.quest.kind].name}`, '」을', '」를')} 마쳤다.` : `${YD.util.josa(`「${D.EXPEDITIONS[run.expedition].name}`, '」을', '」를')} 끝까지 돌파했다.`],
+      clear: run.nail ? (run.nail.k === 'deep' ? ['봉인의 문턱', '나팔이 울린다', '양쪽에서 일어나는 발소리를 등지고 밧줄을 잡았다. 용병단은 서로 등을 밀며 틈을 빠져나왔다.'] : ['못 박기', '숨소리가 가라앉았다', `「${D.EXPEDITIONS[run.expedition].name}」에 봉인의 못을 박고 돌아왔다.`]) : run.well ? ['밑 빠진 우물', '줄을 당겨 올라왔다', `우물에서 ${run.well.fights}번 이기고 돌아왔다.`] : ['탐험 성공', '돌아가는 길을 찾았다', run.quest ? `「${D.EXPEDITIONS[run.expedition].name}」의 임무 ${josa(`「${E.MISSIONS[run.quest.kind].name}`, '」을', '」를')} 마쳤다.` : `${YD.util.josa(`「${D.EXPEDITIONS[run.expedition].name}`, '」을', '」를')} 끝까지 돌파했다.`],
       retreat: ['귀환', '여기까지', '등불이 남아 있을 때 돌아섰다. 부끄러운 일은 아니다.'],
       lose: ['전멸', '아무도 올라오지 않았다', '새벽에 빈 밧줄만 끌어 올렸다. 부두에는 벌써 다음 용병들이 기다린다.'],
     }[run.end];
@@ -763,7 +764,7 @@
     if (X().guard()) return; // 배낭이 넘쳤으면 버릴 것부터 고른다
     X().news(run);
     if (run.phase === 'event') return showEvent(); // 배가 고파졌다
-    if (run.goal && R.room(run).kind === 'goal' && run.phase === 'room') toast('목표를 이뤘다! 「귀환」하면 보수를 받는다. 더 둘러봐도 된다.');
+    if (run.goal && R.room(run).kind === 'goal' && run.phase === 'room') toast(run.nail ? '못을 박았다! 「귀환」하면 보수를 받는다. 더 둘러봐도 된다.' : '목표를 이뤘다! 「귀환」하면 보수를 받는다. 더 둘러봐도 된다.');
     if (!R.free(run)) enter(); // 야영 습격, 떠돌이 보스가 물러난 뒤의 방
   }
   function travel(to) {
@@ -839,6 +840,12 @@
     else if (d.item && TOUCH && asked !== d.item) { asked = d.item; toast(`${D.ITEMS[d.item].name}: ${D.ITEMS[d.item].desc}. 다시 누르면 사용`); }
     else if (d.item) { asked = ''; const r = R.useItem(run, d.item); toast(r.text); if (r.ok) { keep(); S.play('use/' + d.item); refresh(); } }
     else if (d.choice !== undefined) {
+      if (D.EVENTS[run.event.id].scene) { // 2부의 끝: 이야기가 던전 안에서 나온다
+        const c = YD.townUI.campaign, now = run;
+        S.play('click'); closeModal();
+        YD.chapterUI.open(YD.part2.scene(c, run), false, () => { if (run !== now) return; YD.part2.finish(c, run); keep(); showEnd(); });
+        return;
+      }
       const q = run.quest || {}, n = q.n, lost = q.found;
       if (R.chooseEvent(run, +d.choice)) { keep(); S.play(q.found && !lost ? 'rescue' : q.n > n ? (q.kind === 'light' ? 'ember' : 'shard') : 'click'); refresh(); showEvent(); }
     }

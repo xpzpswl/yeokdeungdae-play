@@ -263,7 +263,8 @@
     b.queue = b.queue.filter((q) => q.uid !== f.uid);
     if (f.corpse) { b.foes.splice(b.foes.indexOf(f), 1); emit(b, 'die', f); return; }
     if (D.FOES[f.key].still) { Lab.shatter(b, f); checkOver(b); return; } // 화분, 닻줄, 보스의 부위
-    log(b, `${josa(f.name, '을', '를')} 쓰러뜨렸다.`, 'good');
+    const sleep = D.FOES[f.key].sleep; // 악몽에 취한 병사: 죽지 않고 다시 잠든다. 시체가 남지 않는다
+    log(b, sleep ? `${josa(f.name, '이', '가')} 칼을 떨어뜨리고 다시 잠들었다.` : `${josa(f.name, '을', '를')} 쓰러뜨렸다.`, 'good');
     b.run.stats.kills = (b.run.stats.kills || 0) + 1;
     { const u = b.w_who && find(b, b.w_who); if (u) { u.w_kills = (u.w_kills || 0) + 1; Lab.slew(b, u, f); } } // 묘비록에 적는다
     f.charging = null;
@@ -278,7 +279,7 @@
     }
     const odd = f.mutant && Lab.MUTANTS[f.mutant], near = b.foes.filter((o) => Math.abs(b.foes.indexOf(o) - b.foes.indexOf(f)) === 1 && !o.corpse);
     if (odd) { b.run.silver += 10; emit(b, 'status', f, { text: '은화 +10' }); f.mutant = null; }
-    if (opt.crit || opt.kind || f.boss || D.FOES[f.key].big) { b.foes.splice(b.foes.indexOf(f), 1); emit(b, 'die', f); }
+    if (sleep || opt.crit || opt.kind || f.boss || D.FOES[f.key].big) { b.foes.splice(b.foes.indexOf(f), 1); emit(b, 'die', f); }
     else {
       f.corpse = R.corpseRounds;
       f.maxHp = f.hp = Math.max(4, Math.round(f.maxHp * (f.size ? 0.25 : 0.4)));

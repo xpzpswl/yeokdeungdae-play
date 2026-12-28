@@ -11,3 +11,8 @@
 .ch-say.told { padding-left: 26px; } .ch-say.told .ch-text { margin: auto 0; text-align: center; color: var(--glass); }
 #chapter.cut { background: #050403ee; } #chapter.cut .ch-say { visibility: hidden; }
 @media (prefers-reduced-motion: no-preference) { #chapter { transition: background .35s; } }
+.ch-list h4 { grid-column: 1 / -1; min-height: 0; padding: 4px 2px 0; margin: 0; font: 700 17px/1.5 var(--brush); color: var(--ink); }
+.ch-say.sky, .ch-say.dem, .ch-say.ark, .ch-say.bar { padding-left: 26px; } .ch-say.sky .ch-who, .ch-say.ark .ch-who { color: #bcd6ee; } .ch-say.dem .ch-who, .ch-say.bar .ch-who { color: #f0a58f; }
+#town .exp.nail b { color: #bcd6ee; }
+.ch-list { grid-auto-rows: max-content; }
+.unit.foe .nm.long { font-size: .9em; letter-spacing: -.7px; }

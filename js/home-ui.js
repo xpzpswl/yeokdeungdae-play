@@ -155,17 +155,17 @@
     },
     tavern: () => `<div class="g-hire jobs-in">${[...new Set([c.job, ...c.jobs])].filter(Boolean).map((id) => { const j = D.JOBS[id]; return `<button type="button" class="g-job ${c.job === id ? 'sel' : ''}" data-t="job" data-v="${id}" aria-pressed="${c.job === id}"><b>${j.name}</b><small>${j.text}</small><em>은화 ${j.pay}</em><span>${c.job === id ? '맡았다 · 눌러서 그만두기' : '눌러서 맡기'}</span></button>`; }).join('') || '<p class="empty">붙어 있는 의뢰가 없다.</p>'}</div>`,
     gate() {
-      const all = Object.keys(D.EXPEDITIONS), lock = (id) => T.expeditionLocked(c, id), show = all.filter((id) => !lock(id) || [].concat(D.EXPEDITIONS[id].need).some((k) => !lock(k))), e = D.EXPEDITIONS[exp], pile = c.piles.find((p) => p.exp === exp);
+      const all = Object.keys(D.EXPEDITIONS), lock = (id) => T.expeditionLocked(c, id), show = all.filter((id) => !lock(id) || [].concat(D.EXPEDITIONS[id].need).some((k) => !lock(k))), P2 = YD.part2, step = P2.place(c), nail = exp === 'nail', to = nail ? step : exp, e = D.EXPEDITIONS[to], pile = c.piles.find((p) => p.exp === to);
       const btn = (id, note, no, cls) => `<button type="button" class="exp ${id === 'raid' ? 'g-raid' : ''} ${cls || ''} ${exp === id ? 'sel' : ''}" data-t="exp" data-v="${id}" aria-disabled="${!!no}" aria-pressed="${exp === id}" title="${D.EXPEDITIONS[id].desc}"><b>${D.EXPEDITIONS[id].name}</b><i>${note}</i></button>`;
-      const why = K.departBlocked(c, exp), tier = G.TIER[exp], team = c.party.map((u) => K.hero(c, u)).filter(Boolean);
+      const why = K.departBlocked(c, exp), tier = nail ? P2.tier(P2.done(c)) : G.TIER[exp], team = c.party.map((u) => K.hero(c, u)).filter(Boolean);
       const spots = [3, 2, 1, 0].map((i) => { const h = team[i]; return `<div class="slot ${h ? '' : 'none'}"><em class="rank">${i + 1}</em>${h ? `${YD.art.portrait(h)}<b>${h.name}</b>` : '<b>비어 있음</b>'}</div>${i ? `<button type="button" class="swap" data-t="swap" data-v="${i - 1}" ${c.party[i] ? '' : 'disabled'} aria-label="${i}열과 ${i + 1}열 바꾸기">⇄</button>` : ''}`; }).join('');
       // 떠나기 전에 볼 것: 장비가 알맞은지, 다친 사람, 빈 칸
       const own = team.flatMap((h) => ['w', 'a'].map((s) => (h.gear[s] && !h.gear[s].broken ? h.gear[s].r : 0))), avg = own.length ? own.reduce((a, b) => a + b, 0) / own.length : 0, want = [0, 0, 1, 1.5, 2, 3][tier], hurt = team.filter((h) => h.hp < h.maxHp * 0.6).length, tired = team.filter((h) => h.stress >= 50).length, bare = team.reduce((n, h) => n + ['w', 'a'].filter((s) => !h.gear[s]).length, 0);
-      const owed = YD.gearUI.owed(c), hold = owed.filter((x) => x.h && c.party.includes(x.h.uid)), here = hold.filter((x) => x.e.will.exp === exp);
+      const owed = YD.gearUI.owed(c), hold = owed.filter((x) => x.h && c.party.includes(x.h.uid)), here = hold.filter((x) => x.e.will.exp === to);
       const warn = [avg < want - 0.4 && tier > 1 ? ['forge', '장비가 약하다'] : null, hurt ? ['clinic', `다친 사람 ${hurt}`] : null, tired ? ['inn', `지친 사람 ${tired}`] : null, bare && c.bag.length ? ['forge', `낡은 장비 ${bare}`] : null].filter((w) => w && K.isOpen(c, w[0]));
-      return `<div class="exps five">${show.map((id) => btn(id, lock(id) ? '잠김' : c.piles.some((p) => p.exp === id && p.thief) ? '빼앗긴 장비' : c.piles.some((p) => p.exp === id) ? '유품 있음' : c.cleared[id] ? '돌파함' : '새 길', lock(id), !lock(id) && !c.cleared[id] ? 'newway' : '')).join('')}${c.known.m_trace || c.raids ? btn('raid', `흔적 ${c.mat.m_trace || 0}/${K.TRACE}`, !K.canRaid(c)) : ''}</div>
-        <div class="gate-i"><div><h3>${e.name}</h3><p>${e.goal}${pile && pile.items.length ? ` · <span class="g-pile">유품 ${pile.items.length}점${pile.thief ? '' : K.MODES[c.mode].lost ? ` (지금 가면 ${Math.round((1 - K.lostRate(c, pile)) * 100)}%씩 남아 있다)` : ''}</span>` : ''}</p></div>${pile && pile.thief ? wanted(pile.thief) : ''}
-        <span class="gate-c">얻는 재료<b>${exp === 'raid' ? '전설의 재료' : `${YD.art.icon(G.MAT[G.matOf(exp)].ico)}${G.MAT[G.matOf(exp)].name}`}</b></span><span class="gate-c">권장 장비<b class="${G.RARE[Math.max(0, tier - (tier > 2 ? 2 : 1))].cls}">${FIT[tier]}</b></span><span class="gate-c">우리 장비<b class="${G.RARE[Math.min(4, Math.round(avg))].cls}">${G.RARE[Math.min(4, Math.round(avg))].name}</b></span></div>
+      return `<div class="exps five">${step ? `<button type="button" class="exp nail newway ${nail ? 'sel' : ''}" data-t="exp" data-v="nail" aria-pressed="${nail}"><b>봉인의 못 박기</b><i>${P2.done(c) + 1}/${P2.ORDER.length}</i></button>` : ''}${show.map((id) => btn(id, lock(id) ? '잠김' : c.piles.some((p) => p.exp === id && p.thief) ? '빼앗긴 장비' : c.piles.some((p) => p.exp === id) ? '유품 있음' : c.cleared[id] ? '돌파함' : '새 길', lock(id), !lock(id) && !c.cleared[id] ? 'newway' : '')).join('')}${c.known.m_trace || c.raids ? btn('raid', `흔적 ${c.mat.m_trace || 0}/${K.TRACE}`, !K.canRaid(c)) : ''}</div>
+        <div class="gate-i"><div><h3>${nail ? `못 박기: ${e.name}` : e.name}</h3><p>${nail ? `${P2.goal(step)}. 악몽에 취한 병사들이 막아선다` : e.goal}${pile && pile.items.length ? ` · <span class="g-pile">유품 ${pile.items.length}점${pile.thief ? '' : K.MODES[c.mode].lost ? ` (지금 가면 ${Math.round((1 - K.lostRate(c, pile)) * 100)}%씩 남아 있다)` : ''}</span>` : ''}</p></div>${pile && pile.thief ? wanted(pile.thief) : ''}
+        <span class="gate-c">얻는 재료<b>${exp === 'raid' ? '전설의 재료' : `${YD.art.icon(G.MAT[G.matOf(to)].ico)}${G.MAT[G.matOf(to)].name}`}</b></span><span class="gate-c">권장 장비<b class="${G.RARE[Math.max(0, tier - (tier > 2 ? 2 : 1))].cls}">${FIT[tier]}</b></span><span class="gate-c">우리 장비<b class="${G.RARE[Math.min(4, Math.round(avg))].cls}">${G.RARE[Math.min(4, Math.round(avg))].name}</b></span></div>
         <div class="muster"><div class="slots">${spots}</div><div class="gate-go">${warn.slice(0, 3).map(([id, t]) => `<button type="button" class="warn" data-t="open" data-v="${id}">${YD.hillUI.mark(id)}${t}</button>`).join('')}${owed.length ? `<button type="button" class="wl-chip ${hold.length ? 'on' : ''}" data-will="list">${YD.art.icon('will')}${here.length ? '유언이 남은 곳' : `지닌 유언 ${hold.length} / ${owed.length}`}</button>` : ''}${c.job ? `<small>의뢰: ${D.JOBS[c.job].text}</small>` : ''}<button type="button" id="departBtn" data-t="depart" aria-disabled="${!!why}">내려간다 ▼<small>${why || ['bandage', 'oil', 'tea'].map((k) => `${D.ITEMS[k].name} ${c.items[k] || 0}`).join(' · ')}</small></button></div></div>`;
     },
   };
@@ -207,7 +207,7 @@
     who(d) { who = d.v; cur = null; if (at === 'forge' && tab !== 'gear') tab = 'gear'; },
     pick(d) { who = d.v; if (!T.toggleParty(c, d.v)) YD.ui.toast(K.hero(c, d.v).away ? '파견을 나갈 사람이다. 본부에서 부르면 함께 갈 수 있다.' : '네 명이 모두 찼다. 먼저 한 명을 빼야 한다.'); },
     swap(d) { T.swapParty(c, +d.v); },
-    exp(d) { const no = d.v === 'raid' ? (K.canRaid(c) ? '' : `보스의 흔적이 ${K.TRACE}개 있어야 한다. 던전의 주인을 쓰러뜨리면 하나씩 얻는다`) : T.expeditionLocked(c, d.v); if (no) YD.ui.toast(no); else exp = d.v; },
+    exp(d) { const no = d.v === 'raid' ? (K.canRaid(c) ? '' : `보스의 흔적이 ${K.TRACE}개 있어야 한다. 던전의 주인을 쓰러뜨리면 하나씩 얻는다`) : d.v === 'nail' ? '' : T.expeditionLocked(c, d.v); if (no) YD.ui.toast(no); else exp = d.v; },
     depart() { const why = K.departBlocked(c, exp); if (why) { YD.ui.toast(why); return; } if (c.tut) YD.tutor.mark(true); YD.ui.startRun(K.depart(c, exp)); return true; },
     job(d) { c.job = c.job === d.v ? null : d.v; },
     buy(d) { told(K.buy(c, d.a, d.v), 'buy/' + d.a); K.look(c); },
@@ -241,7 +241,7 @@
 
   function show() {
     document.body.dataset.mode = 'town';
-    if (exp === 'raid' ? !K.canRaid(c) : T.expeditionLocked(c, exp)) exp = 'shallow';
+    if (exp === 'nail' ? !YD.part2.open(c) : exp === 'raid' ? !K.canRaid(c) : T.expeditionLocked(c, exp)) exp = 'shallow';
     if (c.piles.length) exp = c.piles[0].exp;
     at = 'gate'; wide = true; armed = ''; who = null;
     render();

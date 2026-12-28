@@ -1,7 +1,7 @@
 // 이야기 하나(캠페인): 용병, 장비 창고, 재료, 건물 해금, 탐험 출발과 귀환, 유품. DOM을 모릅니다.
 // 정해진 밤은 없다. 용병은 바뀌어도 장비는 이어진다.
 (function (root) {
-  const YD = root.YD, D = YD.data, T = YD.town, TW = D.TOWN, Run = YD.run, Lab = YD.lab, G = YD.gear, U = YD.guild, M = YD.memory, TH = YD.thief, TI = YD.tie, WL = YD.will, HR = YD.heart, LG = YD.legacy, { makeRng, josa } = YD.util;
+  const YD = root.YD, D = YD.data, T = YD.town, TW = D.TOWN, Run = YD.run, Lab = YD.lab, G = YD.gear, U = YD.guild, M = YD.memory, TH = YD.thief, TI = YD.tie, WL = YD.will, HR = YD.heart, LG = YD.legacy, P2 = YD.part2, { makeRng, josa } = YD.util;
   const roll = (c) => makeRng((c.seed + Math.imul(++c.rolls, 0x9e3779b1)) >>> 0);
 
   // power: 적의 힘. lost: 전멸한 뒤 n번째 탐험에서 유품 하나가 사라졌을 확률
@@ -124,7 +124,7 @@
     if (!has(c, n)) return { ok: false, text: `모자라다: ${lack(c, n)}` };
     pay(c, n);
     const it = G.make(roll(c), G.NAMED[x].b, 4, x);
-    c.bag.push(it);
+    c.bag.push(it); c.legendMade = 1; // 2부의 이야기가 갈린다. 나중에 잃어도 남는다
     return { ok: true, it, text: `전설 「${G.NAMED[x].name}」` };
   }
   const resync = (c, id) => { const h = holder(c, id); if (h) G.sync(h); };
@@ -315,6 +315,7 @@
   const TRACE = 3;
   const canRaid = (c) => (c.mat.m_trace || 0) >= TRACE;
   function departBlocked(c, id) {
+    if (id === 'nail') { const k = P2.place(c); return k ? departBlocked(c, k) : '박을 못이 없다'; } // 2부: 순서대로 한 곳씩
     if (!D.EXPEDITIONS[id]) return '갈 곳을 고르지 않았다';
     if (id === 'raid') { if (!canRaid(c)) return `보스의 흔적 ${c.mat.m_trace || 0} / ${TRACE}`; } else if (T.expeditionLocked(c, id)) return T.expeditionLocked(c, id);
     return c.party.length < TW.partySize ? `네 명을 채워야 한다 (현재 ${c.party.length}명)` : '';
@@ -322,15 +323,18 @@
   const lostRate = (c, p) => { const l = MODES[c.mode].lost; return l ? l[Math.min(p.age, l.length - 1)] : 0; };
   function depart(c, id) {
     if (departBlocked(c, id)) return null;
+    const nail = id === 'nail', step = P2.done(c); if (nail) id = P2.place(c);
     delete c.tut;
     if (id === 'raid') c.mat.m_trace -= TRACE;
     const ex = D.EXPEDITIONS[id], rng = roll(c), party = c.party.map((u) => hero(c, u));
     party.forEach((h) => { G.sync(h); delete h.g_by; delete h.g_kin; delete h.g_end; G.items(h).forEach((it) => G.mark(it, h)); });
     const run = Run.newRun(rng.int(1, 1e9), { party, items: Object.assign({}, c.items), expedition: id });
     run.g = { tier: G.TIER[id], mode: c.mode }; run.lore = Object.assign({}, c.lore); run.pages = [];
+    if (nail) run.g.tier = P2.tier(step);
     run.power = ex.power * (id === 'raid' ? 1 : GROW[run.g.tier]) * MODES[c.mode].power * (id === 'raid' ? 1 + 0.12 * c.raids : 1);
+    if (nail) run.power = P2.power(step) * MODES[c.mode].power;
     Object.assign(run, { gm: {}, loot: [], kept: [], left: [], broke: {}, pile: null, pick: null });
-    Lab.pack(c, run); U.depart(c, run);
+    Lab.pack(c, run); U.depart(c, run); if (nail) P2.lay(run, id, step);
     run.k0 = {}; party.forEach((h) => G.items(h).forEach((it) => { run.k0[it.id] = it.log.kills; })); // 귀환 보고에서 이번에 자란 만큼을 보여 준다
     if (id === 'raid') run.map.halls.forEach((h) => { h.kind = 'empty'; h.id = null; h.job = null; }); // 보스에게 가는 길은 비어 있다
     TI.mark(run); LG.depart(c, run);
@@ -433,7 +437,7 @@ G.grow(it, c.lore).forEach((g) => {
     if (lose) { c.wiped++; c.items = { oil: 1, bandage: 1, tea: 0 }; lines.push({ bad: true, text: '모으던 재료와 소모품, 주운 은화를 잃었다.' }); }
     else {
       c.items = {}; for (const k in run.items) c.items[k] = Math.min(6, run.items[k]);
-      const relics = run.relics.length * TW.relicPrice, bonus = run.end === 'retreat' ? 0 : ex.bonus, job = c.job && D.JOBS[c.job];
+      const relics = run.relics.length * TW.relicPrice, bonus = run.end === 'retreat' ? 0 : run.nail ? P2.bonus(run.nail.i) : ex.bonus, job = c.job && D.JOBS[c.job];
       c.silver += run.silver + relics + bonus;
       lines.push({ text: `은화 +${run.silver + relics + bonus}${bonus ? ` (돌파 보수 ${bonus} 포함)` : ''}` });
       if (job && (job.count(run) || 0) >= job.n) { c.silver += job.pay; c.job = null; lines.push({ text: `의뢰 「${job.name}」 완수: 은화 +${job.pay}` }); }
@@ -443,6 +447,7 @@ G.grow(it, c.lore).forEach((g) => {
       });
       const CH = YD.chapter, first = raid ? !c.raids : !c.cleared[run.expedition]; CH.ready(c); // 처음 이겼으면 마을에서 이야기가 이어진다
       if (first && (raid ? run.end === 'win' : run.end !== 'retreat')) CH.add(c, run.expedition, back, dead);
+      if (run.end !== 'retreat' && P2.home(c, run, back, dead)) lines.unshift({ text: `봉인의 못 ${c.p2} / ${P2.ORDER.length}` });
       if (raid && run.end === 'win') { c.raids++; c.known.raidwin = 1; }
       else if (run.end !== 'retreat') {
         c.cleared[run.expedition] = true;
@@ -494,6 +499,7 @@ G.grow(it, c.lore).forEach((g) => {
     const idle = c.bag.find((it) => !it.broken && WL.open(it).length && c.roster.some((h) => G.fits(h, it)));
     if (idle) return ['forge', `창고의 ${G.tagOf(idle)}에 ${WL.open(idle)[0].name}의 유언이 남아 있다. 장착하고 떠나자`];
     if (isOpen(c, 'yard') && all(c).some((it) => G.ready(it, c.lore).length)) return ['yard', '깨울 수 있는 장비가 있다. 이름 새기는 집의 노인에게 맡기자'];
+    if (P2.open(c)) return ['gate', `대장장이가 봉인의 못을 벼려 두었다. 「${D.EXPEDITIONS[P2.place(c)].name}」에 박으러 가자`];
     if (canRaid(c)) return ['gate', '보스의 흔적이 모였다. 레이드에 도전할 수 있다'];
     if (c.fresh) return [c.fresh, `「${HOUSE[c.fresh][0]}」에 들러 보자`];
     return null;

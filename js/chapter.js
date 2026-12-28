@@ -1,4 +1,5 @@
 // 1부 이야기: 던전을 처음 돌파하거나 레이드를 처음 이기고 돌아오면 마을에서 대화가 한 번 나온다. (화면은 chapter-ui.js, 글은 docs/worldbook.md의 「확정」)
+// 뒤에 이어지는 부는 extend로 붙인다 (part2.js).
 // 저장: c.ch = { q: [아직 나오지 않은 것], log: [본 것] }. 하나는 { k, back: 함께 돌아온 이들, lost: 사람을 잃었나, cast: 본 뒤에 남는 { cap, mem } }. DOM을 모릅니다.
 (function (root) {
   const YD = root.YD, D = YD.data;
@@ -50,7 +51,12 @@
     ],
   };
   const LOST = ['dock', '…자리 하나가 비었네. 이름을 알려 줘. 내가 적어 둘게.'];
-  const nameOf = (k) => D.EXPEDITIONS[k].name, order = Object.keys(TALK);
+  const order = Object.keys(TALK), more = []; // more: 뒤에 이어지는 부 [{ name, order, open, made }]
+  const placeOf = (k) => D.EXPEDITIONS[k.replace(/^n_/, '')].name, TITLE = {};
+  const nameOf = (k) => (TITLE[k] ? `${placeOf(k)} · ${TITLE[k]}` : placeOf(k));
+  // talk: { 열쇠: [제목, 대사] }. 대사의 다섯째 칸은 갈림: 1 전설을 만들었을 때, 0 아직일 때
+  function extend(part, talk) { part.order = Object.keys(talk); part.order.forEach((k) => { TITLE[k] = talk[k][0]; TALK[k] = talk[k][1]; }); more.push(part); }
+  const parts = (c) => more.filter((p) => p.open(c));
   // 이야기가 없던 때의 저장: 이미 돌파한 곳은 띄우지 않고 「지난 이야기」에 넣는다
   function ready(c) {
     if (!c.ch) c.ch = { q: [], log: order.filter((k) => (k === 'raid' ? c.raids > 0 : c.cleared[k])).map((k) => ({ k, back: [], lost: false })) };
@@ -65,15 +71,15 @@
   // 배역. 단원: 함께 돌아온 이 → 마을의 다른 용병 → 없으면 null(부두 중개인이 맡는다)
   function cast(c, e) {
     if (e.cast) return e.cast;
-    const boss = cap(c), rest = c.roster.filter((h) => h !== boss), went = rest.filter((h) => e.back.includes(h.uid)), l = went.length ? went : rest;
+    const boss = e.lead ? c.roster.find((h) => h.uid === e.lead) : cap(c), rest = c.roster.filter((h) => h !== boss), went = rest.filter((h) => e.back.includes(h.uid)), l = went.length || e.lead ? went : rest; // lead: 던전 안에서 나오는 이야기. 그 자리에 있는 이만 말한다
     const id = (h) => (h ? { uid: h.uid, name: h.name, key: h.key } : null);
-    return { cap: id(boss), mem: id(l[order.indexOf(e.k) % (l.length || 1)]) };
+    return { cap: id(boss), mem: id(l[Object.keys(TALK).indexOf(e.k) % (l.length || 1)]) };
   }
   // 지금 이 이야기의 대사: [{ who, text, act, cut }]
   function lines(c, e) {
     const p = cast(c, e);
     const own = e.lost && e.k === 'shallow' ? TALK.shallow.slice(1) : TALK[e.k]; // 넷이 다 왔다고 세는 첫마디는 사람을 잃은 날에는 맞지 않는다
-    return (e.lost ? [LOST] : []).concat(own).map(([who, text, act, cut]) => ({ who: who === 'mem' && !p.mem ? 'dock' : who, text, act: act || '', cut: !!cut }));
+    return (e.lost ? [LOST] : []).concat(own).filter((l) => l[4] === undefined || !!l[4] === !!e.made).map(([who, text, act, cut]) => ({ who: who === 'mem' && !p.mem ? 'dock' : who, text, act: act || '', cut: !!cut }));
   }
   // 끝까지 봤거나 건너뛰었다
   function done(c, k) {
@@ -82,5 +88,5 @@
     const [e] = c.ch.q.splice(i, 1); e.cast = cast(c, e); delete e.back; c.ch.log.push(e);
   }
   const seen = (c, k) => ready(c).log.find((e) => e.k === k) || null;
-  YD.chapter = { TALK, LOST, order, nameOf, ready, add, next, cast, lines, done, seen };
+  YD.chapter = { extend, parts, more, TITLE, TALK, LOST, order, nameOf, ready, add, next, cast, lines, done, seen };
 })(typeof window === 'undefined' ? globalThis : window);

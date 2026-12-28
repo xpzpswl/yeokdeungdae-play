@@ -49,6 +49,7 @@
   const PROPS = { booth: 0.62, spring: 0.42, fork: 0.72, sacks: 0.4, wall: 0.6, camp: 0.32, valve: 0.62, plate: 0.34, needle: 0.6, chest: 0.34, altar: 0.42, dig: 0.5, x_block: 0.5, x_secret: 0.62, x_lamp: 0.66, x_lost: 0.36, x_shard: 0.36,
     r_gap: 0.5, r_crack: 0.62, r_hang: 0.4, r_sconce: 0.62, r_tracks: 0.4, r_door: 0.66, r_ceil: 0.66, r_fallen: 0.36, r_tramp: 0.56 }; // r_: 직업의 물건 (jobs.js)
   for (const k in PROPS) PROPS[k] = { img: pic(`assets/scene/prop_${k}.webp`), size: PROPS[k] };
+  for (const k of ['shell', 'miner', 'bell', 'bloom', 'weight', 'novice', 'sailor', 'hound']) PROPS['p2_' + k] = { img: pic(`assets/foes/${k}.webp`), size: k === 'hound' ? 0.36 : 0.5 }; // 2부: 길을 비켜 선 것들
 
   // 벽과 바닥 그림을 좌우로 뒤집어 가며 이어 붙인다
   function wall(b, cam, fy) {

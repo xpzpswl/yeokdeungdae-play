@@ -199,7 +199,7 @@
     if (run.hall) { run.phase = 'walk'; return; }
     run.phase = 'room';
     if (run.well) Lab.wellDown(run);
-    if (s.kind === 'goal') run.goal = true;
+    if (s.kind === 'goal') { if (YD.part2 && YD.part2.arrive(run)) return; run.goal = true; } // 못을 박으러 왔으면 이제 박을 차례다
     scout(run);
     Lab.raid(run); // 야영 습격
     E.idle(run);

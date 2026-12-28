@@ -176,6 +176,7 @@
   // 지도 아래에 적을 글: [이름, 진행]
   function goalText(run) {
     const q = run.quest;
+    if (run.nail) return YD.part2.goal(run.nail.k);
     if (!q) return D.EXPEDITIONS[run.expedition].goal;
     const m = MISSIONS[q.kind].name;
     if (q.kind === 'scout') return `${m}: 들른 방 ${Math.min(q.n || 1, q.need)} / ${q.need}`;
