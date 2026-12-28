@@ -1,7 +1,7 @@
 // 이야기 하나(캠페인): 용병, 장비 창고, 재료, 건물 해금, 탐험 출발과 귀환, 유품. DOM을 모릅니다.
 // 정해진 밤은 없다. 용병은 바뀌어도 장비는 이어진다.
 (function (root) {
-  const YD = root.YD, D = YD.data, T = YD.town, TW = D.TOWN, Run = YD.run, Lab = YD.lab, G = YD.gear, U = YD.guild, M = YD.memory, TH = YD.thief, TI = YD.tie, { makeRng, josa } = YD.util;
+  const YD = root.YD, D = YD.data, T = YD.town, TW = D.TOWN, Run = YD.run, Lab = YD.lab, G = YD.gear, U = YD.guild, M = YD.memory, TH = YD.thief, TI = YD.tie, WL = YD.will, { makeRng, josa } = YD.util;
   const roll = (c) => makeRng((c.seed + Math.imul(++c.rolls, 0x9e3779b1)) >>> 0);
 
   // power: 적의 힘. lost: 전멸한 뒤 n번째 탐험에서 유품 하나가 사라졌을 확률
@@ -55,7 +55,7 @@
   function create(seed, mode, tut) {
     const c = T.newCampaign(seed);
     for (const k in Lab.LIST) c.lab[k] = KEEP.includes(k);
-    Object.assign(c, { g: 1, mem: 1, tie: 1, mode: MODES[mode] ? mode : 'normal', trips: 0, bag: [], mat: {}, piles: [], raids: 0, stock: [], known: {}, lore: {}, jobs: [], job: null, tale: null, wiped: 0, silver: 40 });
+    Object.assign(c, { g: 1, mem: 1, tie: 1, will: 1, mode: MODES[mode] ? mode : 'normal', trips: 0, bag: [], mat: {}, piles: [], raids: 0, stock: [], known: {}, lore: {}, jobs: [], job: null, tale: null, wiped: 0, silver: 40 });
     c.items = { oil: 2, bandage: 2, tea: 1 };
     c.roster.forEach((h) => { h.w_off = null; G.sync(h); });
     const rng = roll(c); // 첫 장비 둘: 장비를 끼우는 것부터 배운다
@@ -403,7 +403,10 @@ G.grow(it, c.lore).forEach((g) => {
       }
     }
     // 마지막 기억: 죽은 이가 가장 아끼던 장비 한 점에 남는다. c.cap이 아직 그대로일 때 정한다
-    M.leave(c, run, dead, all(c), TH.field(c)).forEach((x) => news.push({ evo: 1, id: x.it.id, big: true, text: x.home ? `${G.tagOf(x.it)}에 ${x.e.name}의 마지막 기억이 남았다. 마을에서 새길 수 있다` : `두고 온 ${G.tagOf(x.it)}에 ${x.e.name}의 마지막 기억이 남았다. 되찾으면 새길 수 있다` }));
+    const every = all(c).concat(TH.field(c)); WL.trip(run, dead, back, every); // 전 주인의 유언을 이뤘나. 새 유언은 그 다음에 남는다
+    WL.pay(c, all(c), news, (n) => U.praise(c, n));
+    const last = M.leave(c, run, dead, all(c), TH.field(c)); WL.leave(run, dead, last);
+    last.forEach((x) => news.push({ evo: 1, id: x.it.id, big: true, text: x.home ? `${G.tagOf(x.it)}에 ${x.e.name}의 마지막 기억과 유언이 남았다. 마을에서 새길 수 있다` : `두고 온 ${G.tagOf(x.it)}에 ${x.e.name}의 마지막 기억과 유언이 남았다. 되찾으면 새길 수 있다` }));
     TI.after(run, dead, back, all(c).concat(TH.field(c)), news, lines); // 함께 다녀온 장비끼리의 인연
     // 사람
     if (dead.length) lines.unshift({ bad: true, text: `돌아오지 못한 용병: ${dead.map((h) => h.name).join(', ')}` });
@@ -440,7 +443,7 @@ G.grow(it, c.lore).forEach((g) => {
     c.roster.forEach((h) => { const out = back.includes(h) || !!h.away; h.hp = out ? h.hp + Math.ceil((h.maxHp - h.hp) / 2) : h.maxHp; h.stress = Math.max(0, h.stress - (out ? 12 : 35)); if (!h.stress) h.cracks = []; });
     c.party = c.party.filter((u) => hero(c, u));
     if (c.bag.length > BAG) { // 넘치면 못한 것부터 저절로 분해한다
-      const n = c.bag.length - BAG, l = c.bag.filter((it) => it.r <= 1 && !it.x && !it.nick && !it.log.mate).sort((x, y) => G.worth(x) - G.worth(y)).slice(0, n);
+      const n = c.bag.length - BAG, l = c.bag.filter((it) => it.r <= 1 && !it.x && !it.nick && !it.log.mate && !WL.open(it).length).sort((x, y) => G.worth(x) - G.worth(y)).slice(0, n);
       l.forEach((it) => scrap(c, it.id)); if (l.length) lines.push({ text: `창고가 넘쳐 ${l.length}점을 쇳조각으로 바꿨다.` });
     }
     const seen = look(c);
@@ -459,6 +462,7 @@ G.grow(it, c.lore).forEach((g) => {
     if (!c.mem) { M.recall(c, all(c).concat(TH.field(c))); c.mem = 1; }
     c.piles.forEach((p) => { if (p.thief === undefined) TH.seize(roll(c), p, null, 0); }); // 유품을 차지한 괴물이 없던 때의 저장 // 기억이 없던 때의 저장
     if (!c.tie) { TI.recall(c.roster); c.tie = 1; } // 인연이 없던 때의 저장
+    if (!c.will) { WL.recall(all(c).concat(TH.field(c))); c.will = 1; } // 유언이 없던 때의 저장
     c.lore = c.lore || {}; // 비전서가 없던 때의 저장
     U.ready(c); c.roster.forEach(G.sync); look(c);
     return c;
@@ -471,6 +475,8 @@ G.grow(it, c.lore).forEach((g) => {
     const th = c.piles.map((p) => p.thief).find(Boolean);
     if (th) return ['gate', `${josa(TH.nameOf(th), '이', '가')} ${josa(th.it.nick ? `「${th.it.nick}」` : G.nameOf(th.it), '을', '를')} 쥐고 있다. 되찾으러 가자`];
     if (c.piles.length) return ['gate', `「${D.EXPEDITIONS[c.piles[0].exp].name}」에 유품이 남아 있다. 늦기 전에 찾으러 가자`];
+    const idle = c.bag.find((it) => !it.broken && WL.open(it).length && c.roster.some((h) => G.fits(h, it)));
+    if (idle) return ['forge', `창고의 ${G.tagOf(idle)}에 ${WL.open(idle)[0].name}의 유언이 남아 있다. 장착하고 떠나자`];
     if (isOpen(c, 'yard') && all(c).some((it) => G.ready(it, c.lore).length)) return ['yard', '깨울 수 있는 장비가 있다. 이름 새기는 집의 노인에게 맡기자'];
     if (canRaid(c)) return ['gate', '보스의 흔적이 모였다. 레이드에 도전할 수 있다'];
     if (c.fresh) return [c.fresh, `「${HOUSE[c.fresh][0]}」에 들러 보자`];

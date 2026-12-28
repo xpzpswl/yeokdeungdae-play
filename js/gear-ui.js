@@ -59,18 +59,32 @@
     YD.ui.modal(`<div class="gm ${tone(it)}"><figure>${YD.art.portrait(key)}<figcaption><b>${esc(e.name)}</b><small>${place(it, e)}대 사용자 · ${e.role}</small><small>「${e.end}」에서 쓰러짐</small></figcaption></figure>
       <div><p class="over">전 주인의 마지막 기억${left > 1 ? ` · 남은 기억 ${left}` : ''}</p><h2>${big(it)}<span>${esc(G.nameOf(it))}</span></h2><p>${esc(e.name)}의 기억이 남아 있다. <b>하나만</b> 새길 수 있다.</p>
       <div class="gm-two">${card(e.mem.opts[0], '어떻게 쓰러졌나')}${card(e.mem.opts[1], '어떻게 싸웠나')}</div>
+      ${e.will && !L.isDone(e) ? `<p class="wl-say">${YD.art.icon('will')}<span><b>유언</b> “${L.say(e)}”<small>${L.ask(e)}</small></span></p>` : ''}
       ${full ? `<p class="gm-full">기억은 ${M.MAX}개까지 또렷하다. 새로 새기면 ${esc(full.name)}의 「${M.MEM[full.mem.got].name}」${YD.util.josa(M.MEM[full.mem.got].name, '이', '가').slice(M.MEM[full.mem.got].name.length)} 흐려진다.</p>` : ''}
       <div class="row"><button type="button" data-mem="later" ${id}>나중에 정한다</button>${full ? `<button type="button" data-mem="pass" ${id}>새기지 않고 보내 준다</button>` : ''}</div></div></div>`, 'wide gmbox');
   }
   function engraved(r) {
     const m = M.MEM[r.e.mem.got];
     YD.sound.play('perk');
-    YD.ui.modal(`<div class="gm done ${tone(r.it)}"><div class="gm-seal">${big(r.it)}${YD.art.icon('mem_' + r.e.mem.got)}</div><div><p class="over">기억을 새겼다</p><h2>${m.name}</h2><p class="gm-say">“${m.say}”</p><p class="g-own mem"><b>${esc(r.e.name)}의 기억</b> ${m.desc}</p><p class="note">이 장비를 지닌 이가 효과를 받는다. 전투에서 가끔 ${esc(r.e.name)}의 목소리가 들린다.</p><div class="row"><button type="button" class="main" data-guild="next">간직한다</button></div></div></div>`, 'wide gmbox');
+    YD.ui.modal(`<div class="gm done ${tone(r.it)}"><div class="gm-seal">${big(r.it)}${YD.art.icon('mem_' + r.e.mem.got)}</div><div><p class="over">기억을 새겼다</p><h2>${m.name}</h2><p class="gm-say">“${m.say}”</p><p class="g-own mem"><b>${esc(r.e.name)}의 기억</b> ${m.desc}</p><p class="note">이 장비를 지닌 이가 효과를 받는다. 전투에서 가끔 ${esc(r.e.name)}의 목소리가 들린다.</p>${r.e.will ? L.isDone(r.e) ? '' : will(r.it, r.e) : ''}<div class="row"><button type="button" class="main" data-guild="next">간직한다</button></div></div></div>`, 'wide gmbox');
   }
+  // ---------- 전 주인의 유언 ----------
+  const L = YD.will;
+  const will = (it, e) => { const w = e.will, ok = L.isDone(e); return `<p class="g-own wl ${ok ? 'ok' : ''} ${L.faded(it, e) ? 'faded' : ''}">${YD.art.icon('will')}<span><b>${esc(e.name)}의 유언${ok ? ` 「${L.name(e)}」` : ''}</b> ${ok ? `${L.gift(e)}<small>${esc(w.by || '용병단')}이(가) 이루었다${L.faded(it, e) ? `. 효과는 최근 ${L.MAX}개까지만 남는다` : ''}</small>` : `${L.ask(e)}<small>“${L.say(e)}” 이루면 ${L.gift(e)}</small>`}</span>${ok ? '' : `<em class="wl-n">${w.n} / ${w.max}</em>`}</p>`.replace(`${esc(w.by || '용병단')}이(가)`, esc(YD.util.josa(w.by || '용병단', '이', '가'))); };
+  const wills = (it) => L.open(it).concat(L.kept(it).reverse()).map((e) => will(it, e)).join('');
+  // 용병단에 남은 유언 모두. 지니고 있는 것부터
+  const owed = (c) => K.all(c).flatMap((it) => L.open(it).map((e) => ({ it, e, h: K.holder(c, it.id) }))).sort((a, b) => !!b.h - !!a.h || b.e.will.n / b.e.will.max - a.e.will.n / a.e.will.max);
+  function owedList() {
+    const c = camp(), l = owed(c), gone = YD.thief.field(c).reduce((n, it) => n + L.open(it).length, 0);
+    YD.ui.modal(`<h2>남은 유언 ${l.length}</h2><p class="note">떠난 이가 장비에 남긴 부탁이다. 그 장비를 지니고 이뤄 주면 장비에 힘이 남고, 은화 ${L.PAY.silver}, 남은 불씨 ${L.PAY.spark}, 명성 ${L.PAY.fame}을 얻는다.${gone ? ` 던전에 두고 온 장비에도 ${gone}개가 남아 있다.` : ''}</p><div class="wl-list">${l.map(({ it, e, h }) => `<button type="button" data-gear="${it.id}" data-tab="stat">${U().gi(it)}<span><b>${esc(e.name)}의 유언</b><em>${L.ask(e)}</em><small>${h ? `${h.name}이 지니고 있다${c.party.includes(h.uid) ? ' · 출발조' : ''}`.replace(`${h.name}이 `, YD.util.josa(h.name, '이', '가') + ' ') : '창고에 있다'} · 이루면 ${L.gift(e)}</small></span><i>${e.will.n} / ${e.will.max}</i></button>`).join('') || '<p class="empty">남은 유언이 없다.</p>'}</div><div class="row"><button type="button" class="main" data-t="shutModal">닫기</button></div>`, 'wide');
+  }
+  document.addEventListener('click', (ev) => { if (ev.target.closest('[data-will]') && camp()) { YD.sound.play('click'); owedList(); } });
+
   // 능력 칸에 적는 기억
   const minds = (it) => M.held(it).map((e) => `<p class="g-own mem">${YD.art.icon('mem_' + e.mem.got)}<span><b>${esc(e.name)}의 기억 「${M.MEM[e.mem.got].name}」</b> ${M.MEM[e.mem.got].desc}</span></p>`).join('') + (inTown() && !away(it) ? M.wait(it).map((e) => `<button type="button" class="gm-wait" data-mem="open" data-id="${it.id}" data-u="${e.uid}">${esc(e.name)}의 마지막 기억이 남아 있다. 눌러서 새기기</button>`).join('') : '');
   // 이력의 그 사람 아래에 적는 한 줄
-  const trace = (it, e) => { const m = e.mem && e.mem.got && M.MEM[e.mem.got]; return m ? `<small class="gm-line ${e.mem.faded ? 'faded' : ''}">“${m.say}”<br>기억 「${m.name}」 ${e.mem.faded ? '흐려졌다' : m.desc}</small>` : e.mem && !e.mem.skip ? '<small class="gm-line">마지막 기억이 새겨지기를 기다린다</small>' : ''; };
+  const trace = (it, e) => mind1(it, e) + (e.will ? `<small class="gm-line wl-line ${L.isDone(e) ? 'ok' : ''}">유언: ${L.ask(e)} ${L.isDone(e) ? `<b>이룸</b> · ${esc(e.will.by || '용병단')}` : `<b>${e.will.n}&nbsp;/&nbsp;${e.will.max}</b>`}</small>` : '');
+  const mind1 = (it, e) => { const m = e.mem && e.mem.got && M.MEM[e.mem.got]; return m ? `<small class="gm-line ${e.mem.faded ? 'faded' : ''}">“${m.say}”<br>기억 「${m.name}」 ${e.mem.faded ? '흐려졌다' : m.desc}</small>` : e.mem && !e.mem.skip ? '<small class="gm-line">마지막 기억이 새겨지기를 기다린다</small>' : ''; };
   document.addEventListener('click', (ev) => {
     const t = ev.target.closest('[data-mem]');
     if (!t) return;
@@ -153,7 +167,7 @@
   function news(l) {
     if (l.page) return `<li class="gl-li">${pageCard({ k: l.page, text: l.text })}</li>`;
     const it = l.id && find(l.id);
-    return it ? `<li class="g-news ${l.big ? 'gw-grown ' + tone(it) : ''}"><button type="button" data-gear="${it.id}" data-tab="${l.tie ? 'stat' : 'evo'}" aria-label="${esc(G.nameOf(it))} 진화 보기">${l.tie && find(l.tie) ? pair(it, find(l.tie)) : U().gi(it)}</button><span>${esc(l.text)}</span></li>` : `<li class="g-news">${esc(l.text)}</li>`;
+    return it ? `<li class="g-news ${l.big ? 'gw-grown ' + tone(it) : ''}"><button type="button" data-gear="${it.id}" data-tab="${l.tie || l.will ? 'stat' : 'evo'}" aria-label="${esc(G.nameOf(it))} 진화 보기">${l.tie && find(l.tie) ? pair(it, find(l.tie)) : U().gi(it)}</button><span>${esc(l.text)}</span></li>` : `<li class="g-news">${esc(l.text)}</li>`;
   }
 
   // ---------- 전투에서 활약하는 순간 ----------
@@ -163,13 +177,13 @@
     let box = stage.querySelector('.g-plates');
     if (!box) { box = document.createElement('div'); box.className = 'g-plates'; box.setAttribute('aria-live', 'polite'); stage.appendChild(box); }
     const el = document.createElement('div');
-    el.className = `g-plate r${o.r} ${o.mem ? 'mem' : ''} ${o.foe ? 'taken' : ''} ${o.tie ? 'tie' : ''} ${o.evo ? 'evo-' + o.evo : ''} ${o.big ? 'big' : ''}`;
+    el.className = `g-plate r${o.r} ${o.mem ? 'mem' : ''} ${o.foe ? 'taken' : ''} ${o.tie ? 'tie' : ''} ${o.will ? 'will' : ''} ${o.evo ? 'evo-' + o.evo : ''} ${o.big ? 'big' : ''}`;
     el.innerHTML = `${o.ico2 ? `<span class="ti-pair">${YD.art.icon(o.ico)}<i></i>${YD.art.icon(o.ico2)}</span>` : YD.art.icon(o.ico)}<span><b>${esc(o.name)}</b><small>${esc(o.text)}</small></span>`;
     box.appendChild(el);
     while (box.children.length > 3) box.firstChild.remove();
-    setTimeout(() => el.remove(), (o.mem || o.foe || o.tie ? 4600 : o.big ? 3400 : 2500) / YD.fx.speed);
+    setTimeout(() => el.remove(), (o.mem || o.foe || o.tie || o.will ? 4600 : o.big ? 3400 : 2500) / YD.fx.speed);
   }
-  const shine = (e) => plate({ r: e.r, mem: e.mem, foe: e.foe, tie: e.tie, ico2: e.ico2, evo: e.evo, ico: e.ico, name: `「${e.name}」`, text: e.text, big: true });
+  const shine = (e) => plate({ r: e.r, mem: e.mem, foe: e.foe, tie: e.tie, will: e.will, ico2: e.ico2, evo: e.evo, ico: e.ico, name: `「${e.name}」`, text: e.text, big: true });
   function fame(e) {
     const got = e.title && e.n === e.max;
     plate({ r: e.r, evo: e.evo, ico: e.ico, big: got, name: got ? `「${e.title}」 자격을 얻었다` : `처치 ${e.kills}`, text: got ? '살아 돌아가면 칭호가 붙는다' : e.title ? `${e.title} ${e.n} / ${e.max}` : '이력에 새겨졌다' });
@@ -215,5 +229,5 @@
     }
     if (d.gw === 'pack') { YD.sound.play('click'); YD.ui.toReward(); }
   });
-  YD.gearUI = { ties, tied, remember, minds, trace, skillsNow, shelf, pageCard, open, found, news, shine, fame, graves, diff, chips, burst };
+  YD.gearUI = { wills, owed, ties, tied, remember, minds, trace, skillsNow, shelf, pageCard, open, found, news, shine, fame, graves, diff, chips, burst };
 })(window);

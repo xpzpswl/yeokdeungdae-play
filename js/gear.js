@@ -239,6 +239,7 @@
     if (e) for (const k in e[o.slot]) add(k, e[o.slot][k]);
     (it.log.t || []).forEach((k) => { const m = TITLE[k].mod; for (const q in m) add(q, m[q]); });
     if (YD.memory) { const m = YD.memory.still(it); for (const k in m) add(k, m[k]); } // 전 주인의 기억
+    if (YD.will) { const m = YD.will.still(it); for (const k in m) add(k, m[k]); } // 이뤄 준 유언
     if (it.log.won) add('vs_' + it.log.won, YD.thief.WON); // 괴물에게서 되찾은 장비
     return out;
   }
@@ -337,6 +338,7 @@
     if (o.dmg) it.aff.forEach((x) => out.push(statText(x.k, x.v))); else for (const k in s) if (Math.abs(s[k]) >= (PCT(k) ? 0.005 : 0.5)) out.push(statText(k, s[k]));
     if (o.dmg && it.log.evo) out.push(evoText(it));
     if (o.dmg) (it.log.t || []).forEach((k) => out.push(sumText(TITLE[k].mod)));
+    if (o.dmg && YD.will) YD.will.kept(it).filter((e) => !YD.will.faded(it, e)).forEach((e) => out.push(`${e.name}의 유언: ${YD.will.gift(e)}`));
     if (o.dmg && it.log.won) out.push(YD.thief.kinText(it.log.won));
     if (it.x) out.push(NAMED[it.x].desc);
     if (YD.memory) YD.memory.held(it).forEach((e) => { const m = YD.memory.MEM[e.mem.got]; if (o.dmg || m.when || !m.mod) out.push(`${e.name}의 기억: ${m.desc}`); });
