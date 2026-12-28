@@ -2,7 +2,7 @@
 :root { --hulkfig: min(29 * var(--vw), 51 * var(--vh)); }
 /* 두 열을 차지한 적은 그 폭만큼 바닥 표시도 넓다 */
 .unit.wide .plate { left: 12%; right: 12%; }
-.unit.wide.corpse .fig { transform: translate(-26%, -14%) rotate(82deg) scale(.52); }
+.unit.wide.corpse .fig { transform: scale(1.05); }
 /* 등을 삼킨 자: 몸이 뒤에 크게 서고, 손과 등불이 앞에 놓인다 */
 .unit.hulk { z-index: 0; } .unit.hulk .fig { width: var(--hulkfig); height: var(--hulkfig); margin-left: calc(var(--hulkfig) / -2); } .unit.hulk .head { bottom: calc(var(--hulkfig) * .9); }
 .unit.hulk .plate { left: 2px; right: 2px; } .unit.hulk.wide .plate { left: 12%; right: 12%; } .unit.hulk.star { z-index: 4; }

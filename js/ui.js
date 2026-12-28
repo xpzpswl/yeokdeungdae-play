@@ -161,7 +161,7 @@
     el.dataset.uid = u.uid;
     el.dataset.key = u.key;
     el.setAttribute('role', 'button');
-    el.innerHTML = `<div class="head"></div><div class="fig">${YD.art.figure(u)}</div>
+    el.innerHTML = `<div class="head"></div><div class="fig">${YD.art.figure(u)}${u.side === 'foe' ? '<img class="rot" src="assets/fx/corpse.webp" alt="" draggable="false">' : ''}</div>
       <div class="plate"><div class="nmrow"><em class="rank"></em><span class="nm"></span></div>
       <div class="bar hp"><i></i><span></span></div>${u.side === 'hero' ? stressPips(0) : ''}
       ${u.side === 'hero' ? '<div class="arm-b"></div>' : ''}<div class="tags"></div></div>`;
