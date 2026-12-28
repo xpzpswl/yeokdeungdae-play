@@ -44,7 +44,7 @@
   }
 
   // ---------- 소리마다의 크기 (효과음의 바탕은 0.85) ----------
-  const MIX = { sfx_click: 0.5, sfx_stress: 0.5, sfx_calm: 0.6, sfx_deny: 0.6, sfx_hurt: 0.6, sfx_bleed: 0.6, sfx_blight: 0.6, sfx_mark: 0.6, sfx_loot: 0.7, sfx_enter: 0.6 };
+  const MIX = { sfx_click: 0.5, sfx_stress: 0.5, sfx_calm: 0.6, sfx_deny: 0.6, sfx_hit_slash: 1, sfx_hit_blunt: 1, sfx_hit_fire: 1, sfx_crit: 1, sfx_body: 0.9, sfx_hurt: 0.9, sfx_bleed: 0.6, sfx_blight: 0.6, sfx_mark: 0.6, sfx_loot: 0.7, sfx_enter: 0.6 };
   // 앞에 적은 것부터 찾아 있는 것을 낸다. 낸 것이 있으면 true
   function hear(keys, wait, vol) {
     const k = keys.find((x) => A.has(x));
@@ -120,12 +120,15 @@
       return ok;
     };
     const late = YD.fx.HOLD - 250;
+    // 독과 출혈은 때린 것이 아니라 곡을 낮추지 않는다
+    const blows = hits.filter((e) => e.kind !== 'bleed' && e.kind !== 'blight');
+    if (blows.length) A.duck(blows.some((e) => e.crit) ? 0.25 : 0.4, (blows.some((e) => e.crit) ? 700 : 380) / speed);
     for (const e of events) {
       if (e.t === 'hit') {
         const back = blow && hero(e.uid) === (blow.dir > 0); // 되받아친 공격
         say(e.kind === 'bleed' || e.kind === 'blight' ? 'sfx_' + e.kind : `sfx_hit_${!blow || back ? 'slash' : blow.kind} sfx_hit_slash sfx_hit_blunt`, e.crit ? '' : 'hit');
         if (e.crit) say('sfx_crit', 'crit');
-        if (hero(e.uid)) say('sfx_hurt', '', 90);
+        if (hero(e.uid)) { if (blows.includes(e)) say('sfx_body', '', 30); say('sfx_hurt', '', 110); } // 몸에 꽂히는 소리, 이어서 신음
       } else if (e.t === 'miss') say('sfx_miss', 'miss');
       else if (e.t === 'heal') say('sfx_heal', 'heal');
       else if (e.t === 'stress') { const n = events.reduce((a, x) => a + (x.t === 'stress' && x.uid === e.uid ? x.n : 0), 0); if (n > 0) say('sfx_stress', 'stress', hits.length ? 350 : 0); else if (n < 0) say('sfx_calm', '', 150); }

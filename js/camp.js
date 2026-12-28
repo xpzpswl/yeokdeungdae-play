@@ -444,7 +444,7 @@ G.grow(it, c.lore).forEach((g) => {
       if (job && (job.count(run) || 0) >= job.n) { c.silver += job.pay; c.job = null; lines.push({ text: `의뢰 「${job.name}」 완수: 은화 +${job.pay}` }); }
       back.forEach((h) => {
         h.st = {}; h.used = {}; h.door = false; h.virtue = null; h.hp = Math.max(1, h.hp); if (run.stats.wins) h.trips++;
-        if (h.trips >= G.VETERAN && !h.vet) { h.vet = roll(c).pick(Object.keys(G.SECOND)); lines.push({ text: `${josa(h.name, '이', '가')} 두 번째 패시브를 얻었다: 「${G.SECOND[h.vet].name}」 ${G.SECOND[h.vet].desc}` }); }
+        if (h.trips >= G.VETERAN && !h.vet) { h.vet = roll(c).pick(Object.keys(G.SECOND)); lines.push({ text: `${h.name}, 새 패시브 「${G.SECOND[h.vet].name}」 ${G.SECOND[h.vet].desc}` }); }
       });
       const CH = YD.chapter, first = raid ? !c.raids : !c.cleared[run.expedition]; CH.ready(c); // 처음 이겼으면 마을에서 이야기가 이어진다
       if (first && (raid ? run.end === 'win' : run.end !== 'retreat')) CH.add(c, run.expedition, back, dead);
@@ -493,18 +493,18 @@ G.grow(it, c.lore).forEach((g) => {
   }
   // 처음 하는 사람에게 다음 할 일 한 줄
   function hint(c) {
-    if (U.vacant(c)) return ['hall', '단장 자리가 비었다. 본부에서 새 단장을 정하자'];
-    if (c.roster.length < 4) return ['board', '용병이 모자란다. 부두에서 고용하자'];
-    if (!c.trips && c.bag.some((it) => c.roster.some((h) => G.fits(h, it)))) return ['forge', '대장간에서 장비를 장착해 보자'];
+    if (U.vacant(c)) return ['hall', '새 단장 정하기'];
+    if (c.roster.length < 4) return ['board', '용병 고용하기'];
+    if (!c.trips && c.bag.some((it) => c.roster.some((h) => G.fits(h, it)))) return ['forge', '장비 장착하기'];
     const th = c.piles.map((p) => p.thief).find(Boolean);
-    if (th) return ['gate', `${josa(TH.nameOf(th), '이', '가')} ${josa(th.it.nick ? `「${th.it.nick}」` : G.nameOf(th.it), '을', '를')} 쥐고 있다. 되찾으러 가자`];
-    if (c.piles.length) return ['gate', `「${D.EXPEDITIONS[c.piles[0].exp].name}」에 유품이 남아 있다. 늦기 전에 찾으러 가자`];
+    if (th) return ['gate', `빼앗긴 ${th.it.nick ? `「${th.it.nick}」` : G.nameOf(th.it)} 되찾기`];
+    if (c.piles.length) return ['gate', `「${D.EXPEDITIONS[c.piles[0].exp].name}」 유품 찾기`];
     const idle = c.bag.find((it) => !it.broken && WL.open(it).length && c.roster.some((h) => G.fits(h, it)));
-    if (idle) return ['forge', `창고의 ${G.tagOf(idle)}에 ${WL.open(idle)[0].name}의 유언이 남아 있다. 장착하고 떠나자`];
-    if (isOpen(c, 'yard') && all(c).some((it) => G.ready(it, c.lore).length)) return ['yard', '깨울 수 있는 장비가 있다. 이름 새기는 집의 노인에게 맡기자'];
-    if (P2.open(c)) return ['gate', `대장장이가 봉인의 못을 벼려 두었다. 「${D.EXPEDITIONS[P2.place(c)].name}」에 박으러 가자`];
-    if (canRaid(c)) return ['gate', '보스의 흔적이 모였다. 레이드에 도전할 수 있다'];
-    if (c.fresh) return [c.fresh, `「${HOUSE[c.fresh][0]}」에 들러 보자`];
+    if (idle) return ['forge', `${WL.open(idle)[0].name}의 유언이 남은 장비 장착하기`];
+    if (isOpen(c, 'yard') && all(c).some((it) => G.ready(it, c.lore).length)) return ['yard', '깨울 수 있는 장비가 있다'];
+    if (P2.open(c)) return ['gate', `「${D.EXPEDITIONS[P2.place(c)].name}」에 봉인의 못 박기`];
+    if (canRaid(c)) return ['gate', '레이드 도전하기'];
+    if (c.fresh) return [c.fresh, `새로 열린 ${HOUSE[c.fresh][0]}`];
     return null;
   }
 

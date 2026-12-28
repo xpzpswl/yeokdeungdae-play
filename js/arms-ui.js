@@ -19,14 +19,11 @@
   // 강화 수치는 그림에 붙어 있으므로 이름에서는 뺀다
   const label = (h, s) => { const it = of(h, s); return it ? (it.nick ? `「${it.nick}」 ${G.kindName(it)}` : G.nameOf(it).replace(/ \+\d+$/, '')).trim() : s === 'c' ? '빈 장신구 칸' : `낡은 ${G.SLOT[s]}`; };
   const short = (h) => { const it = of(h, 'w'); return !it ? '낡은 무기' : it.nick ? `「${it.nick}」` : it.x ? G.NAMED[it.x].name : G.BASES[it.b].name; };
-  const nth = (h, it) => { const i = it.log.who.findIndex((e) => e.uid === h.uid); return i < 0 ? 0 : i + 1; };
   function sub(h, s, dmg) {
     const it = of(h, s), out = [];
     if (s === 'w') out.push(`피해 <b>${dmg.join('–')}</b>`);
     if (it) {
       if (s !== 'w') out.push(G.lines(it)[0]);
-      if (s === 'w' && nth(h, it)) out.push(`${nth(h, it)}대 사용자`);
-      if (s === 'w' && it.log.kills) out.push(`처치 ${it.log.kills}`);
     } else if (s === 'c') out.push('마을에서 장착');
     return out.join(' · ');
   }
@@ -48,7 +45,7 @@
     return `<div class="say-skill arm-say"><b>${G.RARE[it.r].name}${G.kindName(it) ? ` · ${G.kindName(it)}` : ''} · ${past ? `앞선 주인 ${past}명` : '첫 주인이다'} · 누르면 이력</b><p>${G.lines(it).slice(0, tied(h, s) ? 3 : 4).join(' · ')}${tied(h, s) ? ` · ${YD.tie.nameOf(it.log.mate)} ${YD.tie.text(it.log.mate)}` : ''}</p></div>`;
   }
   // 무대 위 용병의 체력 아래에 붙는 무기 표
-  const badge = (h) => `<span class="held ${tone(of(h, 'w'))}" title="${esc(label(h, 'w'))}">${YD.art.icon(of(h, 'w') ? G.iconOf(of(h, 'w')) : G.wornIcon(h.key, 'w'))}<b>${esc(short(h))}</b></span>`;
+  const badge = (h) => `<span class="held ${of(h, 'w') && (of(h, 'w').nick || of(h, 'w').x) ? 'famed' : ''} ${tone(of(h, 'w'))}" title="${esc(label(h, 'w'))}">${YD.art.icon(of(h, 'w') ? G.iconOf(of(h, 'w')) : G.wornIcon(h.key, 'w'))}<b>${esc(short(h))}</b></span>`;
   // 유품을 차지한 괴물이 쥔 장비
   const stolen = (it) => `<span class="held stolen ${tone(it)}" title="빼앗긴 장비: ${esc(G.nameOf(it))}">${YD.art.icon(G.iconOf(it))}<b>${esc(it.nick ? `「${it.nick}」` : it.x ? G.NAMED[it.x].name : G.BASES[it.b].name)}</b></span>`;
   YD.arms = { split, deck, about, badge, stolen };

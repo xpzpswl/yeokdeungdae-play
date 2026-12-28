@@ -105,7 +105,7 @@
   // 능력 칸: 승급까지 남은 것, 또는 태생
   function rise(it) {
     const r = RI.road(it), bar = (t, n, m) => `<span class="${n >= m ? 'ok' : ''}">${t} ${n}&nbsp;/&nbsp;${m}<i><u style="width:${(n / m) * 100}%"></u></i></span>`;
-    if (r) return `<div class="rs r${r.to}"><b>${gr(it.r)} 태생</b> <small>평생 한 번 ${gr(r.to)} 등급으로 승급할 수 있다. 그러면 +${RI.TOP}까지 강화한다</small><div class="rs-go">${bar('강화', r.up, r.upMax)}${bar('세월', r.years, r.yearsMax)}</div></div>`;
+    if (r) return `<div class="rs r${r.to}"><b>${gr(it.r)} 태생</b> <small>${gr(r.to)} 등급으로 한 번 승급 · +${RI.TOP}까지 강화</small><div class="rs-go">${bar('강화', r.up, r.upMax)}${bar('세월', r.years, r.yearsMax)}</div></div>`;
     if (RI.risen(it)) return `<div class="rs r${it.r}"><b>${gr(RI.born(it))} 태생, ${YD.util.josa(gr(it.r), '으로', '로')} 승급</b> <small>+${RI.TOP}까지 강화할 수 있다</small></div>`;
     if (it.r === 3) return `<div class="rs r3"><b>영웅 태생</b> <small>${it.sk ? '타고난 기술이 하나 더 있다. ' : ''}${RI.top(it, true) > G.UP_MAX ? `이름 새기는 집의 노인이 +${RI.BORN}까지 벼릴 수 있다` : `${G.peak(it) >= 2 ? '' : '상위 접두사가 깨어나고 '}세월 ${RI.DEEP}을 채우면 이름 새기는 집의 노인이 +${RI.BORN}까지 벼린다`}</small><div class="rs-go">${bar('세월', Math.min(RI.DEEP, YD.legacy.years(it)), RI.DEEP)}</div></div>`;
     return '';
@@ -162,7 +162,7 @@
     }).join('')}</div><h3>사냥 쪽지 <small>칭호의 조건이 한 쪽에 하나씩 적혀 있다</small></h3><div class="gl-notes">${Lo.TITLES.map((k) => (c.lore[k] ? `<span><b>${G.TITLE[k].name}</b> ${G.titleAsk(k)} ${G.titleMax(k)} · ${G.sumText(G.TITLE[k].mod)}</span>` : '<span class="none">? ? ?</span>')).join('')}</div></div>`;
   }
   const pageCard = (p) => (p ? `<p class="gl-got evo-${p.k}">${YD.art.icon('blueprint')}<span><b>비전서를 주웠다</b>${esc(p.text)}</span></p>` : '');
-  const TABS = { stat: ['능력', (it) => `<div class="gw-two"><div>${U().stats(it)}</div><aside>${U().history(it)}</aside></div>`], evo: ['진화', tree], past: ['이력', (it) => U().history(it)] };
+  const TABS = { stat: ['능력', (it) => `<div class="gw-stat">${U().stats(it)}</div>`], evo: ['진화', tree], past: ['이력', (it) => tale(it) + U().history(it)] };
   function draw() {
     const it = find(cur);
     if (!it) return;

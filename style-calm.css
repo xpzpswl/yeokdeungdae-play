@@ -1,0 +1,36 @@
+/* 화면 정리: 평소에는 판단에 필요한 것만, 자세한 말은 눌렀을 때. 맨 뒤에 읽는다.
+   원칙: 거친 붓 테두리는 창과 주요 단추에만, 나머지는 얇은 선. 금색은 고른 것, 빨강은 위험과 떠나기 */
+:root { --line: #4a4234; --soft: #0f0d0be0; }
+[hidden] { display: none !important; }
+/* 테두리 덜기 */
+.g-row, .row-hero, #town.in .row-hero, .h-mate, .exp, #town.in .exp, .slot, .slot.none, .swap, .supply button, .skill, .skill.common, .skill[aria-disabled=true], .rail button, .g-goods button, .g-card, .g-det, .bed, .g-job, .gu-gear button, .gu-room .gu-gear button, .h-empty, .order button, .g-more button, .g-bar button, .gate-c, .g-chips button, .lineup span, .choices button { border: 1px solid var(--line); border-image: none; border-radius: 5px; background-color: var(--soft); }
+.g-row.sel, .row-hero.cur, .row-hero.in, #town.in .row-hero.in, .exp.sel, #town.in .exp.sel, .skill.sel, .rail .sel, .g-job.sel, .g-chips .sel, .choices button.sel { border-color: var(--amber); background-color: #3a2a10; box-shadow: inset 0 0 0 1px var(--amber); }
+.slot.none, .h-empty { border-style: dashed; }
+.arm { border-width: 1px; border-color: var(--line); background: #0f0d0c; } .arm-w { background: linear-gradient(100deg, color-mix(in srgb, var(--c) 20%, #0f0d0c), #0f0d0c 60%); border-left: 3px solid var(--c); }
+#panel > .sheet, .side { border: 0; border-image: none; padding: 4px 6px; } .side { border-left: 1px solid var(--line); padding-left: 12px; }
+/* 전투: 인물 | 기술 | 설명 */
+.fight #panel { grid-template-columns: 150px minmax(0, 1fr) 330px; }
+.fight .sheet { display: flex; flex-direction: column; gap: 6px; } .fight .sheet .pic { width: 74px; height: 74px; } .fight .sheet .vit, .fight .sheet dl, .fight .sheet .id small { display: none; } .fight .order { flex-direction: column; align-items: stretch; margin-top: auto; } .fight .order button { flex: none; padding: 5px 8px; } .fight .deck { justify-content: stretch; } .fight .arms { flex: 1; }
+.sheet .pic { cursor: pointer; } .fight .arm .skill { padding: 8px 1px 6px; } .fight .arm .ic, .fight .arm .ic .icon { width: 60px; height: 60px; } .fight .skill.common .ic, .fight .skill.common .ic .icon { width: 46px !important; height: 46px !important; } .fight .arm .skill > b { font-size: 14px; letter-spacing: -.4px; }
+.fight .side { justify-content: flex-start; } .fight #detail { flex: 1; flex-direction: column; align-items: stretch; gap: 8px; } .fight #detail .ask { padding: 0; font-size: 18px; } .fight .say-skill { flex: none; } .fight .say-skill h3 { display: block; font-size: 21px; color: var(--amber); } .fight .say-skill > b { display: block; white-space: normal; color: var(--ink); font-size: 16px; } .fight .say-skill p { margin-top: 4px; -webkit-line-clamp: 4; color: var(--dim); } .fight .pips { margin-top: auto; }
+.fight #detail #log.few { flex: none; margin-top: auto; padding-top: 6px; border-top: 1px solid var(--line); overflow: hidden; } #log.few div { opacity: 1; color: var(--dim); } #log.few small { display: block; text-align: right; }
+.held b { display: none; } .held { padding: 1px 3px; } .held .icon { width: 21px; height: 21px; } .held.famed b, .held.stolen b { display: inline; } .held.famed, .held.stolen { padding-right: 7px; }
+.preview .kill { font-size: 1.05em; text-align: center; }
+/* 마을 */
+.h-sign { border-width: 1px; padding: 4px 12px; } .h-sign small { font-size: 13px; } .h-n { position: absolute; right: -9px; top: -10px; min-width: 22px; padding: 0 5px; font: 700 14px/22px "Malgun Gothic", sans-serif; text-align: center; color: #1a1208; background: var(--amber); border-radius: 11px; box-shadow: 0 0 0 2px #14110e; } .h-n.bad { color: #fff; background: #c8321f; }
+.h-pride { border-width: 1px; border-left-width: 3px; } .h-bar .h-goal { font-size: 15px; } .h-kit .g-three .g-i { border-width: 1px; }
+/* 건물 */
+.rail button { border-color: transparent; background: none; } .rail .sel { background: #3a2a10; } #town.in .room > header { min-height: 0; }
+.g-pass:not(.vet), .hr-mood { cursor: pointer; } .hr-mood:not(.more), .at-forge .g-hero .g-pass:not(.more) { display: inline-block; width: max-content; max-width: 100%; height: 1.5em; line-height: 1.5; overflow: hidden; margin: 2px 5px 0 0; font-size: 0 !important; } .hr-mood:not(.more) b, .at-forge .g-hero .g-pass:not(.more) b { padding: 0 8px; font-size: 13.5px; font-weight: 600; line-height: 20px; border: 1px solid var(--line); border-radius: 10px; color: var(--dim); } .hr-mood:not(.more), .at-forge .g-hero .g-pass:not(.more) { height: 23px; }
+.g-pass.more, .hr-mood.more { white-space: normal !important; max-width: none !important; }
+.g-row .ok, .g-list em.ok { padding: 0; border: 0; background: none; color: #a9e08f; } .at-gate ~ .roster .g-three { display: none; }
+.gate-go .warn { display: inline-flex; padding: 5px 10px; } .gate-go .warn .pl { margin: 0; } #departBtn small span { margin: 0 5px; } #departBtn small .icon { width: 20px; height: 20px; margin-right: 2px; } .exp i { color: var(--dim); }
+.gw-stat { column-count: 2; column-gap: 24px; } .gw-stat > * { break-inside: avoid; } .gw-stat .g-skills { margin-top: 0; }
+.calm-more summary { cursor: pointer; color: var(--dim); font-size: 14px; } .pick-h { margin-top: 10px; }
+/* 고른 용병 하나만 금색. 틈에서는 출발조가 금색 */
+#town.in .at-forge ~ .roster .row-hero.in:not(.cur), #town.in .at-hall ~ .roster .row-hero.in:not(.cur) { border-color: var(--line); background-color: var(--soft); box-shadow: none; }
+#town.in .exp { display: flex; flex-direction: column; justify-content: center; } #town.in .exp i.tick { position: absolute; right: 9px; top: 50%; transform: translateY(-50%); color: #a9e08f; }
+.fight .arm .skills { flex: 1; } .fight .arm .skill { display: flex; flex-direction: column; align-items: center; justify-content: center; } .fight .arm .skill > b { flex: none; } .fight .arm-h { min-height: 0; }
+.sheet .vit { display: none; } .bed-ok { font-size: 22px; padding: 0 14px; } #ways p:empty { display: none; }
+#lightTier { opacity: 0; transition: opacity .15s; } #light:hover #lightTier { opacity: 1; }
+.fight #info { overflow-y: auto; }
