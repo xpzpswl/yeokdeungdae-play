@@ -3,7 +3,7 @@
   const YD = root.YD, D = YD.data, T = YD.town, Lab = YD.lab, G = YD.gear, K = YD.camp, TW = D.TOWN, HU = YD.heroesUI;
   const { josa } = YD.util, $ = (id) => document.getElementById(id);
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-  let c = null, slot = 1, at = 'gate', exp = 'shallow', who = null, wide = false, goTo = true;
+  let c = null, slot = 1, at = 'gate', exp = 'shallow', who = null, wide = false;
   let tab = 'gear', mine = true, cur = null, line = 'guard', base = null, armed = ''; // 숫돌집: 탭, 이 용병 것만, 고른 장비, 만들 계열, 고른 도면, 한 번 더 눌러야 하는 일
 
   // ---------- 저장: 칸 셋 ----------
@@ -15,17 +15,7 @@
   const slots = () => [1, 2, 3].map(load);
   const last = () => { const n = +get(LAST), l = slots(); return l[n - 1] ? n : l.findIndex(Boolean) + 1; };
 
-  // ---------- 지도 ----------
-  const PLACE = { clinic: [325, 376, 128], gate: [600, 362, 150], forge: [877, 372, 130], inn: [173, 562, 150], board: [988, 568, 148], shop: [608, 570, 148], tavern: [436, 500, 112], yard: [794, 494, 104] };
-  const WORLD = { top: 120, w: 1200, h: 680 }, SIGN = YD.phone.phone ? 17 : 15.5;
-  const name = (id) => K.HOUSE[id][0], openIds = () => Object.keys(K.OPEN).filter((id) => K.isOpen(c, id));
-  function scenery() {
-    const next = K.nextOpen(c), ids = openIds().concat(next || []).sort((a, b) => PLACE[a][1] - PLACE[b][1]);
-    return `<svg viewBox="0 ${WORLD.top} ${WORLD.w} ${WORLD.h}" role="group" aria-label="소금목 마을 지도"><image href="assets/scene/town_map.jpg" width="1200" height="800"/>${ids.map((id) => {
-      const [x, y, size] = PLACE[id], shut = id === next, text = shut ? `탐험 ${K.OPEN[id] - c.trips}번 더 하면 열린다` : name(id), w = [...text].reduce((n, ch) => n + (/[\s\d]/.test(ch) ? 0.55 : 1), 0) * SIGN + 24;
-      return `<g class="bld ${id === at ? 'on' : ''} ${shut ? 'shut' : ''} ${c.fresh === id ? 'fresh' : ''}" data-t="${shut ? 'shut' : 'open'}" data-v="${id}" tabindex="0" role="button" aria-label="${shut ? '아직 닫힌 집: ' : ''}${text}" transform="translate(${x} ${y})"><ellipse cy="-2" rx="${size * 0.46}" ry="15" fill="#0d0b0a" opacity=".55"/><image href="assets/scene/town_${id}.webp" x="${-size / 2}" y="${10 - size * 0.965}" width="${size}" height="${size}"/><rect class="sign" x="${-w / 2}" y="10" width="${w}" height="${SIGN * 1.55}" rx="3"/><text y="${10 + SIGN * 1.16}" style="font-size:${SIGN * 1.06}px">${text}</text></g>`;
-    }).join('')}</svg>`;
-  }
+  const name = (id) => K.HOUSE[id][0];
 
   // ---------- 조각 ----------
   const chosen = () => K.hero(c, who) || K.hero(c, c.party[0]) || c.roster[0];
@@ -149,22 +139,17 @@
   };
 
   // ---------- 그리기 ----------
-  const map = YD.handsUI.pan(() => $('town').querySelector('.pan'), WORLD);
   const TALL = ['forge', 'yard'];
   function render() {
     const act = document.activeElement, key = act && act.dataset && act.dataset.t ? ['t', 'a', 'v'].filter((k) => act.dataset[k] !== undefined).map((k) => `[data-${k}="${act.dataset[k]}"]`).join('') : '';
     const SC = ['.people', '.g-list', '.g-det', '.g-legend'], was = SC.map((q) => { const el = $('town').querySelector(q); return el ? el.scrollTop : 0; }), same = render.at === at + tab, seenItem = render.cur === cur + base;
     if (!K.isOpen(c, at)) at = 'gate';
     if (c.fresh === at) c.fresh = null;
-    const tip = wide && K.hint(c);
     $('town').className = `${wide ? 'wide' : ''} home ${!wide && TALL.includes(at) ? 'tall' : ''}`;
-    $('campaign').innerHTML = `<b>소금목</b><span class="silver">${YD.art.icon('silver')}은화 ${c.silver}</span><span>다녀온 탐험 ${c.trips}번 · ${K.MODES[c.mode].name}</span><button type="button" data-t="title">타이틀로</button>${canSave ? '' : '<span class="badtext">저장 불가</span>'}`;
-    const spot = map.keep();
-    $('town').innerHTML = `<div class="view"><div class="pan">${scenery()}</div>${tip ? `<button type="button" class="g-hint" data-t="open" data-v="${tip[0]}">${tip[1]} ▶</button>` : ''}</div>${wide
-      ? `<nav class="jumps" aria-label="시설 바로가기">${openIds().map((id) => `<button type="button" class="${id === 'gate' ? 'main' : ''}" data-t="open" data-v="${id}">${name(id)}${id === 'gate' ? ' ▶' : ''}</button>`).join('')}</nav>`
-      : `<section class="room at-${at}"><header><div><h2>${name(at)}</h2><p>${K.HOUSE[at][1]}</p></div><div class="grow"><button type="button" class="fold" data-t="fold" title="마을 지도로 돌아간다">지도 ▾</button></div></header>${ROOMS[at]()}</section>`}${rosterList()}`;
-    map.show(spot, goTo && PLACE[at]);
-    goTo = false;
+    $('campaign').innerHTML = `<b>소금목</b><span class="silver">${YD.art.icon('silver')}은화 ${c.silver}</span>${['m_scrap', 'm_spark'].map((k) => `<span title="${G.MAT[k].name}: ${G.MAT[k].desc}">${G.MAT[k].name} <b>${c.mat[k] || 0}</b></span>`).join('')}<span class="trips">탐험 ${c.trips}번 · ${K.MODES[c.mode].name}</span><button type="button" data-t="title">타이틀로</button>${canSave ? '' : '<span class="badtext">저장 불가</span>'}`;
+    const V = YD.hillUI;
+    $('town').innerHTML = wide ? `<div class="view">${V.scene(c)}${V.pride(c, gi)}</div>${V.bar(c)}${V.crew(c, { vitals, gi })}`
+      : `<div class="view">${V.scene(c, at)}</div><section class="room at-${at}"><header><div><h2>${name(at)}</h2><p>${K.HOUSE[at][1]}</p></div><div class="grow"><button type="button" class="fold" data-t="fold">◀ 마을로</button></div></header>${ROOMS[at]()}</section>${rosterList()}`;
     SC.forEach((q, i) => { const el = $('town').querySelector(q); if (el && (i === 0 || same) && (q !== '.g-det' || seenItem)) el.scrollTop = was[i]; });
     render.at = at + tab; render.cur = cur + base;
     if (key) { const el = document.querySelector(key); if (el) el.focus({ preventScroll: true }); }
@@ -183,8 +168,10 @@
     shutModal() { YD.ui.closeModal(); },
     title() { save(); YD.titleUI.show(); return true; },
     shut(d) { YD.ui.toast(`탐험을 ${K.OPEN[d.v] - c.trips}번 더 다녀오면 문을 연다`); },
-    open(d) { at = d.v; wide = false; goTo = true; if (at === 'forge') tab = tab || 'gear'; },
+    open(d) { at = d.v; wide = false; if (at === 'forge') tab = tab || 'gear'; },
     fold() { wide = true; },
+    dress(d) { who = d.v; cur = null; at = 'forge'; tab = 'gear'; wide = false; },
+    pride(d) { YD.ui.modal(`<div class="arm-full">${sheet(K.item(c, d.v))}</div><div class="row"><button type="button" class="main" data-t="shutModal">닫기</button></div>`, 'wide'); return true; },
     who(d) { who = d.v; cur = null; if (at === 'forge' && tab !== 'gear') tab = 'gear'; },
     pick(d) { who = d.v; if (!T.toggleParty(c, d.v)) YD.ui.toast('네 명이 모두 찼다. 먼저 한 명을 빼야 한다.'); },
     swap(d) { T.swapParty(c, +d.v); },
@@ -205,8 +192,9 @@
     name() { const v = $('gName').value, why = K.rename(c, cur, v); YD.ui.toast(why || (v.trim() ? `「${v.trim()}」 이라 새겼다` : '새긴 이름을 지웠다')); if (!why) YD.sound.play('perk'); },
   };
   function onAct(e) {
-    const t = e.target.closest('[data-t]');
-    if (!t && c && !wide && document.body.dataset.mode === 'town' && e.target.closest('.pan')) { wide = true; render(); return; }
+    const near = c && !wide && document.body.dataset.mode === 'town' && e.target.closest('.hill');
+    const t = near ? null : e.target.closest('[data-t]');
+    if (near) { wide = true; render(); return; }
     if (!t || !c || document.body.dataset.mode !== 'town') return;
     const d = t.dataset, held = armed;
     if (!['buy', 'craft', 'legend', 'up', 'scrap'].includes(d.t)) YD.sound.play('click');
@@ -216,7 +204,6 @@
   }
   document.addEventListener('click', onAct);
   document.addEventListener('keydown', (e) => {
-    if ((e.key === 'Enter' || e.key === ' ') && e.target.classList && e.target.classList.contains('bld')) { e.preventDefault(); onAct(e); }
     if (e.key === 'Enter' && e.target.id === 'gName') $('town').querySelector('[data-t=name]').click();
   });
 
@@ -224,7 +211,7 @@
     document.body.dataset.mode = 'town';
     if (exp === 'raid' ? !K.canRaid(c) : T.expeditionLocked(c, exp)) exp = 'shallow';
     if (c.piles.length) exp = c.piles[0].exp;
-    at = 'gate'; wide = true; goTo = true; armed = ''; who = null;
+    at = 'gate'; wide = true; armed = ''; who = null;
     render();
   }
   YD.townUI = {

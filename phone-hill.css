@@ -1,0 +1,7 @@
+/* 휴대폰: 언덕 마을 */
+:root { --crew: 212px; --hbar: 46px; }
+.h-sign { padding: 1px 8px 2px; } .h-sign b { font-size: 16px; } .h-sign small { font-size: 12.5px; } .h-sign.go b { font-size: 19px; }
+.h-pride { left: 8px; top: 46px; padding: 5px 9px 5px 6px; gap: 8px; max-width: 250px; } .h-pride .g-i { width: 44px; height: 44px; } .h-pride b { font-size: 14.5px; } .h-pride small { font-size: 12px; line-height: 1.25; }
+.h-bar { gap: 6px; padding: 0 9px; border-top-width: 2px; } .h-bar button { font-size: 15px; padding: 5px 10px; } .h-bar .main { font-size: 20px; padding: 4px 18px; } .h-bar .h-goal { font-size: 13px; } .h-bar button.h-goal { padding: 5px 9px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.h-crew { padding: 46px 6px 4px; } .h-crew h3 { font-size: 16px; } .h-crew .people { gap: 4px; } .h-mate { grid-template-columns: 38px minmax(0, 1fr); gap: 3px 7px; padding: 4px 6px; } .h-mate .mini { width: 38px; height: 38px; } .h-who b { font-size: 14px; line-height: 1.2; } .h-who small { font-size: 12px; } .h-who .bar { height: 12px; margin-top: 1px; } .h-who .bar span { font-size: 11px; line-height: 9px; } .h-who .pipbar i { height: 5px; }
+.h-kit .g-three { gap: 5px; } .h-kit .g-three .g-i { height: 36px; } .h-kit .g-three .none i { font-size: 12px; } .h-kit .g-i .icon { width: 33px; height: 33px; } .h-empty { padding: 6px; font-size: 14px; }
