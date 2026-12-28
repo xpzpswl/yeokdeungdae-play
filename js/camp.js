@@ -136,7 +136,7 @@
     const n = need.up(it);
     if (!has(c, n)) return { ok: false, text: where(c, n) };
     pay(c, n);
-    if (!roll(c).chance(CHANCE[it.up])) return { ok: true, fail: true, text: '강화에 실패했다. 장비는 그대로다' };
+    if (!roll(c).chance(CHANCE[it.up])) { c.upFail = 1; return { ok: true, fail: true, text: '강화에 실패했다. 장비는 그대로다' }; }
     it.up++; resync(c, id);
     return { ok: true, text: `${G.tagOf(it)}` };
   }
@@ -434,6 +434,7 @@ G.grow(it, c.lore).forEach((g) => {
     c.roster = c.roster.filter((h) => !dead.includes(h));
     if (dead.includes(chief)) lines.push({ bad: true, text: `단장 ${josa(chief.name, '을', '를')} 잃었다.${c.roster.length ? ' 새 단장을 정해야 한다.' : ''}` });
     lines.push(...U.dusk(c, back));
+    YD.chapter.ready(c); YD.chat.ready(c);
     if (lose) { c.wiped++; c.items = { oil: 1, bandage: 1, tea: 0 }; lines.push({ bad: true, text: '모으던 재료와 소모품, 주운 은화를 잃었다.' }); }
     else {
       c.items = {}; for (const k in run.items) c.items[k] = Math.min(6, run.items[k]);
@@ -448,6 +449,7 @@ G.grow(it, c.lore).forEach((g) => {
       const CH = YD.chapter, first = raid ? !c.raids : !c.cleared[run.expedition]; CH.ready(c); // 처음 이겼으면 마을에서 이야기가 이어진다
       if (first && (raid ? run.end === 'win' : run.end !== 'retreat')) CH.add(c, run.expedition, back, dead);
       if (run.end !== 'retreat' && P2.home(c, run, back, dead)) lines.unshift({ text: `봉인의 못 ${c.p2} / ${P2.ORDER.length}` });
+      CH.day(c, dead);
       if (raid && run.end === 'win') { c.raids++; c.known.raidwin = 1; }
       else if (run.end !== 'retreat') {
         c.cleared[run.expedition] = true;
@@ -460,7 +462,7 @@ G.grow(it, c.lore).forEach((g) => {
     lines.push(...news);
     c.roster.forEach(G.sync);
     // 하루가 지난다
-    c.trips++; c.night = c.trips + 1;
+    c.trips++; c.night = c.trips + 1; YD.chat.pick(c, run, back, dead); // 큰 이야기가 없는 날의 잡담
     c.roster.forEach((h) => { const out = back.includes(h) || !!h.away; h.hp = out ? h.hp + Math.ceil((h.maxHp - h.hp) / 2) : h.maxHp; h.stress = Math.max(0, h.stress - (out ? 12 : 35)); if (!h.stress) h.cracks = []; });
     c.party = c.party.filter((u) => hero(c, u));
     if (c.bag.length > BAG) { // 넘치면 못한 것부터 저절로 분해한다
@@ -485,7 +487,7 @@ G.grow(it, c.lore).forEach((g) => {
     if (!c.tie) { TI.recall(c.roster); c.tie = 1; } // 인연이 없던 때의 저장
     if (!c.will) { WL.recall(every(c)); c.will = 1; } // 유언이 없던 때의 저장
     c.lore = c.lore || {}; // 비전서가 없던 때의 저장
-    U.ready(c); YD.chapter.ready(c); c.roster.forEach(G.sync); look(c);
+    U.ready(c); YD.chapter.ready(c); YD.chat.ready(c); c.roster.forEach(G.sync); look(c);
     return c;
   }
   // 처음 하는 사람에게 다음 할 일 한 줄

@@ -54,8 +54,8 @@
   function room(c) {
     const parts = [{ name: '1부 「뽑는 사람들」', order: H.order }].concat(H.parts(c)), all = parts.flatMap((p) => p.order), n = all.filter((k) => H.seen(c, k)).length;
     const cell = (k) => { const e = H.seen(c, k); if (!e) return '<div class="ch-no"><b>아직 모르는 이야기</b></div>'; const l = H.lines(c, e)[0]; return `<button type="button" data-chapter="${k}"><b>${esc(H.TITLE[k] || H.nameOf(k))}</b><small>${H.TITLE[k] ? `${esc(H.nameOf(k).split(' · ')[0])}: ` : ''}${esc(l.text)}</small></button>`; };
-    return `<div class="ch-room"><p class="note">던전에서 돌아와 마을 사람들과 나눈 이야기가 여기에 남는다. <b>${n} / ${all.length}</b></p><div class="ch-list">${parts.reverse().map((p) => (parts.length > 1 ? `<h4>${esc(p.name)}</h4>` : '') + p.order.map(cell).join('')).join('')}</div></div>`;
+    return `<div class="ch-room"><p class="note">던전에서 돌아와 마을 사람들과 나눈 이야기가 여기에 남는다. <b>${n} / ${all.length}</b></p><div class="ch-list">${parts.reverse().map((p) => (parts.length > 1 ? `<h4>${esc(p.name)}</h4>` : '') + p.order.map(cell).join('')).join('')}${YD.chatUI.kept(c)}</div></div>`;
   }
   document.addEventListener('click', (e) => { const t = e.target.closest('[data-chapter]'); if (!t || box) return; const x = H.seen(camp(), t.dataset.chapter); if (x) { YD.sound.play('click'); open(x, true); } });
-  YD.chapterUI = { room, open, get on() { return !!box; } };
+  YD.chapterUI = { NPC, room, open, get on() { return !!box; } };
 })(window);

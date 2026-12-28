@@ -120,7 +120,7 @@
   // 문턱의 이야기: 던전 안에서 나온다. 끝까지 보거나 건너뛰면 finish
   const scene = (c, run) => { const p = run.party, lead = p.find((h) => h.uid === c.cap) || p[0]; return { k: 'n_deep', back: p.filter((h) => h !== lead).map((h) => h.uid), lead: lead.uid, capt: lead.uid === c.cap, lost: false, made: made(c) }; };
   function finish(c, run) {
-    if (!CH.seen(c, 'n_deep')) { const e = scene(c, run); e.cast = CH.cast(c, e); delete e.back; CH.ready(c).log.push(e); }
+    if (!CH.seen(c, 'n_deep')) { const e = scene(c, run); e.cast = CH.cast(c, e); delete e.back; CH.ready(c).log.push(e); c.ch.wait = CH.GAP; } // 문턱만 남으면(rush) 밀린 이야기를 기다리지 않고 이어서 본다. 여덟째 편이 앞 편보다 먼저 나오지 않게
     run.event = null; run.goal = true; run.phase = 'end'; run.end = 'clear';
     run.party.forEach((h) => { h.stress = Math.round(h.stress); });
   }
@@ -143,7 +143,7 @@
   };
 
   // ---------- 대화 ----------
-  CH.extend({ name: '2부 「돌려주는 사람들」', open: (c) => open(c) || done(c) > 0, made }, {
+  CH.extend({ name: '2부 「돌려주는 사람들」', open: (c) => open(c) || done(c) > 0, made, rush: (c) => done(c) === ORDER.length - 1 }, {
     n_shallow: ['비켜서는 것들', [['mem', '몬스터가 길을 비켜 줬어요. 우리가 못을 들고 있으니까, 그냥 벽에 붙어 서던데요.'], ['dock', '그럼 다친 데는 왜 다친 거야?'], ['cap', '다른 것이 있었다. 날개가 꺾인 병사였어. 눈을 뜬 채로 꿈을 꾸는 것 같았다.'], ['mem', '우리 방패를 보고 소리쳤어요. "그건 하르문의 문이다"라고.'], ['smith', '못은 잘 박혔나?'], ['cap', '박혔다. 그리고 성문 밑에서 깨진 돌판을 찾았다. "이 땅을 지키며." 뒤는 없다.']]],
     n_salt: ['번호 대신 이름', [['cap', '갱도 사람들에게 번호 대신 이름을 물었다.'], ['dock', '그랬더니?'], ['mem', '처음엔 가만히 있었어요. 그러다 한 사람이, 아주 천천히 자기 이름을 말했어요. 다들 따라 했고요.'], ['dock', '…잠깐만. 천천히 불러 줘. 내 장부 맨 앞에 비워 둔 장이 있어. 거기 적을게.'], ['mem', '왜 비워 뒀는데요?'], ['dock', '우리 할머니가 그러셨거든. 언젠가 먼저 내려간 사람들 이름이 돌아올 거라고.']]],
     n_archive: ['빠지는 못', [['smith', '나쁜 소식이다. 층계에 박은 못이 벌써 빠졌어.'], ['cap', '네가 벼린 것이 빠졌다고?'], ['smith', '쇠는 멀쩡해. 문제는, 그 못이 아무것도 기억하지 못한다는 거다.'], ['old', '서고의 책에 이렇게 적혀 있었지. "봉인을 붙드는 것은 쇠가 아니라, 쇠를 쥐었던 손들이다."'], ['mem', '그럼 오래 쓴 장비라야 한다는 말이에요? 누가 쓰고, 다음 사람이 또 쓴….'], ['cap', '…그 이야기는, 정말 필요할 때 하자.', '자기 무기를 내려다본다']]],

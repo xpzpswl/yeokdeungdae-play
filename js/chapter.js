@@ -66,8 +66,19 @@
   // 귀환할 때 부른다
   function add(c, k, back, dead) { if (TALK[k] && !has(c, k)) c.ch.q.push({ k, back: back.map((h) => h.uid), lost: dead.length > 0 }); }
   const cap = (c) => c.roster.find((h) => h.uid === c.cap) || null;
+  // 큰 이야기의 속도: 한 편을 보면 탐험을 GAP번 더 다녀와야 다음 편이 나온다. 그 전에 생긴 이야기는 순서대로 기다린다
+  const GAP = 2;
+  const due = (c) => ready(c).q.length > 0 && (!(c.ch.wait > 0) || more.some((p) => p.rush && p.rush(c)));
+  // 살아서 돌아온 날 한 번 센다. 오늘 나올 이야기의 첫마디는 오늘 사람을 잃었는지에 따른다
+  function day(c, dead) { ready(c); if (c.ch.wait > 0) c.ch.wait--; if (due(c)) c.ch.q.forEach((e, i) => { e.lost = !i && dead.length > 0; }); }
+  // 기다리는 이야기에서 말할 마을 사람
+  function waiting(c) {
+    if (!ready(c).q.length || due(c)) return null;
+    const l = TALK[c.ch.q[0].k].find((x) => ['dock', 'shop', 'smith', 'old'].includes(x[0]));
+    return l ? l[0] : 'dock';
+  }
   // 단장 자리가 비었으면 새 단장을 정할 때까지 기다린다
-  const next = (c) => (cap(c) ? ready(c).q[0] || null : null);
+  const next = (c) => (cap(c) && due(c) ? c.ch.q[0] : null);
   // 배역. 단원: 함께 돌아온 이 → 마을의 다른 용병 → 없으면 null(부두 중개인이 맡는다)
   function cast(c, e) {
     if (e.cast) return e.cast;
@@ -85,8 +96,8 @@
   function done(c, k) {
     const i = ready(c).q.findIndex((e) => e.k === k);
     if (i < 0) return;
-    const [e] = c.ch.q.splice(i, 1); e.cast = cast(c, e); delete e.back; c.ch.log.push(e);
+    const [e] = c.ch.q.splice(i, 1); e.cast = cast(c, e); delete e.back; c.ch.log.push(e); c.ch.wait = GAP;
   }
   const seen = (c, k) => ready(c).log.find((e) => e.k === k) || null;
-  YD.chapter = { extend, parts, more, TITLE, TALK, LOST, order, nameOf, ready, add, next, cast, lines, done, seen };
+  YD.chapter = { extend, parts, more, TITLE, TALK, LOST, order, nameOf, GAP, due, day, waiting, ready, add, next, cast, lines, done, seen };
 })(typeof window === 'undefined' ? globalThis : window);

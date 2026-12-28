@@ -1,0 +1,2 @@
+.ct { bottom: 10px; padding: 9px 14px 8px; max-height: calc(100% - 20px); } .ct p { font-size: 15.5px; line-height: 1.4; } .ct-row { grid-template-columns: 26px 96px 1fr; padding: 1px 0; } .ct-row b { font-size: 15.5px; line-height: 1.45; } .ct-pic { width: 26px; height: 26px; margin-top: -2px; } .ct button { margin-top: 4px; padding: 3px 16px; } .ct .ct-note { padding: 6px 11px; }
+.h-wait { left: 8px; top: 40px; font-size: 13px; padding: 2px 11px; }
