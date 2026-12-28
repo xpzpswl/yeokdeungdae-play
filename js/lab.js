@@ -6,7 +6,7 @@
   const LIST = {
     bond: { name: '인연', icon: 'mend', desc: '함께 두 번 살아 돌아온 둘은 단짝이나 앙숙이 된다. 단짝은 공격을 돕고, 앙숙은 경쟁하느라 더 세게 때리고 더 지친다.', where: '전투, 여관' },
     rank: { name: '승급', icon: 'oath', desc: '탐험을 2번, 5번, 9번 마친 동료는 두 가지 가운데 하나를 익힌다.', where: '마을로 돌아왔을 때' },
-    trinket: { name: '장신구', icon: 'key', desc: '강적과 보스가 떨어뜨린다. 한 사람이 하나씩 차고, 탐험이 끝나도 남는다.', where: '숫돌집' },
+    trinket: { name: '장신구', icon: 'key', desc: '강적과 보스가 떨어뜨린다. 한 사람이 하나씩 차고, 탐험이 끝나도 남는다.', where: '대장간' },
     mutant: { name: '별난 적', icon: 'sunder', desc: '가끔 색이 다른 적이 섞여 있다. 까다롭지만 쓰러뜨리면 은화 10을 더 준다.', where: '전투' },
     omen: { name: '오늘의 조짐', icon: 'night', desc: '밤마다 날씨와 별이 바뀌어 그날의 탐험에 영향을 준다.', where: '봉인의 틈' },
     dealer: { name: '지하 상인과 저주 상자', icon: 'pilfer', desc: '던전에서 주운 은화로 물건을 사고, 강하지만 해로운 유물을 집을지 고른다.', where: '던전의 사건' },

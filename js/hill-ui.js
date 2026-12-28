@@ -51,13 +51,13 @@
   // 오른쪽: 출발조를 장비와 함께 크게, 나머지는 작게
   const bare = (h, s) => `<span class="g-i none h-old">${s === 'c' ? '<i>장신구</i>' : YD.art.icon(G.wornIcon(h.key, s))}</span>`; // 낡은 기본 장비
   function crew(c, kit) {
-    const card = (h, i) => `<button type="button" class="h-mate" data-t="dress" data-v="${h.uid}" aria-label="${h.name}의 장비 갈아 끼우기"><span class="mini">${YD.art.head(h)}${i ? `<em class="rank">${i}</em>` : ''}</span><span class="h-who"><b>${h.name}<small>${h.role}</small></b>${kit.vitals(h)}</span><span class="h-kit"><span class="g-three">${['w', 'a', 'c'].map((s) => (h.gear[s] ? kit.gi(h.gear[s]) : bare(h, s))).join('')}</span></span></button>`;
+    const card = (h, i) => `<button type="button" class="h-mate" data-t="dress" data-v="${h.uid}" aria-label="${h.name}의 장비 바꾸기"><span class="mini">${YD.art.head(h)}${i ? `<em class="rank">${i}</em>` : ''}</span><span class="h-who"><b>${h.name}<small>${h.role}</small></b>${kit.vitals(h)}</span><span class="h-kit"><span class="g-three">${['w', 'a', 'c'].map((s) => (h.gear[s] ? kit.gi(h.gear[s]) : bare(h, s))).join('')}</span></span></button>`;
     const team = c.party.map((u) => K.hero(c, u)).filter(Boolean), rest = c.roster.filter((h) => !c.party.includes(h.uid));
     return `<aside class="roster h-crew"><h3>출발조 <small>${team.length} / 4</small></h3><div class="people">${team.map((h, i) => card(h, i + 1)).join('')}${team.length < 4 ? `<button type="button" class="h-empty" data-t="open" data-v="${rest.length ? 'gate' : 'board'}">빈 자리 ${4 - team.length}<small>${rest.length ? '눌러서 출발조 채우기' : '부두에서 고용하기'}</small></button>` : ''}${rest.length ? `<h4>쉬는 용병 ${rest.length}명</h4>${rest.map((h) => card(h, 0)).join('')}` : ''}</div></aside>`;
   }
   function bar(c) {
     const tip = K.hint(c), far = c.known.m_trace || c.raids ? `보스의 흔적 ${Math.min(c.mat.m_trace || 0, K.TRACE)} / ${K.TRACE}` : '던전의 주인을 쓰러뜨려 흔적을 얻는다';
-    return `<nav class="h-bar" aria-label="할 일"><button type="button" data-t="open" data-v="board">용병 ${c.roster.length}</button><button type="button" data-t="open" data-v="forge">창고 ${c.bag.length}</button>${tip ? `<button type="button" class="h-goal" data-t="open" data-v="${tip[0]}">${tip[1]} ▶</button>` : `<p class="h-goal">다음 목표: ${far}</p>`}<button type="button" class="main" data-t="open" data-v="gate">탐험 떠나기</button></nav>`;
+    return `<nav class="h-bar" aria-label="할 일"><button type="button" data-t="open" data-v="board">용병 ${c.roster.length}</button><button type="button" data-t="open" data-v="forge">창고 ${c.bag.length}</button><button type="button" class="h-dex ${K.prizes(c).some((p) => !p.got && p.n >= p.at) ? 'gift' : ''}" data-dex="open">도감 ${K.tally(c).found}</button>${tip ? `<button type="button" class="h-goal" data-t="open" data-v="${tip[0]}">${tip[1]} ▶</button>` : `<p class="h-goal">다음 목표: ${far}</p>`}<button type="button" class="main" data-t="open" data-v="gate">탐험 떠나기</button></nav>`;
   }
   YD.hillUI = { scene, pride, crew, bar, champion, PLACE };
 })(typeof window === 'undefined' ? globalThis : window);

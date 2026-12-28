@@ -134,7 +134,7 @@
   const REQ = {
     famed: [{ ask: '던전 돌파', n: clears, max: FAME.famed }, { ask: '처치', n: l0('kills'), max: (it) => Math.ceil(FAME.first * few(it)) }],
     demon: [{ ask: '쓰러진 주인', n: dead, max: FAME.dead }, { ask: '처치', n: l0('kills'), max: (it) => Math.ceil(FAME.slain * few(it)) }, { ask: '전멸하거나 달아난 자리에서 돌아오기', n: l0('back'), max: FAME.back }],
-    dark: [{ ask: `어둠 속에서 처치 (등불 ${DARK} 미만)`, n: l0('dark'), max: (it) => Math.ceil(FAME.dark * few(it)) }, { ask: '강적이나 던전의 주인과 싸워 이기기', n: l0('elite'), max: FAME.elite }, { ask: '벼리기', n: (it) => it.up, max: UP_MAX }],
+    dark: [{ ask: `어둠 속에서 처치 (등불 ${DARK} 미만)`, n: l0('dark'), max: (it) => Math.ceil(FAME.dark * few(it)) }, { ask: '강적이나 던전의 주인과 싸워 이기기', n: l0('elite'), max: FAME.elite }, { ask: '강화', n: (it) => it.up, max: UP_MAX }],
     holy: [{ ask: '한 주인과 함께 돌파', n: most, max: FAME.holy }, { ask: '아무도 잃지 않고 돌파', n: l0('clean'), max: FAME.clean }, { ask: '던전의 주인과 싸워 이기기', n: l0('boss'), max: FAME.boss }],
     divine: [{ ask: `${FAME.each}번 넘게 돌파한 주인`, n: long, max: FAME.owners }, { ask: '레이드 승리', n: l0('raid'), max: 1 }, { ask: '영웅 등급 이상', n: (it) => +(it.r >= 3), max: 1 }],
   };
@@ -175,7 +175,7 @@
   // 화면에 그릴 진화의 길과 칭호. 비전서로 읽은 만큼만 알려 준다: 모르는 것은 null
   const roads = (it, lore) => Object.keys(REQ).map((k) => {
     const e = EVO[k], open = opened(it).includes(k), all = open || whole(lore, k), n = all ? REQ[k].length : pagesOf(lore, k), as = Object.assign({}, it, { log: Object.assign({}, it.log, { evo: k }) });
-    return { k, open, on: it.log.evo === k, pages: n, need: REQ[k].length, name: n ? e.name : null, kind: n ? kindName(as) : null, effect: all ? evoText(as) : null, why: e.why, ready: k !== 'famed' && !open && all && met(it, k), reqs: open ? [] : reqs(it, k).map((q, i) => (i < n ? q : null)) };
+    return { k, open, on: it.log.evo === k, pages: n, need: REQ[k].length, name: n ? e.name : null, kind: n ? kindName(as) : null, effect: all ? evoText(as) : null, skill: all ? evoSkill(as) : '', was: BASES[it.b].sk[1], why: e.why, ready: k !== 'famed' && !open && all && met(it, k), reqs: open ? [] : reqs(it, k).map((q, i) => (i < n ? q : null)) };
   });
   const titles = (it, lore) => Object.keys(TITLE).map((k) => { const got = (it.log.t || []).includes(k), read = got || whole(lore, k), max = titleMax(k); return { k, got, read, name: read ? TITLE[k].name : null, ask: titleAsk(k), effect: read ? sumText(TITLE[k].mod) : null, n: Math.min(titleN(it, k), max), max, on: got && lastTitle(it) === TITLE[k].name }; });
   const ageOf = (h) => 21 + ([...(h.uid + h.name)].reduce((s, x) => (s * 31 + x.charCodeAt(0)) >>> 0, 7) % 14);
@@ -240,7 +240,9 @@
     (it.log.t || []).forEach((k) => { const m = TITLE[k].mod; for (const q in m) add(q, m[q]); });
     return out;
   }
-  const skillsOf = (it) => BASES[it.b].sk.concat(it.sk || []);
+  // 깨어난 무기는 두 번째 기술이 접두사의 전용 기술로 바뀐다 (evo.js)
+  const evoSkill = (it) => (BASES[it.b].slot === 'w' && EVO[it.log.evo] && EVO[it.log.evo].rank > 1 ? `e_${it.log.evo}_${{ guard: 'n', blade: 'n', heal: 'h' }[BASES[it.b].line] || 'f'}` : '');
+  const skillsOf = (it) => { const l = BASES[it.b].sk.concat(it.sk || []), k = evoSkill(it); return k ? [l[0], k].concat(l.slice(2)) : l; };
   const SLOT = { w: '무기', a: '방어구', c: '장신구' };
   const fits = (h, it) => !it.broken && (BASES[it.b].slot === 'c' || BASES[it.b].line === lineOf(h.key));
   const worth = (it) => it.r * 10 + it.up * 2.5 + (it.x ? 5 : 0) + it.aff.length + (it.log.evo ? EVO[it.log.evo].rank * 3 : 0);
@@ -327,7 +329,7 @@
   // 장비 한 점의 설명 줄
   function lines(it) {
     const o = BASES[it.b], out = [];
-    if (it.broken) return ['부서졌다. 숫돌집에서 고쳐야 쓸 수 있다'];
+    if (it.broken) return ['부서졌다. 대장간에서 고쳐야 쓸 수 있다'];
     if (o.dmg) out.push(`피해 ${dmgOf(it).map((v) => Math.round(v)).join('–')}`);
     const s = statsOf(it);
     if (o.dmg) it.aff.forEach((x) => out.push(statText(x.k, x.v))); else for (const k in s) if (Math.abs(s[k]) >= (PCT(k) ? 0.005 : 0.5)) out.push(statText(k, s[k]));
@@ -436,5 +438,5 @@
   };
 
   for (const k in MAT) (D.ICON = D.ICON || {})[k] = MAT[k].ico;
-  YD.gear = { FAME, EVO, TITLE, REQ, DARK, reqs, met, whole, ready, hums, wake, titleMax, titleAsk, grow, choose, showTitle, roads, titles, opened, peak, wear, mark, wornIcon, kindName, lastTitle, evoText, sumText, ageOf, clears, LINES, lineOf, PASSIVE, SECOND, VETERAN, RARE, STAT, statText, BASES, NAMED, MAT, TIER, ODDS, LEGEND, WORN, SLOT, BAG, UP_MAX, AFF, make, find, affix, byLine, nameOf, tagOf, iconOf, dmgOf, statsOf, skillsOf, fits, worth, items, sync, lines, scrapOf, strip, grab, best, matOf, matText, dicePct };
+  YD.gear = { FAME, EVO, TITLE, REQ, DARK, reqs, met, whole, ready, hums, wake, titleMax, titleAsk, grow, choose, showTitle, roads, titles, opened, peak, wear, mark, wornIcon, kindName, lastTitle, evoText, sumText, ageOf, clears, LINES, lineOf, PASSIVE, SECOND, VETERAN, RARE, STAT, statText, BASES, NAMED, MAT, TIER, ODDS, LEGEND, WORN, SLOT, BAG, UP_MAX, AFF, make, find, affix, byLine, nameOf, tagOf, iconOf, dmgOf, statsOf, skillsOf, evoSkill, fits, worth, items, sync, lines, scrapOf, strip, grab, best, matOf, matText, dicePct };
 })(typeof window !== 'undefined' ? window : globalThis);

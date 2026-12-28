@@ -14,9 +14,9 @@
   const KEEP = ['mutant', 'rush', 'pet', 'dealer', 'dig', 'camp', 'road', 'f_big', 'f_boss', 'f_kin', 'f_hide', 'f_rover', 'newbie', 'r_trap', 'r_jobs1', 'r_jobs2', 'r_duo'];
   // 건물은 하나씩 열린다: 마친 탐험의 수
   const OPEN = { gate: 0, board: 0, forge: 0, shop: 1, inn: 2, clinic: 3, tavern: 4, yard: 5 };
-  const WORK = { wear: 0, craft: 1, up: 2, legend: 0 }; // 숫돌집에서 할 수 있는 일
+  const WORK = { wear: 0, craft: 1, up: 2, legend: 0 }; // 대장간에서 할 수 있는 일
   const HOUSE = {
-    gate: ['봉인의 틈', '함께 갈 넷과 갈 곳을 정해 내려간다.'], board: ['이름 없는 부두', '새 용병을 고용한다. 네 명이 안 되면 품삯을 받지 않는다.'], forge: ['숫돌집', '장비를 갈아 끼우고, 만들고, 벼린다.'], shop: ['난파 잡화점', '소모품과 떠내려온 장비를 판다.'],
+    gate: ['봉인의 틈', '함께 갈 넷과 갈 곳을 정해 내려간다.'], board: ['이름 없는 부두', '새 용병을 고용한다. 네 명이 안 되면 품삯을 받지 않는다.'], forge: ['대장간', '장비를 장착하고, 만들고, 강화한다.'], shop: ['난파 잡화점', '소모품과 떠내려온 장비를 판다.'],
     inn: ['마른 이불 여관', '스트레스를 던다.'], clinic: ['봉합소', '다친 몸과 무너진 마음을 고친다.'], tavern: ['젖은 술통', '의뢰를 하나 맡는다. 탐험에서 이루면 은화를 받는다.'], yard: ['이름 새기는 집', '좋은 장비에 이름을 새기고, 누가 썼는지 되짚어 본다.'],
   };
   const GROW = [1, 1, 1.08, 1.18, 1.28, 1.22]; // 층이 깊을수록 적을 더 세게: 장비가 자라는 만큼
@@ -32,7 +32,7 @@
     c.roster.forEach((h) => { h.w_off = null; G.sync(h); });
     const rng = roll(c); // 첫 장비 둘: 장비를 끼우는 것부터 배운다
     c.bag.push(G.make(rng, 'w_sickle', 1), G.make(rng, 'c_buckle', 1));
-    recruits(c); stock(c); postJobs(c);
+    recruits(c); stock(c); postJobs(c); look(c);
     return c;
   }
 
@@ -61,7 +61,7 @@
   const pay = (c, need) => { for (const k in need) c.mat[k] -= need[k]; };
   const gain = (c, got) => { for (const k in got) { c.mat[k] = (c.mat[k] || 0) + got[k]; c.known[k] = 1; } };
   const CHANCE = [100, 90, 75, 60, 50, 45, 35];
-  const master = (it) => G.peak(it) >= 2; // 숫돌집이 손대지 못하는 장비
+  const master = (it) => G.peak(it) >= 2; // 대장간이 손대지 못하는 장비
   const upMax = (it, old) => (old && master(it) ? G.UP_MAX + 2 : G.UP_MAX);
   const need = {
     craft: (b, plus) => Object.assign({ [G.matOf(G.BASES[b].from)]: 3, m_scrap: 3 }, plus ? { m_spark: 1 } : {}),
@@ -97,13 +97,13 @@
   const resync = (c, id) => { const h = holder(c, id); if (h) G.sync(h); };
   function upgrade(c, id, old) { // old: 이름 새기는 집의 노인에게 맡긴다
     const it = item(c, id);
-    if (!it || it.broken) return { ok: false, text: '벼릴 수 없다' };
+    if (!it || it.broken) return { ok: false, text: '강화할 수 없다' };
     if (c.trips < WORK.up) return { ok: false, text: '아직 할 수 없다' };
-    if (it.up >= upMax(it, old)) return { ok: false, text: '더 벼릴 수 없다' };
+    if (it.up >= upMax(it, old)) return { ok: false, text: '더 강화할 수 없다' };
     const n = need.up(it);
     if (!has(c, n)) return { ok: false, text: `모자라다: ${lack(c, n)}` };
     pay(c, n);
-    if (!roll(c).chance(CHANCE[it.up])) return { ok: true, fail: true, text: '날이 서지 않았다. 장비는 그대로다' };
+    if (!roll(c).chance(CHANCE[it.up])) return { ok: true, fail: true, text: '강화에 실패했다. 장비는 그대로다' };
     it.up++; resync(c, id);
     return { ok: true, text: `${G.tagOf(it)}` };
   }
@@ -113,7 +113,7 @@
     if (!n || !isOpen(c, 'yard') || !G.ready(it, c.lore).includes(k)) return { ok: false, text: '아직 깨울 수 없다' };
     if (it.broken) return { ok: false, text: '부서졌다. 먼저 고쳐야 한다' };
     if (!has(c, n)) return { ok: false, text: `모자라다: ${lack(c, n)}` };
-    pay(c, n); const old = G.nameOf(it); G.wake(it, c.lore, k); resync(c, id);
+    pay(c, n); const old = G.nameOf(it); G.wake(it, c.lore, k); resync(c, id); look(c);
     return { ok: true, it, old, k, text: `${G.tagOf(it)} 깨어났다` };
   }
   function reroll(c, id, i) {
@@ -148,6 +148,38 @@
     l.forEach((it) => { const y = yieldOf(it); for (const k in y) sum[k] = (sum[k] || 0) + y[k]; });
     c.bag = c.bag.filter((it) => !l.includes(it)); gain(c, sum);
     return { ok: !!l.length, n: l.length, text: l.length ? `${l.length}점 → ${G.matText(sum)}` : '분해할 것이 없다' };
+  }
+
+  // ---------- 장비 도감 ----------
+  // 한 번이라도 가졌던 장비를 적는다. 장비를 잃어도 도감은 남는다. c.dex[id] = { r: 가장 높은 등급, evo: { demon: [장비 이름, 주인] } }
+  const DEX = Object.keys(G.BASES).concat(Object.keys(G.NAMED)), AWAKE = ['demon', 'dark', 'holy', 'divine'];
+  const PRIZE = {
+    found: [[10, { silver: 60 }], [20, { m_spark: 4 }], [30, { page: 1 }], [45, { m_trace: 3 }], [DEX.length, { r_heart: 1 }]],
+    awake: [[1, { silver: 80 }], [3, { page: 1 }], [6, { r_eye: 2 }], [10, { r_heart: 1 }]],
+  };
+  function look(c) { // 새로 적은 종 수를 돌려준다
+    const d = (c.dex = c.dex || {});
+    let n = 0;
+    all(c).forEach((it) => {
+      const id = it.x || it.b, e = d[id] || (n++, (d[id] = { r: 0, evo: {} })), who = it.log.who[it.log.who.length - 1];
+      e.r = Math.max(e.r, it.r);
+      G.opened(it).forEach((k) => { if (AWAKE.includes(k) && !e.evo[k]) e.evo[k] = [it.nick || '', who ? who.name : '']; });
+    });
+    return n;
+  }
+  const tally = (c) => ({ found: DEX.filter((k) => (c.dex || {})[k]).length, total: DEX.length, awake: DEX.reduce((s, k) => s + (c.dex && c.dex[k] ? Object.keys(c.dex[k].evo).length : 0), 0) });
+  const prizes = (c) => Object.keys(PRIZE).flatMap((kind) => PRIZE[kind].map(([at, gift], i) => ({ id: kind + i, kind, at, gift, n: Math.min(at, tally(c)[kind]), got: !!(c.prize || {})[kind + i] })));
+  function claim(c, id) {
+    const p = prizes(c).find((x) => x.id === id);
+    if (!p || p.got || p.n < p.at) return { ok: false, text: '아직 받을 수 없다' };
+    (c.prize = c.prize || {})[id] = 1;
+    if (p.gift.silver) { c.silver += p.gift.silver; return { ok: true, text: `은화 +${p.gift.silver}` }; }
+    if (p.gift.page) {
+      const k = YD.lore.pick(roll(c), 5, c.lore);
+      if (!k) { c.silver += 100; return { ok: true, text: '비전서는 이미 다 모았다. 은화 +100' }; }
+      YD.lore.add(c.lore, k); return { ok: true, text: YD.lore.note(k, c.lore) };
+    }
+    gain(c, p.gift); return { ok: true, text: G.matText(p.gift) };
   }
 
   // ---------- 장착 ----------
@@ -355,6 +387,8 @@ G.grow(it, c.lore).forEach((g) => {
       const n = c.bag.length - BAG, l = c.bag.filter((it) => it.r <= 1 && !it.x && !it.nick).sort((x, y) => G.worth(x) - G.worth(y)).slice(0, n);
       l.forEach((it) => scrap(c, it.id)); if (l.length) lines.push({ text: `창고가 넘쳐 ${l.length}점을 쇳조각으로 바꿨다.` });
     }
+    const seen = look(c);
+    if (seen) lines.push({ text: `장비 도감에 새로 ${seen}종을 적었다.` });
     recruits(c); stock(c); postJobs(c);
     if (before && isOpen(c, before)) { c.fresh = before; lines.push({ text: `마을에 「${HOUSE[before][0]}」${josa(HOUSE[before][0], '이', '가').slice(HOUSE[before][0].length)} 문을 열었다.` }); }
     return lines;
@@ -366,12 +400,13 @@ G.grow(it, c.lore).forEach((g) => {
     if (!c || !c.g) return null;
     for (const k in Lab.LIST) c.lab[k] = KEEP.includes(k);
     c.lore = c.lore || {}; // 비전서가 없던 때의 저장
+    c.roster.forEach(G.sync); look(c);
     return c;
   }
   // 처음 하는 사람에게 다음 할 일 한 줄
   function hint(c) {
     if (c.roster.length < 4) return ['board', '용병이 모자란다. 부두에서 고용하자'];
-    if (!c.trips && c.bag.some((it) => c.roster.some((h) => G.fits(h, it)))) return ['forge', '숫돌집에서 장비를 끼워 보자'];
+    if (!c.trips && c.bag.some((it) => c.roster.some((h) => G.fits(h, it)))) return ['forge', '대장간에서 장비를 장착해 보자'];
     if (c.piles.length) return ['gate', `「${D.EXPEDITIONS[c.piles[0].exp].name}」에 유품이 남아 있다. 늦기 전에 찾으러 가자`];
     if (isOpen(c, 'yard') && all(c).some((it) => G.ready(it, c.lore).length)) return ['yard', '깨울 수 있는 장비가 있다. 이름 새기는 집의 노인에게 맡기자'];
     if (canRaid(c)) return ['gate', '보스의 흔적이 모였다. 레이드에 도전할 수 있다'];
@@ -379,5 +414,5 @@ G.grow(it, c.lore).forEach((g) => {
     return null;
   }
 
-  YD.camp = { master, upMax, MODES, GROW, OPEN, WORK, HOUSE, BAG, TRACE, COST, CHANCE, BAD, isOpen, nextOpen, create, need, has, lack, all, item, hero, holder, craft, legend, upgrade, awaken, reroll, fix, yieldOf, scrap, scrapAll, equip, unequip, auto, nameWhy, rename, deal, buy, dismiss, canRaid, departBlocked, lostRate, depart, comeHome, load, hint, reach };
+  YD.camp = { DEX, AWAKE, look, tally, prizes, claim, master, upMax, MODES, GROW, OPEN, WORK, HOUSE, BAG, TRACE, COST, CHANCE, BAD, isOpen, nextOpen, create, need, has, lack, all, item, hero, holder, craft, legend, upgrade, awaken, reroll, fix, yieldOf, scrap, scrapAll, equip, unequip, auto, nameWhy, rename, deal, buy, dismiss, canRaid, departBlocked, lostRate, depart, comeHome, load, hint, reach };
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -97,7 +97,7 @@
       if (act === 'heal' && h.hp >= h.maxHp) why = '다치지 않았다';
       if (act === 'crack' && !h.cracks.length) why = '무너지지 않았다';
       if (act === 'cure' && !h.ill) why = '앓는 병이 없다';
-      if ((act === 'weapon' || act === 'mail') && h[act] >= gearMax(c)) why = h[act] >= T.cost.gear.length ? '더 벼릴 수 없다' : '숫돌집을 넓혀야 한다';
+      if ((act === 'weapon' || act === 'mail') && h[act] >= gearMax(c)) why = h[act] >= T.cost.gear.length ? '더 벼릴 수 없다' : '대장간을 넓혀야 한다';
       if (act === 'trait' && !h.trait) why = '고칠 버릇이 없다';
       if (act === 'drink') why = h.stress < 1 ? '지치지 않았다' : (c.did.drink || []).includes(h.uid) ? '오늘은 이미 마셨다' : '';
       why = why || Lab.refuse(c, h, act);
@@ -157,7 +157,7 @@
     if (act === 'crack') { h.cracks = []; h.stress = Math.min(h.stress, 60); text = `${josa(h.name, '이', '가')} 제정신을 되찾았다.`; }
     if (act === 'cure') { text = `${h.name}의 ${josa(Lab.ILLS[h.ill].name, '이', '가')} 나았다.${Lab.admit(c, h)}`; h.ill = null; }
     if (act === 'train') { const [id, skill] = arg.split(':'), o = hero(c, id); o.train = o.train || {}; o.train[skill] = (o.train[skill] || 0) + 1; text = `${o.name}: 「${D.SKILLS[skill].name}」 훈련 ${o.train[skill]}단계.`; }
-    if (act === 'wagon') { c.wagon = c.wagon.filter((w) => w.id !== arg); c.trinkets.push(arg); text = `${josa(Lab.TRINKETS[arg].name, '을', '를')} 샀다. 숫돌집에서 채운다.`; }
+    if (act === 'wagon') { c.wagon = c.wagon.filter((w) => w.id !== arg); c.trinkets.push(arg); text = `${josa(Lab.TRINKETS[arg].name, '을', '를')} 샀다. 대장간에서 채운다.`; }
     if (act === 'weapon') { h.weapon++; text = `${h.name}의 무기를 벼렸다.`; }
     if (act === 'mail') { h.mail++; h.maxHp += T.mailHp; h.hp += T.mailHp; text = `${h.name}의 갑주를 덧댔다.`; }
     if (act === 'hire') {

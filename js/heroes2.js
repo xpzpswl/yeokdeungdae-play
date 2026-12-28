@@ -8,7 +8,7 @@
   Object.assign(Lab.LIST, {
     quirk: { no: 28, name: '버릇 여러 개', icon: 'ear', desc: '좋은 버릇 셋, 나쁜 버릇 셋까지 생긴다. 봉합소에서 나쁜 것은 지우고 좋은 것 하나는 굳힌다.', where: '마을로 돌아왔을 때, 봉합소' },
     itch: { no: 29, name: '손이 먼저 나가는 버릇', icon: 'pilfer', desc: '도벽, 상자 욕심 같은 나쁜 버릇 넷은 던전의 사건에서 묻지 않고 움직인다.', where: '던전 지도의 붉은 느낌표' },
-    twin: { no: 30, name: '장신구 두 칸', icon: 'comb', desc: '한 사람이 둘씩 찬다. 흔함, 드묾, 귀함 세 등급에 직업 전용과 짝이 있는 것까지 30종.', where: '숫돌집' },
+    twin: { no: 30, name: '장신구 두 칸', icon: 'comb', desc: '한 사람이 둘씩 찬다. 흔함, 드묾, 귀함 세 등급에 직업 전용과 짝이 있는 것까지 30종.', where: '대장간' },
     level: { no: 31, name: '레벨', icon: 'upper', desc: '0~5레벨. 오를 때마다 명중, 회피, 저항이 조금씩 는다. 2·4·5레벨에 승급을 고른다.', where: '마을로 돌아왔을 때' },
     campset: { no: 32, name: '야영 기술 고르기', icon: 'campfire', desc: '직업마다 야영 일이 셋이다. 그중 둘을 골라 간다.', where: '허수아비 마당, 던전의 쉼터' },
     newbie: { no: 33, name: '탈꾼, 사냥개지기, 옷 색', icon: 'u_h_mask', desc: '새 직업 둘이 부두에 찾아오고, 직업마다 옷 색 세 벌을 고른다.', where: '이름 없는 부두, 허수아비 마당' },

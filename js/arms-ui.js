@@ -27,7 +27,7 @@
       if (s !== 'w') out.push(G.lines(it)[0]);
       if (s === 'w' && nth(h, it)) out.push(`${nth(h, it)}대 사용자`);
       if (s === 'w' && it.log.kills) out.push(`처치 ${it.log.kills}`);
-    } else if (s === 'c') out.push('마을에서 끼운다');
+    } else if (s === 'c') out.push('마을에서 장착');
     return out.join(' · ');
   }
   // 고유 효과와 칭호 효과: 한 줄
@@ -42,7 +42,7 @@
   // 장비 이름을 눌렀을 때 아래 설명 칸에 나오는 글
   function about(h, s) {
     const it = of(h, s);
-    if (!it) return `<div class="say-skill arm-say"><h3>${label(h, s)}</h3><p>${s === 'c' ? '장신구는 능력치를 올린다. 던전에서 찾거나 숫돌집에서 만든다.' : `누구나 처음부터 가진 것. 더 좋은 ${G.SLOT[s]}를 끼면 쓰는 기술도 바뀐다.`}</p></div>`;
+    if (!it) return `<div class="say-skill arm-say"><h3>${label(h, s)}</h3><p>${s === 'c' ? '장신구는 능력치를 올린다. 던전에서 찾거나 대장간에서 만든다.' : `누구나 처음부터 가진 것. 더 좋은 ${G.SLOT[s]}를 장착하면 쓰는 기술도 바뀐다.`}</p></div>`;
     const past = it.log.who.filter((e) => e.uid !== h.uid).length;
     return `<div class="say-skill arm-say"><b>${G.RARE[it.r].name}${G.kindName(it) ? ` · ${G.kindName(it)}` : ''} · ${past ? `앞선 주인 ${past}명` : '첫 주인이다'} · 누르면 이력</b><p>${G.lines(it).slice(0, 4).join(' · ')}</p></div>`;
   }

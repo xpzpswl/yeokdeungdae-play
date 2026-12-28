@@ -77,7 +77,7 @@
     if (!h) return '<p class="empty">명단이 비었다. 「이름 없는 부두」에서 동료를 구하자.</p>';
     return `<div class="care"><div class="big">${YD.art.portrait(h)}</div><div class="state"><h3>${h.name} <small>${h.role}${HU.level(c, h, true)}${gear(h)}</small></h3>${vitals(h)}<p>체력 <b>${h.hp}/${h.maxHp}</b> · 스트레스 <b>${Math.round(h.stress)}</b></p><div class="tags">${WU.offTag(c, h)}${trait(h, true)}${cracks(h)}${Lab.about(c, h).filter((x) => !x[2] && x[1] !== '훈련한 기술').map(([n, t]) => `<b class="got" title="${t}">${n}</b>`).join('')}</div><small>${h.trait && !Lab.on(c, 'quirk') ? `${D.TRAITS[h.trait].desc}<br>` : ''}${nature(h)}</small></div><div class="deals">${fn(h)}</div></div>`;
   }
-  // 숫돌집의 장신구 칸: 찬 것을 누르면 빼고, 가진 것을 누르면 찬다
+  // 대장간의 장신구 칸: 찬 것을 누르면 빼고, 가진 것을 누르면 찬다
   function trinkets(h) {
     if (!Lab.on(c, 'trinket')) return '';
     if (Lab.on(c, 'twin')) return HU.trinkets(c, h);
