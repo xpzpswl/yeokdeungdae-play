@@ -32,15 +32,16 @@
   const offTag = (c, h) => { const w = Lab.away(c, h); return w ? `<b class="offtag" title="${esc(Lab.awayText(c, h))}">${Lab.OFF[w]}</b>` : ''; };
 
   // ---------- 새 구역 ----------
-  const SPOT = [[92, 326, 128], [1100, 352, 136]]; // 지도의 빈터
+  const SPOT = [[92, 326, 116], [1100, 354, 116]]; // 지도의 빈터
+  const SIGN = YD.phone.phone ? 17 : 15.5;
   const lotsOpen = (c) => Lab.on(c, 'w_lots') && (c.w_lots.length > 0 || Lab.levels(c) >= Lab.LOT_NEED);
   function lots(c, at) {
     if (!lotsOpen(c)) return '';
     return SPOT.map(([x, y, s], i) => {
-      const id = c.w_lots[i], name = id ? Lab.LOTS[id].name : '빈터', w = name.length * 17 + 26;
+      const id = c.w_lots[i], name = id ? Lab.LOTS[id].name : '빈터', w = name.length * SIGN + 20;
       return `<g class="bld lot ${at === 'w_lots' ? 'on' : ''}" data-t="open" data-v="w_lots" tabindex="0" role="button" aria-label="${name}" transform="translate(${x} ${y})">
-        <ellipse cy="-6" rx="${s * 0.56}" ry="22" fill="#b08a66" stroke="#15110e" stroke-width="7"/>${id ? `<image href="assets/scene/town_${id}.webp" x="${-s / 2}" y="${10 - s * 0.965}" width="${s}" height="${s}"/>` : '<path d="M-34 -8v-34M0 -4v-40M34 -8v-34M-44 -32h88M-44 -18h88" fill="none" stroke="#15110e" stroke-width="7"/>'}
-        <rect class="sign" x="${-w / 2}" y="14" width="${w}" height="31" rx="3"/><text y="37">${name}</text></g>`;
+        ${id ? `<image href="assets/scene/town_${id}.webp" x="${-s / 2}" y="${10 - s * 0.965}" width="${s}" height="${s}"/>` : '<path d="M-34 -8v-34M0 -4v-40M34 -8v-34M-44 -32h88M-44 -18h88" fill="none" stroke="#15110e" stroke-width="7"/>'}
+        <rect class="sign" x="${-w / 2}" y="10" width="${w}" height="${SIGN * 1.55}" rx="3"/><text y="${10 + SIGN * 1.16}" style="font-size:${SIGN * 1.06}px">${name}</text></g>`;
     }).join('');
   }
   const ROOM = { name: '빈터', desc: '마을 끝의 두 자리. 한 번 지으면 이 이야기가 끝날 때까지 바꿀 수 없다.' };
@@ -68,5 +69,5 @@
     tombs(d, c) { showTombs(c); return true; },
     deeds(d, c) { showDeeds(c); return true; },
   });
-  YD.town2UI = { sync, check, inn, tavern, pier, offTag, lots, lotsOpen, lotRoom, lotNote, ROOM, links };
+  YD.town2UI = { SPOT, sync, check, inn, tavern, pier, offTag, lots, lotsOpen, lotRoom, lotNote, ROOM, links };
 })(window);

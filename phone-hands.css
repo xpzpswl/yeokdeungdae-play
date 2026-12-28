@@ -1,0 +1,4 @@
+/* 조이스틱, 함정, 마을 지도의 휴대폰 배치 */
+#trapSpot .act { bottom: calc(var(--trap) - 14px); gap: 2px 5px; } #trapSpot .act > b { font-size: 16px; } #trapSpot .act > b small { display: none; } #trapSpot .act { grid-template-columns: repeat(3, auto); transform: translateX(-60%); } #trapSpot .tool { grid-column: auto; } #trapSpot .act button { padding: 3px 10px; font-size: 14.5px; } #trapSpot small { font-size: 12px; }
+.jumps { gap: 4px; padding: 5px 6px; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; } .jumps button { padding: 3px 7px; font-size: 13px; flex: none; } .jumps .main { font-size: 15px; }
+.grow { gap: 5px; max-width: 350px; } .grow .fold { padding: 5px 9px; font-size: 13.5px; }

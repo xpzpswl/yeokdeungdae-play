@@ -6,7 +6,10 @@
   const touch = matchMedia('(hover: none) and (pointer: coarse)').matches;
   const phone = touch && Math.min(screen.width, screen.height) < 600;
   const TALL = 460; // 휴대폰 화면의 높이를 몇 칸으로 볼지. 줄이면 글자가 커진다
-  YD.phone = { touch, phone };
+  // 손가락이 닿은 자리를 줄이고 돌린 화면 안의 자리로 바꾼다
+  let now = { k: 1, turned: false, w: 0 };
+  const point = (x, y) => (now.turned ? [y / now.k, (now.w - x) / now.k] : [x / now.k, y / now.k]);
+  YD.phone = { touch, phone, point };
   if (!touch) return;
   doc.classList.add('touch');
   if (phone) { doc.classList.add('phone'); document.getElementById('phoneCss').media = 'all'; document.querySelectorAll('.phone-css, .phoneCss').forEach((l) => { l.media = 'all'; }); }
@@ -14,6 +17,7 @@
     const w = innerWidth, h = innerHeight, turned = phone && h > w;
     const long = turned ? h : w, short = turned ? w : h;
     const k = phone ? Math.min(short / TALL, long / 960) : Math.min(1, w / 960, h / 600);
+    now = { k, turned, w };
     const W = long / k, H = short / k, s = doc.style;
     s.setProperty('--w', W + 'px'); s.setProperty('--h', H + 'px');
     s.setProperty('--vw', W / 100 + 'px'); s.setProperty('--vh', H / 100 + 'px');

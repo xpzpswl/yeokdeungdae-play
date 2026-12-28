@@ -104,7 +104,8 @@
   // 통로를 dist만큼 걷는다. 무언가를 만나거나 방에 닿으면 true.
   function walk(run, dist) {
     if (run.phase !== 'walk') return false;
-    const h = spot(run), stop = h.done ? D.HALL.dist : D.HALL.dist / 2;
+    if (dist < 0) return back(run, -dist);
+    const h = spot(run), end = h.done ? D.HALL.dist : D.HALL.dist / 2, stop = Lab.stopAt(run, h, end, spotChance);
     const step = Math.min(dist, stop - run.pos);
     run.pos += step;
     run.walked += step;
@@ -113,8 +114,24 @@
     run.light = clamp(run.light - step * rate, 0, 100);
     if (step > lit) run.party.forEach((o) => stressOut(o, (step - lit) * 0.08));
     if (run.pos < stop) return false;
+    if (stop < end) { Lab.stopAt(run, h, end, spotChance); return h.look === 1; } // 함정을 알아챘으면 그 앞에서 멈춘다
     if (h.done) arrive(run);
     else enter(run, h);
+    return true;
+  }
+  // 온 길로 되돌아 걷는다. 떠나온 방에 닿으면 true
+  function back(run, dist) {
+    const step = Math.min(dist, run.pos), rate = R.lightPerUnit * 0.5 * Math.max(0.1, 1 + B.relicMod(run, 'lightCost'));
+    run.pos -= step;
+    run.walked -= step;
+    run.light = clamp(run.light - step * rate, 0, 100);
+    if (run.light <= R.dark) run.party.forEach((o) => stressOut(o, step * 0.08));
+    if (run.pos > 0) return false;
+    run.hall = null;
+    run.pos = 0;
+    run.phase = 'room';
+    run.scouted = 0;
+    run.party.forEach((h) => { h.stress = Math.round(h.stress); });
     return true;
   }
   function arrive(run) {
@@ -151,7 +168,7 @@
       const ev = D.EVENTS[s.id];
       run.phase = 'event';
       run.event = { id: s.id, result: null };
-      if (!seen && !run.rng.chance(spotChance(run))) { const r = applyEffects(run, ev.fx); run.event.result = { text: named(ev.sprung, r.who), notes: r.notes, good: false, sprung: true }; }
+      if (Lab.trapLive(run, s) || (!seen && !run.rng.chance(spotChance(run)))) { const r = applyEffects(run, ev.fx); run.event.result = { text: named(ev.sprung, r.who), notes: r.notes, good: false, sprung: true }; }
       return;
     }
     if (fights(s.kind)) { run.phase = 'battle'; run.battle = B.createBattle(run, s.id, s); }

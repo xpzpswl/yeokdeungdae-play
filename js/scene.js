@@ -72,10 +72,12 @@
     g.fillStyle = '#14130f'; g.fillRect(0, 0, W, H);
     wall(BACK[run ? (run.well ? 'deep' : run.expedition) : 'deep'] || BACK.deep, cam, fy);
 
+    YD.scene.mark = null; // 보이는 함정의 자리 (hands-ui.js가 읽는다)
     const px = W * 0.46; // 선두의 위치
     if (run) {
       const rooms = run.map.rooms, spotX = (d) => px + (d - run.pos) * PX + W * 0.2;
       const thing = (s, x) => {
+        if (s.kind === 'trap' && s.known && !s.done) YD.scene.mark = { x, y: fy, size: H * PROPS[D.EVENTS[s.id].prop].size };
         if (x < -300 || x > W + 300) return;
         if (YD.run.fights(s.kind)) { if (!s.done) lurk(x, fy, t); else prop('fork', x, fy, t); }
         else prop(s.kind === 'event' || s.kind === 'rest' || (s.kind === 'trap' && s.known) ? D.EVENTS[s.id].prop : 'fork', x, fy, t);

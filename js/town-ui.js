@@ -22,17 +22,19 @@
 
   // ---------- 마을 지도 (1200×800, 땅 그림 위에 건물을 놓는다) ----------
   // 건물이 서는 자리 [x, 바닥 y, 크기]. 땅 그림(tools/make_town.py의 SPOTS)과 같아야 한다
-  const PLACE = { clinic: [335, 378, 158], gate: [600, 362, 176], forge: [875, 366, 158], inn: [175, 560, 184], board: [1010, 566, 182], shop: [630, 572, 182], tavern: [436, 500, 126], yard: [794, 494, 112] };
+  const PLACE = { clinic: [325, 376, 128], gate: [600, 362, 150], forge: [877, 372, 130], inn: [173, 562, 150], board: [988, 568, 148], shop: [608, 570, 148], tavern: [436, 500, 112], yard: [794, 494, 104] };
+  const WORLD = { top: 120, w: 1200, h: 680 }; // 지도에서 둘러볼 수 있는 곳
+  const SIGN = YD.phone.phone ? 17 : 15.5; // 간판 글자 크기
   const picOf = (id) => `assets/scene/town_${id}${Lab.lv(c, id) >= 2 ? '_up' : ''}.webp`; // 2단계부터 넓힌 그림
   function scenery() {
     const blds = Object.keys(PLACE).sort((a, b) => PLACE[a][1] - PLACE[b][1]).map((id) => { // 뒤쪽 건물부터 그린다
       const [x, y, base] = PLACE[id], size = base * (1 + (id === 'gate' ? 0 : 0.04) * Lab.lv(c, id)), // 입구는 화면 위에 닿아 있어 키우지 않는다
-        name = TW.buildings[id].name + (Lab.lv(c, id) ? ' ' + '◆'.repeat(Lab.lv(c, id)) : ''), w = name.length * 17 + 26;
+        name = TW.buildings[id].name + (Lab.lv(c, id) ? ' ' + '◆'.repeat(Lab.lv(c, id)) : ''), w = name.length * SIGN + 20;
       return `<g class="bld ${id === at ? 'on' : ''}" data-t="open" data-v="${id}" tabindex="0" role="button" aria-label="${TW.buildings[id].name}" transform="translate(${x} ${y})">
-      ${id === 'tavern' || id === 'yard' ? `<ellipse cy="-6" rx="${size * 0.62}" ry="24" fill="#b08a66" stroke="#15110e" stroke-width="7"/>` : ''}<ellipse cy="-2" rx="${size * 0.46}" ry="15" fill="#0d0b0a" opacity=".55"/><image href="${picOf(id)}" x="${-size / 2}" y="${10 - size * 0.965}" width="${size}" height="${size}"/>
-      <rect class="sign" x="${-w / 2}" y="14" width="${w}" height="31" rx="3"/><text y="37">${name}</text></g>`;
+      <ellipse cy="-2" rx="${size * 0.46}" ry="15" fill="#0d0b0a" opacity=".55"/><image href="${picOf(id)}" x="${-size / 2}" y="${10 - size * 0.965}" width="${size}" height="${size}"/>
+      <rect class="sign" x="${-w / 2}" y="10" width="${w}" height="${SIGN * 1.55}" rx="3"/><text y="${10 + SIGN * 1.16}" style="font-size:${SIGN * 1.06}px">${name}</text></g>`;
     }).join('');
-    return `<svg viewBox="${YD.phone.phone ? '0 172 1200 462' : '0 120 1200 560'}" preserveAspectRatio="xMidYMid ${YD.phone.phone ? 'meet' : 'slice'}" role="group" aria-label="소금목 마을 지도">
+    return `<svg viewBox="0 ${WORLD.top} ${WORLD.w} ${WORLD.h}" role="group" aria-label="소금목 마을 지도">
       <image href="assets/scene/town_map.jpg" width="1200" height="800"/>
       ${WU.lots(c, at)}${blds}</svg>`;
   }
@@ -157,17 +159,26 @@
       ${bag ? '<div class="go">' : ''}<button type="button" id="departBtn" data-t="depart" aria-disabled="${!!why}">내려간다 ▼<small>${why || (bag ? (XU.missions(c, exp, mis) ? `임무: ${YD.explore.MISSIONS[mis].name}` : cur.name) : YD.explore.OLD.map((k) => `${D.ITEMS[k].name} ${c.items[k]}`).join(' · '))}</small></button>${bag ? `${XU.bagLine(c)}</div>` : ''}</div>`;
   }
 
+  // ---------- 지도 둘러보기: 끌어서 움직인다 ----------
+  let wide = false; // 시설 창을 접었나
+  let goTo = true; // 다음에 그릴 때 고른 건물로 지도를 옮긴다
+  const map = YD.handsUI.pan(() => $('town').querySelector('.pan'), WORLD);
+  const shortcuts = () => `<nav class="jumps" aria-label="시설 바로가기">${['gate', ...Object.keys(PLACE).filter((k) => k !== 'gate'), ...(WU.lotsOpen(c) ? ['w_lots'] : [])].map((id) => `<button type="button" class="${id === 'gate' ? 'main' : ''}" data-t="open" data-v="${id}">${id === 'w_lots' ? '빈터' : TW.buildings[id].name}${id === 'gate' ? ' ▶' : ''}</button>`).join('')}</nav>`;
   function render() {
     const act = document.activeElement;
     const key = act && act.dataset && act.dataset.t ? ['t', 'a', 'v'].filter((k) => act.dataset[k] !== undefined).map((k) => `[data-${k}="${act.dataset[k]}"]`).join('') : '';
     const list = $('town').querySelector('.people'), scroll = list ? list.scrollTop : 0;
     if (at === 'w_lots' && !WU.lotsOpen(c)) at = 'gate';
+    $('town').classList.toggle('wide', wide);
     const b = at === 'w_lots' ? WU.ROOM : TW.buildings[at], nights = T.nights(c);
     $('campaign').innerHTML = `<b>소금목 마을</b><span class="silver">${YD.art.icon('silver')}은화 ${c.silver}</span>
       <span class="nights" title="마지막 밤까지 「등을 삼킨 자」를 쓰러뜨려야 한다">${YD.art.icon('night')}밤 ${Math.min(c.night, nights)} / ${nights}${JU.badge(c)} ${Array.from({ length: nights > 14 ? 0 : nights }, (_, i) => `<i class="${i < c.night - 1 ? 'past' : ''}"></i>`).join('')}</span>
       <button type="button" data-t="sleep" title="탐험하지 않고 모두 회복한다. 밤이 하나 줄어든다.">${armed ? '정말 하룻밤을 쓸까? 다시 누르기' : '하룻밤 보내기'}</button>${Lab.on(c, 'dex') ? '<button type="button" data-t="dex">도감</button>' : ''}<button type="button" data-t="build">증축</button><button type="button" data-t="lab">실험실</button>${canSave ? '' : '<span class="badtext">저장 불가</span>'}`;
-    $('town').innerHTML = `<div class="view">${scenery()}</div>
-      <section class="room"><header><div><h2>${b.name}</h2><p>${b.desc}</p></div><div class="grow">${at === 'w_lots' ? '' : growBtn(at)}</div></header>${ROOMS[at]()}</section>${rosterList()}`;
+    const spot = map.keep();
+    $('town').innerHTML = `<div class="view"><div class="pan">${scenery()}</div></div>
+      ${wide ? shortcuts() : `<section class="room"><header><div><h2>${b.name}</h2><p>${b.desc}</p></div><div class="grow">${at === 'w_lots' ? '' : growBtn(at)}<button type="button" class="fold" data-t="fold" title="시설 창을 접고 마을을 넓게 본다">지도 ▾</button></div></header>${ROOMS[at]()}</section>`}${rosterList()}`;
+    map.show(spot, goTo && (at === 'w_lots' ? WU.SPOT[0] : PLACE[at]));
+    goTo = false;
     if (c.tale && document.getElementById('modal').hidden) showTale();
     if (Lab.waiting(c) && document.getElementById('modal').hidden) showPerk();
     const list2 = $('town').querySelector('.people');
@@ -213,7 +224,8 @@
     taleEnd() { building = false; YD.ui.closeModal(); },
     job(d) { T.takeJob(c, d.v); },
     equip(d) { const why = T.toggleSkill(c, chosen().uid, d.v); if (why) YD.ui.toast(why); },
-    open(d) { at = d.v; const p = $('town').querySelector('.people'); if (p) p.scrollTop = 0; },
+    fold() { wide = true; },
+    open(d) { at = d.v; wide = false; goTo = true; const p = $('town').querySelector('.people'); if (p) p.scrollTop = 0; },
     exp(d) { const lock = d.v === 'well' ? (T.wellOpen(c) ? '' : '탐험지를 하나 돌파하면 열린다') : T.expeditionLocked(c, d.v) || (d.v === 'j_core' && !Lab.coreOpen(c) ? '바깥을 먼저 돌파해야 열린다' : ''); if (lock) YD.ui.toast(lock); else exp = d.v; },
     who(d) { who = d.v; },
     pick(d) { who = d.v; if (Lab.awayText(c, T.hero(c, d.v))) { YD.ui.toast(Lab.awayText(c, T.hero(c, d.v))); return; } if (!T.toggleParty(c, d.v)) YD.ui.toast('네 명이 모두 찼다. 먼저 한 명을 빼야 한다.'); },
@@ -234,6 +246,7 @@
   };
   function onAct(e) {
     const t = e.target.closest('[data-t]');
+    if (!t && c && !wide && document.body.dataset.mode === 'town' && e.target.closest('.pan')) { wide = true; armed = false; render(); return; } // 빈 땅을 누르면 넓게
     if (!t || !c || document.body.dataset.mode !== 'town') return;
     const d = t.dataset;
     if (d.t !== 'sleep') armed = false;
@@ -254,7 +267,7 @@
     if (c.over) { YD.ui.showEnding(c, []); }
     else {
       if (T.expeditionLocked(c, exp) || exp === 'j_core') exp = Lab.coreOpen(c) ? 'j_core' : 'shallow';
-      at = c.roster.length < TW.partySize ? 'board' : 'gate';
+      at = c.roster.length < TW.partySize ? 'board' : 'gate'; goTo = true; wide = false;
     }
     render();
   }
