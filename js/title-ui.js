@@ -24,7 +24,7 @@
   }
   function opts() {
     const vol = (k, n) => `<div class="t-vol"><b>${n}</b>${btn('vol', '−', '', '', k + ':-1')}<span role="img" aria-label="${n} ${A.opt[k]} / 10">${Array.from({ length: 10 }, (_, i) => `<i class="${i < A.opt[k] ? 'on' : ''}"></i>`).join('')}</span>${btn('vol', '+', '', '', k + ':1')}</div>`;
-    page(`<h2>옵션</h2><div class="t-opts">${vol('music', '배경음')}${vol('sfx', '효과음')}<div>${btn('mute', A.opt.on ? '소리 켬' : '소리 끔', '눌러서 바꾼다')}${btn('speed', `전투 속도 ${YD.ui.speed}×`, '눌러서 바꾼다')}${YD.phone.full ? btn('full', '전체 화면', '켜고 끈다') : ''}</div></div><div class="row">${btn('intro', '프롤로그 다시 보기')}${btn('help', '조작과 규칙')}${btn('back', '돌아가기', '', 'main')}</div>`, 'wide');
+    page(`<h2>옵션</h2><div class="t-opts">${vol('music', '배경음')}${vol('sfx', '효과음')}<div>${btn('mute', A.opt.on ? '소리 켬' : '소리 끔', '눌러서 바꾼다')}${btn('speed', `전투 속도 ${YD.ui.speed}×`, '눌러서 바꾼다')}${YD.phone.full ? btn('full', '전체 화면', '켜고 끈다') : ''}</div></div><div class="row">${btn('intro', '프롤로그 다시 보기')}${YD.tutor.seen() ? btn('tutor', '튜토리얼 다시 보기', '다음 새 게임에서') : ''}${btn('help', '조작과 규칙')}${btn('back', '돌아가기', '', 'main')}</div>`, 'wide');
   }
   const ACT = {
     resume() { YD.ui.closeModal(); YD.townUI.resume(); },
@@ -36,7 +36,7 @@
     vol(v) { const [k, n] = v.split(':'); A.set(k, Math.max(0, Math.min(10, A.opt[k] + +n))); opts(); },
     mute() { A.set('on', !A.opt.on); document.getElementById('soundBtn').textContent = A.opt.on ? '소리 켬' : '소리 끔'; opts(); },
     speed() { document.getElementById('speedBtn').click(); opts(); }, full() { YD.phone.full(); },
-    help() { YD.ui.help(); }, intro() { YD.intro.play(opts); },
+    help() { YD.ui.help(); }, intro() { YD.intro.play(opts); }, tutor() { YD.tutor.mark(false); opts(); YD.ui.toast('다음 새 게임에서 튜토리얼이 다시 나온다'); },
     // 브라우저는 스스로 연 창만 닫게 해 준다. 못 닫으면 닫아도 된다고 알린다
     quit() { window.close(); setTimeout(() => page(`<h2>안녕히</h2><p class="t-note">진행은 모두 저장되어 있다. 이제 이 창을 닫으면 된다.</p><div class="row">${btn('back', '타이틀로', '', 'main')}</div>`, 'wide'), 150); },
   };

@@ -184,7 +184,7 @@
     pick(d) { who = d.v; if (!T.toggleParty(c, d.v)) YD.ui.toast('네 명이 모두 찼다. 먼저 한 명을 빼야 한다.'); },
     swap(d) { T.swapParty(c, +d.v); },
     exp(d) { const no = d.v === 'raid' ? (K.canRaid(c) ? '' : `보스의 흔적이 ${K.TRACE}개 있어야 한다. 던전의 주인을 쓰러뜨리면 하나씩 얻는다`) : T.expeditionLocked(c, d.v); if (no) YD.ui.toast(no); else exp = d.v; },
-    depart() { const why = K.departBlocked(c, exp); if (why) { YD.ui.toast(why); return; } YD.ui.startRun(K.depart(c, exp)); return true; },
+    depart() { const why = K.departBlocked(c, exp); if (why) { YD.ui.toast(why); return; } if (c.tut) YD.tutor.mark(true); YD.ui.startRun(K.depart(c, exp)); return true; },
     job(d) { c.job = c.job === d.v ? null : d.v; },
     buy(d) { told(K.buy(c, d.a, d.v), 'buy/' + d.a); K.look(c); },
     dismiss() { if (sure('dismiss')) { const h = chosen(); if (K.dismiss(c, h.uid)) YD.ui.toast(`${h.name}: 장비를 두고 떠났다`); who = null; } },
@@ -226,7 +226,7 @@
     SAVE_KEY: KEY, slots, last,
     drop(n) { try { localStorage.removeItem(KEY + n); } catch (e) { /* 저장 불가 */ } },
     fresh(seed, mode, n) {
-      slot = n; c = K.create(seed, mode, true); exp = 'shallow'; save(); show();
+      slot = n; c = K.create(seed, mode, true); if (YD.tutor.seen()) c.tut.known = 1; exp = 'shallow'; save(); show();
       YD.intro.play(() => {}); // 끝나면 첫걸음 안내(tutor.js)가 이어받는다
     },
     welcome() { YD.ui.modal(`<p class="over">${K.MODES[c.mode].name}</p><h2>첫 번째 장비를 찾아서</h2><p>옛 전장 아래로 틈이 벌어졌다. 그 끝에는 두 수장의 무기가 잠들어 있다고 한다.</p><ul class="notes"><li>던전에서 <b>재료</b>를 모아 마을에서 <b>장비</b>를 만든다. 쓰는 기술은 장비에서 나온다.</li><li>용병은 죽으면 돌아오지 않는다. 하지만 장비는 다음 사람이 이어 쓴다.</li><li>던전의 주인을 쓰러뜨려 흔적 셋을 모으면 <b>레이드 보스</b>에 도전한다. 전설은 거기서 나온다.</li></ul><div class="row"><button type="button" class="main" data-t="shutModal">마을로</button></div>`); },

@@ -55,16 +55,15 @@
     return [WHO[who][0], `<img src="assets/scene/${WHO[who][1]}.webp" alt="">`, ''];
   }
   const NAMES = ['남은 불씨', '녹슨 닻', '첫 번째 장비'];
-  const skip = '<button type="button" class="tu-skip" data-tu="skip">안내 건너뛰기</button>';
   function paint(s) {
     const c = camp();
     if (s.name) {
       const [n, pic] = face('cap');
       return `<div class="tu-say tu-name"><div class="tu-pic">${pic}</div><div class="tu-in"><b class="tu-who">${n}<small>${cap(c).role}</small></b><p>틈이 벌어졌다는 소문을 듣고 여기까지 왔다. 혼자서는 무리지. 오늘, 용병단을 세운다. 이름은….</p>
-        <div class="tu-form"><input id="guildName" maxlength="10" autocomplete="off" aria-label="용병단 이름 (열 글자까지)" placeholder="용병단 이름"><button type="button" class="main" data-tu="name">창설한다</button></div><div class="tu-ideas"><small>떠오르는 이름</small>${NAMES.map((x) => `<button type="button" data-tu="idea" data-v="${x}">${x}</button>`).join('')}${skip}</div><p class="tu-why" role="alert"></p></div></div>`;
+        <div class="tu-form"><input id="guildName" maxlength="10" autocomplete="off" aria-label="용병단 이름 (열 글자까지)" placeholder="용병단 이름"><button type="button" class="main" data-tu="name">창설한다</button></div><div class="tu-ideas"><small>떠오르는 이름</small>${NAMES.map((x) => `<button type="button" data-tu="idea" data-v="${x}">${x}</button>`).join('')}</div><p class="tu-why" role="alert"></p></div></div>`;
     }
     const [who, text] = s.talk ? TALK[s.talk][Math.min(page, TALK[s.talk].length - 1)] : [s.who, s.text], [n, pic, tag] = face(who);
-    return `${s.talk ? '' : s.house ? '<svg class="tu-hole tu-map" aria-hidden="true"><mask id="tuCut"><rect width="100%" height="100%" fill="#fff"/><polygon/><rect class="s" rx="6"/></mask><g mask="url(#tuCut)"><rect width="100%" height="100%" class="tu-dark"/><g class="tu-line"><polygon/><rect class="s" rx="6"/></g></g></svg>' : '<div class="tu-hole"></div>'}<div class="tu-say ${s.talk ? 'talk' : 'act'}" aria-live="polite"><div class="tu-pic">${pic}</div><div class="tu-in"><b class="tu-who">${n}${tag ? `<small>${tag}</small>` : ''}</b><p>${esc(text).replace('{G}', esc(K.guildOf(c)))}</p><div class="tu-foot">${skip}${s.talk ? '<button type="button" class="main" data-tu="next">다음 ▶</button>' : '<em>밝은 곳을 누르세요</em>'}</div></div></div>`;
+    return `${s.talk ? '' : s.house ? '<svg class="tu-hole tu-map" aria-hidden="true"><mask id="tuCut"><rect width="100%" height="100%" fill="#fff"/><polygon/><rect class="s" rx="6"/></mask><g mask="url(#tuCut)"><rect width="100%" height="100%" class="tu-dark"/><g class="tu-line"><polygon/><rect class="s" rx="6"/></g></g></svg>' : '<div class="tu-hole"></div>'}<div class="tu-say ${s.talk ? 'talk' : 'act'}" aria-live="polite"><div class="tu-pic">${pic}</div><div class="tu-in"><b class="tu-who">${n}${tag ? `<small>${tag}</small>` : ''}</b><p>${esc(text).replace('{G}', esc(K.guildOf(c)))}</p><div class="tu-foot">${s.talk ? '<button type="button" class="main" data-tu="next">다음 ▶</button>' : '<em>밝은 곳을 누르세요</em>'}</div></div></div>`;
   }
   // 화면의 자리 → 줄이고 돌린 화면 안의 자리
   function rectOf(el) {
@@ -123,9 +122,12 @@
     name() {
       const why = K.found(camp(), $('#guildName').value);
       if (why) { $('.tu-why').textContent = why; YD.sound.play('beep'); return; }
-      YD.sound.play('perk'); page = 0; YD.townUI.touch();
+      YD.sound.play('perk'); page = 0;
+      const known = camp().tut.known; // 안내를 이미 마친 기기: 이름만 짓고 준비된 넷으로 시작한다
+      if (known) K.tutSkip(camp());
+      YD.townUI.touch();
+      if (known) YD.townUI.welcome();
     },
-    skip() { K.tutSkip(camp()); page = 0; YD.townUI.touch(); YD.townUI.welcome(); },
   };
   function nope(e) {
     e.preventDefault(); e.stopImmediatePropagation();
@@ -149,5 +151,9 @@
     if (e.key === 'Enter' && e.target.id === 'guildName') { if (!e.isComposing) { e.preventDefault(); ACT.name(); draw(); } return; }
     if (e.key === 'Escape') return nope(e);
   }, true);
-  YD.tutor = { step, get on() { return !!st; } };
+  // 안내는 한 기기에서 한 번만. 끝까지 마쳤을 때 적는다
+  const SEEN = 'jeonseol.tutor';
+  const seen = () => { try { return !!localStorage.getItem(SEEN); } catch (e) { return false; } };
+  const mark = (on) => { try { if (on) localStorage.setItem(SEEN, '1'); else localStorage.removeItem(SEEN); } catch (e) { /* 저장 불가 */ } };
+  YD.tutor = { seen, mark, step, get on() { return !!st; } };
 })(window);
