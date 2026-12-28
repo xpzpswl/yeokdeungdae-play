@@ -404,7 +404,6 @@
         await sleep(300);
         if (tok !== token) return;
         lunge(act.uid);
-        if (side === 'hero') swing(act.uid);
         events.filter((e) => e.t === 'join').forEach((e) => lunge(e.uid));
         S.play('swing');
       }
@@ -478,13 +477,6 @@
     b.className = `show critcut ${hero ? '' : 'foe'}`;
     b.innerHTML = `${u ? YD.art.face(B.find(run.battle, by) || u.dataset.key) : ''}<b>치명타!</b>${line ? `<span>${esc(line.text)}</span>` : ''}`;
     banner.t = setTimeout(() => (b.className = ''), (FX.HOLD + 400) / speed);
-  }
-  // 공격할 때 손에 든 무기가 크게 스쳐 지나간다
-  function swing(uid) {
-    const h = run.party.find((x) => x.uid === uid), G = YD.gear;
-    if (!h || !run.g) return;
-    const it = h.gear.w, b = it ? it.b : G.wornIcon(h.key, 'w');
-    FX.weapon(els[uid], it ? G.iconOf(it) : b, b, it ? `r${it.r} ${it.log.evo ? 'evo-' + it.log.evo : ''}` : 'r0');
   }
   function lunge(uid) {
     const el = els[uid];
