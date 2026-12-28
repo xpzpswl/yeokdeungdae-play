@@ -4,7 +4,7 @@
   const { josa } = YD.util, $ = (id) => document.getElementById(id);
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   let c = null, slot = 1, at = 'gate', exp = 'shallow', who = null, wide = false;
-  let tab = 'gear', mine = true, cur = null, line = 'guard', base = null, armed = ''; // 숫돌집: 탭, 이 용병 것만, 고른 장비, 만들 계열, 고른 도면, 한 번 더 눌러야 하는 일
+  let tab = 'gear', ytab = 'name', mine = true, cur = null, line = 'guard', base = null, armed = ''; // 숫돌집: 탭, 이 용병 것만, 고른 장비, 만들 계열, 고른 도면, 한 번 더 눌러야 하는 일
 
   // ---------- 저장: 칸 셋 ----------
   const KEY = 'jeonseol.save.', LAST = 'jeonseol.last';
@@ -48,7 +48,7 @@
   // ---------- 장비 상세: 능력, 기술, 고유 효과, 거쳐 간 사람들 ----------
   function history(it) {
     if (!it.log.who.length) return '<p class="g-hist empty">아직 아무도 들고 내려간 적이 없다.</p>';
-    return `<div class="g-hist"><h4>거쳐 간 사람들</h4><ol>${it.log.who.map((e, i) => `<li><b>${i + 1}대 사용자 ${esc(e.name)}</b><small>${e.role} · 돌파 ${e.clears || 0}번 · 처치 ${e.kills}${e.end ? `<br><u>향년 ${e.age || 27}세. 「${e.end}」에서 쓰러짐. 사망 원인: ${e.cause || '어둠'}</u>` : ''}</small></li>`).join('')}</ol>${it.log.kills || it.log.back ? `<p>던전을 모두 ${G.clears(it)}번 돌파했고, ${it.log.kills}마리를 쓰러뜨렸다.${it.log.back ? ` 전멸한 자리에서 ${it.log.back}번 돌아왔다.` : ''}</p>` : ''}</div>`;
+    return `<div class="g-hist"><h4>거쳐 간 사람들</h4><ol>${it.log.who.map((e, i) => `<li><b>${i + 1}대 사용자 ${esc(e.name)}</b><small>${e.role} · 돌파 ${e.clears || 0}번 · 처치 ${e.kills}${e.end ? `<br><u>향년 ${e.age || 27}세. 「${e.end}」에서 쓰러짐. 사망 원인: ${e.cause || '어둠'}</u>` : ''}</small></li>`).join('')}</ol>${it.log.kills || it.log.back ? `<p>던전을 모두 ${G.clears(it)}번 돌파했고, ${it.log.kills}마리를 쓰러뜨렸다.${it.log.back ? ` 죽음의 자리에서 ${it.log.back}번 돌아왔다.` : ''}</p>` : ''}</div>`;
   }
   const skillRows = (ids) => (ids.length ? `<ul class="g-skills">${ids.map((k) => `<li>${YD.art.icon(k)}<span><b>${D.SKILLS[k].name}</b><small>${D.SKILLS[k].desc}</small></span></li>`).join('')}</ul>` : '');
   // 능력: 능력치, 고유 효과, 접두사와 칭호의 효과, 기술
@@ -108,14 +108,17 @@
     return `<div class="g-tabs">${TABS().map(([k, n]) => `<button type="button" class="${k === tab ? 'sel' : ''}" data-t="tab" data-v="${k}" aria-pressed="${k === tab}">${n}</button>`).join('')}<div class="g-mats">${mats.map((k) => `<span title="${G.MAT[k].name}: ${G.MAT[k].desc}">${YD.art.icon(G.MAT[k].ico)}<b>${c.mat[k]}</b><small>${G.MAT[k].name}</small></span>`).join('') || (c.trips ? '재료가 없다' : '첫 탐험을 마치면 장비를 만들 수 있다')}</div></div>${{ gear: gearTab, make: makeTab, legend: legendTab }[tab]()}`;
   }
   // ---------- 이름 새기는 집 ----------
-  function yard() {
+  const yardTabs = () => `<div class="g-tabs">${[['name', '새기기'], ['lore', '비전서']].map(([k, n]) => `<button type="button" class="${k === ytab ? 'sel' : ''}" data-t="ytab" data-v="${k}" aria-pressed="${k === ytab}">${n}</button>`).join('')}</div>`;
+  const yard = () => yardTabs() + (ytab === 'lore' ? YD.gearUI.shelf() : engrave());
+  function engrave() {
     const l = K.all(c).slice().sort((a, b) => b.r - a.r || b.log.kills - a.log.kills).filter((it) => it.r >= 3 || it.log.who.length);
     if (!l.length) return '<p class="empty">새길 만한 장비가 아직 없다. 영웅 등급부터 이름을 새길 수 있고, 누가 들고 내려간 장비는 이력이 남는다.</p>';
     const it = l.find((x) => x.id === cur) || l[0];
     cur = it.id;
     const old = K.master(it) && it.up >= G.UP_MAX ? `<p class="note g-smith">노인: “우리 선대의 선대가 벼리던 물건이로군. 이리 주게.”</p>${it.up < K.upMax(it, true) ? `<div class="g-acts"><button type="button" class="main" data-t="up">노인에게 맡긴다 +${it.up + 1} <i>${K.CHANCE[it.up]}%</i>${need(K.need.up(it))}</button></div>` : ''}` : '';
+    const wake = G.ready(it, c.lore).map((k) => `<button type="button" class="main" data-gear="${it.id}" data-tab="evo">「${G.EVO[k].name}」 것으로 깨울 수 있다<small>진화 보기</small></button>`).join('');
     const form = it.r >= 3 ? `<div class="g-name"><label for="gName">새길 이름 (열 글자까지)</label><input id="gName" maxlength="10" autocomplete="off" value="${esc(it.nick || '')}" placeholder="깜장이"><button type="button" class="main" data-t="name">새긴다</button></div>` : '<p class="note">영웅 등급부터 이름을 새길 수 있다.</p>';
-    return `<div class="g-work"><div class="g-left"><div class="g-list">${l.map((x) => { const h = K.holder(c, x.id), n = x.log.who.length; return `<button type="button" class="g-row ${x === it ? 'sel' : ''}" data-t="item" data-v="${x.id}">${gi(x)}<span><b class="${G.RARE[x.r].cls}">${esc(G.nameOf(x))}</b><small>${n ? `${n}대째${G.lastTitle(x) ? ` · ${G.lastTitle(x)}` : ''} · 처치 ${x.log.kills}` : '새것'}${h ? ` · ${h.name}` : ''}</small></span></button>`; }).join('')}</div></div><div class="g-det">${sheet(it, old + form)}</div></div>`;
+    return `<div class="g-work"><div class="g-left"><div class="g-list">${l.map((x) => { const h = K.holder(c, x.id), n = x.log.who.length; return `<button type="button" class="g-row ${x === it ? 'sel' : ''}" data-t="item" data-v="${x.id}">${gi(x)}<span><b class="${G.RARE[x.r].cls}">${esc(G.nameOf(x))}</b><small>${n ? `${n}대째${G.lastTitle(x) ? ` · ${G.lastTitle(x)}` : ''} · 처치 ${x.log.kills}` : '새것'}${h ? ` · ${h.name}` : ''}</small></span></button>`; }).join('')}</div></div><div class="g-det">${sheet(it, (wake ? `<div class="g-acts">${wake}</div>` : '') + old + form)}</div></div>`;
   }
 
   // ---------- 다른 집들 ----------
@@ -146,7 +149,7 @@
   const TALL = ['forge', 'yard'];
   function render() {
     const act = document.activeElement, key = act && act.dataset && act.dataset.t ? ['t', 'a', 'v'].filter((k) => act.dataset[k] !== undefined).map((k) => `[data-${k}="${act.dataset[k]}"]`).join('') : '';
-    const SC = ['.people', '.g-list', '.g-det', '.g-legend'], was = SC.map((q) => { const el = $('town').querySelector(q); return el ? el.scrollTop : 0; }), same = render.at === at + tab, seenItem = render.cur === cur + base;
+    const SC = ['.people', '.g-list', '.g-det', '.g-legend'], was = SC.map((q) => { const el = $('town').querySelector(q); return el ? el.scrollTop : 0; }), same = render.at === at + tab + ytab, seenItem = render.cur === cur + base;
     if (!K.isOpen(c, at)) at = 'gate';
     if (c.fresh === at) c.fresh = null;
     $('town').className = `${wide ? 'wide' : ''} home ${!wide && TALL.includes(at) ? 'tall' : ''}`;
@@ -155,7 +158,7 @@
     $('town').innerHTML = wide ? `<div class="view">${V.scene(c)}${V.pride(c, gi)}</div>${V.bar(c)}${V.crew(c, { vitals, gi })}`
       : `<div class="view">${V.scene(c, at)}</div><section class="room at-${at}"><header><div><h2>${name(at)}</h2><p>${K.HOUSE[at][1]}</p></div><div class="grow"><button type="button" class="fold" data-t="fold">◀ 마을로</button></div></header>${ROOMS[at]()}</section>${rosterList()}`;
     SC.forEach((q, i) => { const el = $('town').querySelector(q); if (el && (i === 0 || same) && (q !== '.g-det' || seenItem)) el.scrollTop = was[i]; });
-    render.at = at + tab; render.cur = cur + base;
+    render.at = at + tab + ytab; render.cur = cur + base;
     if (key) { const el = document.querySelector(key); if (el) el.focus({ preventScroll: true }); }
   }
   // 새로 만든 장비를 크게 보여 준다
@@ -184,7 +187,7 @@
     job(d) { c.job = c.job === d.v ? null : d.v; },
     buy(d) { told(K.buy(c, d.a, d.v), 'buy/' + d.a); },
     dismiss() { if (sure('dismiss')) { const h = chosen(); if (K.dismiss(c, h.uid)) YD.ui.toast(`${h.name}: 장비를 두고 떠났다`); who = null; } },
-    tab(d) { tab = d.v; }, line(d) { line = d.v; }, base(d) { base = d.v; }, item(d) { cur = d.v; }, mine() { mine = !mine; },
+    tab(d) { tab = d.v; }, ytab(d) { ytab = d.v; }, line(d) { line = d.v; }, base(d) { base = d.v; }, item(d) { cur = d.v; }, mine() { mine = !mine; },
     on() { const why = K.equip(c, chosen().uid, cur); if (why) YD.ui.toast(why); },
     off() { const h = chosen(), it = K.item(c, cur); K.unequip(c, h.uid, G.BASES[it.b].slot); },
     auto() { const n = K.auto(c, chosen().uid); YD.ui.toast(n ? `${n}점을 갈아 끼웠다` : '지금 낀 것이 가장 좋다'); },

@@ -108,12 +108,13 @@
 
   // ---------- 이력이 만드는 칭호: 장비는 주인들을 거치며 자란다 ----------
   // 횟수는 여기서만 바꾼다
-  const FAME = { famed: 5, dead: 3, owners: 3, each: 3, holy: 8, slayer: 20, breaker: 15 };
+  const FAME = { famed: 5, first: 15, dead: 3, slain: 25, back: 1, dark: 6, elite: 8, holy: 8, clean: 6, boss: 5, owners: 3, each: 3, slayer: 20, breaker: 15 };
   const EVO = {
-    famed: { rank: 1, name: '이름난', head: '명', why: `던전을 모두 ${FAME.famed}번 돌파했다`, w: { dmg: 0.06 }, a: { hp: 3, prot: 0.01 }, c: { crit: 2 } },
-    demon: { rank: 2, name: '요사스러운', head: '요', why: `주인 ${FAME.dead}명을 삼키고 악마족의 피가 깨어났다`, w: { dmg: 0.2 }, a: { prot: 0.1, dodge: 5 }, c: { crit: 8, dmg: 0.05 }, note: '제 차례마다 주인의 체력 5%를 마신다' },
-    divine: { rank: 3, name: '신령한', head: '신', why: `${FAME.each}번 이상 돌파한 주인이 ${FAME.owners}명이라 천족의 빛이 깨어났다`, w: { dmg: 0.14, acc: 5 }, a: { prot: 0.07, dodge: 5 }, c: { crit: 4, speed: 1 } },
-    holy: { rank: 3, name: '성스러운', head: '성', why: `한 주인과 던전을 ${FAME.holy}번 돌파해 천족의 빛이 깨어났다`, w: { dmg: 0.12 }, a: { hp: 5, prot: 0.05 }, c: { stressTaken: -0.12 }, note: '라운드마다 전원 스트레스 −2' },
+    famed: { rank: 1, name: '이름난', head: '명', why: '던전을 거듭 돌파해 이름이 났다', w: { dmg: 0.06 }, a: { hp: 3, prot: 0.01 }, c: { crit: 2 } },
+    demon: { rank: 2, name: '요사스러운', head: '요', why: '주인들을 삼키고 악마족의 피가 깨어났다', w: { dmg: 0.2 }, a: { prot: 0.1, dodge: 5 }, c: { crit: 8, dmg: 0.05 }, note: '제 차례마다 주인의 체력 5%를 마신다' },
+    dark: { rank: 2, name: '마성의', head: '마', why: '불 없는 곳에서 악마족의 눈을 떴다', w: { dmg: 0.1, crit: 4 }, a: { prot: 0.06, dodge: 7 }, c: { crit: 5, speed: 1 }, note: '어둠 속에서는 피해 +12%, 전투가 시작될 때 등불 −5' },
+    divine: { rank: 3, name: '신령한', head: '신', why: '여러 주인의 이름을 지고 천족의 빛이 깨어났다', w: { dmg: 0.14, acc: 5 }, a: { prot: 0.07, dodge: 5 }, c: { crit: 4, speed: 1 } },
+    holy: { rank: 3, name: '성스러운', head: '성', why: '한 주인과 끝까지 함께해 천족의 빛이 깨어났다', w: { dmg: 0.12 }, a: { hp: 5, prot: 0.05 }, c: { stressTaken: -0.12 }, note: '라운드마다 전원 스트레스 −2' },
   };
   const TITLE = {
     human: { name: '망자 사냥꾼', mod: { vs_human: 0.12 } }, beast: { name: '짐승 사냥꾼', mod: { vs_beast: 0.12 } }, sea: { name: '바다 사냥꾼', mod: { vs_sea: 0.12 } }, machine: { name: '기계 사냥꾼', mod: { vs_machine: 0.12 } },
@@ -126,32 +127,57 @@
   const long = (it) => it.log.who.filter((e) => (e.clears || 0) >= FAME.each).length, most = (it) => Math.max(0, ...it.log.who.map((e) => e.clears || 0));
   const sumText = (m) => Object.keys(m).map((k) => statText(k, m[k])).join(', ');
   const evoText = (it) => { const e = EVO[it.log.evo]; return e ? sumText(e[BASES[it.b].slot]) + (e.note ? `. ${e.note}` : '') : ''; };
-  // 진화의 길: 조건을 채우면 열리고, 한 번 열린 길은 마을에서 언제든 골라 쓴다
-  const ROAD = {
-    famed: { n: clears, max: FAME.famed, ask: '던전 돌파' }, demon: { n: dead, max: FAME.dead, ask: '쓰러진 주인' },
-    divine: { n: long, max: FAME.owners, ask: `${FAME.each}번 돌파한 주인` }, holy: { n: most, max: FAME.holy, ask: '한 주인과 함께 돌파' },
+  // 진화의 길. 조건은 장비가 처음부터 스스로 기억하지만, 사람은 비전서(lore.js)를 주워야 읽을 수 있다.
+  // 조건을 모두 채우고 비전서를 다 모으면 「이름 새기는 집」의 노인이 깨운다(camp.awaken). 이름난 것만 저절로 된다
+  const DARK = 26; // 등불이 이보다 어두우면 어둠이다
+  const l0 = (k) => (it) => it.log[k] || 0, few = (it) => (BASES[it.b].line === 'heal' ? 0.5 : 1); // 약사 계열은 벨 일이 적다
+  const REQ = {
+    famed: [{ ask: '던전 돌파', n: clears, max: FAME.famed }, { ask: '처치', n: l0('kills'), max: (it) => Math.ceil(FAME.first * few(it)) }],
+    demon: [{ ask: '쓰러진 주인', n: dead, max: FAME.dead }, { ask: '처치', n: l0('kills'), max: (it) => Math.ceil(FAME.slain * few(it)) }, { ask: '전멸하거나 달아난 자리에서 돌아오기', n: l0('back'), max: FAME.back }],
+    dark: [{ ask: `어둠 속에서 처치 (등불 ${DARK} 미만)`, n: l0('dark'), max: (it) => Math.ceil(FAME.dark * few(it)) }, { ask: '강적이나 던전의 주인과 싸워 이기기', n: l0('elite'), max: FAME.elite }, { ask: '벼리기', n: (it) => it.up, max: UP_MAX }],
+    holy: [{ ask: '한 주인과 함께 돌파', n: most, max: FAME.holy }, { ask: '아무도 잃지 않고 돌파', n: l0('clean'), max: FAME.clean }, { ask: '던전의 주인과 싸워 이기기', n: l0('boss'), max: FAME.boss }],
+    divine: [{ ask: `${FAME.each}번 넘게 돌파한 주인`, n: long, max: FAME.owners }, { ask: '레이드 승리', n: l0('raid'), max: 1 }, { ask: '영웅 등급 이상', n: (it) => +(it.r >= 3), max: 1 }],
   };
+  const reqs = (it, k) => REQ[k].map((q) => { const max = typeof q.max === 'function' ? q.max(it) : q.max; return { ask: q.ask, n: Math.min(q.n(it), max), max }; });
+  const met = (it, k) => reqs(it, k).every((q) => q.n >= q.max);
   const opened = (it) => it.log.open || (it.log.evo ? [it.log.evo] : []);
-  const can = (it, k) => opened(it).includes(k) || ROAD[k].n(it) >= ROAD[k].max;
   const peak = (it) => Math.max(0, ...opened(it).map((k) => EVO[k].rank));
-  // 이력을 보고 새로 얻은 것을 돌려준다. 요사스러운 것도 좋은 주인을 만나면 신령해지거나 성스러워진다. 손수 고른 접두사(pin)는 바꾸지 않는다
-  function grow(it) {
-    const l = it.log, out = [], kin = l.kin || {}, had = opened(it), old = nameOf(it);
+  const pagesOf = (lore, k) => (lore && lore[k]) || 0, whole = (lore, k) => k === 'famed' || pagesOf(lore, k) >= (EVO[k] ? REQ[k].length : 1);
+  const titleN = (it, k) => (k === 'breaker' ? clears(it) : (it.log.kin || {})[k] || 0), titleMax = (k) => (k === 'breaker' ? FAME.breaker : FAME.slayer);
+  const titleAsk = (k) => ({ human: '망자 처치', beast: '짐승 처치', sea: '바다 것 처치', machine: '기계 처치', breaker: '던전 돌파' }[k]);
+  // 지금 노인에게 맡기면 깨어날 것들
+  const ready = (it, lore) => Object.keys(REQ).filter((k) => k !== 'famed' && !opened(it).includes(k) && whole(lore, k) && met(it, k));
+  // 조건은 찼는데 비전서가 모자라다: 장비가 떨린다
+  const hums = (it, lore) => Object.keys(REQ).some((k) => !opened(it).includes(k) && !whole(lore, k) && met(it, k)) || Object.keys(TITLE).some((k) => !(it.log.t || []).includes(k) && !whole(lore, k) && titleN(it, k) >= titleMax(k));
+  // 이력을 보고 새로 얻은 것을 돌려준다. 손수 고른 접두사(pin)는 바꾸지 않는다. lore: 지금까지 모은 비전서
+  function grow(it, lore) {
+    const l = it.log, out = [], old = nameOf(it);
     l.t = l.t || [];
-    const fresh = ['holy', 'divine', 'demon', 'famed'].filter((k) => !had.includes(k) && ROAD[k].n(it) >= ROAD[k].max);
-    if (fresh.length) l.open = had.concat(fresh);
-    fresh.forEach((k) => {
-      if (!l.pin && EVO[k].rank > (l.evo ? EVO[l.evo].rank : 0)) { l.evo = k; out.push({ evo: k, old }); } else out.push({ open: k });
-    });
-    for (const k in TITLE) if (!l.t.includes(k) && (k === 'breaker' ? clears(it) >= FAME.breaker : (kin[k] || 0) >= FAME.slayer)) { l.t.push(k); out.push({ title: k }); }
+    if (!opened(it).includes('famed') && met(it, 'famed')) {
+      l.open = opened(it).concat('famed');
+      if (!l.pin && !l.evo) { l.evo = 'famed'; out.push({ evo: 'famed', old }); } else out.push({ open: 'famed' });
+    }
+    for (const k in TITLE) if (!l.t.includes(k) && whole(lore, k) && titleN(it, k) >= titleMax(k)) { l.t.push(k); out.push({ title: k }); }
+    const told = l.told || [];
+    ready(it, lore).filter((k) => !told.includes(k)).forEach((k) => { told.push(k); out.push({ ready: k }); });
+    if (hums(it, lore) && !told.includes('hum')) { told.push('hum'); out.push({ hum: 1 }); }
+    if (told.length) l.told = told;
     return out;
   }
+  function wake(it, lore, k) { // 노인이 깨운다
+    if (!ready(it, lore).includes(k)) return false;
+    it.log.open = opened(it).concat(k); it.log.evo = k; it.log.pin = true;
+    return true;
+  }
   // 접두사 고르기. k가 비면 처음 모습
-  function choose(it, k) { if (k && !can(it, k)) return false; it.log.open = [...new Set(opened(it).concat(k || []))]; it.log.evo = k || ''; it.log.pin = true; return true; }
+  function choose(it, k) { if (k && !opened(it).includes(k)) return false; it.log.open = opened(it).slice(); it.log.evo = k || ''; it.log.pin = true; return true; }
   function showTitle(it, k) { if (!(it.log.t || []).includes(k)) return false; it.log.show = k; return true; }
-  // 화면에 그릴 진화의 길과 칭호
-  const roads = (it) => Object.keys(ROAD).map((k) => { const e = EVO[k], r = ROAD[k], as = Object.assign({}, it, { log: Object.assign({}, it.log, { evo: k }) }); return { k, name: e.name, kind: kindName(as), effect: evoText(as), why: e.why, ask: r.ask, n: Math.min(r.n(it), r.max), max: r.max, open: can(it, k), on: it.log.evo === k }; });
-  const titles = (it) => Object.keys(TITLE).map((k) => { const max = k === 'breaker' ? FAME.breaker : FAME.slayer, got = (it.log.t || []).includes(k), n = k === 'breaker' ? clears(it) : (it.log.kin || {})[k] || 0; return { k, name: TITLE[k].name, ask: k === 'breaker' ? '던전 돌파' : `${TITLE[k].name.split(' ')[0]} 처치`, effect: sumText(TITLE[k].mod), n: Math.min(n, max), max, got, on: got && lastTitle(it) === TITLE[k].name }; });
+  // 화면에 그릴 진화의 길과 칭호. 비전서로 읽은 만큼만 알려 준다: 모르는 것은 null
+  const roads = (it, lore) => Object.keys(REQ).map((k) => {
+    const e = EVO[k], open = opened(it).includes(k), all = open || whole(lore, k), n = all ? REQ[k].length : pagesOf(lore, k), as = Object.assign({}, it, { log: Object.assign({}, it.log, { evo: k }) });
+    return { k, open, on: it.log.evo === k, pages: n, need: REQ[k].length, name: n ? e.name : null, kind: n ? kindName(as) : null, effect: all ? evoText(as) : null, why: e.why, ready: k !== 'famed' && !open && all && met(it, k), reqs: open ? [] : reqs(it, k).map((q, i) => (i < n ? q : null)) };
+  });
+  const titles = (it, lore) => Object.keys(TITLE).map((k) => { const got = (it.log.t || []).includes(k), read = got || whole(lore, k), max = titleMax(k); return { k, got, read, name: read ? TITLE[k].name : null, ask: titleAsk(k), effect: read ? sumText(TITLE[k].mod) : null, n: Math.min(titleN(it, k), max), max, on: got && lastTitle(it) === TITLE[k].name }; });
   const ageOf = (h) => 21 + ([...(h.uid + h.name)].reduce((s, x) => (s * 31 + x.charCodeAt(0)) >>> 0, 7) % 14);
 
   // ---------- 재료 ----------
@@ -231,7 +257,7 @@
     h.known = h.skills.slice();
     return h;
   }
-  const on = (b) => !!(b.run && b.run.g);
+  const on = (b) => !!(b.run && b.run.g), inDark = (b) => b.run.light < DARK;
   const effects = (h) => items(h).filter((it) => it.x && !it.broken).map((it) => NAMED[it.x]);
   const base = { heroMod: Lab.heroMod, versus: Lab.versus, round: Lab.round, salvage: Lab.salvage, drop: Lab.drop, matText: Lab.matText, extra: Lab.extra, about: Lab.about, pack: Lab.pack };
   let deep = 0; // 조건을 보다가 다시 능력치를 묻는 일을 막는다
@@ -239,7 +265,7 @@
     let v = base.heroMod(b, h, key);
     if (!on(b) || !h.gear || deep) return v;
     deep++;
-    items(h).forEach((it) => { const s = statsOf(it); if (key !== 'hp') v += s[key] || 0; });
+    items(h).forEach((it) => { const s = statsOf(it); if (key !== 'hp') v += s[key] || 0; if (key === 'dmg' && it.log.evo === 'dark' && !it.broken && inDark(b)) v += 0.12; });
     const p = PASSIVE[h.key];
     if (p && p.mod) v += p.mod(b, h)[key] || 0;
     if (h.vet) v += SECOND[h.vet].mod[key] || 0;
@@ -265,7 +291,8 @@
       const l = it.log, e = l.who.find((x) => x.uid === h.uid);
       l.kills++; if (e) e.kills++;
       if (kind) { l.kin = l.kin || {}; l.kin[kind] = (l.kin[kind] || 0) + 1; }
-      if (it === h.gear.w) C().emit(b, 'fame', h, { ico: iconOf(it), r: it.r, evo: l.evo || '', kills: l.kills, title: kind && !(l.t || []).includes(kind) ? TITLE[kind].name : '', n: kind ? l.kin[kind] : 0, max: FAME.slayer });
+      if (inDark(b)) l.dark = (l.dark || 0) + 1;
+      if (it === h.gear.w) C().emit(b, 'fame', h, { ico: iconOf(it), r: it.r, evo: l.evo || '', kills: l.kills, title: kind && whole(b.run.lore, kind) && !(l.t || []).includes(kind) ? TITLE[kind].name : '', n: kind ? l.kin[kind] : 0, max: FAME.slayer });
     });
     effects(h).forEach((e) => { if (e.slew) e.slew(b, h); });
   };
@@ -286,6 +313,7 @@
   };
   Lab.round = (b) => {
     if (on(b)) b.heroes.slice().forEach((h) => effects(h).forEach((e) => { if (b.round === 1 && e.start) e.start(b, h); if (e.round) e.round(b, h); }));
+    if (on(b) && b.round === 1) { const n = b.heroes.reduce((s, h) => s + items(h).filter((it) => it.log.evo === 'dark' && !it.broken).length, 0); if (n) C().changeLight(b, -5 * Math.min(2, n)); }
     if (on(b)) { const n = b.heroes.reduce((s, h) => s + items(h).filter((it) => it.log.evo === 'holy').length, 0); if (n) C().partyStress(b, -2 * Math.min(3, n)); }
     base.round(b);
   };
@@ -366,7 +394,7 @@
     const dead = run.fallen.filter((h) => items(h).length), at = placeKey(run);
     if (over === 'win') {
       dead.forEach((h) => run.kept.push(...strip(h)));
-      run.left = run.left.filter((l) => { if (l.at !== at) return true; run.kept.push(...l.items); return false; });
+      run.left = run.left.filter((l) => { if (l.at !== at) return true; l.items.forEach((it) => { it.log.back++; }); run.kept.push(...l.items); return false; });
     }
     if (over === 'fled' && dead.length) run.pick = { n: run.g_great ? 2 : 1, at, who: dead.map((h) => ({ name: h.name, key: h.key, items: strip(h) })) };
     run.g_great = false;
@@ -376,7 +404,7 @@
     const p = run.pick;
     if (!p) return false;
     const rest = [];
-    p.who.forEach((h) => { let n = p.n; h.items.forEach((it) => { if (n > 0 && ids.includes(it.id)) { n--; run.kept.push(it); } else rest.push(it); }); });
+    p.who.forEach((h) => { let n = p.n; h.items.forEach((it) => { if (n > 0 && ids.includes(it.id)) { n--; it.log.back++; run.kept.push(it); } else rest.push(it); }); });
     if (rest.length) run.left.push({ at: p.at, items: rest });
     run.pick = null;
     return true;
@@ -408,5 +436,5 @@
   };
 
   for (const k in MAT) (D.ICON = D.ICON || {})[k] = MAT[k].ico;
-  YD.gear = { FAME, EVO, TITLE, grow, choose, showTitle, roads, titles, opened, peak, wear, mark, wornIcon, kindName, lastTitle, evoText, sumText, ageOf, clears, LINES, lineOf, PASSIVE, SECOND, VETERAN, RARE, STAT, statText, BASES, NAMED, MAT, TIER, ODDS, LEGEND, WORN, SLOT, BAG, UP_MAX, AFF, make, find, affix, byLine, nameOf, tagOf, iconOf, dmgOf, statsOf, skillsOf, fits, worth, items, sync, lines, scrapOf, strip, grab, best, matOf, matText, dicePct };
+  YD.gear = { FAME, EVO, TITLE, REQ, DARK, reqs, met, whole, ready, hums, wake, titleMax, titleAsk, grow, choose, showTitle, roads, titles, opened, peak, wear, mark, wornIcon, kindName, lastTitle, evoText, sumText, ageOf, clears, LINES, lineOf, PASSIVE, SECOND, VETERAN, RARE, STAT, statText, BASES, NAMED, MAT, TIER, ODDS, LEGEND, WORN, SLOT, BAG, UP_MAX, AFF, make, find, affix, byLine, nameOf, tagOf, iconOf, dmgOf, statsOf, skillsOf, fits, worth, items, sync, lines, scrapOf, strip, grab, best, matOf, matText, dicePct };
 })(typeof window !== 'undefined' ? window : globalThis);

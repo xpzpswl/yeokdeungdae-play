@@ -16,19 +16,42 @@
   const meter = (n, max) => `<span class="gw-bar" role="img" aria-label="${max} 가운데 ${n}"><i style="width:${(n / max) * 100}%"></i><b>${n} / ${max}</b></span>`;
 
   // ---------- 진화 ----------
+  // 지금까지 읽은 비전서: 탐험 중에는 그 자리에서 주운 것까지
+  const lore = () => { const run = !inTown() && YD.ui.run; return (run && run.lore) || (camp() && camp().lore) || {}; };
+  const line = (q) => (q ? `<li class="${q.n >= q.max ? 'done' : ''}"><span>${q.ask}</span><b>${q.n >= q.max ? '이룸' : `${q.n} / ${q.max}`}</b><i style="width:${(q.n / q.max) * 100}%"></i></li>` : '<li class="dim"><span>???</span></li>');
+  const pips = (n, max) => `<span class="gw-pips" aria-label="비전서 ${max}쪽 가운데 ${n}쪽">${Array.from({ length: max }, (_, i) => `<i class="${i < n ? 'on' : ''}"></i>`).join('')}</span>`;
+  const costOf = (k) => { const c = camp(), n = K.need.wake(k); return Object.keys(n).map((m) => `<span class="${(c.mat[m] || 0) < n[m] ? 'lack' : ''}">${G.MAT[m].name} ${c.mat[m] || 0}/${n[m]}</span>`).join(' '); };
   function tree(it) {
-    const town = inTown(), l = G.roads(it), by = (k) => l.find((r) => r.k === k), plain = !it.log.evo;
-    const node = (r) => `<button type="button" class="gw-node evo-${r.k} ${r.open ? 'open' : 'shut'} ${r.on ? 'on' : ''}" data-gw="evo" data-v="${r.k}" aria-pressed="${r.on}"><b>${r.name}<u>${r.kind}</u></b>${r.open ? `<em>${r.on ? '지금 모습' : town ? '눌러서 바꾸기' : '열림'}</em>` : `<small>${r.ask}</small>${meter(r.n, r.max)}`}<small class="gw-eff">${r.effect}</small></button>`;
+    const town = inTown(), known = lore(), l = G.roads(it, known), by = (k) => l.find((r) => r.k === k), plain = !it.log.evo;
+    const node = (r) => {
+      if (r.open) return `<button type="button" class="gw-node evo-${r.k} open ${r.on ? 'on' : ''}" data-gw="evo" data-v="${r.k}" aria-pressed="${r.on}"><b>${r.name}<u>${r.kind}</u></b><em>${r.on ? '지금 모습' : town ? '눌러서 바꾸기' : '열림'}</em><small class="gw-eff">${r.effect}</small></button>`;
+      if (!r.pages) return `<div class="gw-node shut veil"><b>? ? ?</b><small>아직 모르는 모습</small></div>`;
+      return `<div class="gw-node evo-${r.k} shut ${r.ready ? 'ready' : ''}"><b>${r.name}<u>${r.kind}</u></b>${r.k === 'famed' ? '' : `<small>${pips(r.pages, r.need)}</small>`}<ul class="gw-req">${r.reqs.map(line).join('')}</ul><small class="gw-eff">${r.effect || '효과 ???'}</small>${r.ready ? (town && K.isOpen(camp(), 'yard') ? `<button type="button" class="main gw-wake" data-gw="wake" data-v="${r.k}">노인에게 맡겨 깨운다<small>${costOf(r.k)}</small></button>` : '<em class="gw-wake">「이름 새기는 집」에서 깨울 수 있다</em>') : ''}</div>`;
+    };
     const base = `<button type="button" class="gw-node base open ${plain ? 'on' : ''}" data-gw="evo" data-v="" aria-pressed="${plain}"><b>처음 모습</b><em>${plain ? '지금 모습' : town ? '눌러서 바꾸기' : ''}</em></button>`;
-    const t = G.titles(it).sort((a, b) => b.got - a.got || b.n / b.max - a.n / a.max);
-    return `<section><h3>접두사 <small>${town ? '조건을 채우면 열린다. 열린 것은 언제든 골라 쓴다' : '바꾸는 일은 마을에서 한다'}</small></h3><div class="gw-tree"><div>${base}</div><div>${node(by('famed'))}</div><div>${['demon', 'divine', 'holy'].map((k) => node(by(k))).join('')}</div></div></section>
-      <section><h3>칭호 <small>얻은 칭호의 효과는 모두 함께 걸린다. 앞세울 이름만 고른다</small></h3><div class="gw-titles">${t.map((x) => `<button type="button" class="gw-node ${x.got ? 'open' : 'shut'} ${x.on ? 'on' : ''}" data-gw="title" data-v="${x.k}" aria-pressed="${x.on}"><b>${x.name}</b>${x.got ? `<em>${x.on ? '앞세운 칭호' : town ? '앞세우기' : '얻음'}</em>` : `<small>${x.ask}</small>${meter(x.n, x.max)}`}<small class="gw-eff">${x.effect}</small></button>`).join('')}</div></section>`;
+    const t = G.titles(it, known).sort((x, y) => y.got - x.got || y.read - x.read || y.n / y.max - x.n / x.max), dark = t.filter((x) => !x.read).length;
+    return `${G.hums(it, known) ? '<p class="gw-hum">장비가 떨린다. 무언가를 이룬 모양인데, 그것을 적은 비전서를 아직 찾지 못했다.</p>' : ''}<section><h3>접두사 <small>${Object.keys(known).length ? '비전서를 읽은 만큼 조건이 드러난다' : '조건은 던전 어딘가의 비전서에 적혀 있다'}</small></h3><div class="gw-tree"><div>${base}</div><div>${node(by('famed'))}</div><div>${['demon', 'dark', 'holy', 'divine'].map((k) => node(by(k))).join('')}</div></div></section>
+      <section><h3>칭호 <small>얻은 칭호의 효과는 모두 함께 걸린다. 앞세울 이름만 고른다</small></h3><div class="gw-titles">${t.filter((x) => x.read).map((x) => (x.got ? `<button type="button" class="gw-node open ${x.on ? 'on' : ''}" data-gw="title" data-v="${x.k}" aria-pressed="${x.on}"><b>${x.name}</b><em>${x.on ? '앞세운 칭호' : town ? '앞세우기' : '얻음'}</em><small class="gw-eff">${x.effect}</small></button>` : `<div class="gw-node shut"><b>${x.name}</b><small>${x.ask}</small>${meter(x.n, x.max)}<small class="gw-eff">${x.effect}</small></div>`)).join('')}${dark ? `<div class="gw-node shut veil"><b>? ? ?</b><small>아직 모르는 칭호 ${dark}개</small></div>` : ''}</div></section>`;
   }
+  // 노인의 손에서 깨어나는 순간
+  function woke(r) {
+    YD.sound.play('perk');
+    YD.ui.modal(`<div class="g-reveal gw-woke ${tone(r.it)}">${burst(r.it)}<div class="g-new"><p class="over">${G.EVO[r.k].why}</p><h2>${esc(G.nameOf(r.it))}</h2><p class="gw-was">${esc(r.old)} → <b>${G.kindName(r.it)}</b></p><p class="g-own evo-${r.k}"><b>${G.EVO[r.k].name}</b> ${G.evoText(r.it)}</p><p class="g-smith">노인: “${{ demon: '피 냄새를 맡았구먼. 쥔 손이 먼저 물릴 게야.', dark: '불을 끄고 보게. 이쪽을 보고 있지 않나.', holy: '한 사람의 손때가 이만큼 쌓이면 쇠도 정을 붙이지.', divine: '이름이 셋이면 무거울 텐데, 용케 가볍구먼.' }[r.k]}”</p></div><div class="row"><button type="button" class="main" data-t="shutModal">받아 든다</button></div></div>`, 'wide');
+  }
+  // 비전서 책장: 이름 새기는 집
+  function shelf() {
+    const c = camp(), Lo = YD.lore, best = (k) => K.all(c).filter((it) => it.log.who.length && !G.opened(it).includes(k)).map((it) => { const q = G.reqs(it, k).slice(0, c.lore[k] || 0); return { it, q, v: q.reduce((s, x) => s + x.n / x.max, 0) }; }).sort((x, y) => y.v - x.v)[0];
+    return `<div class="gl"><p class="note">던전의 주인과 강적, 벽 뒤의 방, 두고 온 유품에서 비전서를 한 쪽씩 줍는다. 세 쪽을 모으고 조건을 채운 장비는 노인이 깨운다. 장비는 비전서가 없을 때 한 일도 모두 기억한다.</p><div class="gl-books">${Object.keys(Lo.BOOK).map((k) => {
+      const n = c.lore[k] || 0, max = Lo.max(k), all = n >= max, b = n ? best(k) : null, open = K.all(c).filter((it) => G.opened(it).includes(k)).length, rows = b ? b.q : n ? G.reqs({ b: 'w_great', r: 0, up: 0, log: { who: [], kills: 0, back: 0 } }, k).slice(0, n) : [];
+      return `<div class="gl-book evo-${k} ${n ? '' : 'none'}"><h3>${YD.art.icon('blueprint')}<span>${n ? Lo.BOOK[k] : '? ? ?'}<small>${n ? `${G.EVO[k].name} 장비` : '아직 한 쪽도 없다'}</small></span>${pips(n, max)}</h3>${n ? `<ul class="gw-req">${rows.concat(Array(max - n).fill(null)).map(line).join('')}</ul><p>${all ? G.sumText(G.EVO[k].w) + (G.EVO[k].note ? `. ${G.EVO[k].note}` : '') + ' (무기)' : '효과 ???'}</p>${b ? `<button type="button" data-gear="${b.it.id}" data-tab="evo">가장 가까운 장비: ${esc(G.nameOf(b.it))}</button>` : ''}${open ? `<small>깨운 장비 ${open}점</small>` : ''}` : ''}</div>`;
+    }).join('')}</div><h3>사냥 쪽지 <small>칭호의 조건이 한 쪽에 하나씩 적혀 있다</small></h3><div class="gl-notes">${Lo.TITLES.map((k) => (c.lore[k] ? `<span><b>${G.TITLE[k].name}</b> ${G.titleAsk(k)} ${G.titleMax(k)} · ${G.sumText(G.TITLE[k].mod)}</span>` : '<span class="none">? ? ?</span>')).join('')}</div></div>`;
+  }
+  const pageCard = (p) => (p ? `<p class="gl-got evo-${p.k}">${YD.art.icon('blueprint')}<span><b>비전서를 주웠다</b>${esc(p.text)}</span></p>` : '');
   const TABS = { stat: ['능력', (it) => U().stats(it)], evo: ['진화', tree], past: ['이력', (it) => U().history(it)] };
   function draw() {
     const it = find(cur);
     if (!it) return;
-    const o = G.BASES[it.b], h = K.holder(camp(), it.id), ready = G.roads(it).filter((r) => r.open).length > 1, was = document.querySelector('.gw-body'), top = was && was.dataset.tab === tab ? was.scrollTop : 0;
+    const o = G.BASES[it.b], h = K.holder(camp(), it.id), ready = G.ready(it, lore()).length || G.opened(it).length > 1, was = document.querySelector('.gw-body'), top = was && was.dataset.tab === tab ? was.scrollTop : 0;
     YD.ui.over(`<div class="gw ${tone(it)}"><header>${big(it)}<div><p>${G.RARE[it.r].name} ${o.line ? G.LINES[o.line].name + ' ' : ''}${G.SLOT[o.slot]}${G.kindName(it) ? ` · ${G.kindName(it)}` : ''}${h ? ` · ${h.name} 착용 중` : ''}</p><h2>${esc(G.nameOf(it))}</h2>${G.lastTitle(it) ? `<p class="gw-title">${G.lastTitle(it)}</p>` : ''}</div></header>
       <nav class="gw-tabs">${Object.keys(TABS).map((k) => `<button type="button" class="${k === tab ? 'sel' : ''}" data-gw="tab" data-v="${k}" aria-pressed="${k === tab}">${TABS[k][0]}${k === 'evo' && ready ? ' ●' : k === 'past' && it.log.who.length ? ` ${it.log.who.length}대` : ''}</button>`).join('')}<button type="button" class="main" data-do="closeHelp">닫기</button></nav>
       <div class="gw-body" data-tab="${tab}">${TABS[tab][1](it)}</div></div>`, 'wide gwbox');
@@ -60,6 +83,7 @@
   }
   // 귀환 보고에서 장비가 자란 소식
   function news(l) {
+    if (l.page) return `<li class="gl-li">${pageCard({ k: l.page, text: l.text })}</li>`;
     const it = l.id && find(l.id);
     return it ? `<li class="g-news ${l.big ? 'gw-grown ' + tone(it) : ''}"><button type="button" data-gear="${it.id}" data-tab="evo" aria-label="${esc(G.nameOf(it))} 진화 보기">${U().gi(it)}</button><span>${esc(l.text)}</span></li>` : `<li class="g-news">${esc(l.text)}</li>`;
   }
@@ -109,6 +133,11 @@
       if (d.gw === 'evo') G.choose(it, d.v); else G.showTitle(it, d.v);
       YD.sound.play('perk'); U().touch(); draw();
     }
+    if (d.gw === 'wake') {
+      const r = K.awaken(camp(), cur, d.v);
+      if (!r.ok) return YD.ui.toast(r.text);
+      YD.ui.closeModal(); U().touch(); woke(r);
+    }
     if (d.gw === 'wear') {
       const run = YD.ui.run, h = run.party.find((x) => x.uid === d.v);
       if (G.wear(run, h, d.id)) { YD.sound.play('buy/weapon'); YD.ui.toast(`${YD.util.josa(h.name, '이', '가')} ${G.tagOf(find(d.id))} 장비를 끼웠다`); }
@@ -116,5 +145,5 @@
     }
     if (d.gw === 'pack') { YD.sound.play('click'); YD.ui.toReward(); }
   });
-  YD.gearUI = { open, found, news, shine, fame, graves, diff, chips, burst };
+  YD.gearUI = { shelf, pageCard, open, found, news, shine, fame, graves, diff, chips, burst };
 })(window);

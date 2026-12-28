@@ -55,8 +55,8 @@ b.r0, b.r1, b.r2, b.r3, b.r4, h3.r0, h3.r1, h3.r2, h3.r3, h3.r4 { color: var(--r
 @media (prefers-reduced-motion: reduce) { .g-dice i, .g-reveal h3 .g-i { animation: none; } }
 
 /* 칭호 */
-.g-i.evo-famed { outline: 1px solid var(--amber); outline-offset: 1px; } .g-i.evo-demon { box-shadow: 0 0 10px 2px #ff3b2e, inset 0 0 14px #a1120a; } .g-i.evo-divine { box-shadow: 0 0 10px 2px #8fe6ff, inset 0 0 14px #1d5f78; } .g-i.evo-holy { box-shadow: 0 0 11px 3px #ffe9a8, inset 0 0 14px #8a6a17; }
-.g-own.evo-demon { border-color: #ff5a4a; background: #ff3b2e1f; } .g-own.evo-demon b { color: #ff8d80; } .g-own.evo-divine { border-color: #8fe6ff; background: #8fe6ff1a; } .g-own.evo-divine b { color: #a8ecff; }
+.g-i.evo-famed { outline: 1px solid var(--amber); outline-offset: 1px; } .g-i.evo-demon { box-shadow: 0 0 10px 2px #ff3b2e, inset 0 0 14px #a1120a; } .g-i.evo-dark { box-shadow: 0 0 10px 2px #9b5cff, inset 0 0 14px #43207a; } .g-i.evo-divine { box-shadow: 0 0 10px 2px #8fe6ff, inset 0 0 14px #1d5f78; } .g-i.evo-holy { box-shadow: 0 0 11px 3px #ffe9a8, inset 0 0 14px #8a6a17; }
+.g-own.evo-demon { border-color: #ff5a4a; background: #ff3b2e1f; } .g-own.evo-demon b { color: #ff8d80; } .g-own.evo-dark { border-color: #9b5cff; background: #9b5cff1f; } .g-own.evo-dark b { color: #c9a8ff; } .g-own.evo-divine { border-color: #8fe6ff; background: #8fe6ff1a; } .g-own.evo-divine b { color: #a8ecff; }
 .g-goals { font-size: 14px; color: var(--dim); display: flex; flex-wrap: wrap; gap: 2px 14px; } .g-goals b { flex: 1 1 100%; color: var(--amber); } #town .g-smith { color: var(--ink); padding: 6px 10px; border-left: 3px solid var(--edge); } .notes .g-news { color: var(--amber); font-weight: 700; }
 
 /* 프롤로그 */

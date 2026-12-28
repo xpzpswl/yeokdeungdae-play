@@ -215,8 +215,8 @@
     x_secret: { title: '벽 뒤의 방', prop: 'x_secret', own: true,
       text: '벽돌 하나가 숨을 쉬듯 들락거린다. 밀어 보니 문이다. 자물쇠는 안쪽이 아니라 이쪽에 달려 있다.',
       choices: [
-        { label: '열쇠로 연다', hint: '열쇠 −1 · 귀중품 2개 · 장신구 1개', need: 'x_key', fx: { item: { x_key: -1 }, x: 'vault' }, result: '안에는 아무도 없었다. 다만 찻잔 하나가 아직 따뜻했다.' },
-        { label: '자물쇠를 돌로 친다', hint: '40% 귀중품 1개 · 실패하면 전원 체력 −4', chance: 40, fx: { x: 'loot' }, result: '자물쇠가 먼저 포기했다. 선반에 남은 것 하나를 집었다.', bad: { hpAll: -4 }, badResult: '벽이 먼저 화를 냈다. 돌이 쏟아지고 문은 사라졌다.' },
+        { label: '열쇠로 연다', hint: '열쇠 −1 · 귀중품 2개 · 장신구 1개 · 비전서 한 쪽', need: 'x_key', fx: { item: { x_key: -1 }, x: 'vault' }, result: '안에는 아무도 없었다. 다만 찻잔 하나가 아직 따뜻했다.' },
+        { label: '자물쇠를 돌로 친다', hint: '40% 귀중품 1개와 비전서 한 쪽 · 실패하면 전원 체력 −4', chance: 40, fx: { x: 'loot' }, result: '자물쇠가 먼저 포기했다. 선반에 남은 것 하나를 집었다.', bad: { hpAll: -4 }, badResult: '벽이 먼저 화를 냈다. 돌이 쏟아지고 문은 사라졌다.' },
         skip,
       ] },
     x_meal: { title: '배고픔', prop: 'camp', own: true,

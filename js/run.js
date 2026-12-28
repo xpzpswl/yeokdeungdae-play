@@ -309,10 +309,10 @@
     run.silver += coin;
     const mats = Lab.salvage(run, spot(run).kind);
     run.party.forEach(settle);
-    if (b.enc.boss) { Lab.gearDrop(run, spot(run).kind); run.phase = 'end'; run.end = 'win'; return true; }
+    if (b.enc.boss) { Lab.gearDrop(run, spot(run).kind); Lab.pageDrop(run, spot(run).kind); run.phase = 'end'; run.end = 'win'; return true; }
     const dark = B.lightTier(run.light) === 'dark';
     const sewn = Lab.stitched(run);
-    run.reward = { sewn, options: rollRewards(run, b.enc.relics), picks: (b.enc.picks || 1) + (dark ? 1 : 0), dark, silver: coin, trinket: Lab.drop(run, spot(run).kind), gear: Lab.gearDrop(run, spot(run).kind), slipped: slipped && Lab.foeName(slipped), mats: mats && Lab.matText(mats), loot: E.spoils(run, spot(run).kind) };
+    run.reward = { sewn, options: rollRewards(run, b.enc.relics), picks: (b.enc.picks || 1) + (dark ? 1 : 0), dark, silver: coin, trinket: Lab.drop(run, spot(run).kind), gear: Lab.gearDrop(run, spot(run).kind), page: Lab.pageDrop(run, spot(run).kind), slipped: slipped && Lab.foeName(slipped), mats: mats && Lab.matText(mats), loot: E.spoils(run, spot(run).kind) };
     run.phase = 'reward';
     return true;
   }
