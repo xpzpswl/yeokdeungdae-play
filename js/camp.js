@@ -67,7 +67,7 @@
 
   // ---------- 용병 ----------
   function recruits(c) {
-    const rng = roll(c), n = Math.max(3, TW.partySize - c.roster.length), used = new Set(c.roster.map((h) => h.name).concat(c.lost.slice(-12)));
+    const rng = roll(c), n = Math.max(3 + (U.grade(c) >= 1 ? 1 : 0), TW.partySize - c.roster.length), used = new Set(c.roster.map((h) => h.name).concat(c.lost.slice(-12)));
     const names = TW.names.filter((x) => !used.has(x)), all = Object.keys(D.RANK), lines = Object.keys(G.LINES);
     const miss = lines.filter((l) => !c.roster.some((h) => G.lineOf(h.key) === l)).sort((x, y) => ['heal', 'guard', 'blade', 'arcane', 'bow'].indexOf(x) - ['heal', 'guard', 'blade', 'arcane', 'bow'].indexOf(y));
     c.recruits = [];
@@ -78,6 +78,7 @@
       if (c.trips >= 12) { h.maxHp += 2; h.hp += 2; }
       c.recruits.push(G.sync(h));
     }
+    U.welcome(c, rng);
   }
   function postJobs(c) { const rng = roll(c), ids = Object.keys(D.JOBS).filter((k) => k !== c.job); c.jobs = [0, 1, 2].map(() => ids.splice(rng.int(0, ids.length - 1), 1)[0]); }
   const reach = (c) => Math.max(1, ...Object.keys(c.cleared).map((k) => G.TIER[k] || 1));
@@ -266,7 +267,7 @@
     if (act === 'shade') why = !isOpen(c, 'clinic') ? '아직 닫혀 있다' : !h ? '없는 사람이다' : !U.shade(h) ? '그림자가 없다' : U.marked(h) ? '너무 짙어 지울 수 없다' : '';
     if (act === 'item') { price = COST[arg]; why = !isOpen(c, 'shop') ? '아직 닫혀 있다' : (c.items[arg] || 0) >= 6 ? '여섯 개까지만 든다' : ''; }
     if (act === 'gear') { const s = c.stock[+arg]; price = s ? s.price : 0; why = !isOpen(c, 'shop') ? '아직 닫혀 있다' : !s ? '팔렸다' : c.bag.length >= BAG ? '창고가 가득 찼다' : ''; }
-    if (act === 'hire') { price = c.roster.length < TW.partySize ? 0 : COST.hire; why = !c.recruits.some((r) => r.uid === arg) ? '이미 떠났다' : c.roster.length >= U.seats(c) ? `명단이 가득 찼다 (${U.seats(c)}명)` : ''; }
+    if (act === 'hire') { price = c.roster.length < TW.partySize ? 0 : COST.hire + U.extra(c.recruits.find((r) => r.uid === arg) || { key: 'gate', gear: {} }); why = !c.recruits.some((r) => r.uid === arg) ? '이미 떠났다' : c.roster.length >= U.seats(c) ? `명단이 가득 찼다 (${U.seats(c)}명)` : ''; }
     return { price, why: why || (c.silver < price ? '은화가 모자라다' : '') };
   }
   function buy(c, act, arg) {
@@ -421,7 +422,7 @@ G.grow(it, c.lore).forEach((g) => {
     c.roster.forEach(G.sync);
     // 하루가 지난다
     c.trips++; c.night = c.trips + 1;
-    c.roster.forEach((h) => { const out = back.includes(h); h.hp = out ? h.hp + Math.ceil((h.maxHp - h.hp) / 2) : h.maxHp; h.stress = Math.max(0, h.stress - (out ? 12 : 35)); if (!h.stress) h.cracks = []; });
+    c.roster.forEach((h) => { const out = back.includes(h) || !!h.away; h.hp = out ? h.hp + Math.ceil((h.maxHp - h.hp) / 2) : h.maxHp; h.stress = Math.max(0, h.stress - (out ? 12 : 35)); if (!h.stress) h.cracks = []; });
     c.party = c.party.filter((u) => hero(c, u));
     if (c.bag.length > BAG) { // 넘치면 못한 것부터 저절로 분해한다
       const n = c.bag.length - BAG, l = c.bag.filter((it) => it.r <= 1 && !it.x && !it.nick).sort((x, y) => G.worth(x) - G.worth(y)).slice(0, n);
@@ -429,6 +430,7 @@ G.grow(it, c.lore).forEach((g) => {
     }
     const seen = look(c);
     if (seen) lines.push({ text: `장비 도감에 새로 ${seen}종을 적었다.` });
+    lines.push(...U.evening(c, run, roll(c)));
     recruits(c); stock(c); postJobs(c);
     if (before && isOpen(c, before)) { c.fresh = before; lines.push({ text: `마을에 「${HOUSE[before][0]}」${josa(HOUSE[before][0], '이', '가').slice(HOUSE[before][0].length)} 문을 열었다.` }); }
     return lines;

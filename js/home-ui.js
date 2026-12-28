@@ -32,7 +32,7 @@
     const pick = at === 'gate', h0 = chosen();
     return `<aside class="roster"><h3>용병 <small>${c.roster.length} / ${YD.guild.seats(c)}</small></h3><p>${pick ? '눌러서 출발조에 넣고 뺀다' : PICK.includes(at) ? '눌러서 용병을 고른다' : '함께 있는 용병'}</p><div class="people">${c.roster.map((h) => {
       const rank = c.party.indexOf(h.uid) + 1;
-      return `<button type="button" class="row-hero ${rank ? 'in' : ''} ${PICK.includes(at) && h0 === h ? 'cur' : ''}" data-t="${pick ? 'pick' : 'who'}" data-v="${h.uid}"><span class="mini">${YD.art.head(h)}${rank ? `<em class="rank">${rank}</em>` : ''}</span><span class="info"><b>${h.name}<small>${h.role}</small></b>${vitals(h)}<span class="tags">${three(h)}${cracks(h)}${c.cap === h.uid ? '<b class="got">단장</b>' : ''}${YD.guildUI.tag(h)}${h.vet ? '<b class="got">고참</b>' : ''}</span></span></button>`;
+      return `<button type="button" class="row-hero ${rank ? 'in' : ''} ${PICK.includes(at) && h0 === h ? 'cur' : ''}" data-t="${pick ? 'pick' : 'who'}" data-v="${h.uid}"><span class="mini">${YD.art.head(h)}${rank ? `<em class="rank">${rank}</em>` : ''}</span><span class="info"><b>${h.name}<small>${h.role}</small></b>${vitals(h)}<span class="tags">${three(h)}${cracks(h)}${c.cap === h.uid ? '<b class="got">단장</b>' : ''}${h.away ? '<b class="gu-tag out">파견</b>' : ''}${YD.guildUI.tag(h)}${h.vet ? '<b class="got">고참</b>' : ''}</span></span></button>`;
     }).join('') || '<p class="empty">아무도 없다. 부두에서 고용하자.</p>'}</div></aside>`;
   }
   function deal(act, arg, label) {
@@ -130,7 +130,7 @@
     hall: () => YD.guildUI.room(c, chosen(), { once, need, gi }),
     shop: () => `<div class="g-shop"><div class="g-goods">${['bandage', 'oil', 'tea'].map((k) => deal('item', k, `${YD.art.icon(k)}<b>${D.ITEMS[k].name} <u>${c.items[k] || 0} / 6</u></b><i>${D.ITEMS[k].desc}</i>`)).join('')}</div><h3>떠내려온 장비 <small>탐험을 마칠 때마다 바뀐다</small></h3><div class="g-goods">${c.stock.map((s, i) => (s ? deal('gear', i, `${gi(s.it)}<b class="${G.RARE[s.it.r].cls}">${G.nameOf(s.it)}</b><i>${G.RARE[s.it.r].name} ${G.BASES[s.it.b].line ? G.LINES[G.BASES[s.it.b].line].name + ' ' : ''}${G.SLOT[G.BASES[s.it.b].slot]} · ${G.lines(s.it).join(', ')}</i>`) : '<p class="empty">팔렸다</p>')).join('')}</div></div>`,
     board() {
-      return `<div class="g-hire">${c.recruits.map((r) => `<div class="g-card"><div class="g-who"><span class="mini">${YD.art.head(r)}</span><span><b>${r.name}</b><small>${r.role} · ${lineName(r)} · 체력 ${r.maxHp}</small></span></div>${passive(r)}${deal('hire', r.uid, '고용한다')}</div>`).join('') || '<p class="empty">오늘은 더 기다리는 이가 없다. 탐험을 다녀오면 새로 온다.</p>'}</div>
+      return `<div class="g-hire">${c.recruits.map((r) => `<div class="g-card"><div class="g-who"><span class="mini">${YD.art.head(r)}</span><span><b>${r.name}</b><small>${r.role}<br>${lineName(r)} · 체력 ${r.maxHp}</small></span>${G.items(r).map((it) => gi(it)).join('')}</div>${r.vet ? `<p class="g-pass vet"><b>고참</b> ${G.SECOND[r.vet].name}: ${G.SECOND[r.vet].desc}</p>` : passive(r)}${deal('hire', r.uid, '고용한다')}</div>`).join('') || '<p class="empty">오늘은 더 기다리는 이가 없다. 탐험을 다녀오면 새로 온다.</p>'}</div>
       <p class="note g-foot">용병은 죽으면 돌아오지 않지만 장비는 다음 사람이 이어 쓴다. 살아 돌아온 탐험이 ${G.VETERAN}번이면 패시브를 하나 더 얻는다. 지금 용병 ${c.roster.length} / ${YD.guild.seats(c)}명.</p>`;
     },
     tavern: () => `<div class="g-hire">${[...new Set([c.job, ...c.jobs])].filter(Boolean).map((id) => { const j = D.JOBS[id]; return `<button type="button" class="g-job ${c.job === id ? 'sel' : ''}" data-t="job" data-v="${id}" aria-pressed="${c.job === id}"><b>${j.name}</b><em>은화 ${j.pay}</em><small>${c.job === id ? '맡았다 · ' : ''}${j.text}</small></button>`; }).join('')}</div>`,
@@ -153,7 +153,7 @@
     if (!K.isOpen(c, at)) at = 'gate';
     if (c.fresh === at) c.fresh = null;
     $('town').className = `${wide ? 'wide' : ''} home ${!wide && TALL.includes(at) ? 'tall' : ''}`;
-    $('campaign').innerHTML = `<b>${esc(K.guildOf(c) || '소금목')}</b><span class="silver">${YD.art.icon('silver')}은화 ${c.silver}</span>${['m_scrap', 'm_spark'].map((k) => `<span title="${G.MAT[k].name}: ${G.MAT[k].desc}">${G.MAT[k].name} <b>${c.mat[k] || 0}</b></span>`).join('')}<span class="trips">탐험 ${c.trips}번 · ${K.MODES[c.mode].name}</span><button type="button" data-t="title">타이틀로</button>${canSave ? '' : '<span class="badtext">저장 불가</span>'}`;
+    $('campaign').innerHTML = `<b>${YD.guildUI.banner(c.flag, 'mark')}${esc(K.guildOf(c) || '소금목')}</b><span class="silver">${YD.art.icon('silver')}은화 ${c.silver}</span>${['m_scrap', 'm_spark'].map((k) => `<span title="${G.MAT[k].name}: ${G.MAT[k].desc}">${G.MAT[k].name} <b>${c.mat[k] || 0}</b></span>`).join('')}<span class="trips">탐험 ${c.trips}번 · ${K.MODES[c.mode].name}</span><button type="button" data-t="title">타이틀로</button>${canSave ? '' : '<span class="badtext">저장 불가</span>'}`;
     const V = YD.hillUI;
     $('town').innerHTML = wide ? `<div class="view">${V.scene(c)}${V.pride(c, gi)}</div>${V.bar(c)}${V.crew(c, { vitals, gi })}`
       : `<div class="view">${V.scene(c, at)}</div><section class="room at-${at}"><header><div><h2>${name(at)}</h2><p>${K.HOUSE[at][1]}</p></div><div class="grow"><button type="button" class="fold" data-t="fold">◀ 마을로</button></div></header>${ROOMS[at]()}</section>${rosterList()}`;
@@ -181,7 +181,7 @@
     dress(d) { who = d.v; cur = null; at = 'forge'; tab = 'gear'; wide = false; },
     pride(d) { YD.gearUI.open(d.v, 'past'); return true; },
     who(d) { who = d.v; cur = null; if (at === 'forge' && tab !== 'gear') tab = 'gear'; },
-    pick(d) { who = d.v; if (!T.toggleParty(c, d.v)) YD.ui.toast('네 명이 모두 찼다. 먼저 한 명을 빼야 한다.'); },
+    pick(d) { who = d.v; if (!T.toggleParty(c, d.v)) YD.ui.toast(K.hero(c, d.v).away ? '파견을 나갈 사람이다. 본부에서 부르면 함께 갈 수 있다.' : '네 명이 모두 찼다. 먼저 한 명을 빼야 한다.'); },
     swap(d) { T.swapParty(c, +d.v); },
     exp(d) { const no = d.v === 'raid' ? (K.canRaid(c) ? '' : `보스의 흔적이 ${K.TRACE}개 있어야 한다. 던전의 주인을 쓰러뜨리면 하나씩 얻는다`) : T.expeditionLocked(c, d.v); if (no) YD.ui.toast(no); else exp = d.v; },
     depart() { const why = K.departBlocked(c, exp); if (why) { YD.ui.toast(why); return; } if (c.tut) YD.tutor.mark(true); YD.ui.startRun(K.depart(c, exp)); return true; },

@@ -253,6 +253,7 @@
   function toggleParty(c, uid) {
     const i = c.party.indexOf(uid);
     if (i >= 0) { c.party.splice(i, 1); return true; }
+    if ((hero(c, uid) || {}).away) return false; // 파견을 나갔다
     if (!hero(c, uid) || Lab.away(c, hero(c, uid)) || c.party.length >= T.partySize) return false;
     const order = (id) => D.RANK[hero(c, id).key]; // 역할에 맞는 자리에 끼워 넣는다
     let at = c.party.findIndex((o) => order(o) > order(uid));

@@ -8,10 +8,45 @@
 
   // ---------- 본부 ----------
   // once: 한 번 더 눌러야 하는 단추의 글
-  function room(c, h, { once, need, gi }) {
+  let tab = 'crew';
+  const TABS = { crew: '용병단', send: '파견', flag: '명성과 깃발' };
+  const SIDE = { crew, send, flag };
+  function room(c, h, kit) {
+    const note = { send: U.slots(c) - c.roster.filter((o) => o.away).length };
+    return `<nav class="g-tabs">${Object.keys(TABS).map((k) => `<button type="button" class="${k === tab ? 'sel' : ''}" data-guild="tab" data-v="${k}" aria-pressed="${k === tab}">${TABS[k]}</button>`).join('')}<span class="gu-note">${tab === 'send' ? `더 보낼 수 있는 수 ${note.send}` : ''}</span></nav>${SIDE[tab](c, h, kit)}`;
+  }
+  // 파견: 오른쪽에서 고른 용병을 세 가지 일 가운데 하나에 보낸다
+  function send(c, h) {
+    return `<div class="gu-room gu-send">${c.errands.map((id) => { const e = U.ERRAND[id], by = c.roster.find((o) => o.away === id), why = h && !by ? U.sendWhy(c, id, h.uid) : '', p = h && U.odds(h, id);
+      return `<section class="g-card ${by ? 'on' : ''}"><h3>${e.name}</h3>${by ? '' : `<p>${e.lines.map((k) => G.LINES[k].name).join(', ')} 계열이 잘한다</p>`}<p class="gold">${U.reward(id)}</p>${by ? `<div class="gu-cap"><span class="mini">${YD.art.head(by)}</span><span><b>${esc(by.name)}</b><small>성공 ${U.odds(by, id)}%</small></span></div><button type="button" data-guild="recall" data-v="${by.uid}">부르기<small>파견을 취소한다</small></button>` : h ? `<button type="button" class="${why ? '' : 'main'}" data-guild="send" data-v="${id}" data-u="${h.uid}" aria-disabled="${!!why}">${josa(esc(h.name), '을', '를')} 보낸다<small>${why || `성공 ${p}%${p > 50 ? '' : ' · 서툰 일이다'}`}</small></button>` : ''}</section>`; }).join('')}</div>
+      <p class="note g-foot">다음 탐험이 끝나면 돌아온다. 죽지는 않지만 쉬지 못해 그림자도 옅어지지 않는다.</p>`;
+  }
+  // ---------- 깃발 ----------
+  let nid = 0;
+  function banner(f, cls) {
+    const id = 'gf' + ++nid, col = U.CLOTH[f.c][1], cut = ['', '<rect x="21" y="8" width="18" height="76" fill="#0006"/>', '<rect x="30" y="8" width="30" height="76" fill="#0006"/>', '<path d="M9 40 51 8v24L9 64z" fill="#0005"/>', '<path d="M12 8v70M48 8v70" stroke="#e6dabd" stroke-opacity=".55" stroke-width="2.4" fill="none"/>'][f.p];
+    const cloth = 'M9 8Q30 11 51 8 49 40 51 74L44 67 38 79 31 69 24 78 17 67 9 76Q11 40 9 8Z';
+    return `<svg class="gu-flag ${cls || ''}" viewBox="0 0 60 84" preserveAspectRatio="none" aria-hidden="true"><clipPath id="${id}"><path d="${cloth}"/></clipPath><path d="${cloth}" fill="${col}"/><g clip-path="url(#${id})">${cut}<path d="M16 8q3 30-1 70M44 8q-3 34 1 64" stroke="#0004" stroke-width="3" fill="none"/></g><image href="assets/ui/em_${f.e}.webp" x="14" y="20" width="32" height="32"/><path d="${cloth}" fill="none" stroke="#0c0a09" stroke-width="2.6" stroke-linejoin="round"/><path d="M3 6 57 5" stroke="#0c0a09" stroke-width="7" stroke-linecap="round"/><path d="M4 6 56 5" stroke="#7b6241" stroke-width="3.4" stroke-linecap="round"/></svg>`;
+  }
+  function flag(c) {
+    const g = U.grade(c), now = U.GRADES[g], up = U.GRADES[g + 1], f = c.flag;
+    return `<div class="gu-room gu-fame"><section class="g-card"><h3>${now.name}<small>명성 ${c.fame}</small></h3>${up ? `<div class="gu-bar"><i style="width:${((c.fame - now.at) / (up.at - now.at)) * 100}%"></i></div><p>다음: <b class="gold">${up.name}</b> (${up.at})<br>${up.text}</p>` : '<p>더 오를 곳이 없다.</p>'}<ul>${U.GRADES.slice(1, g + 1).map((x) => `<li>${x.text}</li>`).join('')}</ul></section>
+      <section class="g-card gu-edit">${banner(f)}<div><div class="gu-ems">${U.EMBLEM.map((n, i) => `<button type="button" class="${f.e === i ? 'sel' : ''}" data-guild="paint" data-k="e" data-v="${i}" aria-label="문양 ${n}"><img src="assets/ui/em_${i}.webp" alt=""></button>`).join('')}</div>
+      <div class="gu-dye">${U.CLOTH.map(([n, col], i) => `<button type="button" class="${f.c === i ? 'sel' : ''}" data-guild="paint" data-k="c" data-v="${i}" aria-label="천 ${n}" style="--dye:${col}"></button>`).join('')}</div>
+      <div class="gu-cut">${U.CUT.map((n, i) => `<button type="button" class="${f.p === i ? 'sel' : ''}" data-guild="paint" data-k="p" data-v="${i}">${n}</button>`).join('')}</div></div></section></div>`;
+  }
+  // 전투와 통로의 뒤쪽에 용병단 깃발을 세운다
+  function plant() {
+    const stage = document.getElementById('stage'), c = camp();
+    let el = document.getElementById('gFlag');
+    if (!el) { el = document.createElement('div'); el.id = 'gFlag'; stage.insertBefore(el, document.getElementById('units')); }
+    el.innerHTML = c && c.flag ? banner(c.flag) : '';
+  }
+
+  function crew(c, h, { once, need, gi }) {
     const cap = U.cap(c), next = U.nextHall(c), lead = cap && U.leadOf(cap), mine = h && U.leadOf(h), dead = c.annals.filter((a) => a.fate === 'dead').length;
     const boss = cap ? `<div class="gu-cap"><span class="mini">${YD.art.head(cap)}</span><span><b>${esc(cap.name)}</b><small>${U.nth(c)}대 단장 · ${cap.role}</small></span></div><p><b class="gold">${lead.name}</b> ${lead.text}</p>` : '<p class="bad">단장 자리가 비었다. 오른쪽에서 용병을 골라 세우자.</p>';
-    const who = h ? `<div class="gu-cap"><span class="mini">${YD.art.head(h)}</span><span><b>${esc(h.name)}</b><small>${h.role} · 살아 돌아온 탐험 ${h.trips}번</small></span><span class="g-three">${G.items(h).map((it) => gi(it)).join('')}</span></div>${note(h)}
+    const who = h ? `<div class="gu-cap"><span class="mini">${YD.art.head(h)}</span><span><b>${esc(h.name)}</b><small>${h.role} · 살아 돌아온 탐험 ${h.trips}번</small></span><span class="g-three">${G.items(h).map((it) => gi(it)).join('')}</span></div>${note(h)}${h.taught ? `<p class="gu-pupil">${esc(h.taught.by)}의 제자 · ${U.LESSON[h.taught.line].text}</p>` : ''}
       <div class="gu-acts">${h === cap ? '' : `<button type="button" data-t="lead">단장으로 세운다<small>${mine.text}</small></button>`}${U.marked(h) ? '<button type="button" class="main" data-t="grad">졸업시킨다<small>장비를 반납하고 살아서 떠난다</small></button>' : c.roster.length > 1 ? `<button type="button" data-t="dismiss">${once('dismiss', '내보낸다')}<small>장비는 두고 떠난다</small></button>` : ''}</div>` : '<p class="empty">아무도 없다. 부두에서 고용하자.</p>';
     return `<div class="gu-room"><section class="g-card"><h3>단장</h3>${boss}</section><section class="g-card">${who}</section>
       <section class="g-card"><h3>본부 <small>용병 ${c.roster.length} / ${U.seats(c)}</small></h3>${next ? `<button type="button" data-t="hall">넓히기: ${next.seats}명까지${need(next.mat)}<small>은화 ${next.silver}</small></button>` : '<p class="note">더 넓힐 곳이 없다.</p>'}<button type="button" data-guild="wall">기록의 벽<small>졸업 ${c.annals.length - dead}명 · 전사 ${dead}명</small></button></section></div>`;
@@ -44,23 +79,40 @@
     YD.ui.modal(`<p class="over">용병단 본부</p><h2>새 단장을 정한다</h2><p>${why} 누가 용병단을 이끌까?</p><div class="gu-vote">${c.roster.slice().sort((a, b) => b.trips - a.trips).map((h) => `<button type="button" data-guild="elect" data-v="${h.uid}"><span class="mini">${YD.art.head(h)}</span><span><b>${esc(h.name)}<small>${h.role} · 탐험 ${h.trips}번</small></b><small>${U.leadOf(h).text}</small>${tag(h)}</span></button>`).join('')}</div>`, 'wide');
   }
 
+  // ---------- 졸업생 교관 ----------
+  function lesson() {
+    const c = camp(), a = U.guest(c), l = U.LESSON[G.lineOf(a.key)];
+    YD.ui.modal(`<div class="gu-ask"><p class="over">졸업생이 찾아왔다</p><div class="gu-duo"><figure class="who bye">${YD.art.portrait(a.key)}<figcaption>${esc(a.name)}<small>졸업한 ${a.role}${a.nth ? ` · ${a.nth}대 단장` : ''}${a.pupils ? ` · 제자 ${a.pupils}명` : ''}</small></figcaption></figure>
+      <div><p class="gu-word">“다들 잘 있었어? 새 얼굴이 보이네. 한 사람만 내가 봐줄게.”</p><p>배우면: <b class="gold">${l.text}</b> (한 사람에 한 번)</p><div class="gu-vote one">${U.pupils(c).map((h) => `<button type="button" data-guild="teach" data-v="${h.uid}"><span class="mini">${YD.art.head(h)}</span><span><b>${esc(h.name)}<small>${h.role} · 탐험 ${h.trips}번</small></b></span></button>`).join('')}</div></div></div></div>`, 'wide');
+  }
+
   // ---------- 기록의 벽 ----------
   function wall() {
     const c = camp(), l = c.annals.slice().reverse();
-    const row = (a) => `<li class="${a.fate}">${YD.art.face(a.key)}<span><b>${esc(a.name)}</b>${a.nth ? `<em>${a.nth}대 단장</em>` : ''}<small>${a.role} · 탐험 ${a.trips}번</small><small>${a.fate === 'grad' ? '무사히 졸업했다' : `「${a.at}」에서 쓰러짐 · ${esc(a.cause || '어둠')}`}</small></span></li>`;
+    const row = (a) => `<li class="${a.fate}">${YD.art.face(a.key)}<span><b>${esc(a.name)}</b>${a.nth ? `<em>${a.nth}대 단장</em>` : ''}<small>${a.role} · 탐험 ${a.trips}번${a.pupils ? ` · 제자 ${a.pupils}명` : ''}</small><small>${a.fate === 'grad' ? '무사히 졸업했다' : `「${a.at}」에서 쓰러짐 · ${esc(a.cause || '어둠')}`}</small></span></li>`;
     YD.ui.over(`<div class="gw gu-wall"><header><h2>기록의 벽</h2><p>역대 단장: ${c.caps.map((x, i) => `${i + 1}대 ${esc(x.name)}`).join(' → ')}</p></header>${l.length ? `<ol>${l.map(row).join('')}</ol>` : '<p class="empty">아직 아무도 떠나지 않았다. 이 벽이 오래 비어 있기를.</p>'}<div class="row"><button type="button" class="main" data-do="closeHelp">닫기</button></div></div>`, 'wide gwbox');
   }
 
   // 마을로 돌아오면: 졸업을 권하고, 단장이 비었으면 정한다. 할 일이 없으면 false
   function next() {
     const c = camp(), h = c && !c.tut && U.asking(c);
-    if (h) ask(h.uid); else if (c && !c.tut && U.vacant(c)) vote(); else return false;
+    if (h) ask(h.uid); else if (c && !c.tut && U.vacant(c)) vote(); else if (c && !c.tut && U.guest(c)) lesson(); else return false;
     return true;
   }
   document.addEventListener('click', (e) => {
     const t = e.target.closest('[data-guild]'), c = camp();
     if (!t || !c) return;
     const { guild: act, v } = t.dataset;
+    if (['tab', 'send', 'recall', 'paint'].includes(act)) {
+      let r = { ok: true };
+      if (act === 'tab') tab = v;
+      if (act === 'send') { r = U.send(c, v, t.dataset.u); YD.ui.toast(r.text); }
+      if (act === 'recall') U.recall(c, v);
+      if (act === 'paint') U.paint(c, t.dataset.k, v);
+      YD.sound.play(act === 'send' && r.ok ? 'buy/hire' : 'click');
+      return YD.townUI.touch();
+    }
+    if (act === 'teach') { const r = U.teach(c, v); YD.ui.toast(r.text); if (r.ok) YD.sound.play('perk'); }
     if (act === 'wall') { YD.sound.play('click'); return wall(); }
     if (act === 'next') { YD.sound.play('click'); if (!next()) YD.ui.closeModal(); return; }
     if (act === 'grad') { const r = K.graduate(c, v); if (r.ok) { YD.sound.play('deed'); YD.townUI.touch(); done(r); } else YD.ui.toast(r.text); return; }
@@ -68,5 +120,5 @@
     if (act === 'elect') { U.elect(c, v); YD.ui.toast(`${U.nth(c)}대 단장 ${U.cap(c).name}`); YD.sound.play('perk'); }
     YD.townUI.touch(); if (!next()) YD.ui.closeModal();
   });
-  YD.guildUI = { room, tag, note, pips, ask, next, wall };
+  YD.guildUI = { room, banner, plant, tag, note, pips, ask, next, wall };
 })(window);
