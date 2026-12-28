@@ -70,7 +70,8 @@
   function bar(c) {
     const tip = K.hint(c), far = c.known.m_trace || c.raids ? `보스의 흔적 ${Math.min(c.mat.m_trace || 0, K.TRACE)} / ${K.TRACE}` : '던전의 주인을 쓰러뜨려 흔적을 얻는다';
     const hurt = c.roster.filter((h) => h.hp < h.maxHp * 0.6 || h.cracks.length).length, worn = c.roster.filter((h) => h.stress >= 50).length, chip = (id, t) => (K.isOpen(c, id) ? `<button type="button" class="h-chip" data-t="open" data-v="${id}">${mark(id)}${t}</button>` : '');
-    return `<nav class="h-bar" aria-label="할 일"><button type="button" class="h-dex ${K.prizes(c).some((p) => !p.got && p.n >= p.at) ? 'gift' : ''}" data-dex="open">도감 ${K.tally(c).found}</button>${hurt ? chip('clinic', `다친 용병 ${hurt}`) : ''}${worn ? chip('inn', `지친 용병 ${worn}`) : ''}${tip ? `<button type="button" class="h-goal" data-t="open" data-v="${tip[0]}">${tip[1]} ▶</button>` : `<p class="h-goal">다음 목표: ${far}</p>`}<button type="button" class="main" data-t="open" data-v="gate">탐험 떠나기</button></nav>`;
+    const mem = K.all(c).reduce((s, it) => s + YD.memory.wait(it).length, 0);
+    return `<nav class="h-bar" aria-label="할 일"><button type="button" class="h-dex ${K.prizes(c).some((p) => !p.got && p.n >= p.at) ? 'gift' : ''}" data-dex="open">도감 ${K.tally(c).found}</button>${mem ? `<button type="button" class="h-mem" data-mem="next">남은 기억 ${mem}</button>` : ''}${hurt ? chip('clinic', `다친 용병 ${hurt}`) : ''}${worn ? chip('inn', `지친 용병 ${worn}`) : ''}${tip ? `<button type="button" class="h-goal" data-t="open" data-v="${tip[0]}">${tip[1]} ▶</button>` : `<p class="h-goal">다음 목표: ${far}</p>`}<button type="button" class="main" data-t="open" data-v="gate">탐험 떠나기</button></nav>`;
   }
   YD.hillUI = { scene, rail, mark, pride, crew, bar, champion, PLACE };
 })(typeof window === 'undefined' ? globalThis : window);

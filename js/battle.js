@@ -212,7 +212,7 @@
   }
 
   // 사경에서 피해를 받고도 버틸 확률. 한 전투에서 사경을 거듭할수록 낮아진다. 멀쩡하면 다음에 들 사경의 확률
-  const grit = (b, h) => clamp(R.deathResist[Math.min(R.deathResist.length, Math.max(1, (h.doors || 0) + (h.door ? 0 : 1))) - 1] + Lab.grip(b.run) + (YD.guild ? YD.guild.grip(h) + YD.guild.lead(b, 'grit') : 0), YD.guild && YD.guild.doomed(h) ? 0 : 5, YD.guild && YD.guild.doomed(h) ? 0 : 95);
+  const grit = (b, h) => clamp(R.deathResist[Math.min(R.deathResist.length, Math.max(1, (h.doors || 0) + (h.door ? 0 : 1))) - 1] + Lab.grip(b.run) + (YD.guild ? YD.guild.grip(h) + YD.guild.lead(b, 'grit') : 0) + (YD.memory ? YD.memory.grit(h) : 0), YD.guild && YD.guild.doomed(h) ? 0 : 5, YD.guild && YD.guild.doomed(h) ? 0 : 95);
   // 체력 0: 쓰러지지 않고 사경에서 버틴다. 이후 피해를 받을 때마다 죽음 판정.
   function enterDoor(b, h) {
     if (Lab.holdOn(b, h)) return;
@@ -233,6 +233,7 @@
     b.queue = b.queue.filter((q) => q.uid !== h.uid);
     h.dead = true;
     h.w_by = b.enc.name;
+    if (Lab.fell) Lab.fell(b, h); // 장비에 남을 마지막 기억
     b.run.fallen.push(h);
     b.heroes.forEach((o) => { if (o.st.guard && o.st.guard.by === h.uid) o.st.guard = null; });
     emit(b, 'dead', h);
@@ -353,7 +354,7 @@
     const wasCorpse = dst.corpse;
     Lab.reveal(b, dst);
     log(b, `${src.name}의 ${s.name}: ${dst.name}${wasCorpse ? '의 시체' : ''}에게 피해 ${n}${crit ? ' (치명타!)' : ''}`);
-    if (dst.side === 'hero') dst.g_by = src.name; // 쓰러지면 사망 원인이 된다
+    if (dst.side === 'hero') { dst.g_by = src.name; dst.g_kin = Lab.foeKind(src.key); } // 쓰러지면 사망 원인이 된다
     hurt(b, dst, n, { crit });
     if (!wasCorpse) Lab.struck(b, src, dst, n, crit);
     if (s.loot && !wasCorpse) { b.run.silver += s.loot; emit(b, 'status', src, { text: `은화 +${s.loot}` }); }

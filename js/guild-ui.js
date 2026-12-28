@@ -96,6 +96,7 @@
   // 마을로 돌아오면: 졸업을 권하고, 단장이 비었으면 정한다. 할 일이 없으면 false
   function next() {
     const c = camp(), h = c && !c.tut && U.asking(c);
+    if (c && !c.tut && YD.gearUI.remember()) return true; // 떠난 이의 기억이 먼저다
     if (h) ask(h.uid); else if (c && !c.tut && U.vacant(c)) vote(); else if (c && !c.tut && U.guest(c)) lesson(); else return false;
     return true;
   }

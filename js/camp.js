@@ -1,7 +1,7 @@
 // 이야기 하나(캠페인): 용병, 장비 창고, 재료, 건물 해금, 탐험 출발과 귀환, 유품. DOM을 모릅니다.
 // 정해진 밤은 없다. 용병은 바뀌어도 장비는 이어진다.
 (function (root) {
-  const YD = root.YD, D = YD.data, T = YD.town, TW = D.TOWN, Run = YD.run, Lab = YD.lab, G = YD.gear, U = YD.guild, { makeRng, josa } = YD.util;
+  const YD = root.YD, D = YD.data, T = YD.town, TW = D.TOWN, Run = YD.run, Lab = YD.lab, G = YD.gear, U = YD.guild, M = YD.memory, { makeRng, josa } = YD.util;
   const roll = (c) => makeRng((c.seed + Math.imul(++c.rolls, 0x9e3779b1)) >>> 0);
 
   // power: 적의 힘. lost: 전멸한 뒤 n번째 탐험에서 유품 하나가 사라졌을 확률
@@ -55,7 +55,7 @@
   function create(seed, mode, tut) {
     const c = T.newCampaign(seed);
     for (const k in Lab.LIST) c.lab[k] = KEEP.includes(k);
-    Object.assign(c, { g: 1, mode: MODES[mode] ? mode : 'normal', trips: 0, bag: [], mat: {}, piles: [], raids: 0, stock: [], known: {}, lore: {}, jobs: [], job: null, tale: null, wiped: 0, silver: 40 });
+    Object.assign(c, { g: 1, mem: 1, mode: MODES[mode] ? mode : 'normal', trips: 0, bag: [], mat: {}, piles: [], raids: 0, stock: [], known: {}, lore: {}, jobs: [], job: null, tale: null, wiped: 0, silver: 40 });
     c.items = { oil: 2, bandage: 2, tea: 1 };
     c.roster.forEach((h) => { h.w_off = null; G.sync(h); });
     const rng = roll(c); // 첫 장비 둘: 장비를 끼우는 것부터 배운다
@@ -311,7 +311,7 @@
     delete c.tut;
     if (id === 'raid') c.mat.m_trace -= TRACE;
     const ex = D.EXPEDITIONS[id], rng = roll(c), party = c.party.map((u) => hero(c, u));
-    party.forEach((h) => { G.sync(h); delete h.g_by; G.items(h).forEach((it) => G.mark(it, h)); });
+    party.forEach((h) => { G.sync(h); delete h.g_by; delete h.g_kin; delete h.g_end; G.items(h).forEach((it) => G.mark(it, h)); });
     const run = Run.newRun(rng.int(1, 1e9), { party, items: Object.assign({}, c.items), expedition: id });
     run.g = { tier: G.TIER[id], mode: c.mode }; run.lore = Object.assign({}, c.lore); run.pages = [];
     run.power = ex.power * (id === 'raid' ? 1 : GROW[run.g.tier]) * MODES[c.mode].power * (id === 'raid' ? 1 + 0.12 * c.raids : 1);
@@ -391,6 +391,8 @@ G.grow(it, c.lore).forEach((g) => {
         lines.push({ bad: true, text: `장비 ${rest.length}점이 「${D.EXPEDITIONS[exp].name}」에 남았다. 다음 탐험에서 바로 찾으러 가면 ${Math.round((1 - rule.lost[0]) * 100)}%씩 남아 있다. 늦을수록 사라진다.` });
       }
     }
+    // 마지막 기억: 죽은 이가 가장 아끼던 장비 한 점에 남는다. c.cap이 아직 그대로일 때 정한다
+    M.leave(c, run, dead, all(c), c.piles.flatMap((p) => p.items.map((x) => x.it))).forEach((x) => news.push({ evo: 1, id: x.it.id, big: true, text: x.home ? `${G.tagOf(x.it)}에 ${x.e.name}의 마지막 기억이 남았다. 마을에서 새길 수 있다` : `두고 온 ${G.tagOf(x.it)}에 ${x.e.name}의 마지막 기억이 남았다. 되찾으면 새길 수 있다` }));
     // 사람
     if (dead.length) lines.unshift({ bad: true, text: `돌아오지 못한 용병: ${dead.map((h) => h.name).join(', ')}` });
     c.lost.push(...dead.map((h) => h.name));
@@ -442,6 +444,7 @@ G.grow(it, c.lore).forEach((g) => {
     const c = T.deserialize(text);
     if (!c || !c.g) return null;
     for (const k in Lab.LIST) c.lab[k] = KEEP.includes(k);
+    if (!c.mem) { M.recall(c, all(c).concat(c.piles.flatMap((p) => p.items.map((x) => x.it)))); c.mem = 1; } // 기억이 없던 때의 저장
     c.lore = c.lore || {}; // 비전서가 없던 때의 저장
     U.ready(c); c.roster.forEach(G.sync); look(c);
     return c;
