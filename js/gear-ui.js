@@ -80,6 +80,19 @@
   }
   document.addEventListener('click', (ev) => { if (ev.target.closest('[data-will]') && camp()) { YD.sound.play('click'); owedList(); } });
 
+  // ---------- 아끼는 장비, 꺼리는 장비 ----------
+  const HR = YD.heart, tag = (h, it) => { const f = HR.feel(h, it); return f ? `<u class="hr-tag ${f.k}">${{ love: '아낌', shun: '꺼림', tame: '익숙함' }[f.k]}</u> ` : ''; };
+  const mood = (h) => `<p class="hr-mood"><b>${HR.temper(h).name}</b> ${HR.temper(h).desc}</p>`;
+  const heart = (h, it) => { const f = HR.feel(h, it); return f ? `<p class="hr-say ${f.k}"><span class="mini">${YD.art.head(h)}</span><span>“${esc(f.say)}”<small><b>${HR.KIND[f.k].name}</b> ${esc(f.why)}. ${HR.text(f)}${HR.left(f) ? `. ${HR.left(f)}` : ''}</small></span></p>` : ''; };
+  // 장비 창: 지닌 이의 마음. 창고에 있으면 누가 아끼고 누가 꺼리는지
+  function hearts(it) {
+    const c = camp(), h = inTown() ? c && K.holder(c, it.id) : YD.ui.run.party.find((x) => G.items(x).includes(it));
+    if (h) return heart(h, it);
+    if (!inTown() || !c || away(it)) return '';
+    const by = (k) => c.roster.filter((x) => G.fits(x, it) && (HR.feel(x, it) || {}).k === k).map((x) => esc(x.name)).join(', '), love = by('love'), shun = by('shun');
+    return love || shun ? `<p class="hr-who">${love ? `<span class="love"><b>아끼는 이</b> ${love}</span>` : ''}${shun ? `<span class="shun"><b>꺼리는 이</b> ${shun}</span>` : ''}</p>` : '';
+  }
+
   // 능력 칸에 적는 기억
   const minds = (it) => M.held(it).map((e) => `<p class="g-own mem">${YD.art.icon('mem_' + e.mem.got)}<span><b>${esc(e.name)}의 기억 「${M.MEM[e.mem.got].name}」</b> ${M.MEM[e.mem.got].desc}</span></p>`).join('') + (inTown() && !away(it) ? M.wait(it).map((e) => `<button type="button" class="gm-wait" data-mem="open" data-id="${it.id}" data-u="${e.uid}">${esc(e.name)}의 마지막 기억이 남아 있다. 눌러서 새기기</button>`).join('') : '');
   // 이력의 그 사람 아래에 적는 한 줄
@@ -147,6 +160,9 @@
     const now = TI.active(h), w = TI.wakes(h, it); // 바꾸면 잠들거나 깨어나는 인연
     if (now && (now.a === old || now.b === old)) out.push([`인연 「${TI.KIND[now.m.kind].name}」 잠듦`, false]);
     if (w) out.push([`인연 「${TI.KIND[w.kind].name}」 깨어남`, true]);
+    const f = HR.feel(h, it), was = old && HR.feel(h, old);
+    if (was && (!f || f.k !== was.k)) out.push([{ love: '아끼던 장비를 내려놓음', shun: '꺼리던 장비를 내려놓음', tame: '손에 익은 장비를 내려놓음' }[was.k], was.k === 'shun']);
+    if (f) out.push([{ love: '아끼는 장비', shun: '꺼리는 장비', tame: '손에 익은 장비' }[f.k], f.k !== 'shun']);
     return out;
   }
   const chips = (l) => (l.length ? l.map(([t, ok]) => `<b class="${ok ? 'up' : 'down'}">${t}</b>`).join(' ') : '<b>달라지는 것이 없다</b>');
@@ -229,5 +245,5 @@
     }
     if (d.gw === 'pack') { YD.sound.play('click'); YD.ui.toReward(); }
   });
-  YD.gearUI = { wills, owed, ties, tied, remember, minds, trace, skillsNow, shelf, pageCard, open, found, news, shine, fame, graves, diff, chips, burst };
+  YD.gearUI = { hearts, heart, mood, tag, wills, owed, ties, tied, remember, minds, trace, skillsNow, shelf, pageCard, open, found, news, shine, fame, graves, diff, chips, burst };
 })(window);
