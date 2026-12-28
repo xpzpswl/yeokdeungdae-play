@@ -67,7 +67,7 @@
   function graduate(c, uid, rng) {
     const h = byUid(c, uid);
     if (!h || !marked(h)) return { ok: false, text: '아직 졸업할 때가 아니다' };
-    const g = gift(h), got = [`은화 +${g.silver}`], gear = G.strip(h), every = c.bag.concat(gear, c.roster.flatMap(G.items), c.piles.flatMap((p) => p.items.map((x) => x.it)));
+    const g = gift(h), got = [`은화 +${g.silver}`], gear = G.strip(h), every = c.bag.concat(gear, c.roster.flatMap(G.items), YD.thief.field(c));
     every.forEach((it) => { const e = it.log.who.find((x) => x.uid === uid); if (e) e.grad = c.trips; });
     c.bag.push(...gear); c.silver += g.silver;
     if (g.page) { const k = YD.lore.pick(rng, 5, c.lore); if (k) { YD.lore.add(c.lore, k); got.push(YD.lore.note(k, c.lore)); } }

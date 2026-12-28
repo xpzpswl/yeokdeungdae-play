@@ -50,7 +50,7 @@
   const KIND = {
     start: ['입구', 'move'], goal: ['목표', 'latch'], battle: ['전투', 'slash'], elite: ['강적', 'reap'], event: ['사건', 'shine'], rest: ['쉼터', 'ember'], empty: ['빈 방', ''],
   };
-  const nameOf = (s) => (s.id === 'boss' ? '심부' : !s.known ? '모르는 방' : s.quest && !s.done ? '임무' : s.secret && !s.done ? '비밀 방' : s.nem && !s.done ? '숙적' : s.done && s.kind !== 'start' ? '지나온 방' : KIND[s.kind][0]);
+  const nameOf = (s) => (s.id === 'boss' ? '심부' : !s.known ? '모르는 방' : s.id === 'g_pile' && !s.done ? '두고 온 유품' : s.quest && !s.done ? '임무' : s.secret && !s.done ? '비밀 방' : s.nem && !s.done ? '숙적' : s.thief && !s.done ? '빼앗은 자' : s.done && s.kind !== 'start' ? '지나온 방' : KIND[s.kind][0]);
   function drawMap() {
     const el = $('map');
     if (!el) return;
@@ -61,7 +61,7 @@
     halls.forEach((h, i) => {
       const a = rooms[h.a], b = rooms[h.b], way = ways.some((e) => e.hall === i), here = run.hall && run.hall.i === i;
       s += `<path class="hall ${h.trod ? 'past' : ''} ${way || here ? 'now' : ''}" d="M${px(a)} ${py(a)}L${px(b)} ${py(b)}"/>`;
-      if (h.known && !h.done) s += `<circle class="${h.kind} ${h.nem ? 'nemspot' : ''}" cx="${(px(a) + px(b)) / 2}" cy="${(py(a) + py(b)) / 2}" r="6"><title>통로에 ${h.nem ? '숙적이 있다' : h.id === 'x_block' ? '무너진 돌이 있다' : h.kind === 'battle' ? '적이 있다' : h.kind === 'trap' ? '함정이 있다' : '무언가 있다'}</title></circle>` + HU.mark(run, h, (px(a) + px(b)) / 2 + 8, (py(a) + py(b)) / 2 - 7);
+      if (h.known && !h.done) s += `<circle class="${h.kind} ${h.nem || h.thief ? 'nemspot' : ''}" cx="${(px(a) + px(b)) / 2}" cy="${(py(a) + py(b)) / 2}" r="6"><title>통로에 ${h.nem ? '숙적이 있다' : h.thief ? '유품을 빼앗은 괴물이 있다' : h.id === 'x_block' ? '무너진 돌이 있다' : h.kind === 'battle' ? '적이 있다' : h.kind === 'trap' ? '함정이 있다' : '무언가 있다'}</title></circle>` + HU.mark(run, h, (px(a) + px(b)) / 2 + 8, (py(a) + py(b)) / 2 - 7);
     });
     rooms.forEach((r, i) => {
       const x = px(r), y = py(r), way = ways.some((e) => e.to === i), label = nameOf(r);
@@ -69,8 +69,10 @@
       s += `<g class="room-node ${cls}" ${way ? `data-go="${i}" tabindex="0" role="button"` : ''} aria-label="${label}"><title>${label}${way ? ': 눌러서 이동' : ''}</title><rect x="${x - box / 2}" y="${y - box / 2}" width="${box}" height="${box}" rx="2"/>`;
       if (r.id === 'boss') s += `<image href="assets/foes/boss_face.webp" x="${x - 17}" y="${y - 17}" width="34" height="34"/>`;
       else if (!r.known) s += `<text x="${x}" y="${y + 7}">?</text>`;
+      else if (r.thief && !r.done && run.thief && !run.thief.got) s += `<rect class="nembox" x="${x - 17}" y="${y - 17}" width="34" height="34"/><image href="assets/foes/${run.thief.key}_face.webp" x="${x - 15}" y="${y - 15}" width="30" height="30"/>`;
       else if (r.nem && !r.done) s += `<rect class="nembox" x="${x - 17}" y="${y - 17}" width="34" height="34"/><image href="assets/foes/${run.foe.key}_face.webp" x="${x - 15}" y="${y - 15}" width="30" height="30"/>`;
-      else if ((r.quest || r.secret) && !r.done) s += `<image href="assets/icons/${r.secret ? 'x_secret' : E.MISSIONS[run.quest.kind].icon}.webp" x="${x - 14}" y="${y - 14}" width="28" height="28"/>`;
+      else if (r.id === 'g_pile' && !r.done) s += `<rect class="pilebox" x="${x - 17}" y="${y - 17}" width="34" height="34"/><image href="assets/icons/x_bag.webp" x="${x - 14}" y="${y - 14}" width="28" height="28"/>`;
+      else if ((r.quest && run.quest || r.secret) && !r.done) s += `<image href="assets/icons/${r.secret ? 'x_secret' : E.MISSIONS[run.quest.kind].icon}.webp" x="${x - 14}" y="${y - 14}" width="28" height="28"/>`;
       else if (KIND[r.kind][1]) s += `<image href="assets/icons/${KIND[r.kind][1]}.webp" x="${x - 13}" y="${y - 13}" width="26" height="26"/>`;
       s += '</g>' + HU.mark(run, r, x + 14, y - 12);
     });
@@ -126,7 +128,7 @@
       if (u.side === 'hero') {
         q('.pipbar').outerHTML = stressPips(u.stress);
       }
-      if (u.side === 'hero') q('.arm-b').innerHTML = YD.arms.badge(u);
+      if (u.side === 'hero' || u.thief && run.thief) q('.arm-b').innerHTML = u.side === 'hero' ? YD.arms.badge(u) : YD.arms.stolen(run.thief.it);
       q('.tags').innerHTML = tags(u).map(([t, c]) => `<b class="${c}">${t}</b>`).join('');
       const head = q('.head');
       el.classList.toggle('chosen', !b && u.uid === shown);
@@ -164,7 +166,7 @@
     el.innerHTML = `<div class="head"></div><div class="fig">${YD.art.figure(u)}${u.side === 'foe' ? '<img class="rot" src="assets/fx/corpse.webp" alt="" draggable="false"><img class="rot late" src="assets/fx/corpse2.webp" alt="" draggable="false"><u class="stink"><i></i><i></i><i></i></u>' : ''}</div>
       <div class="plate"><div class="nmrow"><em class="rank"></em><span class="nm"></span></div>
       <div class="bar hp"><i></i><u class="cut"></u><u class="cut sure"></u><span></span></div>${u.side === 'hero' ? stressPips(0) : ''}
-      ${u.side === 'hero' ? '<div class="arm-b"></div>' : ''}<div class="tags"></div></div>`;
+      ${u.side === 'hero' || u.thief ? '<div class="arm-b"></div>' : ''}<div class="tags"></div></div>`;
     $('units').appendChild(el);
     el.querySelectorAll('.fig img').forEach((i) => i.decode && i.decode().catch(() => {})); // 자세를 바꾸는 순간 멈칫하지 않게 미리 풀어 둔다
     return el;
@@ -625,6 +627,7 @@
       ${part('대장간', '만들 때 종류는 고르고 등급과 옵션은 운입니다. 강화에 실패해도 재료만 잃습니다. 필요 없는 장비는 분해해 쇳조각으로 바꿉니다. 「한꺼번에 분해」는 누군가 써서 이력이 남은 장비와 이름 있는 장비를 남겨 둡니다. 옵션은 하나씩 다시 뽑을 수 있습니다.')}
       ${part('이력과 칭호', `모든 장비에는 1대 사용자부터 누가 쓰다 어떻게 쓰러졌는지 남고, 그 이력이 장비를 바꿉니다. 무엇을 이루어야 바뀌는지는 던전에서 줍는 <b>비전서</b>에 적혀 있습니다. 접두사는 세 쪽, 칭호는 한 쪽입니다. 비전서를 다 모으고 조건을 채우면 「이름 새기는 집」의 노인이 장비를 깨웁니다. 장비는 비전서를 줍기 전에 한 일도 기억합니다. 장비가 떨리면 이미 무언가를 이룬 것입니다. 깨어난 무기는 두 번째 기술이 전용 기술로 바뀝니다. 영웅 등급부터는 「이름 새기는 집」에서 이름을 새깁니다.`)}
       ${part('마지막 기억', `용병이 죽으면 가장 아끼던 장비 한 점에 마지막 기억이 남습니다. 마을에서 어떻게 쓰러졌는지와 어떻게 싸웠는지 가운데 하나만 골라 새깁니다. 장비 하나에 ${YD.memory.MAX}개까지 또렷하고, 넘치면 가장 오래된 기억이 흐려집니다. 두고 온 장비에 남은 기억은 되찾아야 새길 수 있습니다.`)}
+      ${part('유품을 차지한 괴물', `장비를 던전에 두고 오면 가장 값진 한 점은 괴물이 차지합니다. 용병을 쓰러뜨린 적의 종류에 따라 괴물이 달라지고, 지도에 얼굴이 보입니다. 이 장비는 사라지지 않지만 싸워 이겨야 되찾습니다. 탐험을 다녀올 때마다 괴물이 강해집니다(${YD.thief.MAX}단계까지). 되찾은 장비는 그 종류의 적에게 피해가 ${Math.round(YD.thief.WON * 100)}% 늘고, 이력에 괴물도 적힙니다. 잃는 것이 없는 쉬움에서는 나오지 않습니다.`)}
       ${part('퇴각 주사위', '주사위 둘을 굴려 7 이상이면 달아납니다. 도적이 살아 있으면 +1, 등불이 60 이상이면 +1입니다. 달아날 때 죽은 동료 한 사람마다 장비 1점을 챙기고, 10 이상이면 2점을 챙깁니다. 실패하면 차례를 잃습니다. 이기면 모두 거둡니다.')}
       ${part('전멸', Object.values(YD.camp.MODES).map((m) => `<b>${m.name}</b> ${m.desc}`).join('<br>'))}
       ${part('탐험', '지도에서 이웃한 방을 누르거나 방향키로 갈 길을 고릅니다. 통로에서는 일행의 앞쪽을 꾹 누르면 앞으로, 일행 쪽을 꾹 누르면 뒤로 걷고, 떼면 섭니다. 함정이 빛나도 걸음은 멈춰 주지 않습니다. 손을 떼고 함정을 누르면 풀 수 있고, 못 보고 계속 걸으면 밟습니다. 들고 다니는 장비는 6점까지이고, 넘치면 가장 못한 것이 쇳조각이 됩니다.')}
@@ -663,7 +666,8 @@
   function showReward() {
     const r = run.reward;
     if (r.gear && !r.seen && r.gear.it.r >= 2) { r.seen = true; keep(); if (YD.gearUI.found(r.gear.it.id)) return; } // 희귀 이상은 먼저 크게 보여 준다
-    modal(`<h2>고요해졌다</h2><p class="gain"><span>${YD.art.icon('silver')}은화 ${r.silver}</span>${r.mats ? String(r.mats).split(', ').map((m) => `<span>${matIcon(m)}${m}</span>`).join('') : ''}${r.sewn ? '<span>봉합사가 만든 붕대 1</span>' : ''}</p>${r.trinket ? `<p class="found">${YD.art.icon(r.trinket)}장신구 <b>「${Lab.TRINKETS[r.trinket].name}」</b>${HU.grade(run, r.trinket)} ${Lab.TRINKETS[r.trinket].desc}. 마을 대장간에서 채울 수 있다.</p>` : ''}${r.gear ? `<div class="g-found ${YD.gear.RARE[r.gear.it.r].cls}">${YD.townUI.gi(r.gear.it)}<span><b>${esc(YD.gear.nameOf(r.gear.it))}</b> <em>${YD.gear.RARE[r.gear.it.r].name}</em><small>${YD.gear.lines(r.gear.it).join(' · ')}</small></span>${run.loot.some((x) => x.id === r.gear.it.id) ? '<button type="button" data-do="seeGear">지금 장착하기</button>' : run.party.some((h) => YD.gear.items(h).some((x) => x.id === r.gear.it.id)) ? '<em>장착했다</em>' : ''}</div>${bestFor(r.gear.it)}${r.gear.broke ? `<p class="itch">가방이 넘쳐 「${esc(YD.gear.nameOf(r.gear.broke))}」${josa(YD.gear.nameOf(r.gear.broke), '을', '를').slice(YD.gear.nameOf(r.gear.broke).length)} 쇳조각으로 바꿨다.</p>` : ''}` : ''}${r.page ? YD.gearUI.pageCard(r.page) : ''}${(r.loot || []).map((k) => `<p class="found">${YD.art.icon(k)}귀중품 <b>「${E.LOOT[k].name}」</b> ${E.LOOT[k].desc}. 마을에서 은화 ${E.LOOT[k].price}에 팔린다.</p>`).join('')}${r.dark ? '<p>어둠 속에서 이겼다. 보상을 하나 더 고를 수 있다.</p>' : ''}
+    const back = run.battle && run.battle.id === 'g_thief' && run.thief && run.thief.got ? run.thief.it : null;
+    modal(`<h2>고요해졌다</h2>${back ? `<div class="g-found th-back ${YD.gear.RARE[back.r].cls}">${YD.townUI.gi(back)}<span><b>${esc(YD.gear.nameOf(back))}</b> <em>되찾았다</em><small>${YD.thief.kinText(back.log.won)} · 마을에서 장착할 수 있다</small></span></div>` : ''}<p class="gain"><span>${YD.art.icon('silver')}은화 ${r.silver}</span>${r.mats ? String(r.mats).split(', ').map((m) => `<span>${matIcon(m)}${m}</span>`).join('') : ''}${r.sewn ? '<span>봉합사가 만든 붕대 1</span>' : ''}</p>${r.trinket ? `<p class="found">${YD.art.icon(r.trinket)}장신구 <b>「${Lab.TRINKETS[r.trinket].name}」</b>${HU.grade(run, r.trinket)} ${Lab.TRINKETS[r.trinket].desc}. 마을 대장간에서 채울 수 있다.</p>` : ''}${r.gear ? `<div class="g-found ${YD.gear.RARE[r.gear.it.r].cls}">${YD.townUI.gi(r.gear.it)}<span><b>${esc(YD.gear.nameOf(r.gear.it))}</b> <em>${YD.gear.RARE[r.gear.it.r].name}</em><small>${YD.gear.lines(r.gear.it).join(' · ')}</small></span>${run.loot.some((x) => x.id === r.gear.it.id) ? '<button type="button" data-do="seeGear">지금 장착하기</button>' : run.party.some((h) => YD.gear.items(h).some((x) => x.id === r.gear.it.id)) ? '<em>장착했다</em>' : ''}</div>${bestFor(r.gear.it)}${r.gear.broke ? `<p class="itch">가방이 넘쳐 「${esc(YD.gear.nameOf(r.gear.broke))}」${josa(YD.gear.nameOf(r.gear.broke), '을', '를').slice(YD.gear.nameOf(r.gear.broke).length)} 쇳조각으로 바꿨다.</p>` : ''}` : ''}${r.page ? YD.gearUI.pageCard(r.page) : ''}${(r.loot || []).map((k) => `<p class="found">${YD.art.icon(k)}귀중품 <b>「${E.LOOT[k].name}」</b> ${E.LOOT[k].desc}. 마을에서 은화 ${E.LOOT[k].price}에 팔린다.</p>`).join('')}${r.dark ? '<p>어둠 속에서 이겼다. 보상을 하나 더 고를 수 있다.</p>' : ''}
       ${r.slipped ? `<p class="badtext">시체가 하나 모자란다. 「${r.slipped}」… 달아난 모양이다. 다음 탐험에서 다시 만난다.</p>` : ''}<p><b>${r.picks}개</b>를 고르세요.</p><div class="choices three">${r.options.map((o, i) => {
         const d = o.kind === 'relic' ? D.RELICS[o.id] : D.ITEMS[o.id];
         return `<button type="button" data-reward="${i}"><i>${o.kind === 'relic' ? `유물 · 귀환하면 은화 ${D.TOWN.relicPrice}` : `소모품 · 지금 ${run.items[o.id] || 0}개`}</i>${YD.art.icon(o.id)}<b>${d.name}${o.n ? ` ×${o.n}` : ''}</b><small>${d.desc}</small></button>`;

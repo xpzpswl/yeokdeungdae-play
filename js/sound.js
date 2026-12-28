@@ -80,6 +80,7 @@
   const VOICE = { wax: 'foe_wax', novice: 'foe_wax', miner: 'foe_wax', hound: 'foe_beast', moth: 'foe_bug', spider: 'foe_bug', shell: 'foe_shell', weight: 'foe_shell', sailor: 'foe_drowned', scale: 'foe_drowned', inspector: 'foe_drowned', bloom: 'foe_plant',
     lungkeeper: 'foe_big', foreman: 'foe_big', gardener: 'foe_big', conductor: 'foe_big', captain: 'foe_big', boss: 'foe_big',
     f_cart: 'foe_cart foe_beast', f_giant: 'foe_giant foe_drowned', f_crab: 'foe_crab foe_shell', f_guest: 'foe_guest foe_big', f_collector: 'foe_collector foe_big',
+    t_beast: 'foe_beast', t_human: 'foe_wax', t_sea: 'foe_crab foe_shell', t_machine: 'foe_cart foe_shell',
     j_pillar: 'foe_pillar foe_big', j_plug: 'foe_plug foe_drowned', j_ringer: 'foe_ringer foe_bell', j_gate: 'foe_big' };
   let book = null; // 기술 이름 → 기술
   function skillOf(name, side) {

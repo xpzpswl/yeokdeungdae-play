@@ -20,7 +20,7 @@
   function todo(c, id) {
     const n = (k, a, b) => (k ? `${a} ${k}${b}` : '');
     if (!K.isOpen(c, id)) return `탐험 ${K.OPEN[id] - c.trips}번 뒤`;
-    if (id === 'gate') return c.piles.length ? '유품이 남아 있다' : K.canRaid(c) ? '레이드 도전 가능' : '';
+    if (id === 'gate') return c.piles.some((p) => p.thief) ? '빼앗긴 장비가 있다' : c.piles.length ? '유품이 남아 있다' : K.canRaid(c) ? '레이드 도전 가능' : '';
     if (id === 'hall') { const l = c.roster.filter((h) => YD.guild.marked(h)).length; return YD.guild.vacant(c) ? '단장이 없다' : l ? `졸업할 용병 ${l}명` : `용병 ${c.roster.length} / ${YD.guild.seats(c)}`; }
     if (id === 'board') return n(c.recruits.length, '새 용병', '명');
     if (id === 'forge') return c.trips < K.WORK.craft ? '' : (craftable(c).length ? '장비를 만들 수 있다' : '');

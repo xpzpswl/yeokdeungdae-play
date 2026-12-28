@@ -239,6 +239,7 @@
     if (e) for (const k in e[o.slot]) add(k, e[o.slot][k]);
     (it.log.t || []).forEach((k) => { const m = TITLE[k].mod; for (const q in m) add(q, m[q]); });
     if (YD.memory) { const m = YD.memory.still(it); for (const k in m) add(k, m[k]); } // 전 주인의 기억
+    if (it.log.won) add('vs_' + it.log.won, YD.thief.WON); // 괴물에게서 되찾은 장비
     return out;
   }
   // 깨어난 무기는 두 번째 기술이 접두사의 전용 기술로 바뀐다 (evo.js)
@@ -336,6 +337,7 @@
     if (o.dmg) it.aff.forEach((x) => out.push(statText(x.k, x.v))); else for (const k in s) if (Math.abs(s[k]) >= (PCT(k) ? 0.005 : 0.5)) out.push(statText(k, s[k]));
     if (o.dmg && it.log.evo) out.push(evoText(it));
     if (o.dmg) (it.log.t || []).forEach((k) => out.push(sumText(TITLE[k].mod)));
+    if (o.dmg && it.log.won) out.push(YD.thief.kinText(it.log.won));
     if (it.x) out.push(NAMED[it.x].desc);
     if (YD.memory) YD.memory.held(it).forEach((e) => { const m = YD.memory.MEM[e.mem.got]; if (o.dmg || m.when || !m.mod) out.push(`${e.name}의 기억: ${m.desc}`); });
     return out;

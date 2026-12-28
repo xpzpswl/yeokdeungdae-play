@@ -1,7 +1,7 @@
 // 이야기 하나(캠페인): 용병, 장비 창고, 재료, 건물 해금, 탐험 출발과 귀환, 유품. DOM을 모릅니다.
 // 정해진 밤은 없다. 용병은 바뀌어도 장비는 이어진다.
 (function (root) {
-  const YD = root.YD, D = YD.data, T = YD.town, TW = D.TOWN, Run = YD.run, Lab = YD.lab, G = YD.gear, U = YD.guild, M = YD.memory, { makeRng, josa } = YD.util;
+  const YD = root.YD, D = YD.data, T = YD.town, TW = D.TOWN, Run = YD.run, Lab = YD.lab, G = YD.gear, U = YD.guild, M = YD.memory, TH = YD.thief, { makeRng, josa } = YD.util;
   const roll = (c) => makeRng((c.seed + Math.imul(++c.rolls, 0x9e3779b1)) >>> 0);
 
   // power: 적의 힘. lost: 전멸한 뒤 n번째 탐험에서 유품 하나가 사라졌을 확률
@@ -326,8 +326,12 @@
   function lay(c, run) {
     const p = c.piles.find((x) => x.exp === run.expedition);
     if (!p) return;
+    if (p.items.length || (p.pages || []).length) layPile(c, run, p);
+    TH.lay(p, run);
+  }
+  function layPile(c, run, p) {
     const rate = lostRate(c, p), alive = p.items.filter((x) => x.luck >= rate), gone = p.items.filter((x) => x.luck < rate).map((x) => G.nameOf(x.it));
-    if (!alive.length) { run.pile = { items: [], gone, got: true, none: true }; return; }
+    if (!alive.length && (gone.length || !(p.pages || []).length)) { run.pile = { items: [], gone, got: true, none: true }; return; }
     const { rooms } = run.map, far = Math.max(...rooms.map((r) => r.x)), spots = rooms.filter((r) => ['battle', 'event', 'empty'].includes(r.kind) && !r.quest);
     const r = spots.sort((x, y) => Math.abs(x.x - far * 0.6) - Math.abs(y.x - far * 0.6) || x.y - y.y)[0];
     Object.assign(r, { kind: 'event', id: 'g_pile', done: false, known: true, quest: true });
@@ -375,10 +379,12 @@ G.grow(it, c.lore).forEach((g) => {
     const field = run.left.flatMap((l) => l.items); // 던전에 남는 것
     if (lose) { field.push(...run.kept, ...run.fallen.flatMap(G.strip), ...run.party.flatMap(G.strip)); run.kept = []; }
     else { gain(c, run.gm); if (Object.keys(run.gm).length) lines.push({ text: `재료: ${G.matText(run.gm)}` }); }
-    if (run.pile && run.pile.got) c.piles = c.piles.filter((x) => x.exp !== run.expedition);
+    if (run.pile && run.pile.got) c.piles.forEach((x) => { if (x.exp === run.expedition) { x.items = []; x.pages = []; } });
+    TH.after(c, run, lose, dead);
+    if (run.thief && run.thief.got && !lose) news.push({ evo: 1, id: run.thief.it.id, big: true, text: `${josa(G.tagOf(run.thief.it), '을', '를')} ${TH.nameOf(run.thief)}에게서 되찾았다. ${TH.kinText(TH.KIN[run.thief.key])}` });
     if (run.pile && run.pile.none) lines.push({ bad: true, text: `두고 온 유품은 이미 모두 사라졌다: ${run.pile.gone.join(', ')}` });
     c.piles.forEach((p) => p.age++);
-    c.piles = c.piles.filter((p) => { const l = p.items.filter((x) => x.luck >= lostRate(c, p)); if (!l.length) lines.push({ bad: true, text: `「${D.EXPEDITIONS[p.exp].name}」에 두고 온 장비가 모두 사라졌다.` }); return l.length; });
+    c.piles = c.piles.filter((p) => { const l = p.items.filter((x) => x.luck >= lostRate(c, p)); if (!l.length && p.thief) { if (p.items.length) p.pages = []; p.items = []; return true; } if (!l.length && p.items.length) lines.push({ bad: true, text: `「${D.EXPEDITIONS[p.exp].name}」에 두고 온 장비가 모두 사라졌다.` }); return l.length; });
     if (!lose) { c.bag.push(...run.kept, ...run.loot); if (run.loot.length) lines.push({ text: `얻은 장비: ${run.loot.map((it) => `${G.tagOf(it)}(${G.RARE[it.r].name})`).join(', ')}`, items: 1 }); if (run.kept.length) lines.push({ text: `챙겨 온 장비: ${run.kept.map((it) => `${G.tagOf(it)}`).join(', ')}` }); }
     if (field.length) {
       const legends = field.filter((it) => it.r === 4), rest = field.filter((it) => it.r < 4), rng = roll(c);
@@ -387,12 +393,15 @@ G.grow(it, c.lore).forEach((g) => {
       else if (rest.length) {
         const old = c.piles.find((p) => p.exp === run.expedition), exp = raid ? 'deep' : run.expedition, near = old || c.piles.find((p) => p.exp === exp);
         const add = rest.map((it) => ({ it, luck: rng.next() }));
-        if (near) { near.items.push(...add); near.pages = (near.pages || []).concat(pages); } else c.piles.push({ exp, age: 0, items: add, pages });
-        lines.push({ bad: true, text: `장비 ${rest.length}점이 「${D.EXPEDITIONS[exp].name}」에 남았다. 다음 탐험에서 바로 찾으러 가면 ${Math.round((1 - rule.lost[0]) * 100)}%씩 남아 있다. 늦을수록 사라진다.` });
+        const pile = near || { exp, age: 0, items: [], pages: [] };
+        pile.items.push(...add); pile.pages = (pile.pages || []).concat(pages); if (!near) c.piles.push(pile);
+        const th = !pile.thief && TH.seize(rng, pile, (dead.slice().reverse().find((h) => h.g_kin) || {}).g_kin, dead.length), n = rest.length - (th ? 1 : 0);
+        if (th) lines.push({ bad: true, thief: th.it.id, text: `${josa(TH.nameOf(th), '이', '가')} ${josa(G.tagOf(th.it), '을', '를')} 차지했다. 이 장비는 사라지지 않지만, 싸워 이겨야 되찾는다. 늦을수록 괴물이 강해진다.` });
+        if (n) lines.push({ bad: true, text: `장비 ${n}점이 「${D.EXPEDITIONS[exp].name}」에 남았다. 다음 탐험에서 바로 찾으러 가면 ${Math.round((1 - rule.lost[0]) * 100)}%씩 남아 있다. 늦을수록 사라진다.` });
       }
     }
     // 마지막 기억: 죽은 이가 가장 아끼던 장비 한 점에 남는다. c.cap이 아직 그대로일 때 정한다
-    M.leave(c, run, dead, all(c), c.piles.flatMap((p) => p.items.map((x) => x.it))).forEach((x) => news.push({ evo: 1, id: x.it.id, big: true, text: x.home ? `${G.tagOf(x.it)}에 ${x.e.name}의 마지막 기억이 남았다. 마을에서 새길 수 있다` : `두고 온 ${G.tagOf(x.it)}에 ${x.e.name}의 마지막 기억이 남았다. 되찾으면 새길 수 있다` }));
+    M.leave(c, run, dead, all(c), TH.field(c)).forEach((x) => news.push({ evo: 1, id: x.it.id, big: true, text: x.home ? `${G.tagOf(x.it)}에 ${x.e.name}의 마지막 기억이 남았다. 마을에서 새길 수 있다` : `두고 온 ${G.tagOf(x.it)}에 ${x.e.name}의 마지막 기억이 남았다. 되찾으면 새길 수 있다` }));
     // 사람
     if (dead.length) lines.unshift({ bad: true, text: `돌아오지 못한 용병: ${dead.map((h) => h.name).join(', ')}` });
     c.lost.push(...dead.map((h) => h.name));
@@ -444,7 +453,8 @@ G.grow(it, c.lore).forEach((g) => {
     const c = T.deserialize(text);
     if (!c || !c.g) return null;
     for (const k in Lab.LIST) c.lab[k] = KEEP.includes(k);
-    if (!c.mem) { M.recall(c, all(c).concat(c.piles.flatMap((p) => p.items.map((x) => x.it)))); c.mem = 1; } // 기억이 없던 때의 저장
+    if (!c.mem) { M.recall(c, all(c).concat(TH.field(c))); c.mem = 1; }
+    c.piles.forEach((p) => { if (p.thief === undefined) TH.seize(roll(c), p, null, 0); }); // 유품을 차지한 괴물이 없던 때의 저장 // 기억이 없던 때의 저장
     c.lore = c.lore || {}; // 비전서가 없던 때의 저장
     U.ready(c); c.roster.forEach(G.sync); look(c);
     return c;
@@ -454,6 +464,8 @@ G.grow(it, c.lore).forEach((g) => {
     if (U.vacant(c)) return ['hall', '단장 자리가 비었다. 본부에서 새 단장을 정하자'];
     if (c.roster.length < 4) return ['board', '용병이 모자란다. 부두에서 고용하자'];
     if (!c.trips && c.bag.some((it) => c.roster.some((h) => G.fits(h, it)))) return ['forge', '대장간에서 장비를 장착해 보자'];
+    const th = c.piles.map((p) => p.thief).find(Boolean);
+    if (th) return ['gate', `${josa(TH.nameOf(th), '이', '가')} ${josa(th.it.nick ? `「${th.it.nick}」` : G.nameOf(th.it), '을', '를')} 쥐고 있다. 되찾으러 가자`];
     if (c.piles.length) return ['gate', `「${D.EXPEDITIONS[c.piles[0].exp].name}」에 유품이 남아 있다. 늦기 전에 찾으러 가자`];
     if (isOpen(c, 'yard') && all(c).some((it) => G.ready(it, c.lore).length)) return ['yard', '깨울 수 있는 장비가 있다. 이름 새기는 집의 노인에게 맡기자'];
     if (canRaid(c)) return ['gate', '보스의 흔적이 모였다. 레이드에 도전할 수 있다'];

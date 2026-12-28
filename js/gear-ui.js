@@ -8,7 +8,7 @@
   // 마을과 탐험 어디에 있든 id로 찾는다
   function find(id) {
     const c = camp(), run = !inTown() && YD.ui.run;
-    const l = (c ? K.all(c) : []).concat(run && run.g ? [].concat(run.loot, run.kept, ...run.left.map((x) => x.items), ...(run.pick ? run.pick.who.map((h) => h.items) : []), ...run.party.concat(run.fallen).map(G.items)) : []);
+    const l = (c ? K.all(c).concat(YD.thief.field(c)) : []).concat(run && run.g ? [].concat(run.loot, run.kept, ...run.left.map((x) => x.items), ...(run.pick ? run.pick.who.map((h) => h.items) : []), ...run.party.concat(run.fallen).map(G.items)) : []);
     return l.find((x) => x.id === id) || null;
   }
   const tone = (it) => `${G.RARE[it.r].cls} ${it.log.evo ? 'evo-' + it.log.evo : ''}`;
@@ -42,6 +42,7 @@
   }
   // ---------- 전 주인의 마지막 기억 ----------
   const M = YD.memory, later = new Set(); // 「나중에」를 누른 것: 이 창을 닫을 때까지 다시 묻지 않는다
+  const away = (it) => !!camp() && !K.all(camp()).includes(it) && YD.thief.field(camp()).includes(it); // 아직 던전에 있다
   const waiting = () => K.all(camp()).flatMap((it) => M.wait(it).map((e) => ({ it, e })));
   const place = (it, e) => it.log.who.indexOf(e) + 1;
   // 남은 기억이 있으면 묻는다. all: 미뤄 둔 것까지
@@ -67,7 +68,7 @@
     YD.ui.modal(`<div class="gm done ${tone(r.it)}"><div class="gm-seal">${big(r.it)}${YD.art.icon('mem_' + r.e.mem.got)}</div><div><p class="over">기억을 새겼다</p><h2>${m.name}</h2><p class="gm-say">“${m.say}”</p><p class="g-own mem"><b>${esc(r.e.name)}의 기억</b> ${m.desc}</p><p class="note">이 장비를 지닌 이가 효과를 받는다. 전투에서 가끔 ${esc(r.e.name)}의 목소리가 들린다.</p><div class="row"><button type="button" class="main" data-guild="next">간직한다</button></div></div></div>`, 'wide gmbox');
   }
   // 능력 칸에 적는 기억
-  const minds = (it) => M.held(it).map((e) => `<p class="g-own mem">${YD.art.icon('mem_' + e.mem.got)}<span><b>${esc(e.name)}의 기억 「${M.MEM[e.mem.got].name}」</b> ${M.MEM[e.mem.got].desc}</span></p>`).join('') + (inTown() ? M.wait(it).map((e) => `<button type="button" class="gm-wait" data-mem="open" data-id="${it.id}" data-u="${e.uid}">${esc(e.name)}의 마지막 기억이 남아 있다. 눌러서 새기기</button>`).join('') : '');
+  const minds = (it) => M.held(it).map((e) => `<p class="g-own mem">${YD.art.icon('mem_' + e.mem.got)}<span><b>${esc(e.name)}의 기억 「${M.MEM[e.mem.got].name}」</b> ${M.MEM[e.mem.got].desc}</span></p>`).join('') + (inTown() && !away(it) ? M.wait(it).map((e) => `<button type="button" class="gm-wait" data-mem="open" data-id="${it.id}" data-u="${e.uid}">${esc(e.name)}의 마지막 기억이 남아 있다. 눌러서 새기기</button>`).join('') : '');
   // 이력의 그 사람 아래에 적는 한 줄
   const trace = (it, e) => { const m = e.mem && e.mem.got && M.MEM[e.mem.got]; return m ? `<small class="gm-line ${e.mem.faded ? 'faded' : ''}">“${m.say}”<br>기억 「${m.name}」 ${e.mem.faded ? '흐려졌다' : m.desc}</small>` : e.mem && !e.mem.skip ? '<small class="gm-line">마지막 기억이 새겨지기를 기다린다</small>' : ''; };
   document.addEventListener('click', (ev) => {
@@ -139,13 +140,13 @@
     let box = stage.querySelector('.g-plates');
     if (!box) { box = document.createElement('div'); box.className = 'g-plates'; box.setAttribute('aria-live', 'polite'); stage.appendChild(box); }
     const el = document.createElement('div');
-    el.className = `g-plate r${o.r} ${o.mem ? 'mem' : ''} ${o.evo ? 'evo-' + o.evo : ''} ${o.big ? 'big' : ''}`;
+    el.className = `g-plate r${o.r} ${o.mem ? 'mem' : ''} ${o.foe ? 'taken' : ''} ${o.evo ? 'evo-' + o.evo : ''} ${o.big ? 'big' : ''}`;
     el.innerHTML = `${YD.art.icon(o.ico)}<span><b>${esc(o.name)}</b><small>${esc(o.text)}</small></span>`;
     box.appendChild(el);
     while (box.children.length > 3) box.firstChild.remove();
-    setTimeout(() => el.remove(), (o.mem ? 4600 : o.big ? 3400 : 2500) / YD.fx.speed);
+    setTimeout(() => el.remove(), (o.mem || o.foe ? 4600 : o.big ? 3400 : 2500) / YD.fx.speed);
   }
-  const shine = (e) => plate({ r: e.r, mem: e.mem, evo: e.evo, ico: e.ico, name: `「${e.name}」`, text: e.text, big: true });
+  const shine = (e) => plate({ r: e.r, mem: e.mem, foe: e.foe, evo: e.evo, ico: e.ico, name: `「${e.name}」`, text: e.text, big: true });
   function fame(e) {
     const got = e.title && e.n === e.max;
     plate({ r: e.r, evo: e.evo, ico: e.ico, big: got, name: got ? `「${e.title}」 자격을 얻었다` : `처치 ${e.kills}`, text: got ? '살아 돌아가면 칭호가 붙는다' : e.title ? `${e.title} ${e.n} / ${e.max}` : '이력에 새겨졌다' });
@@ -173,11 +174,13 @@
     if (d.gw === 'evo' || d.gw === 'title') {
       if (t.classList.contains('shut')) return YD.ui.toast('아직 열리지 않았다');
       if (!inTown()) return YD.ui.toast('마을에서 바꿀 수 있다');
+      if (away(it)) return YD.ui.toast('되찾아야 바꿀 수 있다');
       if (t.classList.contains('on')) return;
       if (d.gw === 'evo') G.choose(it, d.v); else G.showTitle(it, d.v);
       YD.sound.play('perk'); U().touch(); draw();
     }
     if (d.gw === 'wake') {
+      if (away(it)) return YD.ui.toast('되찾아야 깨울 수 있다');
       const r = K.awaken(camp(), cur, d.v);
       if (!r.ok) return YD.ui.toast(r.text);
       YD.ui.closeModal(); U().touch(); woke(r);

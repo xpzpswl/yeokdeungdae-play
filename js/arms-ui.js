@@ -48,5 +48,7 @@
   }
   // 무대 위 용병의 체력 아래에 붙는 무기 표
   const badge = (h) => `<span class="held ${tone(of(h, 'w'))}" title="${esc(label(h, 'w'))}">${YD.art.icon(of(h, 'w') ? G.iconOf(of(h, 'w')) : G.wornIcon(h.key, 'w'))}<b>${esc(short(h))}</b></span>`;
-  YD.arms = { split, deck, about, badge };
+  // 유품을 차지한 괴물이 쥔 장비
+  const stolen = (it) => `<span class="held stolen ${tone(it)}" title="빼앗긴 장비: ${esc(G.nameOf(it))}">${YD.art.icon(G.iconOf(it))}<b>${esc(it.nick ? `「${it.nick}」` : it.x ? G.NAMED[it.x].name : G.BASES[it.b].name)}</b></span>`;
+  YD.arms = { split, deck, about, badge, stolen };
 })(typeof window === 'undefined' ? globalThis : window);
