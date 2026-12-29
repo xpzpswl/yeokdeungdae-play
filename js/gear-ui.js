@@ -95,7 +95,7 @@
   }
 
   // ---------- 네임드 ----------
-  const named = (it) => (it && it.x ? '<u class="nm-tag">네임드</u> ' : '');
+  const named = (it) => (it && it.x ? `<u class="nm-tag">네임드</u> ${G.NAMED[it.x].aka} · ` : '');
   // 어느 종족의 것인지
   const kin = (it) => { const k = YD.tale.kinOf(it); return `<u class="kin-tag ${k}">${k === 'none' ? '주인 모름' : k === 'both' ? '천족 · 악마족' : YD.tale.KIN[k]}</u> `; };
   const story = (it) => { const a = YD.tale.born(it), b = YD.tale.kinOf(it); return `<div class="nm-tale plain ${b}"><b>${YD.tale.KIN[a]}의 본${a === b ? '' : ` · 깨어나 ${YD.tale.KIN[b]}의 것이 되었다`}</b><span>${YD.tale.storyOf(it)}</span></div>`; };

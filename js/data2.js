@@ -101,7 +101,7 @@
   });
   const foe = (name, blow, hp, speed, dodge, prot, skills, stun, bleed, blight, move, tip, big) => ({ name, blow, hp, speed, dodge, prot, skills, res: { stun, bleed, blight, move }, tip, big: !!big });
   Object.assign(D.FOES, {
-    miner: foe('소금 광부', 'blunt', 20, 3, 3, 0.15, ['pickaxe', 'saltdust'], 35, 55, 20, 35, '앞열에서 곡괭이를 휘두른다. 말라붙어 출혈에 강하고 부식에 약하다.'),
+    miner: foe('소금 광부', 'blunt', 20, 3, 3, 0.15, ['pickaxe', 'saltdust'], 35, 55, 20, 35, '전열에서 곡괭이를 휘두른다. 말라붙어 출혈에 강하고 부식에 약하다.'),
     spider: foe('결정 거미', 'slash', 13, 8, 15, 0, ['prick', 'web'], 25, 45, 30, 15, '약한 동료를 골라 찌른다. 몸이 가벼워 잘 밀리고 잘 끌린다.'),
     bloom: foe('유리꽃', 'slash', 19, 2, 0, 0, ['pollen', 'nectar', 'snap'], 20, 15, 60, 25, '뒤에서 무리를 치유한다. 앞으로 끌어내면 물기만 한다. 출혈에 약하고 부식에 강하다.'),
     novice: foe('침묵 수도자', 'blunt', 16, 5, 7, 0, ['hush', 'mute'], 25, 25, 30, 30, '지친 동료를 바라봐 스트레스를 크게 올린다. 먼저 쓰러뜨려라.'),
@@ -109,7 +109,7 @@
     foreman: foe('갱도장', 'blunt', 70, 3, 2, 0.15, ['bucket', 'rollcall'], 70, 55, 30, 90, '번호를 부른 다음 차례에 갱도를 무너뜨려 전원을 친다. 그 전에 피해 14를 주거나 기절시켜라.', true),
     gardener: foe('온실지기', 'slash', 64, 5, 6, 0.05, ['shears', 'sow'], 60, 30, 55, 70, '거름을 준 다음 차례에 가장 약한 동료를 자른다. 피해 13이나 기절, 이동으로 끊어라.', true),
     conductor: foe('무언 지휘자', 'slash', 60, 6, 9, 0, ['baton', 'crescendo'], 60, 35, 35, 60, '스트레스로 무너뜨린다. 숨죽인 다음 차례의 합창을 피해 12나 기절, 이동으로 끊어라.', true),
-    captain: foe('가라앉은 선장', 'blunt', 78, 3, 2, 0.15, ['anchorhit', 'haul', 'ebb'], 70, 40, 50, 90, '닻으로 기절시키고 뒷열을 끌어낸다. 물이 빠지면 다음은 파도다. 피해 15로 끊어라.', true),
+    captain: foe('가라앉은 선장', 'blunt', 78, 3, 2, 0.15, ['anchorhit', 'haul', 'ebb'], 70, 40, 50, 90, '닻으로 기절시키고 후열을 끌어낸다. 물이 빠지면 다음은 파도다. 피해 15로 끊어라.', true),
   });
   const enc = (name, silver, foes, extra) => Object.assign({ name, silver, foes }, extra);
   const elite = { relics: true, picks: 2 };

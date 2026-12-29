@@ -26,12 +26,13 @@
   Object.assign(HOLD, { w_long: { far: 0.36, grip: [313, 254], tip: [[186, 26], [189, 480]], size: 0.85, raise: 1 }, w_fan: { arrow: 325, far: 0.36, grip: [279, 254], tip: [[165, 29], [164, 479]], size: 0.85, raise: 1 }, w_bell: { far: 0.88, x: 255, top: 15, end: 495, size: 1.2, raise: 1 }, w_iron: { far: 0.88, x: 255, top: 12, end: 498, size: 1.2, raise: 1 }, w_censer: { far: 0.88, hang: [283, 50], x: 250, top: 13, end: 495, size: 1.2, raise: 1 } });
   for (const l of [TWO, ARCH, PRIE]) l.low = l.back = l.torn = l.idle; // 지친 모습과 사경을 넘긴 모습은 서 있는 자세와 손의 자리가 같다
   const SETS = { rogue: TWO, archer: ARCH, priest: PRIE };
-  // 등급의 빛: 무기 그림을 흐리게 번진 한 장을 무기 뒤에 깐다. 일반은 빛이 없다
   const GRADE = [['일반', '#f1ece0'], ['고급', '#6fe05a'], ['희귀', '#4fa8ff'], ['영웅', '#b45cff'], ['전설', '#ff9a1f']];
-  const GLOW = `<svg width="0" height="0" style="position:absolute">${GRADE.slice(1).map(([, c], i) => `<filter id="gr${i + 1}" x="-40%" y="-40%" width="180%" height="180%" color-interpolation-filters="sRGB"><feMorphology in="SourceAlpha" operator="dilate" radius="2" result="m"/><feGaussianBlur in="m" stdDeviation="9" result="n"/><feGaussianBlur in="m" stdDeviation="26" result="w"/><feFlood flood-color="${c}"/><feComposite in2="n" operator="in" result="a"/><feFlood flood-color="${c}"/><feComposite in2="w" operator="in" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="a"/></feMerge></filter>`).join('')}<filter id="ol" x="-60%" y="-40%" width="220%" height="160%"><feMorphology in="SourceAlpha" operator="dilate" radius="2" result="m"/><feGaussianBlur in="m" stdDeviation="2" result="n"/><feFlood flood-color="#efe0bd"/><feComposite in2="n" operator="in" result="o"/><feMerge><feMergeNode in="o"/><feMergeNode in="SourceGraphic"/></feMerge></filter></svg>`;
+  const GLOW = `<svg width="0" height="0" style="position:absolute"><filter id="ol" x="-60%" y="-40%" width="220%" height="160%"><feMorphology in="SourceAlpha" operator="dilate" radius="2" result="m"/><feGaussianBlur in="m" stdDeviation="2" result="n"/><feFlood flood-color="#efe0bd"/><feComposite in2="n" operator="in" result="o"/><feMerge><feMergeNode in="o"/><feMergeNode in="SourceGraphic"/></feMerge></filter></svg>`;
+  // 등급마다 무늬가 새겨진 무기 그림(무기_등급.webp).
+  const art = (wp, gr) => `${A}arms/${wp}${gr && OWN[wp] ? '_' + gr : ''}.webp`;
   const marks = (who, p) => (window.WEAR ? window.WEAR.marks(who, p) : ''); // 다친 자국
-  function layer(who, p, gr, back, front, dx) { // 뒤에서부터: 빛, 무기, 몸, (시위와 화살)
-    return `<svg class="pic" data-p="${p}" viewBox="0 0 640 640"><g${dx ? ` transform="translate(${dx} 0)"` : ''}>${gr ? `<g class="glow" style="--g:${0.6 + gr * 0.1}"><g filter="url(#gr${gr})">${back}</g></g>` : ''}<g filter="url(#ol)">${back}<image href="${A}rig/${who}_${p}.webp" width="640" height="640"/>${marks(who, p)}${front || ''}</g></g></svg>`;
+  function layer(who, p, back, front, dx) { // 뒤에서부터: 무기, 몸, (시위와 화살)
+    return `<svg class="pic" data-p="${p}" viewBox="0 0 640 640"><g${dx ? ` transform="translate(${dx} 0)"` : ''}><g filter="url(#ol)">${back}<image href="${A}rig/${who}_${p}.webp" width="640" height="640"/>${marks(who, p)}${front || ''}</g></g></svg>`;
   }
   function rigBow(wp, p, gr) {
     const B = ARCH[p], a = B.low ? Object.assign({}, HOLD[wp], { grip: [HOLD[wp].grip[0], HOLD[wp].grip[1] + B.low], size: HOLD[wp].size * B.k }) : HOLD[wp], // low: 손잡이 아래쪽을 쥐고 활 끝을 땅에 짚는다
@@ -39,28 +40,28 @@
     const P = ([x, y]) => { const u = (x - a.grip[0]) * kx, v = (y - a.grip[1]) * ky; return [hx + u * Math.cos(t) - v * Math.sin(t), hy + u * Math.sin(t) + v * Math.cos(t)]; }, [A1, B1] = a.tip.map(P), m = B.s || [(A1[0] + B1[0]) / 2, (A1[1] + B1[1]) / 2];
     const line = [A1, m, B1].map((q) => q.map((v) => v.toFixed(1)).join(',')).join(' '), str = `<polyline class="bs" points="${line}" fill="none" stroke="#14100d" stroke-width="5.5"/><polyline class="bs" points="${line}" fill="none" stroke="#a8967a" stroke-width="2.4"/>`;
     const an = B.ar && (Math.atan2(hy - 18 - m[1], hx - m[0]) * 180) / Math.PI, L = a.arrow || 300, arrow = B.ar ? `<g transform="translate(${m}) rotate(${an})"><path d="M-6 0H${L}" stroke="#14100d" stroke-width="11"/><path d="M-4 0H${L}" stroke="#7a5a3a" stroke-width="4.5"/><path d="M${L - 6} -11L${L + 26} 0L${L - 6} 11L${L + 2} 0Z" fill="#c3bda9" stroke="#14100d" stroke-width="5" stroke-linejoin="round"/><path d="M2 0L-9 -11H3L8 -6L11 -11H20L31 0L20 11H11L8 6L3 11H-9Z" fill="#a89777" stroke="#14100d" stroke-width="4.5" stroke-linejoin="round"/></g>` : '';
-    const put = (x) => `<g transform="translate(${hx} ${hy}) rotate(${d}) scale(${kx} ${ky}) translate(${-a.grip[0]} ${-a.grip[1]})">${x}</g>`, img = `<image href="${A}arms/${wp}.webp" width="512" height="512"/>`, bow = put(img);
+    const put = (x) => `<g transform="translate(${hx} ${hy}) rotate(${d}) scale(${kx} ${ky}) translate(${-a.grip[0]} ${-a.grip[1]})">${x}</g>`, img = `<image href="${art(wp, gr)}" width="512" height="512"/>`, bow = put(img);
     const up = a.grip[1] - 48, dn = a.grip[1] + 48, limbs = put(`<svg width="512" height="${up}">${img}</svg><svg y="${dn}" width="512" height="${512 - dn}" viewBox="0 ${dn} 512 ${512 - dn}">${img}</svg>`); // 손에 쥔 가운데만 손가락이 덮고, 위아래 활대는 몸 앞에 온다
-    return layer('archer', p, gr, bow, limbs + str + arrow, B.dx); // 가슴이 우리 쪽을 보고 먼 팔로 활을 드니, 시위는 늘 팔 앞(안쪽)에 보인다
+    return layer('archer', p, bow, limbs + str + arrow, B.dx); // 가슴이 우리 쪽을 보고 먼 팔로 활을 드니, 시위는 늘 팔 앞(안쪽)에 보인다
   }
   function rigPole(wp, p, gr) {
     const a = HOLD[wp], B = PRIE[p], z = B.floor ? a.size : a.size * 0.9, gy = B.floor ? a.end - (629 - B.hand[1]) / Math.cos((B.dir * Math.PI) / 180) / z : a.top + (a.end - a.top) * B.at;
     // 향로는 갈고리에 매달려 늘 아래로 늘어진다. 내려치면 앞으로 흔들렸다 돌아온다(css .pot)
     const t = (B.dir * Math.PI) / 180, u = a.hang && (a.hang[0] - a.x) * z * (B.turn ? -1 : 1), v = a.hang && (a.hang[1] - gy) * z, pot = a.hang ? `<g transform="translate(${B.hand[0] + u * Math.cos(t) - v * Math.sin(t)} ${B.hand[1] + u * Math.sin(t) + v * Math.cos(t)})"><g class="pot"><image href="${A}arms/${wp}_pot.webp" width="512" height="512" transform="scale(${z}) translate(${-a.hang[0]} ${-a.hang[1]})"/></g></g>` : '';
-    return layer('priest', p, gr, `<g transform="translate(${B.hand}) rotate(${B.dir}) scale(${z}) translate(${-a.x} ${-gy})${a.hang && B.turn ? ` translate(${a.x * 2} 0) scale(-1 1)` : ''}"><image href="${A}arms/${wp}.webp" width="512" height="512"/></g>` + pot, '', B.dx);
+    return layer('priest', p, `<g transform="translate(${B.hand}) rotate(${B.dir}) scale(${z}) translate(${-a.x} ${-gy})${a.hang && B.turn ? ` translate(${a.x * 2} 0) scale(-1 1)` : ''}"><image href="${art(wp, gr)}" width="512" height="512"/></g>` + pot, '', B.dx);
   }
   function rig(wp, p, gr = 0) {
     if (OWN[wp] === 'archer') return rigBow(wp, p, gr); if (OWN[wp] === 'priest') return rigPole(wp, p, gr);
     if (OWN[wp] === 'rogue') {
-      const a = HOLD[wp], B = TWO[p], one = ([x, y, d, f]) => `<g transform="translate(${x} ${y}) rotate(${d === 84 && a.lie || d}) scale(${a.size}) translate(${-a.grip[0]} ${-a.grip[1]})${(a.belly ? !f || f === 3 : f === 1 || f === 3) ? ` translate(${a.grip[0] * 2} 0) scale(-1 1)` : ''}"><image href="${A}arms/${wp}.webp" width="512" height="512"/></g>`, arms = one(B.h[1]) + one(B.h[0]);
-      return `<svg class="pic" data-p="${p}" viewBox="0 0 640 640"><g${B.dx ? ` transform="translate(${B.dx} 0)"` : ''}>${gr ? `<g class="glow" style="--g:${0.6 + gr * 0.1}"><g filter="url(#gr${gr})">${arms}</g></g>` : ''}<g filter="url(#ol)">${arms}<image href="${A}rig/rogue_${p}.webp" width="640" height="640"/>${marks('rogue', p)}</g></g></svg>`;
+      const a = HOLD[wp], B = TWO[p], one = ([x, y, d, f]) => `<g transform="translate(${x} ${y}) rotate(${d === 84 && a.lie || d}) scale(${a.size}) translate(${-a.grip[0]} ${-a.grip[1]})${(a.belly ? !f || f === 3 : f === 1 || f === 3) ? ` translate(${a.grip[0] * 2} 0) scale(-1 1)` : ''}"><image href="${art(wp, gr)}" width="512" height="512"/></g>`, arms = one(B.h[1]) + one(B.h[0]);
+      return `<svg class="pic" data-p="${p}" viewBox="0 0 640 640"><g${B.dx ? ` transform="translate(${B.dx} 0)"` : ''}><g filter="url(#ol)">${arms}<image href="${A}rig/rogue_${p}.webp" width="640" height="640"/>${marks('rogue', p)}</g></g></svg>`;
     }
     const a = HOLD[wp], name = a[p] || p, B = Object.assign({}, BODY[name], /low|back|torn/.test(p) && a.idle === 'tall' ? { dir: 0, cut: 0 } : {}), gy = B.floor ? 16 + (634 - B.hand[1]) / a.size : a.grip[1] + (p === 'raise' && a.up || 0), im = (s) => `<image href="${A}rig/knight_${B.body || name}${s}.webp" width="640" height="640"/>`;
     // 한쪽만 날인 칼은 치켜들고 벨 때 뒤집어 날이 앞과 아래를 보게 한다
     const flip = a.edge && (p === 'attack' || p === 'raise') ? ` translate(${a.grip[0] * 2} 0) scale(-1 1)` : '';
-    const at0 = `transform="translate(${B.hand}) rotate(${B.dir}) scale(${a.size}) translate(${-a.grip[0]} ${-gy})${flip}"`, blade = `<svg width="512" height="${B.cut ? a.grip[1] + 12 : 512}"><image href="${A}arms/${wp}.webp" width="512" height="512"/></svg>`;
-    const glow = gr ? `<g class="glow" style="--g:${0.6 + gr * 0.1}" ${at0}><g filter="url(#gr${gr})">${blade}</g></g>` : '', arm = `<g ${at0}>${blade}</g>`; // 빛은 맨 뒤에, 밝은 테두리는 사람과 무기에만
-    return `<svg class="pic" data-p="${p}" viewBox="0 0 640 640"><g${B.dx ? ` transform="translate(${B.dx} 0)"` : ''}>${glow}<g filter="url(#ol)">${B.back ? arm + im('') + marks('knight', B.body || name) : im('') + marks('knight', B.body || name) + arm + im('_f')}</g></g></svg>`;
+    const at0 = `transform="translate(${B.hand}) rotate(${B.dir}) scale(${a.size}) translate(${-a.grip[0]} ${-gy})${flip}"`, blade = `<svg width="512" height="${B.cut ? a.grip[1] + 12 : 512}"><image href="${art(wp, gr)}" width="512" height="512"/></svg>`;
+    const arm = `<g ${at0}>${blade}</g>`; // 밝은 테두리는 사람과 무기에만
+    return `<svg class="pic" data-p="${p}" viewBox="0 0 640 640"><g${B.dx ? ` transform="translate(${B.dx} 0)"` : ''}><g filter="url(#ol)">${B.back ? arm + im('') + marks('knight', B.body || name) : im('') + marks('knight', B.body || name) + arm + im('_f')}</g></g></svg>`;
   }
   // 그 사람이 가진 자세들
   const poses = (who, wp) => (who === 'knight' ? ['idle', 'raise', 'attack', 'hurt', 'guard', 'kneel', 'low', 'back', 'torn'].filter((p) => p !== 'raise' || HOLD[wp].raise) : Object.keys(SETS[who]));

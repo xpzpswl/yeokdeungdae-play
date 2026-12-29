@@ -20,16 +20,16 @@
 
   // --- 자료 ---
   const TRINKETS = {
-    t_coin: { name: '구멍 난 동전', icon: 'silver', desc: '치명타 +5', mod: { crit: 5 } },
-    t_buckle: { name: '문지기의 버클', icon: 'latch', desc: '방어 +8%', mod: { prot: 0.08 } },
-    t_quill: { name: '젖은 깃펜', icon: 'feather', desc: '회피 +8', mod: { dodge: 8 } },
-    t_bell: { name: '벙어리 종', icon: 'chime', desc: '받는 스트레스 −20%', mod: { stressTaken: -0.2 } },
-    t_tooth: { name: '사냥개 이빨', icon: 'gut', desc: '피해 +14%, 방어 −4%', mod: { dmg: 0.14, prot: -0.04 } },
-    t_lens: { name: '금 간 렌즈', icon: 'aim', desc: '명중 +10', mod: { acc: 10 } },
-    t_boot: { name: '짝짝이 장화', icon: 'pin', desc: '속도 +3', mod: { speed: 3 } },
+    t_coin: { name: '럭키 코인', icon: 'silver', desc: '치명타 +5', mod: { crit: 5 } },
+    t_buckle: { name: '아이언 버클', icon: 'latch', desc: '방어 +8%', mod: { prot: 0.08 } },
+    t_quill: { name: '페더 펜', icon: 'feather', desc: '회피 +8', mod: { dodge: 8 } },
+    t_bell: { name: '사일런트 벨', icon: 'chime', desc: '받는 스트레스 −20%', mod: { stressTaken: -0.2 } },
+    t_tooth: { name: '비스트 팽', icon: 'gut', desc: '피해 +14%, 방어 −4%', mod: { dmg: 0.14, prot: -0.04 } },
+    t_lens: { name: '글라스 렌즈', icon: 'aim', desc: '명중 +10', mod: { acc: 10 } },
+    t_boot: { name: '스피드 부츠', icon: 'pin', desc: '속도 +3', mod: { speed: 3 } },
     t_dice: { name: '속임수 주사위', icon: 'die', desc: '치명타 +9, 명중 −6', mod: { crit: 9, acc: -6 } },
-    t_key: { name: '맞는 문 없는 열쇠', icon: 'key', desc: '방어 +5%, 회피 +5', mod: { prot: 0.05, dodge: 5 } },
-    t_mug: { name: '바닥 없는 잔', icon: 'beer', desc: '피해 +8%, 받는 스트레스 −8%', mod: { dmg: 0.08, stressTaken: -0.08 } },
+    t_key: { name: '올드 키', icon: 'key', desc: '방어 +5%, 회피 +5', mod: { prot: 0.05, dodge: 5 } },
+    t_mug: { name: '아이언 머그', icon: 'beer', desc: '피해 +8%, 받는 스트레스 −8%', mod: { dmg: 0.08, stressTaken: -0.08 } },
   };
   const PERKS = {
     p_eye: { name: '매서운 눈', desc: '명중 +7', mod: { acc: 7 } },

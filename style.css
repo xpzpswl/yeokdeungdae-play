@@ -1,5 +1,6 @@
 /* 역등대 화면. 원칙: 검은 판 + 뼈색 선 + 밝은 글자, 인물은 크고 선명하게, 배경은 뒤로 물린다.
    붓 테두리(assets/ui/*.svg)는 tools/make_ui.py가 만든다. */
+@font-face { font-family: "HL Teum"; src: local("Batang"), local("바탕"); unicode-range: U+D2C8; } /* 궁서의 「틈」은 「름」으로 보인다. 이 글자만 바탕체로 */
 :root {
   --floor: 80%; /* scene.js의 FLOOR와 같은 값 */
   --deck: 226px; /* 하단 판 높이 */
@@ -8,7 +9,7 @@
   --bg: #0c0a08; --panel: #14110e; --raise: #211d18; --edge: #8f7f60;
   --ink: #f6ecd6; --dim: #cbbd9f;
   --amber: #ffc65c; --hp: #c8321f; --stress: #cdb6ff; --glass: #b7d9b0; --bad: #ff9f88;
-  --brush: Gungsuh, GungsuhChe, "궁서", Batang, "Noto Serif KR", serif;
+  --brush: "HL Teum", Gungsuh, GungsuhChe, "궁서", Batang, "Noto Serif KR", serif;
   font-family: "Malgun Gothic", "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
 }
 * { box-sizing: border-box; scrollbar-color: #8f7f60 #1b1916; scrollbar-width: thin; }

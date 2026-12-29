@@ -81,6 +81,7 @@
   const resist = (b, u, kind) => u.res[kind] + tempMod(u, 'res_' + kind) + (u.side === 'hero' ? Lab.heroMod(b, u, 'res_' + kind) : 0);
   const dotOf = (u, kind) => u.st.dots.filter((d) => d.kind === kind).reduce((a, d) => ({ n: a.n + d.n, t: Math.max(a.t, d.t) }), { n: 0, t: 0 });
 
+  const STAND = { 234: '맨 앞에서는 못 써요', 123: '맨 뒤에서는 못 써요', 12: '전열에서만 써요', 34: '후열에서만 써요', 23: '가운데 두 자리에서만 써요', 1: '맨 앞에서만 써요', 4: '맨 뒤에서만 써요' };
   // 기술을 지금 쓸 수 있는지, 못 쓴다면 왜인지, 누구를 노릴 수 있는지
   function options(b, u, id) {
     const s = D.SKILLS[id];
@@ -89,7 +90,7 @@
     const busy = b.sq && b.sq.on && u.side === 'hero' && squadNo(b, u, id);
     if (busy) return no(busy);
     if (s.ult && !((b.run.rush || 0) >= Lab.FULL)) return no(`기세가 모자라다 (${b.run.rush || 0} / ${Lab.FULL}). 치명타와 처치로 모은다`);
-    if (!s.from.includes(rank)) return no(`${s.from.join('·')}열에서만 사용 가능 (현재 ${rank}열)`);
+    if (!s.from.includes(rank)) return Object.assign(no(STAND[s.from.join('')] || `${s.from.join('·')}번 자리에서만 써요`), { from: s.from });
     if (s.free && u.slot === 2) return no('한 차례에 한 번만 바꾼다');
     if (s.uses && (u.used[id] || 0) >= s.uses) return no('이번 전투의 사용 횟수를 모두 썼다');
     if (s.light && b.run.light < -s.light) return no(`등불이 ${-s.light} 필요하다`);
@@ -221,7 +222,7 @@
     add(['첫 번째 사경', '두 번째 사경', '거듭된 사경'][n - 1], '한 전투에서 거듭될수록 낮아진다', R.deathResist[n - 1], 0);
     add('이 싸움의 기운', '던전과 지닌 것', Lab.grip(b.run), 2);
     if (U) { add('죽음의 그림자', '지난 사경이 남긴 것', U.grip(h), 2); add('단장이 뒤에 있다', '함께 간 단장', U.lead(b, 'grit'), 4); }
-    if (h.gear && h.gear.w && h.gear.w.first) add('최초의 소금 대검', '첫 장에서 뽑은 검', 8, 1, YD.gear.iconOf(h.gear.w));
+    if (h.gear && h.gear.w && h.gear.w.first) add('최초의 브로드 소드', '첫 장에서 뽑은 검', 8, 1, YD.gear.iconOf(h.gear.w));
     if (M) { const it = h.gear && (h.gear.w || h.gear.a || h.gear.c), img = it && YD.gear.iconOf(it); add('장비에 남은 기억', '떠난 주인의 목소리', M.grit(h), 1, img); add('장비끼리의 인연', '같은 손을 잃은 사이', YD.tie.grit(h), 3, img); add('공동 유산', '본부에 모신 장비', YD.legacy.grit(b), 4); }
     return l;
   }
@@ -548,7 +549,7 @@
     if (b.over || !living(b).length) { S.on = false; checkOver(b); return; }
     const foes = living(b).filter((f) => !(D.FOES[f.key] || {}).still);
     S.quick = S.left.length > 0 && foes.length > 0 && mean(S.left.map((id) => stat(b, find(b, id), 'speed'))) > mean(foes.map((f) => stat(b, f, 'speed')));
-    S.pow = S.max = Math.max(R.powMin, S.left.length + S.late.length + R.powMore) + (S.quick ? 1 : 0) + (b.round === 1 && b.surprise === 'foe' ? R.powSneak : 0);
+    S.pow = S.max = Math.max(R.powMin, S.left.length + S.late.length + R.powMore) + (S.quick && (R.powQuick === 2 || b.round === 1 && R.powQuick) ? 1 : 0) + (b.round === 1 && b.surprise === 'foe' ? R.powSneak : 0);
     b.queue.forEach((q) => { const f = q.uid && find(b, q.uid); if (f && f.side === 'foe') aimAt(b, f, q.slot); });
     b.active = S.left[0] || null;
   }
@@ -558,7 +559,7 @@
     if (h.st.mark) h.st.mark--;
     h.st.mods.forEach((m) => { m.o = 1; }); // 지금 걸려 있는 것만 차례가 끝날 때 닳는다
   }
-  // 기술이 나오는 곳: w 무기, a 방어구, m 자리 이동, p 넘기기, f 탈 바꾸기, u 비장의 한 수. 한 곳은 한 차례에 한 번만 쓴다
+  // 기술이 나오는 곳: w 무기, a 방어구, m 자리 교체, p 넘기기, f 탈 바꾸기, u 비장의 한 수. 한 곳은 한 차례에 한 번만 쓴다
   function partOf(h, id) {
     const s = D.SKILLS[id], base = s.of || id;
     if (s.ult) return 'u';

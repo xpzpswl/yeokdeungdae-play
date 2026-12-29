@@ -18,7 +18,7 @@
     p_beat: { name: '종채를 든다', from: ALL, ranks: [], pick: 'none', charge: 'p_signal', breakAt: 11, w: 2.4 },
     p_signal: { name: '돌격 신호', from: ALL, ranks: ALL, pick: 'all', acc: 92, dmg: [3, 5], stress: 9, w: 0 },
     p_stick: { name: '종채 휘두르기', from: ALL, ranks: [1, 2, 3], acc: 86, dmg: [3, 5], stun: 60, w: 1.4 },
-    p_sweep: { name: '앞줄을 쓸어 낸다', from: [1, 2, 3], ranks: [1, 2], pick: 'all', acc: 87, crit: 5, dmg: [5, 8], w: 2.4 },
+    p_sweep: { name: '전열을 쓸어 낸다', from: [1, 2, 3], ranks: [1, 2], pick: 'all', acc: 87, crit: 5, dmg: [5, 8], w: 2.4 },
     p_point: { name: '손끝으로 가리킨다', from: ALL, ranks: ALL, pick: 'weak', acc: 94, dmg: [2, 4], stress: 10, mark: 2, w: 2 },
     p_muster: { name: '전열을 부른다', from: ALL, ranks: [], pick: 'none', charge: 'p_fall', breakAt: 16, w: 2 },
     p_fall: { name: '칠천 년 묵은 명령', from: ALL, ranks: ALL, pick: 'all', acc: 93, dmg: [5, 8], stress: 12, w: 0 },
@@ -26,9 +26,9 @@
   const RULE = '쓰러뜨리면 다시 잠든다. 라운드가 지날수록 악몽이 깊어져 세게 때리지만, 등불이 60 이상이면 깊어지지 않는다.';
   const foe = (name, blow, hp, speed, dodge, prot, skills, r, tip, big) => ({ name, blow, hp, speed, dodge, prot, skills, res: r, tip: `${tip} ${RULE}`, sleep: true, big: !!big });
   const FOES = {
-    p_lance: foe('천족 검병', 'slash', 25, 4, 4, 0.15, ['p_thrust', 'p_reach', 'p_step'], res(35, 30, 35, 40), '날개가 꺾였다. 긴 칼로 뒷열까지 찌른다.'),
+    p_lance: foe('천족 검병', 'slash', 25, 4, 4, 0.15, ['p_thrust', 'p_reach', 'p_step'], res(35, 30, 35, 40), '날개가 꺾였다. 긴 칼로 후열까지 찌른다.'),
     p_lamp: foe('천족 촛불지기', 'fire', 18, 6, 10, 0, ['p_glare', 'p_hymn'], res(25, 20, 30, 20), '뒤에서 스트레스를 올리고 군가로 무리를 낫게 한다. 먼저 재워라.'),
-    p_blade: foe('악마족 칼병', 'slash', 26, 5, 6, 0.1, ['p_cut', 'p_rush'], res(35, 35, 25, 35), '굽은 칼로 앞열을 베어 출혈시킨다.'),
+    p_blade: foe('악마족 칼병', 'slash', 26, 5, 6, 0.1, ['p_cut', 'p_rush'], res(35, 35, 25, 35), '굽은 칼로 전열을 베어 출혈시킨다.'),
     p_drum: foe('악마족 종잡이', 'blunt', 21, 4, 4, 0.05, ['p_beat', 'p_stick'], res(25, 25, 30, 25), '종채를 들면 다음 차례에 전원을 친다. 피해 11이나 기절, 이동으로 끊어라.'),
     p_chief: foe('꿈꾸는 백인장', 'slash', 68, 4, 4, 0.15, ['p_sweep', 'p_point', 'p_muster'], res(60, 45, 40, 70), '전열을 부른 다음 차례에 전원을 친다. 피해 16이나 기절, 이동으로 끊어라.', true),
   };

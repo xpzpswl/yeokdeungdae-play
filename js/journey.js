@@ -65,7 +65,7 @@
   const boss = (name, blow, hp, speed, dodge, prot, size, skills, res, tip) => ({ name, blow, hp, speed, dodge, prot, big: true, size, skills, res: { stun: res[0], bleed: res[1], blight: res[2], move: res[3] }, tip });
   const NEW = {
     j_pillar: boss('소금 기둥', 'blunt', 82, 2, 0, 0.2, 2, ['j_slam', 'j_crust', 'j_crackle'], [70, 90, 15, 130], '두 열을 차지한다. 금 가는 소리 다음 차례에 천장이 쏟아진다. 피해 16을 주거나 기절시켜 끊어라. 피가 없어 출혈은 듣지 않고, 부식에 녹는다.'),
-    j_plug: boss('마개를 쥔 자', 'blunt', 72, 4, 4, 0.1, 1, ['j_plugswing', 'j_backwash', 'j_unplug'], [60, 35, 60, 90], '마개를 뽑은 다음 차례에 뒷열이 앞으로 빨려 든다. 피해 15나 기절로 끊고, 끌려오면 자리를 되돌려라. 출혈에 약하다.'),
+    j_plug: boss('마개를 쥔 자', 'blunt', 72, 4, 4, 0.1, 1, ['j_plugswing', 'j_backwash', 'j_unplug'], [60, 35, 60, 90], '마개를 뽑은 다음 차례에 후열이 앞으로 빨려 든다. 피해 15나 기절로 끊고, 끌려오면 자리를 되돌려라. 출혈에 약하다.'),
     j_ringer: boss('종 치는 자', 'slash', 64, 6, 9, 0, 1, ['j_lash', 'j_toll', 'j_wind'], [55, 30, 40, 55], '스트레스로 무너뜨린다. 줄을 감은 다음 차례에 종이 한꺼번에 울린다. 피해 14나 기절, 이동으로 끊어라.'),
   };
   // 짧은 이야기의 도감에는 나오지 않게 목록에서 숨긴다

@@ -20,8 +20,8 @@
     fleeChance: 70, // 퇴각 성공 확률(%)
     fatigueRound: 10, // 이 라운드부터 매 라운드 추가 스트레스 (무한 지연 방지)
     fatigueStress: 10,
-    // 함께 움직이는 차례: 힘 = 움직일 수 있는 사람 수 + powMore (적어도 powMin). 우리가 더 빠르면 +1, 기습하면 첫 차례에 +powSneak
-    squad: true, powMore: 2, powMin: 2, powSneak: 2, taunt: 80, raidShare: 0.5, // taunt: 도발이 노림수를 돌릴 확률(%), raidShare: 기습당했을 때 먼저 덤비는 적의 비율
+    // 함께 움직이는 차례: 행동력 = 움직일 수 있는 사람 수 + powMore (적어도 powMin). 우리가 더 빠르면 +1 (powQuick 2 = 턴마다, 1 = 첫 턴만, 0 = 없음), 기습하면 첫 차례에 +powSneak
+    squad: true, powMore: 1, powMin: 2, powQuick: 2, powSneak: 2, taunt: 80, raidShare: 0.5, // taunt: 도발이 노림수를 돌릴 확률(%), raidShare: 기습당했을 때 먼저 덤비는 적의 비율
     passSilver: 10, // 전리품을 고르지 않을 때 받는 은화
     startItems: { oil: 2, bandage: 1, tea: 1 },
   };
@@ -90,7 +90,7 @@
     discord: { name: '어긋난 박자', from: [2, 3, 4], side: 'foe', ranks: [1, 2, 3, 4], mod: -0.55, acc: 100, crit: 0, debuff: [['dmg', -0.25, 2], ['acc', -8, 2]], uses: 2,
       desc: '적의 박자를 흐린다. 2차례 동안 적의 피해 −25%, 명중 −8.' },
     // 공용
-    move: { name: '자리 이동', from: [1, 2, 3, 4], side: 'ally', ranks: [1, 2, 3, 4], swap: true, common: true,
+    move: { name: '자리 교체', from: [1, 2, 3, 4], side: 'ally', ranks: [1, 2, 3, 4], swap: true, common: true,
       desc: '바로 옆 동료와 자리를 바꾼다. 차례를 쓴다.' },
     pass: { name: '넘기기', from: [1, 2, 3, 4], side: 'self', ranks: [1, 2, 3, 4], common: true,
       desc: '아무것도 하지 않고 차례를 넘긴다.' },
@@ -100,8 +100,8 @@
   // blow: 때릴 때 남는 자국 모양 (blunt·slash·fire, js/fx.js)
   // res: 저항(%) / dmg: 무기 피해 / prot: 방어(받는 피해 감소 비율)
   const HEROES = {
-    gate: { name: '오르한', blow: 'blunt', role: '문지기', tip: '문짝을 방패로 든 듬직한 문지기. 앞열을 지킨다. 적을 기절시키고 동료를 대신해 맞는다.', hp: 34, dmg: [6, 11], speed: 2, dodge: 5, prot: 0.1, crit: 4, skills: ['latch', 'bash', 'door', 'knock'], res: { stun: 40, bleed: 35, blight: 35, move: 60 } },
-    hook: { name: '베카', blow: 'slash', role: '갈고리꾼', tip: '능청스러운 부두 싸움꾼. 출혈과 표식 공격. 뒷열의 적을 끌어낸다.', hp: 25, dmg: [5, 10], speed: 6, dodge: 12, prot: 0, crit: 6, skills: ['slash', 'reap', 'hook', 'sweep'], res: { stun: 30, bleed: 30, blight: 30, move: 40 } },
+    gate: { name: '오르한', blow: 'blunt', role: '문지기', tip: '문짝을 방패로 든 듬직한 문지기. 전열을 지킨다. 적을 기절시키고 동료를 대신해 맞는다.', hp: 34, dmg: [6, 11], speed: 2, dodge: 5, prot: 0.1, crit: 4, skills: ['latch', 'bash', 'door', 'knock'], res: { stun: 40, bleed: 35, blight: 35, move: 60 } },
+    hook: { name: '베카', blow: 'slash', role: '갈고리꾼', tip: '능청스러운 부두 싸움꾼. 출혈과 표식 공격. 후열의 적을 끌어낸다.', hp: 25, dmg: [5, 10], speed: 6, dodge: 12, prot: 0, crit: 6, skills: ['slash', 'reap', 'hook', 'sweep'], res: { stun: 30, bleed: 30, blight: 30, move: 40 } },
     lamp: { name: '이스마', blow: 'fire', role: '등지기', tip: '며칠째 잠들지 못한 등지기. 표식과 기절, 등불을 태우는 원거리 공격, 스트레스 회복.', hp: 22, dmg: [4, 8], speed: 4, dodge: 10, prot: 0, crit: 5, skills: ['wick', 'shine', 'flare', 'ember'], res: { stun: 30, bleed: 30, blight: 40, move: 30 } },
     sew: { name: '노엘', blow: 'slash', role: '봉합사', tip: '겁이 많아도 물러서지 않는 봉합사. 치료와 부식. 사경에 빠진 동료를 건져 낸다.', hp: 23, dmg: [4, 8], speed: 5, dodge: 10, prot: 0, crit: 5, skills: ['suture', 'incense', 'acid', 'jab'], res: { stun: 25, bleed: 40, blight: 50, move: 30 } },
     tuner: { name: '미라엔', blow: 'blunt', role: '조율공', tip: '기계의 박자를 듣는다. 동료를 북돋고, 적을 약하게 하고, 등불을 되살린다.', hp: 24, dmg: [4, 7], speed: 6, dodge: 9, prot: 0.05, crit: 4, skills: ['resonate', 'tempo', 'rekindle', 'discord'], res: { stun: 35, bleed: 25, blight: 35, move: 40 } },
@@ -156,10 +156,10 @@
     hound: { name: '소금 사냥개', blow: 'slash', hp: 14, speed: 6, dodge: 10, prot: 0, skills: ['bite', 'leap'], res: { stun: 25, bleed: 10, blight: 40, move: 30 }, tip: '1~3열의 약한 동료를 물어 출혈시킨다.' },
     bell: { name: '종치기', blow: 'blunt', hp: 17, speed: 4, dodge: 4, prot: 0, skills: ['raise', 'cane'], res: { stun: 30, bleed: 25, blight: 30, move: 30 }, tip: '종을 든 다음 차례에 전원의 스트레스를 올린다. 기절이나 이동으로 끊어라.' },
     shell: { name: '껍데기 파수', blow: 'blunt', hp: 24, speed: 1, dodge: 0, prot: 0.4, skills: ['ram', 'shellup'], res: { stun: 45, bleed: 50, blight: 10, move: 60 }, tip: '방어가 높다. 방어를 무시하는 부식이 잘 통한다. 대열을 흩뜨린다.' },
-    scale: { name: '물비늘', blow: 'slash', hp: 15, speed: 7, dodge: 14, prot: 0, skills: ['jet', 'skitter'], res: { stun: 20, bleed: 25, blight: 45, move: 15 }, tip: '뒤쪽 3·4열에서 우리 뒷열을 앞으로 끌어낸다. 앞으로 당겨 놓으면 물살을 쓰지 못하고 뒤로 달아난다.' },
+    scale: { name: '물비늘', blow: 'slash', hp: 15, speed: 7, dodge: 14, prot: 0, skills: ['jet', 'skitter'], res: { stun: 20, bleed: 25, blight: 45, move: 15 }, tip: '뒤쪽 3·4열에서 우리 후열을 앞으로 끌어낸다. 앞으로 당겨 놓으면 물살을 쓰지 못하고 뒤로 달아난다.' },
     inspector: { name: '녹눈 검사관', blow: 'blunt', hp: 20, speed: 4, dodge: 6, prot: 0.1, skills: ['reject', 'measure'], res: { stun: 35, bleed: 15, blight: 35, move: 35 }, tip: '낙인을 찍어 명중과 피해를 떨어뜨린다. 1열로 끌어내면 낙인을 찍지 못한다. 출혈에 약하다.' },
-    weight: { name: '왕복추', blow: 'blunt', hp: 25, speed: 3, dodge: 2, prot: 0.2, skills: ['swingIn', 'swingOut'], res: { stun: 40, bleed: 65, blight: 15, move: 25 }, tip: '앞뒤를 오간다. 앞열에 들어왔을 때 내려찍는 힘이 세다. 그 전에 기절시키거나 뒤로 밀어라. 부식에 약하다.' },
-    lungkeeper: { name: '숨통지기', blow: 'blunt', hp: 62, speed: 4, dodge: 4, prot: 0.1, big: true, skills: ['intake', 'vent', 'pipeHit'], res: { stun: 65, bleed: 35, blight: 40, move: 65 }, tip: '숨을 모은 다음 차례에 우리 뒷열로 압력을 내뿜는다. 그 전에 피해 12를 주거나 기절시키거나 자리를 옮기면 끊긴다.' },
+    weight: { name: '왕복추', blow: 'blunt', hp: 25, speed: 3, dodge: 2, prot: 0.2, skills: ['swingIn', 'swingOut'], res: { stun: 40, bleed: 65, blight: 15, move: 25 }, tip: '앞뒤를 오간다. 전열에 들어왔을 때 내려찍는 힘이 세다. 그 전에 기절시키거나 뒤로 밀어라. 부식에 약하다.' },
+    lungkeeper: { name: '숨통지기', blow: 'blunt', hp: 62, speed: 4, dodge: 4, prot: 0.1, big: true, skills: ['intake', 'vent', 'pipeHit'], res: { stun: 65, bleed: 35, blight: 40, move: 65 }, tip: '숨을 모은 다음 차례에 우리 후열로 압력을 내뿜는다. 그 전에 피해 12를 주거나 기절시키거나 자리를 옮기면 끊긴다.' },
     boss: { name: '등을 삼킨 자', blow: 'slash', hp: 105, speed: 5, dodge: 5, prot: 0.15, boss: true, skills: ['claw', 'gaze', 'swallow'], res: { stun: 200, bleed: 45, blight: 45, move: 200 },
       // 라운드마다 [첫 행동, 마지막 행동]
       pattern: [['claw', 'gaze'], ['gather', 'blackout'], ['swallow', 'claw']],

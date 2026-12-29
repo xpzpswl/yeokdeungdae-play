@@ -329,7 +329,7 @@
     el.innerHTML = logHtml(logLines.slice(-1)) + '<small>지난 기록 ▸</small>';
   }
 
-  function refresh() { drawTop(); drawRelics(); syncUnits(); drawTurns(); drawPanel(); if (inBattle()) YD.fight.redraw(); }
+  function refresh() { if (inBattle() && !YD.fight.on && $('panel').childElementCount) return; /* 먹이 덮일 때까지 지도를 그대로 둔다 */ drawTop(); drawRelics(); syncUnits(); drawTurns(); drawPanel(); if (inBattle()) YD.fight.redraw(); }
 
   function toast(text) {
     const el = $('toast');
@@ -346,10 +346,15 @@
     walking = false; keyWalk = 0;
     refresh();
     if (!(await YD.fight.loop(run, resumed)) || tok !== token) return;
-    YD.fight.close();
+    const over = run.battle.over, coin = run.silver;
     R.finishBattle(run);
     keep();
+    const won = run.phase === 'reward' && run.reward || {}, got = [run.silver > coin ? `은화 +${run.silver - coin}` : ''].concat(won.mats ? String(won.mats).split(', ') : []).filter(Boolean).map((t) => `<span>${matIcon(t)}${esc(t)}</span>`).join('');
+    if (!(await YD.fight.outro(over, got)) || tok !== token) return;
+    YD.fight.close();
     refresh();
+    const s = YD.cut.scene(); await YD.cut.lift(s); s.close();
+    if (tok !== token) return;
     if (run.pick) showPick(true);
     else if (run.phase === 'end') showEnd();
     else if (run.phase === 'room') toast('앞 방으로 물러났다. 추스르고 다시 갈 수 있다.');
@@ -375,7 +380,7 @@
     if (!$('modal').hidden) modalKeep = $('modal').innerHTML;
     const keys = TOUCH ? '' : ' 키보드로는 <kbd>1</kbd>–<kbd>9</kbd>로 장비와 기술을 고르고, <kbd>Enter</kbd> 사용, <kbd>Esc</kbd> 취소, <kbd>E</kbd> 턴 종료입니다.';
     const how = `아래의 장비를 누르고, 기술을 고르고, 빛나는 대상을 누릅니다. 네 명이 <b>행동력</b>을 나누어 쓰고, 누가 먼저 움직일지는 마음대로 정합니다. 한 사람은 한 차례에 무기를 한 번, 방어구를 한 번 씁니다. <b>막는 기술을 쓰면 그 사람의 차례는 끝납니다.</b> 공격한 뒤에 행동력이 남으면 막을 수 있습니다. 「턴 종료」를 누르면 적이 움직입니다.${keys}`;
-    const foe = '적의 머리 위에 다음에 할 행동과 피해가 보입니다. 앞줄은 1·2열, 뒷줄은 3·4열입니다. 누르면 자세한 설명이 펼쳐집니다. 몸에 붉은 테두리가 생긴 적은 강한 공격을 준비하고 있습니다.';
+    const foe = '적의 머리 위에 다음에 할 행동과 피해가 보입니다. 전열은 1·2열, 후열은 3·4열입니다. 누르면 자세한 설명이 펼쳐집니다. 몸에 붉은 테두리가 생긴 적은 강한 공격을 준비하고 있습니다.';
     const G = YD.gear, part = (t, x) => `<section><h3>${t}</h3><p>${x}</p></section>`;
     modal(`<h2>조작과 규칙</h2><div class="help">
       ${part('무엇을 하나', '던전에서 재료를 모아 장비를 만들고, 더 깊이 내려갑니다. 던전의 주인을 쓰러뜨리면 「보스의 흔적」을 얻고, 셋을 모으면 레이드 보스에게 도전합니다. 전설 장비는 그 재료로만 만듭니다. 정해진 기한은 없습니다.')}
@@ -482,7 +487,7 @@
     token++; // 진행 중이던 전투 루프를 멈춘다
     run = null;
     peek = null; modalKeep = null; askRetreat = false; walking = false; keyWalk = 0; logLines = []; shown = null;
-    YD.fight.close(); // 싸우는 도중에 떠나도 전투 화면이 남지 않게
+    YD.cut.stop(); YD.fight.close(); // 싸우는 도중에 떠나도 전투 화면이 남지 않게
     for (const k in els) delete els[k];
     $('units').innerHTML = '';
   }

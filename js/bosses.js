@@ -57,7 +57,7 @@
   Object.assign(D.FOES, {
     f_cart: { name: '짐수레 짐승', blow: 'blunt', hp: 38, speed: 2, dodge: 0, prot: 0.1, size: 2, skills: ['f_ram', 'f_spill', 'f_stomp'], res: res(55, 20, 40, 85), tip: '두 열을 차지한다. 앞의 둘을 함께 들이받아 대열을 흩뜨린다. 뒤로 밀리면 소금만 쏟는다. 출혈에 약하다.' },
     f_giant: { name: '물먹은 거인', blow: 'blunt', hp: 40, speed: 1, dodge: 0, prot: 0.05, size: 2, skills: ['f_fist', 'f_soak', 'f_gush'], res: res(50, 15, 70, 80), tip: '두 열을 차지한다. 주먹에 맞으면 기절하기 쉽고, 물을 들이켜 회복한다. 물이 새는 출혈에 약하고 부식에 강하다.' },
-    f_crab: { name: '닻게', blow: 'slash', hp: 34, speed: 3, dodge: 0, prot: 0.3, size: 2, skills: ['f_pinch', 'f_cast', 'f_barnacle'], res: res(50, 55, 15, 90), tip: '두 열을 차지한다. 닻을 던져 뒷열을 끌어낸다. 껍데기가 단단하니 방어를 무시하는 부식을 써라.' },
+    f_crab: { name: '닻게', blow: 'slash', hp: 34, speed: 3, dodge: 0, prot: 0.3, size: 2, skills: ['f_pinch', 'f_cast', 'f_barnacle'], res: res(50, 55, 15, 90), tip: '두 열을 차지한다. 닻을 던져 후열을 끌어낸다. 껍데기가 단단하니 방어를 무시하는 부식을 써라.' },
     f_guest: { name: '불 없는 손님', blow: 'slash', hp: 62, speed: 7, dodge: 8, prot: 0, boss: true, big: true, skills: ['f_cold', 'f_seat', 'f_snuff'], res: res(200, 40, 40, 80), tip: '등불이 25 이하일 때 찾아온다. 한 라운드에 두 번 움직이고 지친 동료를 고른다. 언제든 반드시 달아날 수 있다.' },
     f_collector: { name: '수금원', blow: 'blunt', hp: 66, speed: 3, dodge: 0, prot: 0.2, boss: true, big: true, size: 2, skills: ['f_levy', 'f_stamp', 'f_drag'], res: res(200, 80, 25, 110), tip: '짐이 무거울 때 찾아온다. 한 라운드에 두 번 움직이고 은화를 압류한다. 부식에 약하다. 언제든 반드시 달아날 수 있다.' },
   });

@@ -15,7 +15,7 @@
     what: [['rogue', '어? 이게 뭐지?'], ['archer', '자, 잠깐! 함부로 만지지 마… 저거, 손도 안 댔는데 떨고 있는 것 같아…'], ['knight', '떠는 거라기보단, 누군가를 꼭 기다리고 있는 것 같군…']],
     worn: [['knight', '가벼워… 처음 잡았는데도, 마치 오랫동안 사용해온 것만 같아…'], ['priest', '날에 이름이 있었네요. 누가 일부러 긁어 지웠어요.'], ['rogue', '그럼 그 밑에 단장 이름을 적으면 되겠네! 이제 단장이 두 번째 주인이잖아?'], ['archer', '다들 조용히 해봐… 땅이… 아직도 흔들리는 것 같지 않아?']],
     giant: [['archer', '땅이 흔들리는 게 아냐… 저 녀석 때문인 것 같은데?'], ['rogue', '저, 저렇게 큰 녀석은 본 적이 없는데?!']],
-    fall: [['priest', '실비! …아직 숨이 남아있어요. 사경을 헤매는 것 같아요!', '.un[data-id=archer] .nm'], ['knight', '아네사, 실비를 치료해줘. 저 상태에서 또 공격당한다면 버틸 수 없을지도 몰라!'], ['priest', '네, 단장. 지팡이에 깃든 힘으로 깨워보겠습니다.', '.ic[data-g=w_bell]']],
+    fall: [['priest', '실비! …아직 숨이 남아있어요. 사경을 헤매는 것 같아요!', '.un[data-id=archer] .hp'], ['knight', '아네사, 실비를 치료해줘. 저 상태에서 또 공격당한다면 버틸 수 없을지도 몰라!'], ['priest', '네, 단장. 지팡이에 깃든 힘으로 깨워보겠습니다.', '.ic[data-g=w_bell]']],
     up: [['archer', '…고마워… 덕분에 살았어…!'], ['knight', '다들 집중해! 저 녀석의 몸이 붉게 달아오른 걸 보니, 강력한 공격을 준비하는 것 같아…! 이번에도 핀인 것 같아!', '.un[data-id=giant] .it'], ['knight', '핀, 내 뒤로 와라. 내 갑주로 받아치겠다.', '.ic[data-g=a_plate]']],
     cut: [['archer', '…벤 자리마다 소금이 맺혔어.'], ['priest', '단장! 검이 떨림을 멈췄어요…! 한 번만 더요!']],
     reel: [['rogue', '우와, 저 덩치가 비틀거려! 단장, 지금이야!!'], ['knight', '좋아! 이 검으로 베어버리겠어!!', '.ic[data-g=w_great]']],
@@ -60,7 +60,7 @@
     });
   }
   // ---------- 판 차리기 ----------
-  const keep = { names: {}, dmg: null }, HERO_DMG = [[14, 18], [9, 12]],  PLAIN = { w_bar: '낡은 빗장 방망이', w_twin: '낡은 쌍단검', w_long: '낡은 긴 활', w_bell: '낡은 촛대 지팡이', w_great: '최초의 소금 대검' };
+  const keep = { names: {}, dmg: null }, HERO_DMG = [[14, 18], [9, 12]],  PLAIN = { w_bar: '낡은 우드 메이스', w_twin: '낡은 트윈 대거', w_long: '낡은 롱 보우', w_bell: '낡은 캔들 스태프', w_great: '최초의 브로드 소드' };
   function dress() { for (const k in PLAIN) { keep.names[k] = keep.names[k] || GEAR[k].name; GEAR[k].name = PLAIN[k]; } const s = GEAR[NEW].skills; keep.dmg = keep.dmg || s.map((x) => x.dmg); s.forEach((x, i) => { x.dmg = HERO_DMG[i]; }); } // 처음 얻는 영웅 무기는 눈에 띄게 세야 한다
   function undress() { for (const k in keep.names) GEAR[k].name = keep.names[k]; if (keep.dmg) GEAR[NEW].skills.forEach((x, i) => { x.dmg = keep.dmg[i]; }); K.leave(); }
   function stage(arms, foes, act, hp) {
@@ -68,7 +68,7 @@
       S.fog = false; // 배우는 동안은 노리는 사람을 다 보여 준다
       // 아직 함께한 시간도 접두사도 없는 사람들이다. 검을 뽑은 뒤에만 「최초의」가 붙는다
       Object.values(HERO).forEach((h) => { h.grit = h.grit.filter((x) => x.d === '장비 능력'); h.nth = 1; h.past = ''; });
-      if (arms[0] === NEW) HERO.knight.grit.unshift({ t: '「최초의」 소금 대검', d: '접두사', n: 8, c: 1, img: NEW, say: '최초의 검이 로제트를 붙들었다' });
+      if (arms[0] === NEW) HERO.knight.grit.unshift({ t: '「최초의」 브로드 소드', d: '접두사', n: 8, c: 1, img: NEW, say: '최초의 검이 로제트를 붙들었다' });
       S.foes[0].hp = S.foes[0].max = hp; S.script = act; act(S);
     } });
   }
@@ -103,8 +103,8 @@
   }
   function equip() {
     return new Promise((ok) => {
-      const s = GEAR[NEW].skills, b = K.box(`<div class="eq"><div class="eq-l"><div class="me">${K.rig(OLD, 'idle', 0)}</div><b>로제트</b><small></small></div><div class="eq-r"><p class="eq-t">영웅 · 무기</p><div class="eq-h"><span class="eq-i">${icon(NEW)}</span><h1>최초의<br>소금 대검</h1></div>
-        <p>소금 대검 가운데 맨 처음 벼린 것. 세상의 다른 소금 대검은 모두 이것을 본떴다.</p><ul><li><b>${s[0].name}</b> 피해 ${s[0].dmg.join('~')} <em>낡은 방망이는 ${GEAR[OLD].skills[1].dmg.join('~')}</em></li><li><b>${s[1].name}</b> 적 전체 피해 ${s[1].dmg.join('~')}</li><li><b>최초의</b> 사경에서 버틸 확률 +8%</li></ul>
+      const s = GEAR[NEW].skills, b = K.box(`<div class="eq"><div class="eq-l"><div class="me">${K.rig(OLD, 'idle', 0)}</div><b>로제트</b><small></small></div><div class="eq-r"><p class="eq-t">영웅 · 무기</p><div class="eq-h"><span class="eq-i">${icon(NEW)}</span><h1>최초의<br>브로드 소드</h1></div>
+        <p>브로드 소드 가운데 맨 처음 벼린 것. 세상의 다른 브로드 소드는 모두 이것을 본떴다.</p><ul><li><b>${s[0].name}</b> 피해 ${s[0].dmg.join('~')} <em>낡은 방망이는 ${GEAR[OLD].skills[1].dmg.join('~')}</em></li><li><b>${s[1].name}</b> 적 전체 피해 ${s[1].dmg.join('~')}</li><li><b>최초의</b> 사경에서 버틸 확률 +8%</li></ul>
         <div class="eq-p"><span>1대 <s>　　　　</s> <small>긁어서 지운 이름</small></span><span class="mine"></span></div><button id="eqgo" class="now">지금 장착하기</button></div></div>`);
       b.classList.add('eqb'); const sm = b.querySelector('.eq-l small'); sm.textContent = GEAR[OLD].name; b.querySelector('.me .pic').classList.add('on'); snd('sfx_loot', 0.8);
       b.querySelector('#eqgo').onclick = async () => {
@@ -125,7 +125,7 @@
     await K.must({ g: OLD, i: 0, to: 'hound', say: '빛나는 방망이를 누르고, 사냥개를 누르세요' }); await talk('seen');
     await K.must({ g: 'a_shade', i: 0, say: '핀의 외투를 누르고, 「막기」를 누르세요' });
     await K.must({ end: 1, say: '「턴 종료」를 누르세요' }); await talk('parry');
-    await K.must({ g: 'w_twin', i: 0, to: 'hound', say: '핀의 쌍단검으로 사냥개를 찌르세요' });
+    await K.must({ g: 'w_twin', i: 0, to: 'hound', say: '핀의 트윈 대거로 사냥개를 찌르세요' });
     if (!over()) { await talk('free'); await fight(); }
     await w(500); await talk('won'); await pages('find'); await sword();
     // 2막: 거인. 검의 빛은 로제트에게만 있다
@@ -135,11 +135,11 @@
     await K.must({ g: 'w_bell', i: 1, to: 'archer', say: '아네사의 지팡이를 누르고, 실비를 누르세요' }); await talk('up');
     await K.must({ g: 'a_plate', i: 1, to: 'rogue', say: '갑주를 누르고, 핀을 누르세요' });
     await K.must({ end: 1, say: '「턴 종료」를 누르세요' });
-    if (!over()) { await talk('reel'); await K.must({ g: NEW, i: 0, to: 'giant', say: '최초의 소금 대검으로 거인을 베세요' }); if (!over()) await talk('cut'); }
+    if (!over()) { await talk('reel'); await K.must({ g: NEW, i: 0, to: 'giant', say: '최초의 브로드 소드로 거인을 베세요' }); if (!over()) await talk('cut'); }
     await fight(); await w(400); await talk('end'); await pages('end'); finish();
   }
   function finish() {
-    const b = K.box(`<h1>첫 장 끝</h1><div class="eq-h c"><span class="eq-i">${icon(NEW)}</span><div><b>최초의 소금 대검</b><br><small>1대 이름 모를 이 · 2대 로제트</small></div></div><p>이제부터 적은 누구를 노리는지 명확하게 알 수 없다.<br>적의 행동을 눌러, 적의 버릇을 통해 전투를 풀어나가자.</p>${INNER ? '<button id="go">마을로 돌아가기</button>' : '<button id="fr">적 셋과 싸우기</button><button id="rp">처음부터 다시</button><a href="index.html">본 게임으로</a>'}`);
+    const b = K.box(`<h1>첫 장 끝</h1><div class="eq-h c"><span class="eq-i">${icon(NEW)}</span><div><b>최초의 브로드 소드</b><br><small>1대 이름 모를 이 · 2대 로제트</small></div></div><p>이제부터 적은 누구를 노리는지 명확하게 알 수 없다.<br>적의 행동을 눌러, 적의 버릇을 통해 전투를 풀어나가자.</p>${INNER ? '<button id="go">마을로 돌아가기</button>' : '<button id="fr">적 셋과 싸우기</button><button id="rp">처음부터 다시</button><a href="index.html">본 게임으로</a>'}`);
     if (INNER) { snd('sfx_goal', 0.8); b.querySelector('#go').onclick = () => parent.postMessage('heirloom:first-done', '*'); return; }
     snd('sfx_goal', 0.8); b.querySelector('#fr').onclick = () => { undress(); b.remove(); K.pickArm(); }; b.querySelector('#rp').onclick = () => { b.remove(); play(); };
   }

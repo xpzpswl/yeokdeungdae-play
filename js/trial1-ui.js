@@ -1,7 +1,7 @@
 // 체험판 1 화면과 조작: 장비를 누르고 → (기술) → 대상을 누른다
 (function () {
   const T = window.TRIAL1, { GEAR, HERO, FOE } = T, app = document.getElementById('app'), A = 'assets/', $ = (id) => document.getElementById(id);
-  const w = (ms) => new Promise((r) => setTimeout(r, ms / speed)), speed = +(new URLSearchParams(location.search).get('speed') || 1);
+  const w = (ms) => new Promise((r) => setTimeout(r, ms / speed)), speed = +(new URLSearchParams(location.search).get('speed') || 1), INNER = new URLSearchParams(location.search).has('story') && parent !== window;
   const ga = (n) => n + ((n.charCodeAt(n.length - 1) - 44032) % 28 ? '이' : '가');
   const josa = (n) => n + ((n.charCodeAt(n.length - 1) - 44032) % 28 ? '을' : '를');
   const icon = (id) => `<img src="${A}icons/${id}.webp" alt="" draggable="false">`, dia = (n) => '<i class="d"></i>'.repeat(n);
@@ -37,13 +37,14 @@
     S.heroes.concat(S.foes).forEach((u) => {
       const e = document.createElement('div');
       e.className = 'un' + (u.foe ? ' foe' : wear[u.id] ? ' rigged' : ''); e.dataset.id = u.id;
-      e.innerHTML = `<i class="sh"></i><div class="b">${pics(u)}</div><div class="foot"><div class="hp"><u></u></div><div class="nm"></div></div><div class="tg"></div>${u.foe ? '<div class="it"></div>' : ''}<div class="hitbox"></div>`;
+      e.innerHTML = `<i class="sh"></i><div class="b">${pics(u)}</div><div class="foot"><div class="hp"><i><u></u></i><b></b></div><div class="nm"></div></div><div class="tg"></div>${u.foe ? '<div class="it"></div>' : ''}<div class="hitbox"></div>`;
       e.onclick = (v) => (sel ? aim(near(v) || u.id) : tell(u.id));
       $('stage').append(e); els[u.id] = e; pose(u.id, 'idle');
     });
     $('hand').innerHTML = S.heroes.map((h) => `<div class="own" data-own="${h.id}"><img src="${A}chars/${h.id}_face.webp" alt="">${HERO[h.id].gear.map((g) => `<button class="ic" data-g="${g}" aria-label="${GEAR[g].name}">${icon(g)}</button>`).join('')}</div>`).join('');
     $('hand').onclick = (e) => { const b = e.target.closest('.ic'); if (b) choose(b.dataset.g); };
     $('end').onclick = finish;
+    if (INNER) $('top').querySelector('a').onclick = (e) => { e.preventDefault(); parent.postMessage('heirloom:first-exit', '*'); }; // 본 게임이 띄운 첫 장이면 이 창 안에 타이틀을 또 열지 않는다
     $('snd').onclick = () => { muted = !muted; $('snd').textContent = muted ? '소리 끔' : '소리 켬'; music(); };
     $('snd').textContent = muted ? '소리 끔' : '소리 켬';
     place(); draw();
@@ -91,7 +92,7 @@
   function intent(f) {
     const a = f.act; if (!a || a.to === 'none') return ''; if (a.to === 'charge') return '힘을 모은다'; if (a.to === 'rally') return '종을 울린다';
     const m = a.to === 'all' ? [] : marks(f);
-    return `${m.map((h) => `<img src="${A}chars/${h.id}_face.webp" alt="${h.name}">`).join('') || (!T.dark(S, f) ? '' : a.hide ? '<i>?</i>' : `<s>${(a.row || a.to) === 'f' ? '앞줄' : '뒷줄'}</s>`)}${a.n} <b>${hurts(f)}</b>`;
+    return `${m.map((h) => `<img src="${A}chars/${h.id}_face.webp" alt="${h.name}">`).join('') || (!T.dark(S, f) ? '' : a.hide ? '<i>?</i>' : `<s>${(a.row || a.to) === 'f' ? '전열' : '후열'}</s>`)}${a.n} <b>${hurts(f)}</b>`;
   }
   // 센 공격: 힘을 모으거나, 모두를 치거나, 피해가 큰 것.
   const mad = (f) => !f.dead && !!f.act && (f.act.to === 'charge' || f.act.to === 'all' || (!!f.act.dmg && f.act.dmg[1] * rate(f) >= 23));
@@ -102,23 +103,26 @@
     if (a.to === 'charge') return row('', '다음 차례에 모두를 친다') + row('막는 법', '비틀거리게 하면 끊긴다');
     if (a.to === 'rally') return row('', '이번에 다른 적이 더 세게 때린다');
     const m = marks(f), g = Object.keys(GEAR).find((x) => GEAR[x].strong === a.way), wide = !a.run && a.to !== 'one' && a.to !== 'all' && T.living(S.heroes).filter((h) => h.row === a.to).length > 1;
-    return row('', a.to === 'all' ? '앞줄을 치고 뒷줄로 번진다' : T.dark(S, f) ? (a.hide ? '누구를 노리는지 모른다' : `${(a.row || a.to) === 'f' ? '앞줄' : '뒷줄'}의 한 사람을 노린다${wide ? '. 옆 사람도 다친다' : ''}`) : m.length > 1 ? `${m.map((h) => h.name).join(', ')} 모두 맞는다` : m[0] ? `${josa(m[0].name)} 노린다${wide ? '. 옆 사람도 다친다' : ''}` : '')
+    return row('', a.to === 'all' ? '전열을 치고 후열로 번진다' : T.dark(S, f) ? (a.hide ? '누구를 노리는지 모른다' : `${(a.row || a.to) === 'f' ? '전열' : '후열'}의 한 사람을 노린다${wide ? '. 옆 사람도 다친다' : ''}`) : m.length > 1 ? `${m.map((h) => h.name).join(', ')} 모두 맞는다` : m[0] ? `${josa(m[0].name)} 노린다${wide ? '. 옆 사람도 다친다' : ''}` : '')
       + row('버릇', T.dark(S, f) && T.HABIT[T.FOE[f.id].habit])
       + row('막으면', !T.dark(S, f) && g && `${HERO[GEAR[g].own].name}의 ${last(g)}${/갑주|외투/.test(last(g)) ? '' : '으'}로 받아친다`)
       + row('못 막으면', { pin: '물려서 장비를 못 쓴다', reel: '다음 차례 행동력이 준다', deaf: '공격이 잘 빗나간다' }[a.bad]);
   }
   function tell(id) { const f = T.find(S, id); if (busy || S.over || !f.foe || f.dead || !f.act || f.act.to === 'none') return; open = open === id ? null : id; snd('sfx_click', 0.3); draw(); }
   const power = (use = 0) => { const n = S.pow, m = Math.max(T.POWER, n); $('pow').innerHTML = `행동력 <b>${n}/${m}</b>` + Array.from({ length: m }, (_, i) => `<i class="d ${i < n ? (i >= n - use ? 'use' : '') : 'o'}"></i>`).join(''); };
+  // 체력바: 채운 만큼과 안에 적는 숫자
+  function bar(el, r, t) { const h = el.querySelector('.hp'); h.querySelector('u').style.width = r * 100 + '%'; h.classList.toggle('low', r <= 0.3); h.querySelector('b').textContent = t; }
   function draw() {
     S.heroes.concat(S.foes).forEach((u) => {
       const e = els[u.id]; e.classList.toggle('door', !!u.door); if (!busy && !u.dead) { up[u.id] = !!u.act && u.act.to === 'all'; pose(u.id, rest(u.id)); }
-      e.querySelector('.hp u').style.width = (u.hp / u.max) * 100 + '%';
-      e.querySelector('.nm').innerHTML = `${u.name} <small>${u.door ? '사경' : u.hp}</small>`;
+      if (!u.foe && !u.dead) { const n = u.door ? 3 : WEAR.stage(true, u.hp, u.max); e.dataset.wear = n; e.dataset.worst = Math.max(n, +e.dataset.worst || 0); } // 다친 만큼만 상처가 보인다
+      bar(e, u.hp / u.max, u.door ? '사경' : `${u.hp}/${u.max}`);
+      e.querySelector('.nm').textContent = u.name;
       const tg = u.foe ? [u.stagger && '비틀거림', u.weak && '약점', u.slow && '묶임', u.bleed && `${u.tox ? '독' : '출혈'} ${u.bleed}`] : [u.stance && '막기', u.pinned && T.held(S, u) && '물림', u.deaf && '귀울림', u.edge && '치명타 준비', u.block && `막기 ${u.block}`, u.guard && !T.find(S, u.guard).dead && '지킴 받음', u.watch && '버팀 +10%'];
       e.querySelector('.tg').innerHTML = tg.filter(Boolean).map((x) => `<i>${x}</i>`).join('');
       if (u.foe) { const it = e.querySelector('.it'); const show = open === u.id && !busy && !u.dead; it.innerHTML = busy || u.dead ? '' : `<div>${intent(u)}</div>${show ? more(u) : ''}`; it.classList.toggle('open', show); e.classList.toggle('top', show); if (!busy || u.dead) { e.classList.toggle('mad', mad(u)); e.classList.toggle('max', !u.dead && !!u.act && /charge|all/.test(u.act.to)); } }
     });
-    $('rd').textContent = `체험판 · 차례 ${S.round}`;
+    $('rd').textContent = `${INNER ? '' : '체험판 · '}${S.round}턴`;
     power();
     let any = false;
     document.querySelectorAll('.ic').forEach((b) => { const g = b.dataset.g, ok = !T.why(S, g) && GEAR[g].skills.some((s, i) => !T.why(S, g, i)); if (ok) any = true; b.classList.toggle('off', !ok || (!!guide && guide.g !== g)); b.classList.toggle('now', !!guide && guide.g === g && !busy); b.classList.toggle('ans', ok && !busy && !guide && GEAR[g].skills.some((s, i) => !T.why(S, g, i) && T.answer(S, g, i))); b.classList.toggle('tip', ok && tip === 1 && !busy && GEAR[g].skills[0].dmg !== undefined); });
@@ -150,7 +154,7 @@
       else if (on && s.fx === 'watch') e.insertAdjacentHTML('beforeend', `<div class="gs">버팀 ${T.odds(S, u).sum}%<small>→ ${Math.min(95, T.odds(S, u).sum + 10)}%</small></div>`);
     });
     const own = T.find(S, G.own);
-    const back = T.answer(S, g, i); hint(back && s.fx === 'stance' ? `${back.name}의 ${josa(back.act.n)} 받아친다` : s.melee && own.row === 'b' ? `${ga(own.name)} 뒷줄이라 피해가 줄어든다` : need ? (list[0].foe ? '때릴 적을 누르세요' : '동료를 누르세요') : s.to === 'foes' ? '적이나 기술을 누르면 모두 공격한다' : '기술을 누르면 쓴다');
+    const back = T.answer(S, g, i); hint(back && s.fx === 'stance' ? `${back.name}의 ${josa(back.act.n)} 받아친다` : s.melee && own.row === 'b' ? `${ga(own.name)} 후열이라 피해가 줄어든다` : need ? (list[0].foe ? '때릴 적을 누르세요' : '동료를 누르세요') : s.to === 'foes' ? '적이나 기술을 누르면 모두 공격한다' : '기술을 누르면 쓴다');
   }
   // 그림이 겹쳐 있어도 누른 곳에서 가장 가까운 대상을 고른다
   function near(v) {
@@ -174,7 +178,7 @@
   function lock(b) { busy = b; if (b) open = null; app.classList.toggle('busy', b); draw(); }
   // ---------- 연출 ----------
   const at = (id) => els[id].pos;
-  const life = (e) => { els[e.to].querySelector('.hp u').style.width = e.hp * 100 + '%'; const s = els[e.to].querySelector('.nm small'); if (s) s.textContent = e.v; };
+  const life = (e) => bar(els[e.to], e.hp, `${e.v}/${T.find(S, e.to).max}`);
   function num(id, t, c, up) { const [x, y, h] = at(id), e = document.createElement('div'), n = document.querySelectorAll(`.no[data-id=${id}]`).length; e.className = 'no ' + (c || ''); e.dataset.id = id; e.textContent = t; $('cam').append(e); e.style.left = Math.max(12, x - e.offsetWidth / 2) + 'px'; e.style.top = y - h * (up || 0.72) - n * 42 + 'px'; e.animate([{ transform: 'scale(.5)' }, { transform: 'scale(1.15)', offset: 0.15 }, { transform: 'translateY(-10px)', opacity: 1, offset: 0.7 }, { transform: 'translateY(-40px)', opacity: 0 }], { duration: 1250 / speed, fill: 'forwards' }).onfinish = () => e.remove(); }
   const shake = (k) => $('stage').animate([0, -9, 8, -5, 3, 0].map((x) => ({ transform: `translate(${x * (k || 1)}px, ${(x * (k || 1)) / 2}px)` })), 260 / speed);
   function fx(id, kind, p) { const [x, y] = p || [at(id)[0], at(id)[1] - at(id)[2] * 0.55], e = new Image(); e.className = 'slash' + (kind === 'pierce' ? ' big' : ''); e.src = `${A}fx/hit_${kind || 'slash'}.webp`; e.style.left = x - 110 + 'px'; e.style.top = y - 110 + 'px'; $('cam').append(e); e.animate([{ transform: 'scale(.5)', opacity: 1 }, { transform: 'scale(1.1)', opacity: 1, offset: 0.3 }, { transform: 'scale(1.25)', opacity: 0 }], { duration: 480 / speed, fill: 'forwards' }).onfinish = () => e.remove(); }
@@ -338,7 +342,7 @@
       else if (e.t === 'bad') { num(e.to, e.text, 's bad'); if (e.bad === 'deaf') snd('foe_bell', 0.4); else snd('sfx_deny', 0.6); if (e.bad === 'pin') move(e.to, ['none', 'translateX(16px) rotate(3deg)', 'translateX(-6px)', 'translateX(10px) rotate(2deg)', 'none'], 420); await w(520); }
       else if (e.t === 'blocked') { pose(e.to, 'guard'); num(e.to, '막았다', 's good'); { const [x, y, h] = at(e.to); INK.spark($('cam'), x + h * 0.32, y - h * 0.48, h * 0.75, speed); } snd('sfx_guard', 0.7); knock(e.to, 0.5); await w(q ? 60 : 480); }
       else if (e.t === 'hurt') { els[e.to].classList.remove('brace'); if (e.wall) { const [x, y, h] = at(e.to); INK.spark($('cam'), x + h * 0.32, y - h * 0.48, h * 0.75, speed); } else if (foe && foe.fx === 'bite') bite(e.to); else fx(e.to, e.kind); pose(e.to, e.wall ? 'guard' : 'hurt'); if (!e.wall) flash(e.to); knock(e.to, e.wall ? 0.4 : wave > 1 ? 0.7 : 1.3); shake(e.wall ? 0.5 : wave > 1 ? 0.7 : 1.4); num(e.to, `−${e.n}`, '', foe && foe.fx === 'bite' ? 1.06 : 0); snd('sfx_hurt', wave > 1 ? 0.5 : 0.85); life(e); await w(q ? 40 : last ? 700 : 260); }
-      else if (e.t === 'door') { els[e.to].classList.add('door'); els[e.to].querySelector('.nm small').textContent = '사경'; if (foe && !T.find(S, foe.who).dead) { put(foe.who, ...home(foe.who)); pose(foe.who, rest(foe.who)); } await w(260); /* 때린 적은 물러나 쓰러진 사람이 보이게 한다 */ pose(e.to, 'kneel'); cam(e.to, 1); snd('sfx_heart_attack', 0.8); await banner('사경', '#ff5a3c', 1500); if (!tip || tip < 3) { tip = 3; await say('맞을 때마다 죽을 수 있다. 치료하면 벗어난다', 2400); } cam(); await w(200); }
+      else if (e.t === 'door') { els[e.to].classList.add('door'); bar(els[e.to], 0, '사경'); if (foe && !T.find(S, foe.who).dead) { put(foe.who, ...home(foe.who)); pose(foe.who, rest(foe.who)); } await w(260); /* 때린 적은 물러나 쓰러진 사람이 보이게 한다 */ pose(e.to, 'kneel'); cam(e.to, 1); snd('sfx_heart_attack', 0.8); await banner('사경', '#ff5a3c', 1500); if (!tip || tip < 3) { tip = 3; await say('맞을 때마다 죽을 수 있다. 치료하면 벗어난다', 2400); } cam(); await w(200); }
       else if (e.t === 'roll') { knock(e.to, 0.6); shake(1); await roll(e); }
       else if (e.t === 'die') await die(e.to);
       if (e.t === 'round') await back();

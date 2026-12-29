@@ -38,7 +38,7 @@
     const used = new Set(c.roster.map((h) => h.name).concat(c.lost));
     const names = T.names.filter((x) => !used.has(x));
     const classes = Object.keys(D.RANK).filter((k) => Lab.comes(c, k));
-    // 넷이 안 되면 앞열·공격·치유가 하나씩은 오고, 나머지는 아무나 온다. 한 번에 같은 직업이 겹치지 않는다
+    // 넷이 안 되면 전열·공격·치유가 하나씩은 오고, 나머지는 아무나 온다. 한 번에 같은 직업이 겹치지 않는다
     const has = (keys) => c.roster.some((h) => keys.includes(h.key));
     const missing = c.roster.length < T.partySize ? [['gate', 'knight', 'brawler', 'h_hound'], ['sew', 'priest'], ['hook', 'rogue', 'archer'], ['lamp', 'tuner', 'archer', 'h_mask']].map((g) => g.filter((k) => Lab.comes(c, k))).filter((g) => !has(g)).map((g) => rng.pick(g)) : [];
     let deck = [];
@@ -401,7 +401,7 @@
   }
   function deserialize(text) {
     try {
-      const c = JSON.parse(text);
+      const c = JSON.parse(text.split('최초의 소금 대검').join('최초의 브로드 소드')); // 첫 장의 검은 이름이 바뀌었다
       if (c && c.v === 1) upgradeSave(c);
       if (c && c.v === 2) { // 양수장이 생기기 전의 저장: 이미 열린 심부를 다시 잠그지 않는다
         if (c.cleared && c.cleared.archive) c.cleared.pump = true;

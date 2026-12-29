@@ -52,18 +52,18 @@
   // ---------- 기본 장비: 이름, 계열, 기술, 피해, 고향(재료가 나는 던전) ----------
   const w = (name, line, sk, dmg, from) => ({ slot: 'w', name, line, sk, dmg, from }), a = (name, line, sk, from) => ({ slot: 'a', name, line, sk: [sk], from }), t = (name, ico, mod, from) => ({ slot: 'c', name, ico, mod, sk: [], from });
   const BASES = {
-    w_bar: w('빗장 방망이', 'guard', ['latch', 'slam'], [6, 11], 'shallow'), w_hinge: w('문짝 망치', 'guard', ['bash', 'knock'], [7, 11], 'salt'), w_great: w('소금 대검', 'guard', ['cleave', 'sunder'], [6, 12], 'archive'), w_lance: w('돌격창', 'guard', ['charge', 'pommel'], [6, 11], 'pump'),
-    w_sickle: w('낫갈고리', 'blade', ['slash', 'reap'], [5, 10], 'shallow'), w_chain: w('사슬갈고리', 'blade', ['hook', 'sweep'], [6, 10], 'salt'), w_twin: w('쌍단검', 'blade', ['stab', 'backstab'], [4, 10], 'archive'), w_venom: w('독침 단검', 'blade', ['venom', 'knife'], [5, 9], 'garden'), w_fist: w('쇠권갑', 'blade', ['combo', 'upper'], [5, 10], 'pump'), w_spin: w('돌쩌귀 권갑', 'blade', ['whirl', 'toss'], [6, 10], 'ship'),
-    w_long: w('긴 활', 'bow', ['shot', 'aim'], [5, 9], 'shallow'), w_cross: w('고래뼈 쇠뇌', 'bow', ['finisher', 'pin'], [6, 9], 'archive'), w_fan: w('부챗살 활', 'bow', ['volley', 'shot'], [5, 9], 'garden'), w_horn: w('사냥 호각', 'bow', ['h_scent', 'h_hunt'], [5, 10], 'ship'), w_club: w('몰이 곤봉', 'bow', ['h_club', 'h_sic'], [6, 10], 'salt'),
-    w_bell: w('촛대 지팡이', 'heal', ['mend', 'smite'], [4, 8], 'shallow'), w_needle: w('봉합 바늘', 'heal', ['suture', 'jab'], [4, 8], 'salt'), w_censer: w('향로', 'heal', ['incense', 'acid'], [5, 8], 'garden'), w_shears: w('은 가위', 'heal', ['patch', 'snip'], [5, 9], 'chapel'), w_iron: w('낙인 인두', 'heal', ['suture', 'brand'], [4, 9], 'archive'),
-    w_lamp: w('등불 지팡이', 'arcane', ['wick', 'shine'], [4, 8], 'shallow'), w_flash: w('섬광등', 'arcane', ['flare', 'scorch'], [5, 8], 'pump'), w_fork: w('소리쇠', 'arcane', ['resonate', 'discord'], [5, 8], 'archive'), w_glass: w('유리종', 'arcane', ['shatter', 'hum'], [5, 9], 'garden'), w_folding: w('칼부채', 'arcane', ['h_fan', 'h_beat'], [5, 9], 'chapel'),
-    a_door: a('문짝 방패', 'guard', 'door', 'shallow'), a_plate: a('되받는 갑주', 'guard', 'riposte', 'salt'), a_cape: a('맹세의 망토', 'guard', 'oath', 'chapel'), a_brace: a('버팀쇠 흉갑', 'guard', 'brace', 'pump'),
-    a_shade: a('그림자 외투', 'blade', 'vanish', 'archive'), a_sash: a('숨 고르는 띠', 'blade', 'breathe', 'shallow'), a_vest: a('도발하는 조끼', 'blade', 'taunt', 'salt'), a_glove: a('소매치기 장갑', 'blade', 'pilfer', 'ship'),
-    a_coat: a('물러서는 외투', 'bow', 'skirmish', 'shallow'), a_hide: a('사냥개 가죽옷', 'bow', 'h_heel', 'garden'), a_collar: a('방울 달린 외투', 'bow', 'h_lick', 'salt'),
-    a_ward: a('수호 제의', 'heal', 'ward', 'archive'), a_choir: a('합창 예복', 'heal', 'hymn', 'chapel'), a_apron: a('고해 앞치마', 'heal', 'absolve', 'shallow'),
-    a_ember: a('잔불 망토', 'arcane', 'ember', 'shallow'), a_beat: a('박자 허리띠', 'arcane', 'tempo', 'archive'), a_wickc: a('심지 외투', 'arcane', 'rekindle', 'pump'), a_jest: a('광대 저고리', 'arcane', 'h_jest', 'ship'),
-    c_coin: t('구멍 난 동전', 't_coin', { crit: 4 }, 'shallow'), c_buckle: t('문지기의 버클', 't_buckle', { prot: 0.06 }, 'shallow'), c_quill: t('젖은 깃펜', 't_quill', { dodge: 6 }, 'archive'), c_bell: t('벙어리 종', 't_bell', { stressTaken: -0.14 }, 'chapel'), c_tooth: t('사냥개 이빨', 't_tooth', { dmg: 0.08 }, 'archive'),
-    c_lens: t('금 간 렌즈', 't_lens', { acc: 8 }, 'garden'), c_boot: t('짝짝이 장화', 't_boot', { speed: 2 }, 'ship'), c_key: t('맞는 문 없는 열쇠', 't_key', { prot: 0.03, dodge: 4 }, 'pump'), c_mug: t('바닥 없는 잔', 't_mug', { dmg: 0.05, stressTaken: -0.06 }, 'salt'), c_thimble: t('뼈 골무', 'h_t_thimble', { heal: 0.16, dodge: 2 }, 'garden'),
+    w_bar: w('우드 메이스', 'guard', ['latch', 'slam'], [6, 11], 'shallow'), w_hinge: w('문짝 망치', 'guard', ['bash', 'knock'], [7, 11], 'salt'), w_great: w('브로드 소드', 'guard', ['cleave', 'sunder'], [6, 12], 'archive'), w_lance: w('랜스', 'guard', ['charge', 'pommel'], [6, 11], 'pump'),
+    w_sickle: w('시클', 'blade', ['slash', 'reap'], [5, 10], 'shallow'), w_chain: w('체인 후크', 'blade', ['hook', 'sweep'], [6, 10], 'salt'), w_twin: w('트윈 대거', 'blade', ['stab', 'backstab'], [4, 10], 'archive'), w_venom: w('베놈 대거', 'blade', ['venom', 'knife'], [5, 9], 'garden'), w_fist: w('건틀릿', 'blade', ['combo', 'upper'], [5, 10], 'pump'), w_spin: w('아이언 너클', 'blade', ['whirl', 'toss'], [6, 10], 'ship'),
+    w_long: w('롱 보우', 'bow', ['shot', 'aim'], [5, 9], 'shallow'), w_cross: w('본 크로스보우', 'bow', ['finisher', 'pin'], [6, 9], 'archive'), w_fan: w('윙 보우', 'bow', ['volley', 'shot'], [5, 9], 'garden'), w_horn: w('헌터 혼', 'bow', ['h_scent', 'h_hunt'], [5, 10], 'ship'), w_club: w('스파이크 클럽', 'bow', ['h_club', 'h_sic'], [6, 10], 'salt'),
+    w_bell: w('캔들 스태프', 'heal', ['mend', 'smite'], [4, 8], 'shallow'), w_needle: w('니들', 'heal', ['suture', 'jab'], [4, 8], 'salt'), w_censer: w('향로', 'heal', ['incense', 'acid'], [5, 8], 'garden'), w_shears: w('실버 시저', 'heal', ['patch', 'snip'], [5, 9], 'chapel'), w_iron: w('아이언 로드', 'heal', ['suture', 'brand'], [4, 9], 'archive'),
+    w_lamp: w('랜턴 스태프', 'arcane', ['wick', 'shine'], [4, 8], 'shallow'), w_flash: w('플래시 랜턴', 'arcane', ['flare', 'scorch'], [5, 8], 'pump'), w_fork: w('튜닝 포크', 'arcane', ['resonate', 'discord'], [5, 8], 'archive'), w_glass: w('글라스 벨', 'arcane', ['shatter', 'hum'], [5, 9], 'garden'), w_folding: w('블레이드 팬', 'arcane', ['h_fan', 'h_beat'], [5, 9], 'chapel'),
+    a_door: a('우드 실드', 'guard', 'door', 'shallow'), a_plate: a('스파이크 아머', 'guard', 'riposte', 'salt'), a_cape: a('나이트 케이프', 'guard', 'oath', 'chapel'), a_brace: a('플레이트 아머', 'guard', 'brace', 'pump'),
+    a_shade: a('섀도 코트', 'blade', 'vanish', 'archive'), a_sash: a('파이터 벨트', 'blade', 'breathe', 'shallow'), a_vest: a('레드 베스트', 'blade', 'taunt', 'salt'), a_glove: a('시프 글러브', 'blade', 'pilfer', 'ship'),
+    a_coat: a('레인저 코트', 'bow', 'skirmish', 'shallow'), a_hide: a('퍼 아머', 'bow', 'h_heel', 'garden'), a_collar: a('벨 코트', 'bow', 'h_lick', 'salt'),
+    a_ward: a('가디언 로브', 'heal', 'ward', 'archive'), a_choir: a('프리스트 로브', 'heal', 'hymn', 'chapel'), a_apron: a('힐러 에이프런', 'heal', 'absolve', 'shallow'),
+    a_ember: a('엠버 케이프', 'arcane', 'ember', 'shallow'), a_beat: a('리듬 벨트', 'arcane', 'tempo', 'archive'), a_wickc: a('캔들 코트', 'arcane', 'rekindle', 'pump'), a_jest: a('조커 슈트', 'arcane', 'h_jest', 'ship'),
+    c_coin: t('럭키 코인', 't_coin', { crit: 4 }, 'shallow'), c_buckle: t('아이언 버클', 't_buckle', { prot: 0.06 }, 'shallow'), c_quill: t('페더 펜', 't_quill', { dodge: 6 }, 'archive'), c_bell: t('사일런트 벨', 't_bell', { stressTaken: -0.14 }, 'chapel'), c_tooth: t('비스트 팽', 't_tooth', { dmg: 0.08 }, 'archive'),
+    c_lens: t('글라스 렌즈', 't_lens', { acc: 8 }, 'garden'), c_boot: t('스피드 부츠', 't_boot', { speed: 2 }, 'ship'), c_key: t('올드 키', 't_key', { prot: 0.03, dodge: 4 }, 'pump'), c_mug: t('아이언 머그', 't_mug', { dmg: 0.05, stressTaken: -0.06 }, 'salt'), c_thimble: t('뼈 골무', 'h_t_thimble', { heal: 0.16, dodge: 2 }, 'garden'),
   };
   const PIC = new Set('n_bark n_bolt n_crack n_empty n_fang n_home n_moth n_night n_oath n_shut n_soot n_stain n_third n_twice n_warm n_watch n_wet n_wind'.split(' ')); // 제 그림이 있는 네임드
   const iconOf = (it) => (it.x && (it.x[0] === 'l' || PIC.has(it.x)) ? it.x : it.b); // 그림 이름은 장비 id와 같다
@@ -76,31 +76,31 @@
   // ---------- 네임드: 이름과 고유 효과가 정해져 있다 (무작위 옵션은 따로 붙는다) ----------
   const NAMED = {
     // 희귀
-    n_wet: { b: 'w_sickle', r: 2, name: '덜 마른 낫', desc: '출혈 중인 적에게 피해 +15%', vs: (b, h, f) => (dot(f, 'bleed') ? 0.15 : 0) },
-    n_bolt: { b: 'w_bar', r: 2, name: '집 잃은 빗장', desc: '맨 앞에 서면 방어 +8%', mod: (b, h) => (rank(b, h) === 1 ? { prot: 0.08 } : {}) },
-    n_twice: { b: 'w_needle', r: 2, name: '두 번 꿴 바늘', desc: '치유한 동료의 스트레스 −4', mend: (b, h, o) => C().addStress(b, o, -4) },
-    n_wind: { b: 'w_long', r: 2, name: '바람 재는 활', desc: '맨 뒤에 서면 명중 +10, 치명타 +5', mod: (b, h) => (rank(b, h) === b.heroes.length ? { acc: 10, crit: 5 } : {}) },
-    n_soot: { b: 'w_lamp', r: 2, name: '그을린 등피', desc: '등불이 60 이상이면 피해 +12%', mod: (b) => (b.run.light >= 60 ? { dmg: 0.12 } : {}) },
-    n_bark: { b: 'w_horn', r: 2, name: '짖는 호각', desc: '표식이 있는 적에게 피해 +15%', vs: (b, h, f) => (f.st && f.st.mark ? 0.15 : 0) },
-    n_stain: { b: 'a_apron', r: 2, name: '얼룩 많은 앞치마', desc: '전투가 시작될 때 체력 +5', start: (b, h) => { if (h.hp < h.maxHp && !h.door) C().heal(b, h, 5); } },
-    n_moth: { b: 'c_quill', r: 2, name: '나방이 앉은 깃펜', desc: '등불이 40 아래면 회피 +10', mod: (b) => (b.run.light < 40 ? { dodge: 10 } : {}) },
+    n_wet: { b: 'w_sickle', r: 2, name: '사르넬', aka: '덜 마른 낫', desc: '출혈 중인 적에게 피해 +15%', vs: (b, h, f) => (dot(f, 'bleed') ? 0.15 : 0) },
+    n_bolt: { b: 'w_bar', r: 2, name: '바르돈', aka: '집 잃은 빗장', desc: '맨 앞에 서면 방어 +8%', mod: (b, h) => (rank(b, h) === 1 ? { prot: 0.08 } : {}) },
+    n_twice: { b: 'w_needle', r: 2, name: '루네트', aka: '두 번 꿴 바늘', desc: '치유한 동료의 스트레스 −4', mend: (b, h, o) => C().addStress(b, o, -4) },
+    n_wind: { b: 'w_long', r: 2, name: '실바렌', aka: '바람 재는 활', desc: '맨 뒤에 서면 명중 +10, 치명타 +5', mod: (b, h) => (rank(b, h) === b.heroes.length ? { acc: 10, crit: 5 } : {}) },
+    n_soot: { b: 'w_lamp', r: 2, name: '오르벨', aka: '그을린 등피', desc: '등불이 60 이상이면 피해 +12%', mod: (b) => (b.run.light >= 60 ? { dmg: 0.12 } : {}) },
+    n_bark: { b: 'w_horn', r: 2, name: '하르그', aka: '짖는 호각', desc: '표식이 있는 적에게 피해 +15%', vs: (b, h, f) => (f.st && f.st.mark ? 0.15 : 0) },
+    n_stain: { b: 'a_apron', r: 2, name: '마르테', aka: '얼룩 많은 앞치마', desc: '전투가 시작될 때 체력 +5', start: (b, h) => { if (h.hp < h.maxHp && !h.door) C().heal(b, h, 5); } },
+    n_moth: { b: 'c_quill', r: 2, name: '피네아', aka: '나방이 앉은 깃펜', desc: '등불이 40 아래면 회피 +10', mod: (b) => (b.run.light < 40 ? { dodge: 10 } : {}) },
     // 영웅
-    n_night: { b: 'w_twin', r: 3, name: '밤손님의 단검', desc: '적을 쓰러뜨리면 전투마다 한 번 더 움직인다', slew: (b, h) => { if (once(b, h, 'night') && !b.over) { b.queue.unshift({ uid: h.uid, slot: 2, v: 99 }); say(b, h, '한 번 더!', 'n_night'); } } },
-    n_shut: { b: 'a_door', r: 3, name: '닫히지 않는 문', desc: '전투마다 한 번, 사경에 들 상황에서 체력 6으로 버틴다', hold: (b, h) => { if (!once(b, h, 'shut')) return false; h.hp = Math.min(6, h.maxHp); say(b, h, '문이 버텼다!', 'n_shut'); return true; } },
-    n_fang: { b: 'w_great', r: 3, name: '소금송곳니', desc: '때린 적의 방어 −8% (2차례)', hit: (b, h, f) => { C().addMods(f, [['prot', -0.08, 2]]); first(b, h, '방어를 갉아먹는다', 'n_fang'); } },
-    n_home: { b: 'w_cross', r: 3, name: '돌아오는 화살', desc: '치명타가 터지면 전원 스트레스 −4', hit: (b, h, f, n, crit) => { if (crit) { C().partyStress(b, -4); say(b, h, '모두가 숨을 돌린다', 'n_home'); } } },
-    n_warm: { b: 'w_censer', r: 3, name: '식지 않는 향로', desc: '전투가 시작될 때 전원 체력 +4', start: (b) => b.heroes.forEach((o) => { if (o.hp < o.maxHp && !o.door) C().heal(b, o, 4); }) },
-    n_crack: { b: 'w_fork', r: 3, name: '금 간 소리쇠', desc: '기절한 적에게 피해 +40%', vs: (b, h, f) => (f.st && f.st.stun ? 0.4 : 0) },
-    n_empty: { b: 'w_fist', r: 3, name: '빈손', desc: '체력이 절반 아래면 피해 +28%', mod: (b, h) => (h.hp <= h.maxHp / 2 ? { dmg: 0.28 } : {}) },
-    n_watch: { b: 'a_ember', r: 3, name: '마지막 불침번의 외투', desc: '받는 스트레스 −15%, 전투가 시작될 때 등불 +4', mod: () => ({ stressTaken: -0.15 }), start: (b) => C().changeLight(b, 4) },
-    n_third: { b: 'c_coin', r: 3, name: '세 번째 면이 나온 동전', desc: '치명타 피해를 준 다음 차례까지 피해 +15%', hit: (b, h, f, n, crit) => { if (crit) { C().addMods(h, [['dmg', 0.15, 2]]); say(b, h, '피해 +15%', 'n_third'); } } },
-    n_oath: { b: 'a_plate', r: 3, name: '지키지 못한 맹세', desc: '동료가 쓰러져 있거나 죽었으면 피해와 방어 +15%', mod: (b, h) => (b.heroes.length < 4 || b.heroes.some((o) => o !== h && o.door) ? { dmg: 0.15, prot: 0.15 } : {}) },
+    n_night: { b: 'w_twin', r: 3, name: '네브리스', aka: '밤손님의 단검', desc: '적을 쓰러뜨리면 전투마다 한 번 더 움직인다', slew: (b, h) => { if (once(b, h, 'night') && !b.over) { b.queue.unshift({ uid: h.uid, slot: 2, v: 99 }); say(b, h, '한 번 더!', 'n_night'); } } },
+    n_shut: { b: 'a_door', r: 3, name: '아르돌', aka: '닫히지 않는 문', desc: '전투마다 한 번, 사경에 들 상황에서 체력 6으로 버틴다', hold: (b, h) => { if (!once(b, h, 'shut')) return false; h.hp = Math.min(6, h.maxHp); say(b, h, '문이 버텼다!', 'n_shut'); return true; } },
+    n_fang: { b: 'w_great', r: 3, name: '살라크', aka: '소금송곳니', desc: '때린 적의 방어 −8% (2차례)', hit: (b, h, f) => { C().addMods(f, [['prot', -0.08, 2]]); first(b, h, '방어를 갉아먹는다', 'n_fang'); } },
+    n_home: { b: 'w_cross', r: 3, name: '레브란', aka: '돌아오는 화살', desc: '치명타가 터지면 전원 스트레스 −4', hit: (b, h, f, n, crit) => { if (crit) { C().partyStress(b, -4); say(b, h, '모두가 숨을 돌린다', 'n_home'); } } },
+    n_warm: { b: 'w_censer', r: 3, name: '에스타', aka: '식지 않는 향로', desc: '전투가 시작될 때 전원 체력 +4', start: (b) => b.heroes.forEach((o) => { if (o.hp < o.maxHp && !o.door) C().heal(b, o, 4); }) },
+    n_crack: { b: 'w_fork', r: 3, name: '크레벨', aka: '금 간 소리쇠', desc: '기절한 적에게 피해 +40%', vs: (b, h, f) => (f.st && f.st.stun ? 0.4 : 0) },
+    n_empty: { b: 'w_fist', r: 3, name: '바론트', aka: '빈손', desc: '체력이 절반 아래면 피해 +28%', mod: (b, h) => (h.hp <= h.maxHp / 2 ? { dmg: 0.28 } : {}) },
+    n_watch: { b: 'a_ember', r: 3, name: '비질라', aka: '마지막 불침번의 외투', desc: '받는 스트레스 −15%, 전투가 시작될 때 등불 +4', mod: () => ({ stressTaken: -0.15 }), start: (b) => C().changeLight(b, 4) },
+    n_third: { b: 'c_coin', r: 3, name: '테르사', aka: '세 번째 면이 나온 동전', desc: '치명타 피해를 준 다음 차례까지 피해 +15%', hit: (b, h, f, n, crit) => { if (crit) { C().addMods(h, [['dmg', 0.15, 2]]); say(b, h, '피해 +15%', 'n_third'); } } },
+    n_oath: { b: 'a_plate', r: 3, name: '오르덴', aka: '지키지 못한 맹세', desc: '동료가 쓰러져 있거나 죽었으면 피해와 방어 +15%', mod: (b, h) => (b.heroes.length < 4 || b.heroes.some((o) => o !== h && o.door) ? { dmg: 0.15, prot: 0.15 } : {}) },
     // 전설: 레이드 보스의 재료로만 만든다
-    l_guard: { b: 'w_hinge', r: 4, name: '칠천 년의 빗장', desc: '라운드마다 전원의 방어 +10%. 맨 앞에서는 받은 공격을 되받아친다', round: (b, h) => { b.heroes.forEach((o) => C().addMods(o, [['prot', 0.1, 1]])); if (rank(b, h) === 1) h.st.riposte = Math.max(h.st.riposte || 0, 1); } },
-    l_blade: { b: 'w_sickle', r: 4, name: '목마른 초승달', desc: '준 피해의 30%만큼 체력을 회복한다', hit: (b, h, f, n) => { const v = Math.round(n * 0.3); if (v && h.hp < h.maxHp) { C().heal(b, h, v); first(b, h, '피를 마신다', 'l_blade'); } } },
-    l_bow: { b: 'w_long', r: 4, name: '돌아보지 않는 활', desc: '맞힐 때마다 이번 전투 동안 피해 +8% (최대 +40%)', hit: (b, h) => { b.g_bow = b.g_bow || {}; const n = Math.min(5, (b.g_bow[h.uid] || 0) + 1); if (n === 5 && b.g_bow[h.uid] === 4) say(b, h, '피해 +40%', 'l_bow'); b.g_bow[h.uid] = n; }, mod: (b, h) => ({ dmg: 0.08 * ((b.g_bow || {})[h.uid] || 0) }) },
-    l_heal: { b: 'w_needle', r: 4, name: '마지막 숨을 꿰맨 바늘', desc: '전투마다 한 번, 죽을 동료를 체력 1로 붙잡는다', save: (b, h, o) => { if (!once(b, h, 'save')) return false; o.door = false; o.hp = 1; say(b, o, '숨을 붙잡았다!', 'l_heal'); return true; } },
-    l_arcane: { b: 'w_lamp', r: 4, name: '삼킨 등불', desc: '등불이 어두울수록 피해가 는다 (0에서 +50%). 명중 +6', mod: (b) => ({ dmg: 0.5 * (1 - b.run.light / 100), acc: 6 }) },
+    l_guard: { b: 'w_hinge', r: 4, name: '그라움', aka: '칠천 년의 빗장', desc: '라운드마다 전원의 방어 +10%. 맨 앞에서는 받은 공격을 되받아친다', round: (b, h) => { b.heroes.forEach((o) => C().addMods(o, [['prot', 0.1, 1]])); if (rank(b, h) === 1) h.st.riposte = Math.max(h.st.riposte || 0, 1); } },
+    l_blade: { b: 'w_sickle', r: 4, name: '모르반', aka: '목마른 초승달', desc: '준 피해의 30%만큼 체력을 회복한다', hit: (b, h, f, n) => { const v = Math.round(n * 0.3); if (v && h.hp < h.maxHp) { C().heal(b, h, v); first(b, h, '피를 마신다', 'l_blade'); } } },
+    l_bow: { b: 'w_long', r: 4, name: '아스켈', aka: '돌아보지 않는 활', desc: '맞힐 때마다 이번 전투 동안 피해 +8% (최대 +40%)', hit: (b, h) => { b.g_bow = b.g_bow || {}; const n = Math.min(5, (b.g_bow[h.uid] || 0) + 1); if (n === 5 && b.g_bow[h.uid] === 4) say(b, h, '피해 +40%', 'l_bow'); b.g_bow[h.uid] = n; }, mod: (b, h) => ({ dmg: 0.08 * ((b.g_bow || {})[h.uid] || 0) }) },
+    l_heal: { b: 'w_needle', r: 4, name: '라크리사', aka: '마지막 숨을 꿰맨 바늘', desc: '전투마다 한 번, 죽을 동료를 체력 1로 붙잡는다', save: (b, h, o) => { if (!once(b, h, 'save')) return false; o.door = false; o.hp = 1; say(b, o, '숨을 붙잡았다!', 'l_heal'); return true; } },
+    l_arcane: { b: 'w_lamp', r: 4, name: '노크텔', aka: '삼킨 등불', desc: '등불이 어두울수록 피해가 는다 (0에서 +50%). 명중 +6', mod: (b) => ({ dmg: 0.5 * (1 - b.run.light / 100), acc: 6 }) },
   };
   function once(b, h, key) { const k = key + h.uid; b.g_once = b.g_once || {}; if (b.g_once[k]) return false; b.g_once[k] = 1; return true; }
   // 장비의 고유 효과가 터졌다: 화면은 'shine'을 받아 장비 이름을 크게 띄운다. x: 네임드 id
@@ -225,7 +225,7 @@
 
   // ---------- 장비의 능력 ----------
   const upRate = (it) => 1 + 0.06 * it.up;
-  const nameOf = (it) => (it.first && it.nick === '최초의 소금 대검' && !it.log.evo ? `「${it.nick}」${it.up ? ` +${it.up}` : ''}` : fullName(it)); // 첫 장의 검은 이름에 이미 종류가 들어 있다
+  const nameOf = (it) => (it.first && it.nick === '최초의 브로드 소드' && !it.log.evo ? `「${it.nick}」${it.up ? ` +${it.up}` : ''}` : fullName(it)); // 첫 장의 검은 이름에 이미 종류가 들어 있다
   const fullName = (it) => `${it.nick ? `「${it.nick}」 ` : ''}${it.log.evo ? EVO[it.log.evo].name + ' ' : ''}${it.x ? NAMED[it.x].name : BASES[it.b].name}${it.up ? ` +${it.up}` : ''}`;
   const tagOf = (it) => (it.nick ? nameOf(it) : `「${nameOf(it)}」`); // 새긴 이름은 이미 낫표가 있다
   const lastTitle = (it) => { const t = it.log.t || [], k = t.includes(it.log.show) ? it.log.show : t[t.length - 1]; return k ? TITLE[k].name : ''; };

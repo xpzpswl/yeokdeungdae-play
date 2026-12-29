@@ -3,3 +3,4 @@
 .rs-go { display: flex; gap: 14px; margin-top: 6px; } .rs-go span { flex: 1; min-width: 0; font-size: 14px; } .rs-go i { display: block; height: 6px; margin-top: 3px; background: #0c0a08; border: 1px solid #4b4233; } .rs-go i u { display: block; height: 100%; background: var(--rs, #d9a441); } .rs-go .ok { color: #9be08d; }
 .rs-say.rs-say { margin: 8px 0; padding: 6px 11px; border-left: 4px solid #d9a441; color: #eadbb4; font-style: normal; } .rs-tag { text-decoration: none; color: #ffd27a; }
 .rs-up { display: flex; align-items: center; gap: 9px; flex-wrap: wrap; font-size: 18px; } .rs-up i { font-style: normal; color: var(--dim); }
+.split > .g-acts:has(> [data-t="rise"]) > button:not(.main) { flex: .7 1 0; } #town.in .split > .g-acts > .main[data-t="rise"] { flex: 2.4 1 0; } .g-acts > [data-t="rise"] > small { display: block; }

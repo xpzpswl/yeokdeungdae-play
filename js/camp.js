@@ -31,7 +31,7 @@
   // 첫 장을 함께 겪은 넷. 단장 로제트는 거기서 뽑은 검을 들고 시작한다
   const TALE = ['knight', 'rogue', 'archer', 'priest'];
   function taleParty(c) {
-    const rng = roll(c), it = G.make(rng, 'w_great', 3); it.nick = '최초의 소금 대검'; it.first = 1;
+    const rng = roll(c), it = G.make(rng, 'w_great', 3); it.nick = '최초의 브로드 소드'; it.first = 1;
     it.log.who.push({ uid: 'first', name: '이름 모를 이', role: '누군가 이름을 긁어 지웠다', trips: 0, clears: 0, kills: 0 });
     c.roster = TALE.map((key) => Run.giveMind(rng, Run.makeHero(key, { uid: 'h_' + key })));
     c.roster[0].gear = { w: it, a: null, c: null }; c.party = c.roster.map((h) => h.uid);
@@ -133,7 +133,7 @@
     pay(c, n);
     const it = G.make(roll(c), G.NAMED[x].b, 4, x);
     c.bag.push(it); c.legendMade = 1; // 2부의 이야기가 갈린다. 나중에 잃어도 남는다
-    return { ok: true, it, text: `전설 「${G.NAMED[x].name}」` };
+    return { ok: true, it, text: `전설 「${G.NAMED[x].name}, ${G.NAMED[x].aka}」` };
   }
   const resync = (c, id) => { const h = holder(c, id); if (h) G.sync(h); };
   function upgrade(c, id, old) { // old: 이름 새기는 집의 노인에게 맡긴다

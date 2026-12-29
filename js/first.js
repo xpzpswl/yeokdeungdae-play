@@ -11,5 +11,5 @@
     },
     end() { if (!frame) return; frame.remove(); frame = null; const f = then; then = null; if (f) f(); },
   };
-  root.addEventListener('message', (e) => { if (frame && e.source === frame.contentWindow && e.data === 'heirloom:first-done') F.end(); });
+  root.addEventListener('message', (e) => { if (frame && e.source === frame.contentWindow && e.data === 'heirloom:first-done') F.end(); if (frame && e.source === frame.contentWindow && e.data === 'heirloom:first-exit') root.location.reload(); }); // 나가기: 바깥 게임을 새로 열어 타이틀로 간다
 })(window);
