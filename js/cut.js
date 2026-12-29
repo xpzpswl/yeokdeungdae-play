@@ -33,7 +33,9 @@
     else await s.run(me, [{ transform: 'none' }, { transform: `translateX(${-dir * 100}%)` }], ms || 480, { easing: 'cubic-bezier(.6,0,.4,1)' });
     if (slab === me) clear();
   }
+  // 누를 때까지 기다린다
+  async function hold() { const was = playing, s = scene(); await s.end; s.close(); playing = was; }
   const clear = () => { slab = null; box.hidden = true; box.innerHTML = ''; };
   function stop() { if (playing) { playing.jump(); playing = null; } clear(); }
-  YD.cut = { scene, cover, lift, stop, get on() { return !!playing; } };
+  YD.cut = { scene, cover, lift, hold, stop, get on() { return !!playing; } };
 })(window);

@@ -427,10 +427,11 @@
       if (e.t === 'hit' && !hero(u)) d.dmg += e.n; if (e.t === 'heal' && hero(u)) d.heal += e.n; if ((e.t === 'corpse' || e.t === 'die' && !u.corpse) && !hero(u)) d.kill.push(u);
     }
   }
-  function star() {
+  function star(raw) {
     const big = (u) => (u.boss ? 60 : u.nem || kin(u).big ? 30 : 8), pt = (d) => d.dmg + d.heal + d.kill.reduce((n, u) => n + big(u), 0), l = Object.values(deeds).filter((d) => pt(d) > 0).sort((x, y) => pt(y) - pt(x)), d = l[0]; if (!d) return '';
     const it = gearOf(d.u, d.part), k = d.kill.slice().sort((x, y) => big(y) - big(x)), name = it ? G.nameOf(it) : gearName(d.u, d.part);
     const did = k.length > 1 && big(k[0]) < 30 ? `적 ${['', '', '둘', '셋', '넷'][k.length] || k.length}을 쓰러뜨리다` : k.length ? `${josa(k[0].title || k[0].name, '을', '를')} 쓰러뜨리다` : d.heal > d.dmg ? `체력 ${d.heal}을 되살리다` : `피해 ${d.dmg}을 입히다`;
+    if (raw) return { pic: icon(gearIcon(d.u, d.part)), t: esc(name), long: `가장 활약한 장비: ${esc(did)}`, cls: 'gold' };
     return `<p class="star">${icon(gearIcon(d.u, d.part))}<span><small>가장 활약한 장비</small><b style="color:${it ? GRADE[it.r][1] : '#f1ece0'}">${esc(name)}</b>, ${esc(did)}</span></p>`;
   }
   const crew = (h) => units().filter((u) => els[u.uid] && hero(u) === h).sort((x, y) => B.rankOf(b, x) - B.rankOf(b, y));
@@ -457,7 +458,7 @@
   // 마지막 일격: 잠깐 느려진다
   async function slow(id) { const l = sh.getAnimations().filter((a) => a.playState === 'running'); l.forEach((a) => { a.playbackRate = 0.15; }); const [x] = at(id); $('cam').style.transform = `translateX(${Math.max(-60, 560 - x)}px) scale(1.14)`; await w(620); l.forEach((a) => { a.playbackRate = 1; }); }
   // 싸움이 끝난 뒤. 먹이 덮인 채로 끝나고, 걷는 것은 ui.js가 지도를 다시 그린 다음에 한다. got: 얻은 것(그림 섞인 글)
-  async function outro(over, got) {
+  async function outro(over, got, stay) { // stay: 그 자리에서 보상을 고른다. 먹으로 덮지 않는다
     if (!b) return false; const my = token, s = YD.cut.scene(), us = crew(true), boss = !!b.enc.boss, sad = lost.length > 0; busy = true; hint(''); $('cam').style.transform = ''; app.classList.add('entering');
     try {
       if (over === 'win') {
@@ -467,7 +468,9 @@
         if (sad) await s.run(e, [{ opacity: 0 }, { opacity: 1 }], 700); else { await stamp(s, e); if (!s.skip) shake(1.2); us.forEach((u, i) => { if (!els[u.uid].classList.contains('door')) s.run(els[u.uid].querySelector('.b'), [{ transform: 'none' }, { transform: 'translateY(-16px)' }, { transform: 'none' }], 300, { delay: i * 70, fill: 'none' }); }); }
         const g = e.querySelector('.got'); g.innerHTML = (got ? `<p class="gain">${got}</p>` : '') + star(); if (my !== token) return false;
         await s.run(g, [{ opacity: 0, transform: 'translateY(14px)' }, { opacity: 1, transform: 'none' }], 240);
-        await s.w(boss ? 2600 : sad ? 1700 : 1500);
+        YD.fight.memo = { sad, best: star(true) || null };
+        if (stay) { await s.w(sad ? 1700 : 1300); if (my !== token) return false; await s.run(e, [{ opacity: 1 }, { opacity: 0 }], 160); e.innerHTML = ''; return my === token; }
+        g.insertAdjacentHTML('beforeend', '<p class="tapgo">화면을 누르면 계속합니다</p>'); await s.w(500); await YD.cut.hold(); if (my !== token) return false;
       } else if (over === 'fled') { S.play('move'); us.forEach((u, i) => s.run(els[u.uid], [{ transform: 'none' }, { transform: 'translateX(-760px)' }], 460, { delay: i * 40, easing: 'ease-in' })); await s.w(240); }
       else await s.w(500);
       if (my !== token) return false; await YD.cut.cover(s, over === 'lose' ? 'red' : 'ink', 1, over === 'fled' ? 300 : over === 'lose' ? 900 : 420); return my === token;
@@ -477,6 +480,7 @@
   // ---------- 이음매: ui.js가 부른다 ----------
   async function loop(r, resumed) { // 싸움이 끝나면 true, 도중에 떠나면 false
     run = r; b = r.battle; const my = ++token; busy = true; sel = null; open = null; waiter = null; rolls = 0; deeds = {}; lost = []; named = false;
+    YD.fight.memo = null;
     if (!b.round) { // 새 싸움: 지도를 먹으로 덮고 들어온다
       const s = YD.cut.scene(), map = document.getElementById('stage'), hit = b.surprise === 'hero';
       try {

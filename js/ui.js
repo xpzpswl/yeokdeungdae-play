@@ -350,7 +350,8 @@
     R.finishBattle(run);
     keep();
     const won = run.phase === 'reward' && run.reward || {}, got = [run.silver > coin ? `은화 +${run.silver - coin}` : ''].concat(won.mats ? String(won.mats).split(', ') : []).filter(Boolean).map((t) => `<span>${matIcon(t)}${esc(t)}</span>`).join('');
-    if (!(await YD.fight.outro(over, got)) || tok !== token) return;
+    if (!(await YD.fight.outro(over, got, run.phase === 'reward')) || tok !== token) return;
+    if (run.phase === 'reward') { S.play('reward'); return showReward(); }
     YD.fight.close();
     refresh();
     const s = YD.cut.scene(); await YD.cut.lift(s); s.close();
@@ -358,7 +359,7 @@
     if (run.pick) showPick(true);
     else if (run.phase === 'end') showEnd();
     else if (run.phase === 'room') toast('앞 방으로 물러났다. 추스르고 다시 갈 수 있다.');
-    else { S.play('reward'); showReward(); }
+    else showReward();
   }
 
   // ---------- 창 ----------
@@ -416,30 +417,42 @@
   }
   function showEvent() {
     const ev = Lab.view(run), r = run.event.result;
-    if (r) modal(`${r.sprung ? '<p class="over trapped">함정에 걸렸다!</p>' : ''}<h2>${ev.title}</h2>${r.itch ? `<p class="itch">${esc(r.itch)}</p>` : ''}<p>${r.text}</p>${r.notes.length ? `<ul class="notes">${r.notes.map((n) => `<li>${n}</li>`).join('')}</ul>` : ''}<div class="row"><button type="button" class="main" data-do="continue">계속 내려간다</button></div>`);
+    if (ev.camp) return YD.restUI.camp(run, ev);
+    if (r) modal(`${r.sprung ? '<p class="over trapped">함정에 걸렸다!</p>' : ''}<h2>${ev.title}</h2>${r.itch ? `<p class="itch">${esc(r.itch)}</p>` : ''}<p>${r.text}</p>${r.notes.length ? `<ul class="notes">${r.notes.map(YD.restUI.note).join('')}</ul>` : ''}<div class="row"><button type="button" class="main" data-do="continue">계속 내려간다</button></div>`);
     else modal(`${ev.trap ? '<p class="over">함정을 알아챘다</p>' : ''}<h2>${ev.title}${ev.camp ? ` <small class="left">여유 ${'●'.repeat(ev.camp.left)}${'○'.repeat(3 - ev.camp.left)}</small>` : ''}</h2><p>${ev.text}</p>${HU.warn(run)}<div class="choices ${ev.camp ? 'camp' : ''}">${ev.choices.map((c, i) => {
       const no = R.choiceBlocked(run, c);
       return `<button type="button" data-choice="${i}" ${no ? 'disabled' : ''} class="${c.role ? 'by-role' : ''}">${c.role && !no ? YD.art.face(c.role) : ''}<b>${c.role ? `[${D.HEROES[c.role].role}] ` : ''}${c.label}</b><small>${c.hint}${no ? ` (${no})` : ''}</small></button>`;
     }).join('')}</div>${X().toolRow(run)}`, ev.camp ? 'wide' : '');
   }
   const matIcon = (t) => { const k = Object.keys(YD.gear.MAT).find((x) => t.startsWith(YD.gear.MAT[x].name)); return k ? YD.art.icon(YD.gear.MAT[k].ico) : t.startsWith('은화') ? YD.art.icon('silver') : ''; };
-  // 주운 장비가 누구에게 가장 도움이 되는지
-  function bestFor(it) {
-    if (!run.loot.some((x) => x.id === it.id)) return '';
-    const l = run.party.filter((h) => YD.gear.fits(h, it)).map((h) => [h, YD.gearUI.diff(h, it)]), score = (d) => d.filter((x) => x[1]).length - d.filter((x) => !x[1]).length;
-    if (!l.length) return '<p class="best">이번 출발조에는 쓸 사람이 없다. 마을에서 다른 용병에게 줄 수 있다.</p>';
-    const [h, d] = l.sort((a, b) => score(b[1]) - score(a[1]))[0];
-    return `<p class="best gr-diff"><b>${h.name}</b>${YD.gearUI.chips(d)}</p>`;
-  }
-  function showReward() {
-    const r = run.reward;
-    if (r.gear && !r.seen && r.gear.it.r >= 2) { r.seen = true; keep(); if (YD.gearUI.found(r.gear.it.id)) return; } // 희귀 이상은 먼저 크게 보여 준다
+  // 전투 승리 화면에서 고르게 한다. 새 장비가 먼저, 그다음이 유물. 자세한 글은 눌러야 펼친다
+  function spoils() {
+    const r = run.reward, ic = YD.art.icon, l = [{ pic: ic('silver'), t: r.silver }], put = (p, t, long, cls) => l.push({ pic: p ? ic(p) : '', t, long, cls });
+    if (r.mats) String(r.mats).split(', ').forEach((m) => { const p = matIcon(m); l.push({ pic: p, t: p ? (m.match(/\d+$/) || [m])[0] : m }); });
+    if (r.sewn) put('bandage', 1);
     const back = run.battle && run.battle.id === 'g_thief' && run.thief && run.thief.got ? run.thief.it : null;
-    modal(`<h2>고요해졌다</h2>${back ? `<div class="g-found th-back ${YD.gear.RARE[back.r].cls}">${YD.townUI.gi(back)}<span><b>${esc(YD.gear.nameOf(back))}</b> <em>되찾았다</em><small>${YD.thief.kinText(back.log.won)} · 마을에서 장착할 수 있다</small></span></div>` : ''}<p class="gain"><span>${YD.art.icon('silver')}은화 ${r.silver}</span>${r.mats ? String(r.mats).split(', ').map((m) => `<span>${matIcon(m)}${m}</span>`).join('') : ''}${r.sewn ? '<span>봉합사가 만든 붕대 1</span>' : ''}</p>${r.trinket ? `<p class="found">${YD.art.icon(r.trinket)}장신구 <b>「${Lab.TRINKETS[r.trinket].name}」</b>${HU.grade(run, r.trinket)} ${Lab.TRINKETS[r.trinket].desc}. 마을 대장간에서 채울 수 있다.</p>` : ''}${r.gear ? `<div class="g-found ${YD.gear.RARE[r.gear.it.r].cls}">${YD.townUI.gi(r.gear.it)}<span><b>${esc(YD.gear.nameOf(r.gear.it))}</b> <em>${YD.gear.RARE[r.gear.it.r].name}</em><small>${YD.gear.lines(r.gear.it).join(' · ')}</small></span>${run.loot.some((x) => x.id === r.gear.it.id) ? '<button type="button" data-do="seeGear">지금 장착하기</button>' : run.party.some((h) => YD.gear.items(h).some((x) => x.id === r.gear.it.id)) ? '<em>장착했다</em>' : ''}</div>${bestFor(r.gear.it)}${r.gear.broke ? `<p class="itch">가방이 넘쳐 「${esc(YD.gear.nameOf(r.gear.broke))}」${josa(YD.gear.nameOf(r.gear.broke), '을', '를').slice(YD.gear.nameOf(r.gear.broke).length)} 쇳조각으로 바꿨다.</p>` : ''}` : ''}${r.page ? YD.gearUI.pageCard(r.page) : ''}${(r.loot || []).map((k) => `<p class="found">${YD.art.icon(k)}귀중품 <b>「${E.LOOT[k].name}」</b> ${E.LOOT[k].desc}. 마을에서 은화 ${E.LOOT[k].price}에 팔린다.</p>`).join('')}${r.dark ? '<p>어둠 속에서 이겼다. 보상을 하나 더 고를 수 있다.</p>' : ''}
-      ${r.slipped ? `<p class="badtext">시체가 하나 모자란다. 「${r.slipped}」… 달아난 모양이다. 다음 탐험에서 다시 만난다.</p>` : ''}<h3 class="pick-h">${r.picks > 1 ? `${r.picks}개 고르기` : '하나 고르기'}</h3><div class="choices three">${r.options.map((o, i) => {
-        const d = o.kind === 'relic' ? D.RELICS[o.id] : D.ITEMS[o.id];
-        return `<button type="button" data-reward="${i}"><i>${o.kind === 'relic' ? '유물' : `지금 ${run.items[o.id] || 0}개`}</i>${YD.art.icon(o.id)}<b>${d.name}${o.n ? ` ×${o.n}` : ''}</b><small>${d.desc}</small></button>`;
-      }).join('')}</div><div class="row"><button type="button" data-reward="silver">대신 은화 ${D.RULES.passSilver}</button></div>`);
+    if (back) put(YD.gear.iconOf(back), `${esc(YD.gear.nameOf(back))} 되찾음`, `${YD.thief.kinText(back.log.won)} · 마을에서 장착할 수 있다`, 'gold');
+    if (r.trinket) put(r.trinket, `${Lab.TRINKETS[r.trinket].name}`, `장신구${HU.grade(run, r.trinket)} ${Lab.TRINKETS[r.trinket].desc}. 마을 대장간에서 채울 수 있다.`, 'gold');
+    if (r.gear && r.gear.broke) { const n = YD.gear.nameOf(r.gear.broke); put('scrap', '가방이 넘쳤다', `「${esc(n)}」${josa(n, '을', '를').slice(n.length)} 쇳조각으로 바꿨다.`); }
+    if (r.page) put('blueprint', '비전서', esc(r.page.text), 'gold');
+    (r.loot || []).forEach((k) => put(k, E.LOOT[k].name, `${E.LOOT[k].desc}. 마을에서 은화 ${E.LOOT[k].price}에 팔린다.`, 'gold'));
+    if (r.slipped) put('', '하나가 달아났다', `시체가 하나 모자란다. 「${r.slipped}」… 다음 탐험에서 다시 만난다.`, 'bad');
+    if (r.dark) put('', '어둠 속의 승리', '보상을 하나 더 고를 수 있다.', 'gold');
+    return l;
+  }
+  function showReward(again) {
+    const r = run.reward;
+    if (r.gear && (!r.seen || again === true)) { r.seen = true; keep(); if (YD.gearUI.found(r.gear.it.id, YD.restUI.head(run, spoils()), again === true)) return; }
+    YD.restUI.prizes(run, spoils());
+  }
+  // 보상을 다 고르면 그제야 싸움터를 떠난다
+  async function leaveField() {
+    const tok = token; closeModal();
+    if (YD.fight.on) {
+      const s = YD.cut.scene(); await YD.cut.cover(s); if (tok !== token) return;
+      YD.fight.close(); refresh(); await YD.cut.lift(s); s.close(); if (tok !== token) return;
+    }
+    moveOn();
   }
   const report = (lines) => (lines.length ? `<ul class="notes two">${lines.map((l) => (l.evo ? YD.gearUI.news(l) : `<li class="${l.bad ? 'badtext' : ''} ${l.text.length > 34 ? 'long' : ''}">${esc(l.text)}</li>`)).join('')}</ul>` : '');
   // 이번 탐험에서 가장 많이 자란 장비
@@ -572,7 +585,6 @@
     YD.townUI.fresh(fixedSeed() || Math.floor(Math.random() * 1e9) + 1, mode, slot);
   }
   const ACTIONS = {
-    seeGear() { YD.gearUI.found(run.reward.gear.it.id); },
     title() { if (run && R.free(run)) keep(); modalKeep = null; showTitle(); },
     grab() { YD.gear.grab(run, saves); keep(); closeModal(); refresh(); if (run.phase === 'end') showEnd(); else toast('앞 방으로 물러났다. 추스르고 다시 갈 수 있다.'); },
     home() { leaveRun(); closeModal(); YD.townUI.show(); },
@@ -616,9 +628,9 @@
         return;
       }
       const q = run.quest || {}, n = q.n, lost = q.found;
-      if (R.chooseEvent(run, +d.choice)) { keep(); S.play(q.found && !lost ? 'rescue' : q.n > n ? (q.kind === 'light' ? 'ember' : 'shard') : 'click'); refresh(); showEvent(); }
+      if (R.chooseEvent(run, +d.choice)) { YD.restUI.done(); keep(); S.play(q.found && !lost ? 'rescue' : q.n > n ? (q.kind === 'light' ? 'ember' : 'shard') : 'click'); refresh(); showEvent(); }
     }
-    else if (d.reward !== undefined) { if (R.pickReward(run, d.reward === 'silver' ? 'silver' : +d.reward)) { keep(); S.play('click'); refresh(); if (run.phase === 'reward') showReward(); else { closeModal(); moveOn(); } } }
+    else if (d.reward !== undefined) { if (R.pickReward(run, d.reward === 'silver' ? 'silver' : +d.reward)) { keep(); S.play('click'); if (run.phase === 'reward') showReward(); else leaveField(); } }
     else if (d.uid && !inBattle()) { if (run.party.some((h) => h.uid === d.uid)) { shown = d.uid; peek = null; S.play('click'); syncUnits(); drawPanel(); } }
   });
   document.addEventListener('pointerover', (e) => {
@@ -653,7 +665,7 @@
 
   // 걷던 것을 멈춘다. 꾹 누르기가 쓴다
   function halt() { if (walking || keyWalk) { walking = false; keyWalk = 0; if (run) drawPanel(); } }
-  YD.ui = { tags, log: () => ACTIONS.log(), logPush: (e) => logLines.push(e), travel, halt, begin, showTitle, keep, refresh, showEvent, moveOn, get shown() { return shown; }, startRun, toast, modal, over, closeModal, toReward: () => showReward(), stressPips, help: showHelp, leave: leaveRun, get speed() { return speed; }, get run() { return run; } };
+  YD.ui = { tags, log: () => ACTIONS.log(), logPush: (e) => logLines.push(e), travel, halt, begin, showTitle, keep, refresh, showEvent, moveOn, get shown() { return shown; }, startRun, toast, modal, over, closeModal, toReward: (again) => showReward(again), stressPips, help: showHelp, leave: leaveRun, get speed() { return speed; }, get run() { return run; } };
   showTitle();
   requestAnimationFrame(frame);
 })(window);
