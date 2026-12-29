@@ -5,6 +5,8 @@
   const V = (((document.currentScript || {}).src || '').match(/\?v=\d+/) || [''])[0]; // 새 판을 올렸을 때 옛 모양이 남지 않게
   const A = 'assets/', esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const host = document.createElement('div'); host.id = 'fight'; host.hidden = true; document.body.insertBefore(host, document.getElementById('toast'));
+  // 고를 때 처음 쓰는 그림은 미리 받아 둔다(웹에서 칸이 비어 보이지 않게)
+  ['w_row_on.webp', 'w_sel.webp', 'w_mark1.webp', 'w_mark2.webp', 'w_main.webp'].forEach((f) => { new Image().src = 'assets/ui/' + f; });
   const sh = host.attachShadow({ mode: 'open' }); sh.innerHTML = '<link rel="stylesheet" href="style-trial1.css' + V + '"><link rel="stylesheet" href="style-fight.css' + V + '"><link rel="stylesheet" href="style-fight2.css' + V + '"><div id="app"></div>';
   const app = sh.getElementById('app'), $ = (id) => sh.getElementById(id), all = (q) => [...sh.querySelectorAll(q)];
   let run = null, b = null, token = 0, W = 1280, els = {}, shown = {}, sel = null, busy = true, open = null, waiter = null, echo = null, calm = 0, tint = 0, rolls = 0, bossX = {};
