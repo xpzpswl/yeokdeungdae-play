@@ -354,7 +354,7 @@
     if (run.phase === 'reward') { S.play('reward'); return showReward(); }
     YD.fight.close();
     refresh();
-    const s = YD.cut.scene(); await YD.cut.lift(s); s.close();
+    const s = YD.cut.scene(); await s.w(400); s.run($('stage'), [{ transform: 'scale(1.09)' }, { transform: 'none' }], 1000, { fill: 'none' }); await YD.cut.lift(s); s.close();
     if (tok !== token) return;
     if (run.pick) showPick(true);
     else if (run.phase === 'end') showEnd();
@@ -404,7 +404,7 @@
       ${part('적의 예고', foe)}
       ${part('열과 시체', '1열이 맨 앞이고, 기술마다 쓸 수 있는 열과 닿는 열이 다릅니다. 죽은 적은 시체로 남아 열을 막습니다. 다음 라운드부터 악취로 아군 1·2열의 스트레스를 올리고, 3라운드 뒤에는 터져 양옆의 적과 아군 1·2열에 부식을 남깁니다. 그 전에 부수면 터지지 않습니다. 치명타나 출혈, 부식으로 죽이면 시체가 남지 않습니다.')}
       ${part('사경', `체력이 0이 되면 사경에 듭니다. 움직일 수는 있지만 피해 −${-D.RULES.doorMod.dmg * 100}%, 명중 ${D.RULES.doorMod.acc}, 속도 ${D.RULES.doorMod.speed}이고, 피해를 받을 때마다 죽을 수 있습니다. 버틸 확률은 한 전투에서 첫 번째 사경 ${D.RULES.deathResist[0]}%, 두 번째 ${D.RULES.deathResist[1]}%, 세 번째부터 ${D.RULES.deathResist[2]}%입니다. 조금이라도 치료하면 벗어나지만, 사경에 든 횟수는 전투가 끝날 때까지 남습니다.`)}
-      ${part('죽음의 그림자', `사경에 들 때마다 1씩, 한 탐험에 많아야 ${YD.guild.SHADE.trip}까지 쌓이고 마을로 돌아와도 남습니다. 1마다 버틸 확률이 ${YD.guild.SHADE.step}%씩 낮아집니다. 탐험을 한 번 쉬거나 치료소에 맡기면 1 옅어집니다. ${YD.guild.SHADE.ask}가 되면 더는 지울 수 없고 단장이 졸업을 권합니다. 남겠다고 하면 버틸 확률 −${YD.guild.SHADE.deep}%, 피해 +${YD.guild.SHADE.dmg * 100}%이고, ${YD.guild.SHADE.max}이 되면 사경에 드는 순간 죽습니다.`)}
+      ${part('죽음의 그림자', `사경에 들 때마다 1씩, 한 탐험에 많아야 ${YD.guild.SHADE.trip}까지 쌓이고 마을로 돌아와도 남습니다. 1마다 버틸 확률이 ${YD.guild.SHADE.step}%씩 낮아집니다. 던전에서 드물게 나오는 「저주 해제 주문서」를 치료소에 가져가면 1 옅어집니다. 쉬움에서는 탐험을 한 번 쉬어도 1 옅어집니다. ${YD.guild.SHADE.ask}가 되면 더는 지울 수 없고 단장이 졸업을 권합니다. 남겠다고 하면 버틸 확률 −${YD.guild.SHADE.deep}%, 피해 +${YD.guild.SHADE.dmg * 100}%이고, ${YD.guild.SHADE.max}이 되면 사경에 드는 순간 죽습니다.`)}
       ${part('단장', `함께 내려간 단장은 살아 있는 동안 모두를 돕습니다. ${Object.keys(YD.guild.LEAD).map((k) => `<b>${YD.gear.LINES[k].name}</b> ${YD.guild.LEAD[k].text.replace('함께 간 모두 ', '')}`).join(', ')}.`)}
       ${part('용병단', `탐험을 돌파하면 명성이 오르고, 이름이 알려질수록 부두에 좋은 용병이 옵니다. 본부에서 쉬는 용병을 파견 보내면 다음 탐험이 끝날 때 돌아옵니다. 맞는 계열이면 ${YD.guild.ODDS[1]}%, 아니면 ${YD.guild.ODDS[0]}%로 성공합니다. 졸업한 용병은 가끔 찾아와 신입 하나를 가르칩니다.`)}
       ${part('스트레스', '100이 되면 대개 붕괴해 멋대로 행동하고, 드물게 각성합니다. 200이 되면 심장마비로 사경에 들며, 이미 사경이면 죽습니다.')}
@@ -429,6 +429,7 @@
   function spoils() {
     const r = run.reward, ic = YD.art.icon, l = [{ pic: ic('silver'), t: r.silver }], put = (p, t, long, cls) => l.push({ pic: p ? ic(p) : '', t, long, cls });
     if (r.mats) String(r.mats).split(', ').forEach((m) => { const p = matIcon(m); l.push({ pic: p, t: p ? (m.match(/\d+$/) || [m])[0] : m }); });
+    if (/저주 해제/.test(r.mats || '')) { const x = l.find((y) => y.pic === matIcon('저주 해제 주문서')); if (x) Object.assign(x, { t: '저주 해제 주문서', long: '치료소에 가져가면 죽음의 그림자 1을 지운다.', cls: 'gold' }); }
     if (r.sewn) put('bandage', 1);
     const back = run.battle && run.battle.id === 'g_thief' && run.thief && run.thief.got ? run.thief.it : null;
     if (back) put(YD.gear.iconOf(back), `${esc(YD.gear.nameOf(back))} 되찾음`, `${YD.thief.kinText(back.log.won)} · 마을에서 장착할 수 있다`, 'gold');
@@ -450,7 +451,7 @@
     const tok = token; closeModal();
     if (YD.fight.on) {
       const s = YD.cut.scene(); await YD.cut.cover(s); if (tok !== token) return;
-      YD.fight.close(); refresh(); await YD.cut.lift(s); s.close(); if (tok !== token) return;
+      YD.fight.close(); refresh(); await s.w(400); if (tok !== token) return; s.run($('stage'), [{ transform: 'scale(1.09)' }, { transform: 'none' }], 1000, { fill: 'none' }); await YD.cut.lift(s); s.close(); if (tok !== token) return;
     }
     moveOn();
   }
@@ -462,15 +463,10 @@
     const h = K.holder(c, it.id), n = it.log.who.length;
     return `<button type="button" class="grew ${G.RARE[it.r].cls}" data-gear="${it.id}" data-tab="past">${YD.townUI.gi(it)}<span><b>${esc(G.nameOf(it))}</b><small>이번 탐험에서 처치 <b class="n">${k0[it.id]} → ${it.log.kills}</b></small><small>${n ? `${n}대 사용자 ${esc(it.log.who[n - 1].name)}` : ''}${h ? '' : ' · 주인을 잃었다'}</small></span></button>`;
   }
-  // 은화와 재료는 그림과 함께 한 줄로 모은다
-  function gains(lines) {
-    const is = (t) => /^(재료: |은화 \+\d+)/.test(t), got = lines.filter((l) => !l.evo && !l.bad && is(l.text)), rest = lines.filter((l) => !got.includes(l));
-    return [got.length ? `<p class="gain">${got.flatMap((l) => l.text.replace(/^재료: /, '').split(', ')).map((t) => `<span>${matIcon(t)}${esc(t)}</span>`).join('')}</p>` : '', rest];
-  }
   // 탐험 하나가 끝났을 때: 결과를 바로 정산·저장하고 보고한다
   function showEnd() {
     walking = false; keyWalk = 0;
-    const lines = YD.townUI.settle(run), c = YD.townUI.campaign;
+    const held = YD.endUI.before(run), lines = YD.townUI.settle(run), c = YD.townUI.campaign;
     refresh();
     S.play(run.end === 'lose' ? 'lose' : 'win');
     const raid = run.expedition === 'raid', win = [raid ? '레이드 성공' : '탐험 성공', raid ? '다시 잠들었다' : '심부에서 돌아왔다', raid ? (c.raids === 1 ? '사슬이 떨어지고 숨소리가 멎었다. 그 자리에 심장 조각 하나가 남아 있었다. 칠천 년 전의 무기를 되살릴 수 있는 재료다. 봉인 너머에서는 벌써 다른 것이 뒤척인다.' : '이번에도 쓰러뜨렸다. 다음에는 더 사납게 깰 것이다.') : `「${D.EXPEDITIONS[run.expedition].name}」의 주인을 쓰러뜨렸다.`];
@@ -480,7 +476,10 @@
       retreat: ['귀환', '여기까지', ''],
       lose: ['전멸', '아무도 올라오지 않았다', '새벽에 빈 밧줄만 끌어 올렸다. 부두에는 벌써 다음 용병들이 기다린다.'],
     }[run.end];
-    modal(`${raid && run.end === 'win' ? '<img class="endpic" src="assets/scene/pro5.jpg" alt="">' : ''}<p class="over">${over}</p><h2>${title}</h2>${text ? `<p>${text}</p>` : ''}${grew(c)}${gains(lines)[0]}${report(gains(lines)[1])}<div class="row"><button type="button" class="main" data-do="home">마을로</button></div>`);
+    const where = D.EXPEDITIONS[run.expedition], name = !raid && where && run.end !== 'lose' && !run.nail && !run.well ? where.name : title, g = grew(c);
+    const more = (raid && run.end === 'win' ? '<img class="endpic" src="assets/scene/pro5.jpg" alt="">' : '') + (g && !(held && held.w && g.includes(`data-gear="${held.w.id}"`)) ? g : '');
+    modal(YD.endUI.html(run, held, { over, name, text }, lines, more, report), 'ending');
+    $('modal').style.setProperty('--en-bg', `url(assets/scene/bg_${YD.fight.sceneOf(run)}.jpg)`);
   }
   // 달아난 뒤: 죽은 동료의 장비 가운데 무엇을 챙길지
   let saves = [];

@@ -9,7 +9,7 @@
     // 나이트
     cleave: { name: '대검 베기', from: [1, 2], side: 'foe', ranks: [1, 2], mod: 0.1, acc: 88, crit: 5, desc: '넓은 칼로 정직하게 벤다.' },
     charge: { name: '돌격', from: [2, 3, 4], side: 'foe', ranks: [1, 2, 3], mod: 0.15, acc: 88, crit: 6, selfMove: -1, desc: '한 열 앞으로 뛰어들며 찌른다.' },
-    riposte: { name: '반격 자세', from: [1, 2], side: 'self', ranks: [1, 2, 3, 4], riposte: 2, mark: 2, buff: [['prot', 0.1, 2]], desc: '2라운드 동안 적을 끌어들이고, 자신을 노린 적을 되받아친다. 방어 +10%.' },
+    riposte: { name: '반격 자세', from: [1, 2], side: 'self', ranks: [1, 2, 3, 4], riposte: 2, mark: 2, buff: [['prot', 0.1, 2]], desc: '2라운드 동안 적을 끌어들인다. 방어 +10%. 자신을 노린 공격을 한 번 되받아치면 자세가 풀린다.' },
     oath: { name: '맹세', from: [1, 2, 3], side: 'ally', ranks: [1, 2, 3, 4], aoe: true, stress: -3, buff: [['prot', 0.1, 2]], uses: 2, desc: '전원의 방어를 2차례 동안 10% 올리고 스트레스를 3 덜어 준다.' },
     pommel: { name: '칼자루 치기', from: [1, 2], side: 'foe', ranks: [1, 2], mod: -0.55, acc: 92, crit: 0, stun: 110, desc: '칼자루로 머리를 쳐 기절시킨다.' },
     sunder: { name: '갑옷 부수기', from: [1, 2], side: 'foe', ranks: [1, 2], mod: -0.2, acc: 92, crit: 3, debuff: [['prot', -0.25, 3]], desc: '3차례 동안 적의 방어를 25% 깎는다.' },

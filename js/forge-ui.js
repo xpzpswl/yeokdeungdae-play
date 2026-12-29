@@ -11,9 +11,9 @@
   // 서 있는 모습. 무기를 따로 그린 네 직업은 지금 장착한 무기를 든다
   function stand(h) {
     const R = root.RIG, w = h.gear.w;
-    return w && !w.broken && R && R.OWN[w.b] === h.key ? R.GLOW + R.rig(w.b, 'idle', w.r) : YD.art.portrait(h);
+    return w && !w.broken && R && R.can(h.key, w.b) && !YD.lab.skinOf(YD.townUI && YD.townUI.campaign, h) ? R.GLOW + R.rig(w.b, 'idle', w.r, h.key) : YD.art.portrait(h);
   }
-  const big = (it) => (root.RIG && root.RIG.OWN[it.b] && !it.x ? `<img src="assets/arms/${it.b}${it.r ? '_' + it.r : ''}.webp" alt="">` : YD.art.icon(G.iconOf(it)));
+  const big = (it) => (root.RIG && root.RIG.ART.has(it.b) && !it.x ? `<img src="assets/arms/${it.b}${it.r ? '_' + it.r : ''}.webp" alt="">` : YD.art.icon(G.iconOf(it)));
   const old = (h, s) => (s === 'c' ? '빈 칸' : `낡은 ${NAME[s]}`);
   const bare = (h, s) => YD.art.icon(s === 'w' ? { guard: 'w_great', blade: 'w_sickle' }[G.lineOf(h.key)] || (Object.keys(G.BASES).find((b) => G.BASES[b].slot === 'w' && G.BASES[b].line === G.lineOf(h.key))) : s === 'a' ? (Object.keys(G.BASES).find((b) => G.BASES[b].slot === 'a' && G.BASES[b].line === G.lineOf(h.key))) : 'c_coin');
   const dmg = (h) => `피해 ${YD.lab.armDmg(h).map((v) => Math.round(v)).join('–')}`;

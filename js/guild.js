@@ -14,7 +14,8 @@
     const lines = [], up = [], down = [];
     c.roster.forEach((h) => {
       if (back.includes(h)) { const n = Math.min(SHADE.trip, Math.ceil((h.falls || 0) / SHADE.each), SHADE.max - shade(h)); if (n) { h.gloom = shade(h) + n; up.push(`${h.name} ${h.gloom}`); } }
-      else if (shade(h) && !marked(h) && !h.away) { h.gloom--; down.push(`${h.name} ${h.gloom}`); }
+      else if (c.mode === 'easy' && shade(h) && !marked(h) && !h.away) { // 쉬움에서만 쉬면 옅어진다. 나머지는 주문서로만 지운다
+ h.gloom--; down.push(`${h.name} ${h.gloom}`); }
       delete h.falls;
     });
     if (up.length) lines.push({ bad: true, text: `사경을 헤맨 이에게 죽음의 그림자가 짙어졌다: ${up.join(', ')}` });

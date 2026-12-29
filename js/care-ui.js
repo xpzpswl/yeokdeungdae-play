@@ -20,17 +20,19 @@
     h_hound: ['이 녀석이 먼저 이불 속에 들어가 버렸어. 나는 어디서 자라고?', '나보다 이 녀석부터 봐 줘. 아까부터 발을 절더라고.'],
   };
   const coin = (n) => `<span class="cr-c">${YD.art.icon('silver')}${n}</span>`;
+  const paper = () => `<span class="cr-c">${YD.art.icon('m_scroll')}1</span>`;
   const bar = (v, cls) => `<u class="${cls}" style="--v:${Math.min(100, Math.round(v))}%"></u>`;
   const pic = (h, inn) => (inn && REST.includes(h.key) ? `<img class="sit" src="assets/rest/${h.key}.webp" alt="" draggable="false">` : !inn && h.hp < h.maxHp / 2 && KNEEL.includes(h.key) ? `<img src="assets/chars/${h.key}_kneel.webp" alt="" draggable="false">` : YD.forgeUI.stand(h));
   // 지금 필요한 일. 짙어진 그림자는 지울 수 없지만 알려는 준다
+  const roll = () => ((YD.townUI.campaign || {}).mat || {}).m_scroll || 0; // 저주 해제 주문서
   const needs = (h, inn) => (inn ? (h.stress >= 1 ? ['rest'] : []) : [h.hp < h.maxHp && 'heal', h.cracks.length && 'crack', U.shade(h) && 'shade'].filter(Boolean));
   const badge = (h, inn) => (inn ? `<span class="${h.stress >= 50 ? 'hot' : ''}">스트레스 ${Math.round(h.stress)}</span>` : `${h.hp < h.maxHp ? `<span class="${h.hp < h.maxHp * 0.6 ? 'hot' : ''}">${YD.art.icon('bandage')}${h.hp} / ${h.maxHp}</span>` : ''}${h.cracks.map((k) => `<span class="hot">${YD.art.icon('mem_mind')}${D.CRACKS[k].name}</span>`).join('')}${U.shade(h) ? `<span class="dim">${YD.art.icon('mem_shade')}${U.shade(h)}</span>` : ''}`);
 
   // ---------- 방 ----------
   function main(c, inn) {
-    const act = inn ? 'rest' : 'heal', l = inn ? K.queue(c, 'rest') : c.roster.filter((h) => needs(h).length).sort((a, b) => K.sick(b) - K.sick(a)), ill = l.slice(0, FRONT), rest = l.slice(FRONT).concat(c.roster.filter((h) => !l.includes(h)));
+    const act = inn ? 'rest' : 'heal', l = inn ? K.queue(c, 'rest') : c.roster.filter((h) => needs(h).some((k) => k !== 'shade' || (roll() && !U.marked(h)))).sort((a, b) => K.sick(b) - K.sick(a)), ill = l.slice(0, FRONT), rest = l.slice(FRONT).concat(c.roster.filter((h) => !l.includes(h)));
     const q = K.queue(c, act), cost = K.COST[act], n = Math.min(q.length, Math.floor(c.silver / cost)), mid = (ill.length - 1) / 2, some = n && n < q.length;
-    return `<div class="cr-line n${ill.length}">${ill.map((h, i) => `<button type="button" class="cr-man ${i > mid ? 'l' : ''}" style="--i:${i - mid}" data-care="who" data-v="${h.uid}" aria-label="${esc(h.name)}, ${h.role}"><span class="fg-sh"></span>${pic(h, inn)}<span class="cr-b">${badge(h, inn)}</span><span class="cr-n">${esc(h.name)}${bar(inn ? h.stress : (h.hp / h.maxHp) * 100, inn ? 'st' : 'hp')}</span></button>`).join('')}</div>
+    return `${inn || !c.roster.some((h) => U.shade(h)) ? '' : `<p class="cr-roll">${YD.art.icon('m_scroll')}저주 해제 주문서 <b>${roll()}</b></p>`}<div class="cr-line n${ill.length}">${ill.map((h, i) => `<button type="button" class="cr-man ${i > mid ? 'l' : ''}" style="--i:${i - mid}" data-care="who" data-v="${h.uid}" aria-label="${esc(h.name)}, ${h.role}"><span class="fg-sh"></span>${pic(h, inn)}<span class="cr-b">${badge(h, inn)}</span><span class="cr-n">${esc(h.name)}${bar(inn ? h.stress : (h.hp / h.maxHp) * 100, inn ? 'st' : 'hp')}</span></button>`).join('')}</div>
       ${l.length ? '' : `<p class="cr-none">${!c.roster.length ? '용병이 없다. 부두에서 고용하자.' : inn ? '다들 푹 쉬었다.' : '다친 사람이 없다.'}</p>`}
       ${rest.length ? `<div class="fg-faces cr-faces">${rest.map((h) => `<button type="button" class="fg-face ${l.includes(h) ? 'ill' : 'off'}" data-care="who" data-v="${h.uid}" aria-label="${esc(h.name)}, ${h.role}">${YD.art.head(h)}${bar(inn ? h.stress : (h.hp / h.maxHp) * 100, inn ? 'st' : 'hp')}</button>`).join('')}</div>` : ''}
       ${q.length > 1 ? `<button type="button" class="main cr-all" data-care="all" data-v="${act}" aria-disabled="${!n}">${some ? `급한 ${n}명 ` : ''}${inn ? (some ? '재우기' : '모두 재우기') : some ? '치료' : '상처 모두 치료'}${coin((n || q.length) * cost)}</button>` : ''}`;
@@ -40,15 +42,15 @@
   const JOB = {
     heal: ['bandage', '상처 치료', (h) => `체력 <b class="down">${h.hp}</b> ▶ <b class="up">${h.maxHp}</b>`],
     crack: ['mem_mind', '붕괴 치료', (h) => `<b class="down">${h.cracks.map((k) => D.CRACKS[k].name).join(', ')}</b> 없애기`],
-    shade: ['mem_shade', '그림자 지우기', (h) => (U.marked(h) ? '너무 짙어 지울 수 없다' : `그림자 <b class="down">${U.shade(h)}</b> ▶ <b class="up">${U.shade(h) - 1}</b>`)],
+    shade: ['mem_shade', '그림자 지우기', (h) => (U.marked(h) ? '너무 짙어 지울 수 없다' : !roll() ? `그림자 <b class="down">${U.shade(h)}</b> · 주문서가 없다` : `그림자 <b class="down">${U.shade(h)}</b> ▶ <b class="up">${U.shade(h) - 1}</b>`)],
   };
   function one(c, h, inn) {
     const l = needs(h, inn), ok = l.filter((k) => k !== 'shade' || !U.marked(h)); if (!l.includes(S.job)) S.job = ok[0] || l[0];
     const { price, why } = K.deal(c, S.job, h.uid), now = Math.round(h.stress), after = Math.max(0, now - 50), crazy = !inn && h.cracks[0];
     return `<div class="hl-big ${inn && REST.includes(h.key) ? 'cr-sit' : ''}"><span class="fg-sh"></span>${pic(h, inn)}</div><p class="hl-say">${crazy ? D.CRACKS[crazy].line : (SAY[h.key] || ['', ''])[+!inn]}</p>
       <div class="hl-in cr-in"><h3>${esc(h.name)} <small>${h.role}</small></h3>${inn ? `<p class="cr-big">스트레스 <b class="${now >= 50 ? 'down' : ''}">${now}</b><i>▶</i><b class="up">${after}</b></p><div class="cr-bar" style="--a:${Math.min(100, after)}%;--v:${Math.min(100, now)}%"></div>`
-      : `<div class="cr-jobs">${l.map((k) => `<button type="button" class="${S.job === k ? 'on' : ''}" data-care="job" data-v="${k}" aria-pressed="${S.job === k}">${YD.art.icon(JOB[k][0])}<strong>${JOB[k][1]}</strong><span>${JOB[k][2](h)}</span>${k === 'shade' && U.marked(h) ? '' : coin(K.COST[k])}</button>`).join('')}</div>`}</div>
-      <div class="fg-foot cr-foot"><button type="button" data-care="who">취소</button><button type="button" class="main" data-t="buy" data-a="${S.job}" data-v="${h.uid}" aria-disabled="${!!why}">${inn ? '푹 재우기' : '진행'}${why && why !== '은화가 모자라다' ? '' : coin(price)}</button></div>`;
+      : `<div class="cr-jobs">${l.map((k) => `<button type="button" class="${S.job === k ? 'on' : ''}" data-care="job" data-v="${k}" aria-pressed="${S.job === k}">${YD.art.icon(JOB[k][0])}<strong>${JOB[k][1]}</strong><span>${JOB[k][2](h)}</span>${k === 'shade' ? (U.marked(h) ? '' : paper()) : coin(K.COST[k])}</button>`).join('')}</div>`}</div>
+      <div class="fg-foot cr-foot"><button type="button" data-care="who">취소</button><button type="button" class="main" data-t="buy" data-a="${S.job}" data-v="${h.uid}" aria-disabled="${!!why}">${inn ? '푹 재우기' : '진행'}${S.job === 'shade' ? (why ? '' : paper()) : why && why !== '은화가 모자라다' ? '' : coin(price)}</button></div>`;
   }
   function show(c, inn) {
     const h = S.who && K.hero(c, S.who), on = h && needs(h, inn).length; if (!on) reset();

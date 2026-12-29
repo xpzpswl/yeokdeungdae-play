@@ -283,14 +283,14 @@
   }
 
   // ---------- 마을의 거래 ----------
-  const COST = { rest: 12, heal: 9, crack: 24, oil: 12, bandage: 10, tea: 10, hire: 25, shade: 30 };
+  const COST = { rest: 12, heal: 9, crack: 24, oil: 12, bandage: 10, tea: 10, hire: 25, shade: 0 }; // 그림자는 은화가 아니라 주문서로 지운다
   function deal(c, act, arg) { // 못 하는 까닭을 돌려준다. price는 값
     const h = hero(c, arg);
     let price = COST[act], why = '';
     if (act === 'rest') why = !isOpen(c, 'inn') ? '아직 닫혀 있다' : !h ? '없는 사람이다' : h.stress < 1 ? '지치지 않았다' : '';
     if (act === 'heal') why = !isOpen(c, 'clinic') ? '아직 닫혀 있다' : !h ? '없는 사람이다' : h.hp >= h.maxHp ? '다치지 않았다' : '';
     if (act === 'crack') why = !isOpen(c, 'clinic') ? '아직 닫혀 있다' : !h ? '없는 사람이다' : !h.cracks.length ? '무너지지 않았다' : '';
-    if (act === 'shade') why = !isOpen(c, 'clinic') ? '아직 닫혀 있다' : !h ? '없는 사람이다' : !U.shade(h) ? '그림자가 없다' : U.marked(h) ? '너무 짙어 지울 수 없다' : '';
+    if (act === 'shade') why = !isOpen(c, 'clinic') ? '아직 닫혀 있다' : !h ? '없는 사람이다' : !U.shade(h) ? '그림자가 없다' : U.marked(h) ? '너무 짙어 지울 수 없다' : !c.mat.m_scroll ? '저주 해제 주문서가 없다' : '';
     if (act === 'item') { price = COST[arg]; why = !isOpen(c, 'shop') ? '아직 닫혀 있다' : (c.items[arg] || 0) >= 6 ? '여섯 개까지만 든다' : ''; }
     if (act === 'gear') { const s = c.stock[+arg]; price = s ? s.price : 0; why = !isOpen(c, 'shop') ? '아직 닫혀 있다' : !s ? '팔렸다' : c.bag.length >= BAG ? '창고가 가득 찼다' : ''; }
     if (act === 'hire') { price = c.roster.length < TW.partySize ? 0 : COST.hire + U.extra(c.recruits.find((r) => r.uid === arg) || { key: 'gate', gear: {} }); why = !c.recruits.some((r) => r.uid === arg) ? '이미 떠났다' : c.roster.length >= U.seats(c) ? `명단이 가득 찼다 (${U.seats(c)}명)` : ''; }
@@ -320,7 +320,7 @@
     if (act === 'rest') { h.stress = Math.max(0, h.stress - 50); if (!h.stress) h.cracks = []; return { ok: true, text: `${josa(h.name, '이', '가')} 푹 잤다. 스트레스 −50` }; }
     if (act === 'heal') { h.hp = h.maxHp; return { ok: true, text: `${h.name}의 상처가 다 아물었다` }; }
     if (act === 'crack') { h.cracks = []; h.stress = Math.min(h.stress, 40); return { ok: true, text: `${josa(h.name, '이', '가')} 제정신을 되찾았다` }; }
-    if (act === 'shade') { h.gloom--; return { ok: true, text: `${h.name}의 그림자가 옅어졌다. ${h.gloom ? `남은 그림자 ${h.gloom}` : '이제 그림자가 없다'}` }; }
+    if (act === 'shade') { h.gloom--; c.mat.m_scroll--; return { ok: true, text: `${h.name}의 그림자가 옅어졌다. ${h.gloom ? `남은 그림자 ${h.gloom}` : '이제 그림자가 없다'}` }; }
     if (act === 'item') { c.items[arg] = (c.items[arg] || 0) + 1; return { ok: true, text: `${D.ITEMS[arg].name} +1` }; }
     if (act === 'gear') { const it = c.stock[+arg].it; c.stock[+arg] = null; c.bag.push(it); return { ok: true, text: `${G.tagOf(it)} 창고에 넣었다` }; }
     const r = c.recruits.splice(c.recruits.findIndex((x) => x.uid === arg), 1)[0];

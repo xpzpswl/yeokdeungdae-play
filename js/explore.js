@@ -244,7 +244,7 @@
     if (id === 'claw') { const w = Lab.clawRate(run); if (w.hp) pct(run, w.hp, notes); const was = Math.round(run.light); run.light = Math.max(0, run.light - w.light); notes.push(`등불 −${was - Math.round(run.light)}`); }
     if (id === 'eat') pct(run, 0.05, notes);
     if (id === 'starve') pct(run, -0.08, notes);
-    if (id === 'loot') found(1);
+    if (id === 'loot') { found(1); if (run.gm && rng.chance(3)) { run.gm.m_scroll = (run.gm.m_scroll || 0) + 1; notes.push('저주 해제 주문서 +1'); } }
     if (id === 'vault') { const t = Lab.drop(run, 'goal'); if (t) notes.push(`장신구 「${Lab.TRINKETS[t].name}」: ${Lab.TRINKETS[t].desc}`); found(t ? 2 : 3); }
     if (id === 'supply') for (let i = 0; i < 2; i++) { const k = rng.pick(i && D.RULES.squad && !on(run, 'tools') ? YD.items.NEW : wares(run)); run.items[k] = (run.items[k] || 0) + 1; notes.push(`${D.ITEMS[k].name} +1`); }
     if (id === 'mats' && run.mats) { const got = { wood: 0, iron: 0, plan: 0 }; for (let i = 0; i < 3; i++) got[rng.chance(55) ? 'wood' : 'iron']++; for (const k in got) run.mats[k] += got[k]; notes.push(Lab.matText(got)); }

@@ -256,8 +256,16 @@
     if (!b.over) partyStress(b, 15);
   }
 
+  // 이번 탐험에서 누가 얼마나 했는지: 피해, 회복, 막은 피해. 결과 화면(end-ui.js)이 본다. b.hand: 지금 손을 쓰는 사람
+  function credit(b, uid, k, n, pt) {
+    if (!uid || !(n > 0)) return;
+    const h = b.heroes.find((x) => x.uid === uid) || (b.run.fallen || []).find((x) => x.uid === uid); if (!h) return;
+    const all = b.run.stats.by = b.run.stats.by || {}, r = all[uid] = all[uid] || { key: h.key, name: h.name, dmg: 0, heal: 0, block: 0, kills: 0, pt: 0 }, w = h.gear && h.gear.w;
+    r[k] += n; r.pt += pt === undefined ? n : pt; if (w) r.w = { b: w.b, r: w.r, x: w.x };
+  }
   function hurt(b, u, n, opt) {
     opt = opt || {};
+    if (u.side === 'foe' && !u.corpse) credit(b, opt.by || b.hand, 'dmg', Math.min(n, u.hp));
     const atDoor = u.side === 'hero' && u.door;
     u.hp = Math.max(0, u.hp - n);
     emit(b, 'hit', u, { n, crit: opt.crit, kind: opt.kind });
@@ -281,7 +289,7 @@
     if (D.FOES[f.key].still) { Lab.shatter(b, f); checkOver(b); return; } // 화분, 닻줄, 보스의 부위
     const sleep = D.FOES[f.key].sleep; // 악몽에 취한 병사: 죽지 않고 다시 잠든다. 시체가 남지 않는다
     log(b, sleep ? `${josa(f.name, '이', '가')} 칼을 떨어뜨리고 다시 잠들었다.` : `${josa(f.name, '을', '를')} 쓰러뜨렸다.`, 'good');
-    b.run.stats.kills = (b.run.stats.kills || 0) + 1;
+    b.run.stats.kills = (b.run.stats.kills || 0) + 1; credit(b, opt.by || b.hand, 'kills', 1, f.boss ? 40 : f.nem || D.FOES[f.key].big ? 15 : 0);
     { const u = b.w_who && find(b, b.w_who); if (u) { u.w_kills = (u.w_kills || 0) + 1; Lab.slew(b, u, f); } } // 묘비록에 적는다
     f.charging = null;
     if (b.run.slain) b.run.slain[f.key] = (b.run.slain[f.key] || 0) + 1;
@@ -355,10 +363,15 @@
     for (let i = 0; i < (s.hits || 1); i++) if (!i || (!b.over && find(b, dst.uid) && !dst.corpse)) strikeOnce(b, src, dst, s);
   }
   function strikeOnce(b, src, dst, s) {
+    const was = b.hand; b.hand = src.side === 'hero' ? src.uid : null;
+    try { blow(b, src, dst, s); } finally { b.hand = was; }
+  }
+  function blow(b, src, dst, s) {
     const rng = b.run.rng;
+    let stood = false; // 남을 대신해 맞는가
     if (dst.side === 'hero' && dst.st.guard) {
       const g = find(b, dst.st.guard.by);
-      if (g) { log(b, `${josa(g.name, '이', '가')} ${josa(dst.name, '을', '를')} 막아섰다.`, 'good'); emit(b, 'status', g, { text: '대신 막음' }); dst = g; }
+      if (g) { log(b, `${josa(g.name, '이', '가')} ${josa(dst.name, '을', '를')} 막아섰다.`, 'good'); emit(b, 'status', g, { text: '대신 막음' }); dst = g; stood = true; }
     }
     if (!rng.chance(hitChance(b, src, dst, s))) {
       emit(b, 'miss', dst);
@@ -371,7 +384,7 @@
     const wasCorpse = dst.corpse;
     Lab.reveal(b, dst);
     log(b, `${src.name}의 ${s.name}: ${dst.name}${wasCorpse ? '의 시체' : ''}에게 피해 ${n}${crit ? ' (치명타!)' : ''}`);
-    if (dst.side === 'hero') { dst.g_by = src.name; dst.g_kin = Lab.foeKind(src.key); } // 쓰러지면 사망 원인이 된다
+    if (dst.side === 'hero') { const p = Math.max(0, Math.min(0.9, stat(b, dst, 'prot'))); credit(b, dst.uid, 'block', Math.round((n * p) / (1 - p)) + (stood ? n : 0)); dst.g_by = src.name; dst.g_kin = Lab.foeKind(src.key); } // 쓰러지면 사망 원인이 된다
     hurt(b, dst, n, { crit });
     if (!wasCorpse) Lab.struck(b, src, dst, n, crit);
     if (s.loot && !wasCorpse) { b.run.silver += s.loot; emit(b, 'status', src, { text: `은화 +${s.loot}` }); }
@@ -393,7 +406,7 @@
       return false;
     };
     for (const [kind, label] of [['bleed', '출혈'], ['blight', '부식']]) {
-      if (s[kind] && lands(kind, s[kind][2])) { dst.st.dots.push({ kind, n: s[kind][0], t: s[kind][1] }); emit(b, 'status', dst, { text: label }); }
+      if (s[kind] && lands(kind, s[kind][2])) { dst.st.dots.push({ kind, n: s[kind][0], t: s[kind][1], by: b.hand || undefined }); emit(b, 'status', dst, { text: label }); }
     }
     if (s.mark) { dst.st.mark = Math.max(dst.st.mark, s.mark); emit(b, 'status', dst, { text: '표식' }); }
     if (s.debuff) addMods(dst, s.debuff);
@@ -417,10 +430,12 @@
     v.said.push(id); if (!o) v.n++;
     emit(b, 'line', h, { text: o ? text.replace('{name}', o.name) : text, when });
   }
-  const COUNTER = { name: '되받아치기', mod: -0.35, acc: 92, crit: 4 };
+  // 반격 자세는 한 번 되받아치면 풀린다
+  const COUNTER = { name: '되받아치기', mod: 0, acc: 92, crit: 4 };
   function counter(b, h, f) {
     if (b.over || !h.st.riposte || !b.heroes.includes(h) || !living(b).includes(f)) return;
     log(b, `${josa(h.name, '이', '가')} 되받아친다!`, 'good');
+    h.st.riposte = 0;
     emit(b, 'status', h, { text: '반격!' });
     strike(b, h, f, COUNTER);
   }
@@ -494,12 +509,12 @@
   function bleedOut(b, u) {
     b.heroes.forEach((h) => { const g = h.st.guard; if (g && g.by === u.uid && --g.t <= 0) h.st.guard = null; });
     for (const [kind, label] of [['bleed', '피를 흘린다'], ['blight', '부식으로 타들어 간다']]) {
-      const d = dotOf(u, kind);
+      const d = dotOf(u, kind), by = (u.st.dots.find((x) => x.kind === kind && x.by) || {}).by;
       if (!d.n) continue;
       u.st.dots.forEach((x) => { if (x.kind === kind) x.t--; });
       u.st.dots = u.st.dots.filter((x) => x.t > 0);
       log(b, `${josa(u.name, '이', '가')} ${label}. 피해 ${d.n}`);
-      hurt(b, u, d.n, { kind });
+      hurt(b, u, d.n, { kind, by });
       if (b.over || !find(b, u.uid) || u.corpse) return false;
     }
     return true;
@@ -833,7 +848,7 @@
         emit(b, 'status', t, { text: '뿌리침' }); log(b, `${josa(t.name, '이', '가')} 도움을 뿌리쳤다.`, 'bad'); continue;
       }
       if (s.heal || s.cure || s.stress < 0) Lab.soothed(b, t);
-      if (s.heal) { const r = healRange(b, s, u); heal(b, t, b.run.rng.int(r[0], r[1])); Lab.mended(b, u, t); if (u !== t) speak(b, u, 'heal', 9); }
+      if (s.heal) { const r = healRange(b, s, u); b.hand = u.uid; heal(b, t, b.run.rng.int(r[0], r[1])); b.hand = null; Lab.mended(b, u, t); if (u !== t) speak(b, u, 'heal', 9); }
       if (s.cure && t.st.dots.length) { t.st.dots = []; emit(b, 'status', t, { text: '지혈' }); }
       if (s.stress) addStress(b, t, s.stress);
       if (s.mark) { t.st.mark = s.mark; emit(b, 'status', t, { text: '표식' }); }
@@ -856,7 +871,7 @@
   function heal(b, t, n) {
     const before = t.hp;
     t.hp = Math.min(t.maxHp, t.hp + n);
-    emit(b, 'heal', t, { n: t.hp - before });
+    emit(b, 'heal', t, { n: t.hp - before }); credit(b, b.hand, 'heal', t.hp - before);
     log(b, `${josa(t.name, '이', '가')} 체력을 ${t.hp - before} 회복했다.`, 'good');
     if (t.door && t.hp > 0) {
       t.door = false;

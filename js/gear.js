@@ -96,7 +96,7 @@
     n_third: { b: 'c_coin', r: 3, name: '테르사', aka: '세 번째 면이 나온 동전', desc: '치명타 피해를 준 다음 차례까지 피해 +15%', hit: (b, h, f, n, crit) => { if (crit) { C().addMods(h, [['dmg', 0.15, 2]]); say(b, h, '피해 +15%', 'n_third'); } } },
     n_oath: { b: 'a_plate', r: 3, name: '오르덴', aka: '지키지 못한 맹세', desc: '동료가 쓰러져 있거나 죽었으면 피해와 방어 +15%', mod: (b, h) => (b.heroes.length < 4 || b.heroes.some((o) => o !== h && o.door) ? { dmg: 0.15, prot: 0.15 } : {}) },
     // 전설: 레이드 보스의 재료로만 만든다
-    l_guard: { b: 'w_hinge', r: 4, name: '그라움', aka: '칠천 년의 빗장', desc: '라운드마다 전원의 방어 +10%. 맨 앞에서는 받은 공격을 되받아친다', round: (b, h) => { b.heroes.forEach((o) => C().addMods(o, [['prot', 0.1, 1]])); if (rank(b, h) === 1) h.st.riposte = Math.max(h.st.riposte || 0, 1); } },
+    l_guard: { b: 'w_hinge', r: 4, name: '그라움', aka: '칠천 년의 빗장', desc: '라운드마다 전원의 방어 +10%. 맨 앞에서는 라운드마다 한 번 되받아친다', round: (b, h) => { b.heroes.forEach((o) => C().addMods(o, [['prot', 0.1, 1]])); if (rank(b, h) === 1) h.st.riposte = Math.max(h.st.riposte || 0, 1); } },
     l_blade: { b: 'w_sickle', r: 4, name: '모르반', aka: '목마른 초승달', desc: '준 피해의 30%만큼 체력을 회복한다', hit: (b, h, f, n) => { const v = Math.round(n * 0.3); if (v && h.hp < h.maxHp) { C().heal(b, h, v); first(b, h, '피를 마신다', 'l_blade'); } } },
     l_bow: { b: 'w_long', r: 4, name: '아스켈', aka: '돌아보지 않는 활', desc: '맞힐 때마다 이번 전투 동안 피해 +8% (최대 +40%)', hit: (b, h) => { b.g_bow = b.g_bow || {}; const n = Math.min(5, (b.g_bow[h.uid] || 0) + 1); if (n === 5 && b.g_bow[h.uid] === 4) say(b, h, '피해 +40%', 'l_bow'); b.g_bow[h.uid] = n; }, mod: (b, h) => ({ dmg: 0.08 * ((b.g_bow || {})[h.uid] || 0) }) },
     l_heal: { b: 'w_needle', r: 4, name: '라크리사', aka: '마지막 숨을 꿰맨 바늘', desc: '전투마다 한 번, 죽을 동료를 체력 1로 붙잡는다', save: (b, h, o) => { if (!once(b, h, 'save')) return false; o.door = false; o.hp = 1; say(b, o, '숨을 붙잡았다!', 'l_heal'); return true; } },
@@ -186,6 +186,7 @@
     m_scrap: { name: '쇳조각', ico: 'scrap', desc: '장비를 분해하거나 싸움에서 얻는다' }, m_spark: { name: '남은 불씨', ico: 'ember', desc: '강적과 던전의 주인에게서 얻는다. 더 좋은 장비를 만들고 옵션을 바꾼다' },
     m_shallow: { name: '젖은 쇠못', ico: 'pin', from: 'shallow' }, m_salt: { name: '소금 결정', ico: 'x_salt', from: 'salt' }, m_archive: { name: '번진 양피지', ico: 'book', from: 'archive' }, m_garden: { name: '유리 꽃잎', ico: 'glass', from: 'garden' }, m_pump: { name: '숨 쉬는 밸브', ico: 'wheel', from: 'pump' }, m_chapel: { name: '굳은 밀랍', ico: 'wickr', from: 'chapel' }, m_ship: { name: '따개비 판', ico: 'planks', from: 'ship' }, m_deep: { name: '검은 심지', ico: 'wick', from: 'deep' },
     m_trace: { name: '보스의 흔적', ico: 'm_trace', desc: '던전의 주인을 쓰러뜨리면 얻는다. 셋을 모으면 레이드에 도전한다' },
+    m_scroll: { name: '저주 해제 주문서', ico: 'm_scroll', desc: '치료소에서 죽음의 그림자 1을 지운다. 던전에서 드물게 나온다' },
     r_shell: { name: '봉인의 사슬', ico: 'cog', raid: true }, r_eye: { name: '감긴 하늘 눈', ico: 'eyelid', raid: true }, r_heart: { name: '수장의 심장 조각', ico: 'r_heart', raid: true },
   };
   for (const k in MAT) if (MAT[k].from) MAT[k].desc = `「${D.EXPEDITIONS[MAT[k].from].name}」의 싸움에서 얻는다`;
@@ -350,6 +351,7 @@
 
   // ---------- 탐험에서 얻는 것 ----------
   const BAG = 6; // 던전에서 들고 다닐 수 있는 장비
+  const SCROLL = { goal: 15, elite: 6, any: 1 }; // 저주 해제 주문서가 나올 확률(%). 탐험 네다섯 번에 한 장쯤. 길에서 여는 상자는 explore.js
   Lab.salvage = (run, kind) => {
     if (!run.g) return base.salvage(run, kind);
     const got = {}, add = (k, n) => { if (n) got[k] = (got[k] || 0) + n; };
@@ -358,6 +360,7 @@
     add('m_scrap', run.rng.int(1, 2));
     if (kind === 'goal') { add('m_spark', run.g.tier >= 3 ? 2 : 1); add('m_trace', 1); }
     if (kind === 'elite') add('m_spark', 1);
+    if (run.rng.chance(SCROLL[kind] || SCROLL.any)) add('m_scroll', 1);
     for (const k in got) run.gm[k] = (run.gm[k] || 0) + got[k];
     return got;
   };
