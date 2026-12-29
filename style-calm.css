@@ -28,7 +28,7 @@
 .gw-stat { column-count: 2; column-gap: 24px; } .gw-stat > * { break-inside: avoid; } .gw-stat .g-skills { margin-top: 0; }
 .calm-more summary { cursor: pointer; color: var(--dim); font-size: 14px; } .pick-h { margin-top: 10px; }
 /* 고른 용병 하나만 금색. 틈에서는 출발조가 금색 */
-#town.in .at-forge ~ .roster .row-hero.in:not(.cur), #town.in .at-hall ~ .roster .row-hero.in:not(.cur) { border-color: var(--line); background-color: var(--soft); box-shadow: none; }
+#town.in .at-forge ~ .roster .row-hero.in:not(.cur) { border-color: var(--line); background-color: var(--soft); box-shadow: none; }
 #town.in .exp { display: flex; flex-direction: column; justify-content: center; } #town.in .exp i.tick { position: absolute; right: 9px; top: 50%; transform: translateY(-50%); color: #a9e08f; }
 .fight .arm .skills { flex: 1; } .fight .arm .skill { display: flex; flex-direction: column; align-items: center; justify-content: center; } .fight .arm .skill > b { flex: none; } .fight .arm-h { min-height: 0; }
 .sheet .vit { display: none; } .bed-ok { font-size: 22px; padding: 0 14px; } #ways p:empty { display: none; }

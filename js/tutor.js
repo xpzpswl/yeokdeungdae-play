@@ -38,13 +38,15 @@
     const hook = K.tutHook(c);
     if (hook) {
       if (room() !== 'forge') return way('forge', 'cap', `좋은 무기를 샀으니 ${hook.name}한테 쥐여 줘야겠군. 「대장간」으로 가 보자.`);
-      const row = `.row-hero[data-v="${hook.uid}"]`;
-      return $(`${row}.cur`) ? { sel: '.at-forge [data-t="on"]', who: 'smith', text: '쓰는 기술은 사람이 아니라 장비에서 나온다. 무기를 바꾸면 싸우는 법도 바뀌지. 장착해 봐라.' }
+      const row = `.fg-face[data-v="${hook.uid}"]`, F = YD.forgeUI.S;
+      if (F.view === 'main' && $(`${row}.on`)) return { sel: '.fg-slot.s-w', who: 'smith', text: '무기 칸을 눌러 봐라. 네가 사 온 낫을 꺼내 주지.' };
+      return F.view === 'pick' ? { sel: '.at-forge [data-t="on"]', who: 'smith', text: '쓰는 기술은 사람이 아니라 장비에서 나온다. 무기를 바꾸면 싸우는 법도 바뀌지. 장착해 봐라.' }
         : { sel: row, who: 'smith', text: `그 낫, 근접 무기군. ${josa(hook.name, '을', '를')} 골라라.` };
     }
     if (room() !== 'gate') return way('gate', 'cap', '이 정도면 준비는 된 것 같군. 이제 「봉인의 틈」으로 가 보자.');
     if (!said('gate')) return talk('gate');
-    return { sel: '#departBtn', who: 'cap', text: `우선 봉인의 틈 ${D.FLOOR.shallow}에 있는 「${D.EXPEDITIONS.shallow.name}」부터 살펴보는 게 좋을 것 같군… 다들 준비됐지? 그럼, 내려가자!` };
+    if (YD.gateUI.S.view !== 'team') return { sel: '.gt-card[data-v="shallow"]', who: 'cap', text: `우선 봉인의 틈 ${D.FLOOR.shallow}에 있는 「${D.EXPEDITIONS.shallow.name}」부터 살펴보는 게 좋을 것 같군…` };
+    return { sel: '#departBtn', who: 'cap', text: '다들 준비됐지? 그럼, 내려가자!' };
   }
 
   // ---------- 그리기 ----------

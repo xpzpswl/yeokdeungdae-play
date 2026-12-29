@@ -246,14 +246,18 @@
     return '';
   }
   function unequip(c, uid, s) { const h = hero(c, uid), it = h && h.gear[s]; if (!it) return false; h.gear[s] = null; c.bag.push(it); G.sync(h); return true; }
+  const liking = (h, it) => G.worth(it) + (TI.wakes(h, it) ? 8 : 0) + HR.worth(h, it); // 아끼는 것을 먼저, 꺼리는 것은 나중에. 짝이 깨어 있으면 웬만해서는 갈라놓지 않는다
+  // 그 칸에 지금 것보다 나은 장비가 창고에 있으면 돌려준다
+  function better(c, uid, s) {
+    const h = hero(c, uid), top = c.bag.filter((it) => G.BASES[it.b].slot === s && G.fits(h, it)).sort((x, y) => liking(h, y) - liking(h, x))[0];
+    return top && (!h.gear[s] || liking(h, top) > liking(h, h.gear[s])) ? top : null;
+  }
   // 창고에서 가장 좋은 것으로 채운다
   function auto(c, uid) {
-    const h = hero(c, uid);
     let n = 0;
     ['w', 'a', 'c'].forEach((s) => {
-      const val = (it) => G.worth(it) + (TI.wakes(h, it) ? 8 : 0) + HR.worth(h, it); // 아끼는 것을 먼저, 꺼리는 것은 나중에. 짝이 깨어 있으면 웬만해서는 갈라놓지 않는다
-      const top = c.bag.filter((it) => G.BASES[it.b].slot === s && G.fits(h, it)).sort((x, y) => val(y) - val(x))[0];
-      if (top && (!h.gear[s] || val(top) > val(h.gear[s]))) { equip(c, uid, top.id); n++; }
+      const top = better(c, uid, s);
+      if (top) { equip(c, uid, top.id); n++; }
     });
     return n;
   }
@@ -292,6 +296,15 @@
     if (act === 'hire') { price = c.roster.length < TW.partySize ? 0 : COST.hire + U.extra(c.recruits.find((r) => r.uid === arg) || { key: 'gate', gear: {} }); why = !c.recruits.some((r) => r.uid === arg) ? '이미 떠났다' : c.roster.length >= U.seats(c) ? `명단이 가득 찼다 (${U.seats(c)}명)` : ''; }
     return { price, why: why || (c.silver < price ? '은화가 모자라다' : '') };
   }
+  // 급한 차례. 여관은 조금 지친 정도(10 아래)는 세지 않는다
+  const sick = (h) => (h.hp < h.maxHp ? 1 + (1 - h.hp / h.maxHp) * 3 : 0) + h.cracks.length * 2 + U.shade(h) * 0.4;
+  const queue = (c, act) => (act === 'rest' ? c.roster.filter((h) => h.stress >= 10).sort((a, b) => b.stress - a.stress) : c.roster.filter((h) => h.hp < h.maxHp).sort((a, b) => a.hp / a.maxHp - b.hp / b.maxHp));
+  // 모두 돌보기: 은화가 되는 데까지 급한 사람부터
+  function tend(c, act) {
+    const l = queue(c, act), did = l.filter((h) => buy(c, act, h.uid).ok).length;
+    if (!did) return { ok: false, text: l.length ? '은화가 모자라다' : '돌볼 사람이 없다' };
+    return { ok: true, n: did, text: `${did}명${act === 'rest' ? '이 푹 잤다' : '의 상처가 아물었다'}${did < l.length ? `. 은화가 모자라 ${l.length - did}명이 남았다` : ''}` };
+  }
   function buy(c, act, arg) {
     const { price, why } = deal(c, act, arg), h = hero(c, arg);
     if (why) return { ok: false, text: why };
@@ -327,6 +340,13 @@
     if (!D.EXPEDITIONS[id]) return '갈 곳을 고르지 않았다';
     if (id === 'raid') { if (!canRaid(c)) return `보스의 흔적 ${c.mat.m_trace || 0} / ${TRACE}`; } else if (T.expeditionLocked(c, id)) return T.expeditionLocked(c, id);
     return c.party.length < TW.partySize ? `네 명을 채워야 한다 (현재 ${c.party.length}명)` : '';
+  }
+  // 두 사람의 자리를 맞바꾼다. 한쪽이 출발조 밖이면 대신 들어간다
+  function trade(c, a, b) {
+    const i = c.party.indexOf(a), j = c.party.indexOf(b), h = [a, b].map((u) => hero(c, u));
+    if ((i < 0 && j < 0) || a === b || h.some((x) => !x || x.away)) return false;
+    if (i >= 0) c.party[i] = b; if (j >= 0) c.party[j] = a;
+    return true;
   }
   const lostRate = (c, p) => { const l = MODES[c.mode].lost; return l ? l[Math.min(p.age, l.length - 1)] : 0; };
   function depart(c, id) {
@@ -517,5 +537,5 @@ G.grow(it, c.lore).forEach((g) => {
   }
 
   const enshrine = (c, id) => LG.place(c, id, YD.camp), unshrine = (c, id) => LG.take(c, id, YD.camp);
-  YD.camp = { rise, enshrine, unshrine, every, guildOf, found, tutGoods, tutHook, tutSkip, DEX, AWAKE, look, tally, prizes, claim, master, upMax, MODES, GROW, OPEN, WORK, HOUSE, BAG, TRACE, COST, CHANCE, BAD, isOpen, nextOpen, create, need, has, lack, all, item, hero, holder, craft, legend, upgrade, awaken, reroll, fix, yieldOf, scrap, scrapAll, equip, unequip, auto, nameWhy, rename, deal, buy, dismiss, graduate, growHall, canRaid, departBlocked, lostRate, depart, comeHome, load, hint, reach };
+  YD.camp = { tend, queue, sick, trade, better, liking, rise, enshrine, unshrine, every, guildOf, found, tutGoods, tutHook, tutSkip, DEX, AWAKE, look, tally, prizes, claim, master, upMax, MODES, GROW, OPEN, WORK, HOUSE, BAG, TRACE, COST, CHANCE, BAD, isOpen, nextOpen, create, need, has, lack, all, item, hero, holder, craft, legend, upgrade, awaken, reroll, fix, yieldOf, scrap, scrapAll, equip, unequip, auto, nameWhy, rename, deal, buy, dismiss, graduate, growHall, canRaid, departBlocked, lostRate, depart, comeHome, load, hint, reach };
 })(typeof window !== 'undefined' ? window : globalThis);

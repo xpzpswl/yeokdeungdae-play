@@ -105,7 +105,7 @@
     return new Promise((ok) => {
       const s = GEAR[NEW].skills, b = K.box(`<div class="eq"><div class="eq-l"><div class="me">${K.rig(OLD, 'idle', 0)}</div><b>로제트</b><small></small></div><div class="eq-r"><p class="eq-t">영웅 · 무기</p><div class="eq-h"><span class="eq-i">${icon(NEW)}</span><h1>최초의<br>브로드 소드</h1></div>
         <p>브로드 소드 가운데 맨 처음 벼린 것. 세상의 다른 브로드 소드는 모두 이것을 본떴다.</p><ul><li><b>${s[0].name}</b> 피해 ${s[0].dmg.join('~')} <em>낡은 방망이는 ${GEAR[OLD].skills[1].dmg.join('~')}</em></li><li><b>${s[1].name}</b> 적 전체 피해 ${s[1].dmg.join('~')}</li><li><b>최초의</b> 사경에서 버틸 확률 +8%</li></ul>
-        <div class="eq-p"><span>1대 <s>　　　　</s> <small>긁어서 지운 이름</small></span><span class="mine"></span></div><button id="eqgo" class="now">지금 장착하기</button></div></div>`);
+        <div class="eq-p"><span>1대 <s>　　　　</s> <small>긁어서 지운 이름</small></span><span class="mine"></span></div><button id="eqgo" class="now">장착하기</button></div></div>`);
       b.classList.add('eqb'); const sm = b.querySelector('.eq-l small'); sm.textContent = GEAR[OLD].name; b.querySelector('.me .pic').classList.add('on'); snd('sfx_loot', 0.8);
       b.querySelector('#eqgo').onclick = async () => {
         const go = b.querySelector('#eqgo'); go.disabled = true; go.classList.remove('now'); go.textContent = '장착했다'; snd('sfx_rankup', 0.9);
