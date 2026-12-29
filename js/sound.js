@@ -152,6 +152,7 @@
   function scene() {
     const mode = document.body.dataset.mode, run = now(), c = campaign();
     const end = c && c.over ? (c.over === 'win' ? 'win' : 'lose') : run && run.phase === 'end' && run.end === 'lose' ? 'lose' : '';
+    if (YD.first && YD.first.on) return { music: [] }; // 첫 장은 제 소리를 낸다
     if (end) return { music: end === 'win' ? ['bgm_win', 'bgm_title', 'bgm_town'] : ['bgm_lose'], once: end === 'lose' };
     if (mode === 'town') return { music: ['bgm_town'], amb: ['amb_town'], resume: true };
     if (!run || mode !== 'run') return { music: ['bgm_title', 'bgm_town'] };

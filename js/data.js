@@ -7,7 +7,7 @@
     startLight: 80,
     lightPerUnit: 0.1, // 이동 거리 1당 등불 소모
     dark: 26, // 미만이면 어둠: 걸을 때도 스트레스를 받는다
-    foeDamage: 1.2, // 난이도: 적 피해 배율
+    foeDamage: 1.12, // 난이도: 적 피해 배율
     foeStress: 1.2, // 난이도: 적이 주는 스트레스 배율
     breakStress: 100, // 넘으면 붕괴 또는 각성
     maxStress: 200, // 닿으면 심장마비
@@ -20,6 +20,8 @@
     fleeChance: 70, // 퇴각 성공 확률(%)
     fatigueRound: 10, // 이 라운드부터 매 라운드 추가 스트레스 (무한 지연 방지)
     fatigueStress: 10,
+    // 함께 움직이는 차례: 힘 = 움직일 수 있는 사람 수 + powMore (적어도 powMin). 우리가 더 빠르면 +1, 기습하면 첫 차례에 +powSneak
+    squad: true, powMore: 2, powMin: 2, powSneak: 2, taunt: 80, raidShare: 0.5, // taunt: 도발이 노림수를 돌릴 확률(%), raidShare: 기습당했을 때 먼저 덤비는 적의 비율
     passSilver: 10, // 전리품을 고르지 않을 때 받는 은화
     startItems: { oil: 2, bandage: 1, tea: 1 },
   };
@@ -360,6 +362,8 @@
        halls: '방-방' 목록. 통로 내용은 hall 확률(%)로 정해진다
      pools: 종류별로 뽑을 전투·사건. 다 쓸 때까지 겹치지 않는다 */
   const HALL = { dist: 42 }; // 통로 길이
+  // 봉인의 틈에서 얼마나 깊은 곳인가. 던전 이름 앞에 붙는다
+  const FLOOR = { shallow: '입구', salt: '지하 1층', archive: '지하 1층', garden: '지하 2층', pump: '지하 2층', chapel: '지하 3층', ship: '지하 3층', deep: '가장 깊은 곳' };
   const EXPEDITIONS = {
     shallow: { name: '젖은 층계', depth: '얕은 층', power: 1, bonus: 40, need: null, info: '방 10개 안팎 · 쉼터', goal: '붉은 방의 무리를 쓰러뜨린다',
       desc: '물이 차오르다 만 위쪽 계단. 얕다고 얕보고 내려간 이들의 신발이 층계참마다 놓여 있다.',
@@ -418,5 +422,5 @@
     },
   };
 
-  YD.data = { EXPEDITIONS, TOWN, LIGHT, VIRTUES, RULES, SKILLS, COMMON, HEROES, PARTY, FOE_SKILLS, FOES, RANK, TRAITS, ENCOUNTERS, ITEMS, RELICS, CRACKS, EVENTS, HALL };
+  YD.data = { EXPEDITIONS, FLOOR, TOWN, LIGHT, VIRTUES, RULES, SKILLS, COMMON, HEROES, PARTY, FOE_SKILLS, FOES, RANK, TRAITS, ENCOUNTERS, ITEMS, RELICS, CRACKS, EVENTS, HALL };
 })(typeof window !== 'undefined' ? window : globalThis);

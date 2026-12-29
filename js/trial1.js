@@ -16,7 +16,7 @@
     w_lance: { own: 'knight', name: '요사스러운 돌격창', short: '돌격창', kind: 'pierce', mul: 1.2, skills: [
       sk('꿰기', 1, 'foe', '뒷줄에서도 제 힘을 낸다', { dmg: [5, 7], acc: 92, walk: 1 }), sk('돌격', 2, 'foe', '아주 큰 피해, 빗나가기 쉽다', { dmg: [12, 17], acc: 84, walk: 1 })] },
     a_plate: { own: 'knight', name: '되받는 갑주', strong: 'heavy', skills: [sk('막기', 1, 'me', '묵직한 공격을 받아친다', { fx: 'stance' }), sk('막아서기', 1, 'other', '대신 막고 묵직한 공격은 받아친다', { fx: 'guard' })] },
-    c_coin: { own: 'knight', name: '구멍 난 동전', skills: [sk('동전 던지기', 1, 'all', '앞면이면 힘 +3, 뒷면이면 꽝', { fx: 'coin' })] },
+    c_coin: { own: 'knight', name: '구멍 난 동전', skills: [sk('동전 던지기', 1, 'all', '앞면이면 행동력 +3, 뒷면이면 꽝', { fx: 'coin' })] },
     w_twin: { own: 'rogue', name: '요사스러운 쌍단검', short: '쌍단검', kind: 'pierce', mul: 1.2, skills: [
       sk('연속 찌르기', 1, 'foe', '두 번 찌른다', { dmg: [3, 5], hits: 2, acc: 95, melee: 1 }), sk('급소', 2, 'foe', '비틀거리는 적에게 꼭 치명타', { dmg: [8, 11], acc: 95, melee: 1, sure: 1 })] },
     w_venom: { own: 'rogue', name: '이름난 독침 단검', short: '독침 단검', kind: 'pierce', skills: [
@@ -82,7 +82,7 @@
   function create(seed, ...ws) {
     ['w_great', 'w_twin', 'w_long', 'w_bell'].concat(ws).forEach((w) => ARMS[w] && arm(w));
     const S = { rnd: rngOf(seed), round: 0, pow: 0, used: {}, focus: false, over: null, rolls: 0, saved: 0, tired: 0, gain: 0, parried: false, parries: 0, fog: true }; // fog: 노리는 줄만 보인다(첫 장에서는 끈다)
-    S.heroes = Object.keys(HERO).map((id) => ({ id, name: HERO[id].name, row: HERO[id].row, hp: HERO[id].hp, max: HERO[id].hp, door: false, held: 0, block: 0, guard: null, watch: 0, stance: false, pin: null, pinned: null, ring: false, deaf: false, edge: false, dead: false }));
+    S.heroes = Object.keys(HERO).map((id) => ({ id, name: HERO[id].name, row: HERO[id].row, hp: HERO[id].hp, max: HERO[id].hp, door: false, held: 0, block: 0, guard: null, watch: 0, stance: false, still: false, pin: null, pinned: null, ring: false, deaf: false, edge: false, dead: false }));
     S.foes = Object.keys(FOE).map((id) => ({ id, name: FOE[id].name, hp: FOE[id].hp, max: FOE[id].hp, step: 0, foe: true, by: {}, grudge: null, bleed: 0, reel: false, dead: false }));
     begin(S); return S;
   }
@@ -97,7 +97,7 @@
   const dark = (S, f) => { const a = f.act; return !!a && !!a.dmg && !a.run && a.to !== 'all' && !f.seen && !!(a.hide || S.fog); };
   function begin(S) {
     S.round++; S.pow = Math.max(K.floor, POWER - S.heroes.filter((h) => h.dead || h.door).length - Math.min(K.tired, S.tired)) + S.gain; S.tired = S.gain = 0; S.parried = false; S.used = {}; S.focus = false;
-    S.heroes.forEach((h) => { h.block = 0; h.guard = null; h.watch = 0; h.stance = false; h.pinned = h.pin; h.deaf = h.ring; h.pin = null; h.ring = false; });
+    S.heroes.forEach((h) => { h.block = 0; h.guard = null; h.watch = 0; h.stance = h.still = false; h.pinned = h.pin; h.deaf = h.ring; h.pin = null; h.ring = false; });
     living(S.foes).forEach((f) => {
       const hot = Object.keys(f.by).sort((x, y) => f.by[y] - f.by[x])[0]; if (hot) f.grudge = hot; f.by = {};
       const p = FOE[f.id].plan[f.step % FOE[f.id].plan.length], l = living(S.heroes);
@@ -113,7 +113,7 @@
   const held = (S, h) => { const f = h.pinned && find(S, h.pinned); return !!f && !f.dead && !f.stagger; };
   function why(S, id, i) {
     const h = find(S, GEAR[id].own);
-    return S.over ? '끝났다' : !HERO[h.id].gear.includes(id) ? '들고 있지 않다' : h.dead ? `${h.name}의 장비는 땅에 꽂혀 있다` : held(S, h) ? `${h.name}${(h.name.charCodeAt(h.name.length - 1) - 44032) % 28 ? '이' : '가'} 물려서 움직일 수 없다` : S.used[id] ? '이번 차례에는 이미 썼다' : i !== undefined && skillOf(id, i).cost > S.pow ? '힘이 모자란다' : '';
+    return S.over ? '끝났다' : !HERO[h.id].gear.includes(id) ? '들고 있지 않다' : h.dead ? `${h.name}의 장비는 땅에 꽂혀 있다` : held(S, h) ? `${h.name}${(h.name.charCodeAt(h.name.length - 1) - 44032) % 28 ? '이' : '가'} 물려서 움직일 수 없다` : h.still ? `${h.name}${(h.name.charCodeAt(h.name.length - 1) - 44032) % 28 ? '은' : '는'} 막는 중이다` : S.used[id] ? '이번 차례에는 이미 썼다' : i !== undefined && skillOf(id, i).cost > S.pow ? '힘이 모자란다' : '';
   }
   function targets(S, id, i) {
     const s = skillOf(id, i), own = GEAR[id].own;
@@ -176,6 +176,7 @@
       const n = int(S, s.heal), was = o.door; o.hp = Math.min(o.max, o.hp + n); o.door = false; ev.push({ t: 'heal', to: o.id, n, v: o.hp, up: was, hp: o.hp / o.max });
       if (s.n) { o.block += s.n; ev.push({ t: 'tag', to: o.id, text: `막기 +${s.n}`, good: 1 }); }
     });
+    if (/stance|guard|choir/.test(s.fx)) h.still = true; // 몸을 지키면 그 사람의 차례는 끝난다. 때린 뒤에 막는 것은 된다
     return ev;
   }
   // 버틸 확률과 그 까닭. 장비 덕은 다 합쳐 CAP까지만
@@ -219,7 +220,7 @@
   }
   function suffer(S, ev, h, f, bad) {
     if (bad === 'pin' && !S.round && !K.grip) return; if (bad === 'pin') h.pin = f.id; if (bad === 'reel') S.tired++; if (bad === 'deaf') h.ring = true;
-    ev.push({ t: 'bad', to: h.id, bad, text: { pin: '물렸다!', reel: '휘청! 다음 힘 −1', deaf: '귀울림! 명중 −30' }[bad] });
+    ev.push({ t: 'bad', to: h.id, bad, text: { pin: '물렸다!', reel: '휘청! 다음 행동력 −1', deaf: '귀울림! 명중 −30' }[bad] });
   }
   const fury = (S) => S.safe ? Math.max(0.4, 1 - Math.max(0, S.round - 3) * 0.15) // 배우는 전투는 반대로, 끌수록 적이 지친다
     : 1 + Math.max(0, S.round - K.rage + 1) * K.fury; // 오래 끌수록 적이 거칠어진다

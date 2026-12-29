@@ -28,16 +28,23 @@
   // ---------- 첫걸음 (안내 화면은 tutor.js) ----------
   // 단장 혼자 시작해 셋을 고용하고, 붕대와 낫을 사서 장착하고 떠난다. 다 마치면 안내 없이 시작한 것과 같아진다
   const guildOf = (c) => (!c.guild ? '' : /단$/.test(c.guild) ? c.guild : `${c.guild} 용병단`);
+  // 첫 장을 함께 겪은 넷. 단장 로제트는 거기서 뽑은 검을 들고 시작한다
+  const TALE = ['knight', 'rogue', 'archer', 'priest'];
+  function taleParty(c) {
+    const rng = roll(c), it = G.make(rng, 'w_great', 3); it.nick = '최초의 소금 대검'; it.first = 1;
+    it.log.who.push({ uid: 'first', name: '이름 모를 이', role: '누군가 이름을 긁어 지웠다', trips: 0, clears: 0, kills: 0 });
+    c.roster = TALE.map((key) => Run.giveMind(rng, Run.makeHero(key, { uid: 'h_' + key })));
+    c.roster[0].gear = { w: it, a: null, c: null }; c.party = c.roster.map((h) => h.uid);
+  }
   function firstSteps(c) {
     const it = c.bag.find((x) => x.b === 'w_sickle');
-    c.tut = {};
-    c.recruits = c.roster.splice(1); c.party = [c.roster[0].uid];
+    c.tut = { tale: 1 }; // tale: 첫 장을 아직 보지 않았다
     c.bag = c.bag.filter((x) => x !== it); c.stock[0] = { it, price: PRICE[1] };
     c.items.bandage--; c.silver += PRICE[1] + COST.bandage;
     c.dex = {}; look(c);
   }
   const tutGoods = (c) => ((c.items.bandage || 0) < 2 ? 'item' : c.stock[0] ? 'gear' : '');
-  const tutHook = (c) => { const h = c.roster.find((x) => x.key === 'hook'); return h && !h.gear.w && c.bag.some((it) => it.b === 'w_sickle') ? h : null; };
+  const tutHook = (c) => { const h = c.roster.find((x) => G.lineOf(x.key) === 'blade'); return h && !h.gear.w && c.bag.some((it) => it.b === 'w_sickle') ? h : null; };
   function found(c, text) { // 용병단 이름
     const why = nameWhy(text);
     if (!why) c.guild = String(text).normalize('NFC').trim();
@@ -57,6 +64,7 @@
     for (const k in Lab.LIST) c.lab[k] = KEEP.includes(k);
     Object.assign(c, { g: 1, mem: 1, tie: 1, will: 1, mode: MODES[mode] ? mode : 'normal', trips: 0, bag: [], mat: {}, piles: [], raids: 0, stock: [], known: {}, lore: {}, jobs: [], job: null, tale: null, wiped: 0, silver: 40 });
     c.items = { oil: 2, bandage: 2, tea: 1 };
+    if (tut) taleParty(c);
     c.roster.forEach((h) => { h.w_off = null; G.sync(h); });
     const rng = roll(c); // 첫 장비 둘: 장비를 끼우는 것부터 배운다
     c.bag.push(G.make(rng, 'w_sickle', 1), G.make(rng, 'c_buckle', 1));

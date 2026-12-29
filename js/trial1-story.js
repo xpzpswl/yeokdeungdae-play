@@ -1,6 +1,7 @@
 // 첫 장 「첫 번째 장비를 찾던 날」: 배우는 전투 → 검을 뽑는다 → 던전 안에서 장착 → 거인과 싸운다. 규칙은 trial1.js, 전투 화면은 trial1-ui.js
 (function () {
   const K = window.TRIAL1_UI.kit, { T, GEAR, HERO, A, app, $, w, snd, icon } = K, el = (c, h) => { const e = document.createElement('div'); e.className = c; e.innerHTML = h || ''; return e; };
+  const INNER = new URLSearchParams(location.search).has('story') && parent !== window; // 본 게임 안에서 첫 장만 보여 준다
   const NEW = 'w_great', OLD = 'w_bar';
   // ---------- 대사: [말하는 이, 말, 밝힐 곳]. 말하는 이가 없으면 해설 ----------
   const N = { knight: '로제트', rogue: '핀', archer: '실비', priest: '아네사' };
@@ -8,8 +9,8 @@
     enter: [['rogue', '으, 신발 속까지 축축해. 이런 데 정말 검이 있어?'], ['knight', '말소리를 낮춰라. 여기에는 지금 우리만 있는 게 아닌 것 같다.'], ['archer', '…앞에 뭔가 있는 것 같아. 네발 달린 짐승인 것 같은데?']],
     hound: [['priest', '단장, 저 짐승이 우리를 본 것 같아요! 침착하게, 연습한 대로만 해요.'], ['knight', '자, 내가 먼저 공격하겠다. 내 방망이의 맛을 보여주지!']],
     seen: [['rogue', '저것 봐, 적이 비틀거려! 이럴 때 공격하면 더 강력한 데미지를 줄 수 있을 것 같아!'], ['archer', '잠깐. 머리 위를 봐, 눈빛이 이번엔 핀을 노리는 것 같은데?', '.un[data-id=hound] .it'], ['priest', '핀! 핀의 가벼운 외투로 방어부터 해야 할 것 같아요.', '.ic[data-g=a_shade]'], ['rogue', '방어 말이지? 무슨 이야기인지 모르겠지만… 좋아… 일단 믿어볼게!']],
-    parry: [['rogue', '하! 샥 피했지~? 그리고 이거나 먹어!'], ['knight', '적의 강력한 공격을 무력화시키는 경우에는 우리의 힘이 늘어난다. 위쪽 마름모가 보이나?', '#pow'], ['rogue', '헤헤, 빈틈투성이잖아? 이번 건 좀 많이 아플 거다~!']],
-    free: [['archer', '적을 눌러 봐. 무슨 짓을 하려는지 더 자세히 보일 거야.', '.un[data-id=hound] .it'], ['priest', '이제 마음 가는 대로 해 보세요. 힘이 남아 있는 한 우린 계속 움직일 수 있어요.', '#hand'], ['knight', '할 일을 마쳤다면 차례를 넘겨야 한다.', '#end']],
+    parry: [['rogue', '하! 샥 피했지~? 그리고 이거나 먹어!'], ['knight', '적의 강력한 공격을 무력화시키는 경우에는 우리의 행동력이 늘어난다. 오른쪽 위에 보이나?', '#pow'], ['rogue', '헤헤, 빈틈투성이잖아? 이번 건 좀 많이 아플 거다~!']],
+    free: [['archer', '적을 눌러 봐. 무슨 짓을 하려는지 더 자세히 보일 거야.', '.un[data-id=hound] .it'], ['priest', '이제 마음 가는 대로 해 보세요. 행동력이 남아 있는 한 우린 계속 움직일 수 있어요.', '#hand'], ['knight', '할 일을 마쳤다면 차례를 넘겨야 한다.', '#end']],
     won: [['archer', '해… 해치웠…?'], ['rogue', '닥쳐, 그런 말 하지 말라구… 헌데 이상하네? 저만큼 다쳤다면 달아날 법도 한데 말야, 저 녀석 한 발자국도 물러나지 않았어.'], ['priest', '저기 봐요. 무너진 벽 뒤에서 빛이 새어 나와요.']],
     what: [['rogue', '어? 이게 뭐지?'], ['archer', '자, 잠깐! 함부로 만지지 마… 저거, 손도 안 댔는데 떨고 있는 것 같아…'], ['knight', '떠는 거라기보단, 누군가를 꼭 기다리고 있는 것 같군…']],
     worn: [['knight', '가벼워… 처음 잡았는데도, 마치 오랫동안 사용해온 것만 같아…'], ['priest', '날에 이름이 있었네요. 누가 일부러 긁어 지웠어요.'], ['rogue', '그럼 그 밑에 단장 이름을 적으면 되겠네! 이제 단장이 두 번째 주인이잖아?'], ['archer', '다들 조용히 해봐… 땅이… 아직도 흔들리는 것 같지 않아?']],
@@ -49,7 +50,7 @@
   // 그림 한 장과 글
   function pages(key) {
     return new Promise((ok) => {
-      const list = PAGES[key], b = el('', '<div class="pg-pic"></div><div class="pg-t"></div><i class="ta-nx">▼</i><button type="button">건너뛰기</button>'); b.id = 'page'; app.append(b); let i = -1;
+      const list = key === 'pro' && INNER ? PAGES.pro.slice(-1) : PAGES[key], b = el('', '<div class="pg-pic"></div><div class="pg-t"></div><i class="ta-nx">▼</i><button type="button">건너뛰기</button>'); b.id = 'page'; app.append(b); let i = -1;
       const end = () => { b.classList.add('bye'); setTimeout(() => b.remove(), 450 / K.speed); ok(); };
       const next = () => {
         if (++i >= list.length) return end(); const [pic, l] = list[i], q = b.querySelector('.pg-pic'), x = el('pg-one'); if (pic) x.style.backgroundImage = `url(${A}scene/${pic}.jpg)`; q.append(x); while (q.children.length > 2) q.firstChild.remove();
@@ -63,7 +64,7 @@
   function dress() { for (const k in PLAIN) { keep.names[k] = keep.names[k] || GEAR[k].name; GEAR[k].name = PLAIN[k]; } const s = GEAR[NEW].skills; keep.dmg = keep.dmg || s.map((x) => x.dmg); s.forEach((x, i) => { x.dmg = HERO_DMG[i]; }); } // 처음 얻는 영웅 무기는 눈에 띄게 세야 한다
   function undress() { for (const k in keep.names) GEAR[k].name = keep.names[k]; if (keep.dmg) GEAR[NEW].skills.forEach((x, i) => { x.dmg = keep.dmg[i]; }); K.leave(); }
   function stage(arms, foes, act, hp) {
-    K.stage({ arms: ['w_twin', 'w_long', 'w_bell'].concat(arms), foes, seed: (Math.random() * 1e9) >>> 0, set(S) {
+    K.stage({ arms: ['w_twin', 'w_long', 'w_bell'].concat(arms), foes, scene: arms[0] === OLD ? 'wet' : 'ruin', seed: (Math.random() * 1e9) >>> 0, set(S) {
       S.fog = false; // 배우는 동안은 노리는 사람을 다 보여 준다
       // 아직 함께한 시간도 접두사도 없는 사람들이다. 검을 뽑은 뒤에만 「최초의」가 붙는다
       Object.values(HERO).forEach((h) => { h.grit = h.grit.filter((x) => x.d === '장비 능력'); h.nth = 1; h.past = ''; });
@@ -123,7 +124,7 @@
     await talk('enter'); hide('hound', 0); snd('foe_beast', 0.8); await come('hound', 700); await w(200); await talk('hound');
     await K.must({ g: OLD, i: 0, to: 'hound', say: '빛나는 방망이를 누르고, 사냥개를 누르세요' }); await talk('seen');
     await K.must({ g: 'a_shade', i: 0, say: '핀의 외투를 누르고, 「막기」를 누르세요' });
-    await K.must({ end: 1, say: '「차례 넘기기」를 누르세요' }); await talk('parry');
+    await K.must({ end: 1, say: '「턴 종료」를 누르세요' }); await talk('parry');
     await K.must({ g: 'w_twin', i: 0, to: 'hound', say: '핀의 쌍단검으로 사냥개를 찌르세요' });
     if (!over()) { await talk('free'); await fight(); }
     await w(500); await talk('won'); await pages('find'); await sword();
@@ -133,15 +134,17 @@
     for (const k of [1, 1.6, 2.4]) { K.shake(k); snd('sfx_hit_blunt', 0.3 + k * 0.15); await w(420); } hide('giant', 0); snd('foe_giant', 0.9); await come('giant', 1100); K.shake(2); await talk('giant'); await rocks(); await talk('fall'); told.door = 1;
     await K.must({ g: 'w_bell', i: 1, to: 'archer', say: '아네사의 지팡이를 누르고, 실비를 누르세요' }); await talk('up');
     await K.must({ g: 'a_plate', i: 1, to: 'rogue', say: '갑주를 누르고, 핀을 누르세요' });
-    await K.must({ end: 1, say: '「차례 넘기기」를 누르세요' });
+    await K.must({ end: 1, say: '「턴 종료」를 누르세요' });
     if (!over()) { await talk('reel'); await K.must({ g: NEW, i: 0, to: 'giant', say: '최초의 소금 대검으로 거인을 베세요' }); if (!over()) await talk('cut'); }
     await fight(); await w(400); await talk('end'); await pages('end'); finish();
   }
   function finish() {
-    const b = K.box(`<h1>첫 장 끝</h1><div class="eq-h c"><span class="eq-i">${icon(NEW)}</span><div><b>최초의 소금 대검</b><br><small>1대 이름 모를 이 · 2대 로제트</small></div></div><p>이제부터 적은 누구를 노리는지 명확하게 알 수 없다.<br>적의 행동을 눌러, 적의 버릇을 통해 전투를 풀어나가자.</p><button id="fr">적 셋과 싸우기</button><button id="rp">처음부터 다시</button><a href="index.html">본 게임으로</a>`);
+    const b = K.box(`<h1>첫 장 끝</h1><div class="eq-h c"><span class="eq-i">${icon(NEW)}</span><div><b>최초의 소금 대검</b><br><small>1대 이름 모를 이 · 2대 로제트</small></div></div><p>이제부터 적은 누구를 노리는지 명확하게 알 수 없다.<br>적의 행동을 눌러, 적의 버릇을 통해 전투를 풀어나가자.</p>${INNER ? '<button id="go">마을로 돌아가기</button>' : '<button id="fr">적 셋과 싸우기</button><button id="rp">처음부터 다시</button><a href="index.html">본 게임으로</a>'}`);
+    if (INNER) { snd('sfx_goal', 0.8); b.querySelector('#go').onclick = () => parent.postMessage('heirloom:first-done', '*'); return; }
     snd('sfx_goal', 0.8); b.querySelector('#fr').onclick = () => { undress(); b.remove(); K.pickArm(); }; b.querySelector('#rp').onclick = () => { b.remove(); play(); };
   }
   function menu() {
+    if (INNER) return play();
     const b = K.box('<h1>HEIRLOOM</h1><p>사람은 떠나고, 장비는 남는다.</p><button id="tale">첫 장 시작</button><button id="fr">바로 싸우기</button><p><small>첫 장에서는 이야기를 따라가며 싸우는 법을 배운다.</small></p>'); b.classList.add('title');
     b.querySelector('#tale').onclick = () => { snd('sfx_click', 0.4); b.remove(); play(); }; b.querySelector('#fr').onclick = () => { snd('sfx_click', 0.4); b.remove(); K.pickArm(true); };
   }

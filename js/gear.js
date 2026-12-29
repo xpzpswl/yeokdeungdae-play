@@ -68,7 +68,7 @@
   const PIC = new Set('n_bark n_bolt n_crack n_empty n_fang n_home n_moth n_night n_oath n_shut n_soot n_stain n_third n_twice n_warm n_watch n_wet n_wind'.split(' ')); // 제 그림이 있는 네임드
   const iconOf = (it) => (it.x && (it.x[0] === 'l' || PIC.has(it.x)) ? it.x : it.b); // 그림 이름은 장비 id와 같다
   // 낡은 기본 장비가 주는 기술 셋 (앞의 둘은 무기, 뒤의 하나는 방어구)
-  const WORN = { gate: ['latch', 'bash', 'door'], knight: ['cleave', 'pommel', 'riposte'], hook: ['slash', 'reap', 'hook'], rogue: ['stab', 'knife', 'venom'], brawler: ['combo', 'upper', 'breathe'], archer: ['shot', 'aim', 'skirmish'], h_hound: ['h_scent', 'h_hunt', 'h_lick'], priest: ['mend', 'smite', 'hymn'], sew: ['suture', 'jab', 'incense'], lamp: ['wick', 'shine', 'ember'], tuner: ['resonate', 'discord', 'tempo'], h_mask: ['h_fan', 'h_bow', 'h_jest'] };
+  const WORN = { gate: ['latch', 'bash', 'door'], knight: ['cleave', 'pommel', 'riposte'], hook: ['slash', 'hook', 'taunt'], rogue: ['stab', 'knife', 'vanish'], brawler: ['combo', 'upper', 'breathe'], archer: ['shot', 'aim', 'skirmish'], h_hound: ['h_scent', 'h_hunt', 'h_lick'], priest: ['mend', 'smite', 'hymn'], sew: ['suture', 'jab', 'incense'], lamp: ['wick', 'shine', 'ember'], tuner: ['resonate', 'discord', 'tempo'], h_mask: ['h_fan', 'h_bow', 'h_jest'] };
 
   // 낡은 기본 장비의 그림: 같은 기술을 주는 장비를 빌린다
   const wornIcon = (key, s) => { const k = WORN[key][s === 'w' ? 0 : 2], l = Object.keys(BASES).filter((b) => BASES[b].slot === s && BASES[b].line === lineOf(key)); return l.find((b) => BASES[b].sk.includes(k)) || l[0]; };
@@ -225,7 +225,8 @@
 
   // ---------- 장비의 능력 ----------
   const upRate = (it) => 1 + 0.06 * it.up;
-  const nameOf = (it) => `${it.nick ? `「${it.nick}」 ` : ''}${it.log.evo ? EVO[it.log.evo].name + ' ' : ''}${it.x ? NAMED[it.x].name : BASES[it.b].name}${it.up ? ` +${it.up}` : ''}`;
+  const nameOf = (it) => (it.first && it.nick === '최초의 소금 대검' && !it.log.evo ? `「${it.nick}」${it.up ? ` +${it.up}` : ''}` : fullName(it)); // 첫 장의 검은 이름에 이미 종류가 들어 있다
+  const fullName = (it) => `${it.nick ? `「${it.nick}」 ` : ''}${it.log.evo ? EVO[it.log.evo].name + ' ' : ''}${it.x ? NAMED[it.x].name : BASES[it.b].name}${it.up ? ` +${it.up}` : ''}`;
   const tagOf = (it) => (it.nick ? nameOf(it) : `「${nameOf(it)}」`); // 새긴 이름은 이미 낫표가 있다
   const lastTitle = (it) => { const t = it.log.t || [], k = t.includes(it.log.show) ? it.log.show : t[t.length - 1]; return k ? TITLE[k].name : ''; };
   const dmgOf = (it) => { const o = BASES[it.b]; return o.dmg.map((v) => Math.round(v * RARE[it.r].dmg * upRate(it) * 10) / 10); };
@@ -263,6 +264,7 @@
     h.known = h.skills.slice();
     return h;
   }
+  const halves = (h) => { const g = h.gear, worn = WORN[h.key]; return [g.w ? skillsOf(g.w) : worn.slice(0, 2), g.a ? skillsOf(g.a) : worn.slice(2)]; }; // [무기 기술, 방어구 기술]
   const on = (b) => !!(b.run && b.run.g), inDark = (b) => b.run.light < DARK;
   const effects = (h) => items(h).filter((it) => it.x && !it.broken).map((it) => NAMED[it.x]);
   const base = { heroMod: Lab.heroMod, versus: Lab.versus, round: Lab.round, salvage: Lab.salvage, drop: Lab.drop, matText: Lab.matText, extra: Lab.extra, about: Lab.about, pack: Lab.pack };
@@ -445,5 +447,5 @@
   };
 
   for (const k in MAT) (D.ICON = D.ICON || {})[k] = MAT[k].ico;
-  YD.gear = { PIC, FAME, EVO, TITLE, REQ, DARK, reqs, met, whole, ready, hums, wake, titleMax, titleAsk, grow, choose, showTitle, roads, titles, opened, peak, wear, mark, wornIcon, kindName, lastTitle, evoText, sumText, ageOf, clears, LINES, lineOf, PASSIVE, SECOND, VETERAN, RARE, STAT, statText, BASES, NAMED, MAT, TIER, ODDS, LEGEND, WORN, SLOT, BAG, UP_MAX, AFF, make, find, affix, byLine, nameOf, tagOf, iconOf, dmgOf, statsOf, skillsOf, evoSkill, fits, worth, items, sync, lines, scrapOf, strip, grab, best, matOf, matText, dicePct };
+  YD.gear = { halves, PIC, FAME, EVO, TITLE, REQ, DARK, reqs, met, whole, ready, hums, wake, titleMax, titleAsk, grow, choose, showTitle, roads, titles, opened, peak, wear, mark, wornIcon, kindName, lastTitle, evoText, sumText, ageOf, clears, LINES, lineOf, PASSIVE, SECOND, VETERAN, RARE, STAT, statText, BASES, NAMED, MAT, TIER, ODDS, LEGEND, WORN, SLOT, BAG, UP_MAX, AFF, make, find, affix, byLine, nameOf, tagOf, iconOf, dmgOf, statsOf, skillsOf, evoSkill, fits, worth, items, sync, lines, scrapOf, strip, grab, best, matOf, matText, dicePct };
 })(typeof window !== 'undefined' ? window : globalThis);

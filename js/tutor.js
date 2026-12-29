@@ -1,4 +1,4 @@
-// 첫걸음 안내: 용병단 창설 → 부두에서 셋 고용 → 잡화점 → 대장간 → 첫 출발. 할 곳만 밝히고 다른 곳을 누르면 비프음만 낸다.
+// 첫걸음 안내: 용병단 창설 → (넷이 안 되면 부두) → 잡화점 → 대장간 → 첫 출발. 할 곳만 밝히고 다른 곳을 누르면 비프음만 낸다.
 // 순서를 따로 저장하지 않는다. 지금 형편(c)을 보고 다음 할 일을 정하므로 껐다 켜도 이어진다. 규칙은 camp.js의 '첫걸음'. (모양은 style-tutor.css)
 (function (root) {
   const YD = root.YD, D = YD.data, K = YD.camp, { josa } = YD.util, $ = (q) => document.querySelector(q);
@@ -7,10 +7,10 @@
   const WHO = { dock: ['부두 중개인', 'npc_dock'], shop: ['잡화점 주인', 'npc_shop'], smith: ['대장장이', 'npc_smith'] };
   // 말 묶음: [말하는 이, 말]. cap은 단장
   const TALK = {
-    start: [['cap', '좋아. 오늘부터 우리는 「{G}」이다. …아직은 나 하나뿐이지만.'], ['cap', '저 위에 벌어진 틈이 보이나? 그 끝에 두 수장의 무기가 잠들어 있다고 한다. 우리가 가장 먼저 찾는다.']],
+    start: [['cap', '좋아. 오늘부터 우리는 「{G}」이다.'], ['cap', '저 위에 벌어진 틈이 보이나? 저기에 누군가의 무기들이 잠들어 있다는 전설이 내려오고 있다더군… 어쩌면 이 검이 거기에서 왔을지도 모르고…']],
     dock: [['dock', '처음 보는 얼굴이네. 설마 혼자서 틈에 내려가려고?'], ['cap', '「{G}」의 단장이다. 함께 내려갈 사람을 찾고 있다.'], ['dock', '여기 규칙부터 알려 줄게. 틈에는 넷이 함께 내려가. 그래야 서로 지켜 줄 수 있거든.'], ['dock', '그래서 우리는 네 명이 모일 때까지는 품삯을 받지 않아. 마침 셋이 기다리고 있어. 만나 봐.']],
     hired: [['dock', '이제 넷이네. 그 얼굴들, 오래 봤으면 좋겠어.'], ['dock', '용병이 더 필요하면 언제든 여기로 와. 넷이 찬 다음부터는 한 사람에 은화 25야. 자리가 비면 넷이 될 때까지는 또 공짜고.']],
-    gate: [['cap', '넷이 모였고, 날도 갈았고, 붕대도 챙겼다.'], ['cap', '우리의 첫 던전 탐사다. 모두가 무사히 돌아올 수 있도록 하자!']],
+    gate: [['cap', '날도 갈아 뒀고, 붕대도 챙겼고… 빠뜨린 건 없는 것 같군.'], ['cap', '우리의 첫 던전 탐사다. 모두가 무사히 돌아올 수 있도록 하자!']],
   };
   let page = 0, hired = '';
   const cap = (c) => c.roster[0];
@@ -28,23 +28,23 @@
       if (!said('dock')) return talk('dock');
       return { sel: '.at-board .g-hire', hit: '.at-board [data-a="hire"]', who: 'dock', text: `${hired ? `${hired} ` : ''}함께 갈 사람을 고용하자. 앞으로 ${4 - c.roster.length}명.` };
     }
-    if (!said('hired')) return talk('hired');
+    if (said('dock') && !said('hired')) return talk('hired');
     const goods = K.tutGoods(c);
     if (goods) {
-      if (room() !== 'shop') return way('shop', 'cap', '빈손으로 내려갈 수는 없다. 「난파 잡화점」에서 채비를 하자.');
+      if (room() !== 'shop') return way('shop', 'cap', '이대로 빈손으로 내려가는 건 위험할 것 같군… 먼저 「난파 잡화점」에 들러서 필요한 것 좀 챙기자.');
       return goods === 'item' ? { sel: '.at-shop [data-a="item"][data-v="bandage"]', who: 'shop', text: '첫 출발이라고? 그럼 붕대는 꼭 챙겨야지. 가장 많이 다친 사람의 상처를 아물게 해 줘.' }
-        : { sel: '.at-shop [data-a="gear"][data-v="0"]', who: 'shop', text: '이건 오늘 떠내려온 낫이야. 녹만 벗기면 쓸 만해. 갈고리꾼 손에 딱 맞을걸.' };
+        : { sel: '.at-shop [data-a="gear"][data-v="0"]', who: 'shop', text: '이건 오늘 떠내려온 낫이야. 녹만 벗기면 쓸 만해. 날랜 손에 딱 맞을걸.' };
     }
     const hook = K.tutHook(c);
     if (hook) {
-      if (room() !== 'forge') return way('forge', 'cap', '새 무기를 샀으니 손에 쥐여 주자. 「대장간」으로.');
+      if (room() !== 'forge') return way('forge', 'cap', `좋은 무기를 샀으니 ${hook.name}한테 쥐여 줘야겠군. 「대장간」으로 가 보자.`);
       const row = `.row-hero[data-v="${hook.uid}"]`;
       return $(`${row}.cur`) ? { sel: '.at-forge [data-t="on"]', who: 'smith', text: '쓰는 기술은 사람이 아니라 장비에서 나온다. 무기를 바꾸면 싸우는 법도 바뀌지. 장착해 봐라.' }
         : { sel: row, who: 'smith', text: `그 낫, 근접 무기군. ${josa(hook.name, '을', '를')} 골라라.` };
     }
-    if (room() !== 'gate') return way('gate', 'cap', '준비는 끝났다. 「봉인의 틈」으로 가자.');
+    if (room() !== 'gate') return way('gate', 'cap', '이 정도면 준비는 된 것 같군. 이제 「봉인의 틈」으로 가 보자.');
     if (!said('gate')) return talk('gate');
-    return { sel: '#departBtn', who: 'cap', text: `갈 곳은 「${D.EXPEDITIONS.shallow.name}」. 넷이 줄을 섰다. 내려가자!` };
+    return { sel: '#departBtn', who: 'cap', text: `우선 봉인의 틈 ${D.FLOOR.shallow}에 있는 「${D.EXPEDITIONS.shallow.name}」부터 살펴보는 게 좋을 것 같군… 다들 준비됐지? 그럼, 내려가자!` };
   }
 
   // ---------- 그리기 ----------
@@ -59,7 +59,7 @@
     const c = camp();
     if (s.name) {
       const [n, pic] = face('cap');
-      return `<div class="tu-say tu-name"><div class="tu-pic">${pic}</div><div class="tu-in"><b class="tu-who">${n}<small>${cap(c).role}</small></b><p>틈이 벌어졌다는 소문을 듣고 여기까지 왔다. 혼자서는 무리지. 오늘, 용병단을 세운다. 이름은….</p>
+      return `<div class="tu-say tu-name"><div class="tu-pic">${pic}</div><div class="tu-in"><b class="tu-who">${n}<small>${cap(c).role}</small></b><p>마을에는 이 검을 아는 사람이 없었다. 이 검에 대한 정보를 얻으려면 더 깊이 내려가야만 할 것 같군… 우리만으로는 역부족이니… 우린 오늘 용병단을 만든다. 이름은….</p>
         <div class="tu-form"><input id="guildName" maxlength="10" autocomplete="off" aria-label="용병단 이름 (열 글자까지)" placeholder="용병단 이름"><button type="button" class="main" data-tu="name">창설한다</button></div><div class="tu-ideas"><small>떠오르는 이름</small>${NAMES.map((x) => `<button type="button" data-tu="idea" data-v="${x}">${x}</button>`).join('')}</div><p class="tu-why" role="alert"></p></div></div>`;
     }
     const [who, text] = s.talk ? TALK[s.talk][Math.min(page, TALK[s.talk].length - 1)] : [s.who, s.text], [n, pic, tag] = face(who);

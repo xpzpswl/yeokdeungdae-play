@@ -156,7 +156,7 @@
     tavern: () => `<div class="g-hire jobs-in">${[...new Set([c.job, ...c.jobs])].filter(Boolean).map((id) => { const j = D.JOBS[id]; return `<button type="button" class="g-job ${c.job === id ? 'sel' : ''}" data-t="job" data-v="${id}" aria-pressed="${c.job === id}"><b>${j.name}</b><small>${j.text}</small><em>은화 ${j.pay}</em><span>${c.job === id ? '맡은 의뢰 ✓' : '맡기'}</span></button>`; }).join('') || '<p class="empty">붙어 있는 의뢰가 없다.</p>'}</div>`,
     gate() {
       const all = Object.keys(D.EXPEDITIONS), lock = (id) => T.expeditionLocked(c, id), show = all.filter((id) => !lock(id) || [].concat(D.EXPEDITIONS[id].need).some((k) => !lock(k))), P2 = YD.part2, step = P2.place(c), nail = exp === 'nail', to = nail ? step : exp, e = D.EXPEDITIONS[to], pile = c.piles.find((p) => p.exp === to);
-      const btn = (id, note, no, cls) => `<button type="button" class="exp ${id === 'raid' ? 'g-raid' : ''} ${cls || ''} ${exp === id ? 'sel' : ''}" data-t="exp" data-v="${id}" aria-disabled="${!!no}" aria-pressed="${exp === id}" title="${D.EXPEDITIONS[id].desc}"><b>${D.EXPEDITIONS[id].name}</b><i class="${note === '✓' ? 'tick' : ''}">${note}</i></button>`;
+      const btn = (id, note, no, cls) => `<button type="button" class="exp ${id === 'raid' ? 'g-raid' : ''} ${cls || ''} ${exp === id ? 'sel' : ''}" data-t="exp" data-v="${id}" aria-disabled="${!!no}" aria-pressed="${exp === id}" title="${D.EXPEDITIONS[id].desc}">${D.FLOOR[id] ? `<em class="fl">${D.FLOOR[id]}</em>` : ''}<b>${D.EXPEDITIONS[id].name}</b><i class="${note === '✓' ? 'tick' : ''}">${note}</i></button>`;
       const why = K.departBlocked(c, exp), tier = nail ? P2.tier(P2.done(c)) : G.TIER[exp], team = c.party.map((u) => K.hero(c, u)).filter(Boolean);
       const spots = [3, 2, 1, 0].map((i) => { const h = team[i]; return `<div class="slot ${h ? '' : 'none'}"><em class="rank">${i + 1}</em>${h ? `${YD.art.portrait(h)}<b>${h.name}</b>` : '<b>비어 있음</b>'}</div>${i ? `<button type="button" class="swap" data-t="swap" data-v="${i - 1}" ${c.party[i] ? '' : 'disabled'} aria-label="${i}열과 ${i + 1}열 바꾸기">⇄</button>` : ''}`; }).join('');
       // 떠나기 전에 볼 것: 장비가 알맞은지, 다친 사람, 빈 칸
@@ -164,7 +164,7 @@
       const owed = YD.gearUI.owed(c), hold = owed.filter((x) => x.h && c.party.includes(x.h.uid)), here = hold.filter((x) => x.e.will.exp === to);
       const warn = [avg < want - 0.4 && tier > 1 ? ['forge', '장비가 약하다'] : null, hurt ? ['clinic', `<b title="다친 사람">${hurt}</b>`] : null, tired ? ['inn', `<b title="지친 사람">${tired}</b>`] : null, bare && c.bag.length ? ['forge', `<b title="낡은 장비">${bare}</b>`] : null].filter((w) => w && K.isOpen(c, w[0]));
       return `<div class="exps five">${step ? `<button type="button" class="exp nail newway ${nail ? 'sel' : ''}" data-t="exp" data-v="nail" aria-pressed="${nail}"><b>봉인의 못 박기</b><i>${P2.done(c) + 1}/${P2.ORDER.length}</i></button>` : ''}${show.map((id) => btn(id, lock(id) ? '잠김' : c.piles.some((p) => p.exp === id && p.thief) ? '빼앗긴 장비' : c.piles.some((p) => p.exp === id) ? '유품 있음' : c.cleared[id] ? '✓' : '새 길', lock(id), !lock(id) && !c.cleared[id] ? 'newway' : '')).join('')}${c.known.m_trace || c.raids ? btn('raid', `흔적 ${c.mat.m_trace || 0}/${K.TRACE}`, !K.canRaid(c)) : ''}</div>
-        <div class="gate-i"><div><h3>${nail ? `못 박기: ${e.name}` : e.name}</h3><p>${nail ? `${P2.goal(step)}. 악몽에 취한 병사들이 막아선다` : e.goal}${pile && pile.items.length ? ` · <span class="g-pile">유품 ${pile.items.length}점${pile.thief ? '' : K.MODES[c.mode].lost ? ` (지금 가면 ${Math.round((1 - K.lostRate(c, pile)) * 100)}%씩 남아 있다)` : ''}</span>` : ''}</p></div>${pile && pile.thief ? wanted(pile.thief) : ''}
+        <div class="gate-i"><div><h3>${D.FLOOR[to] ? `<small class="fl">봉인의 틈 ${D.FLOOR[to]}</small> ` : ''}${nail ? `못 박기: ${e.name}` : e.name}</h3><p>${nail ? `${P2.goal(step)}. 악몽에 취한 병사들이 막아선다` : e.goal}${pile && pile.items.length ? ` · <span class="g-pile">유품 ${pile.items.length}점${pile.thief ? '' : K.MODES[c.mode].lost ? ` (지금 가면 ${Math.round((1 - K.lostRate(c, pile)) * 100)}%씩 남아 있다)` : ''}</span>` : ''}</p></div>${pile && pile.thief ? wanted(pile.thief) : ''}
         <span class="gate-c">재료<b>${exp === 'raid' ? '전설의 재료' : `${YD.art.icon(G.MAT[G.matOf(to)].ico)}${G.MAT[G.matOf(to)].name}`}</b></span><span class="gate-c">권장 장비<b class="${G.RARE[Math.max(0, tier - (tier > 2 ? 2 : 1))].cls}">${FIT[tier]}</b></span><span class="gate-c">우리 장비<b class="${G.RARE[Math.min(4, Math.round(avg))].cls}">${G.RARE[Math.min(4, Math.round(avg))].name}</b></span></div>
         <div class="muster"><div class="slots">${spots}</div><div class="gate-go">${warn.slice(0, 3).map(([id, t]) => `<button type="button" class="warn" data-t="open" data-v="${id}">${YD.hillUI.mark(id)}${t}</button>`).join('')}${owed.length ? `<button type="button" class="wl-chip ${hold.length ? 'on' : ''}" data-will="list">${YD.art.icon('will')}${here.length ? '유언이 남은 곳' : `지닌 유언 ${hold.length} / ${owed.length}`}</button>` : ''}${c.job ? `<small>의뢰: ${D.JOBS[c.job].text}</small>` : ''}<button type="button" id="departBtn" data-t="depart" aria-disabled="${!!why}">내려간다 ▼<small>${why || ['bandage', 'oil', 'tea'].map((k) => `<span title="${D.ITEMS[k].name}">${YD.art.icon(k)}${c.items[k] || 0}</span>`).join('')}</small></button></div></div>`;
     },
@@ -247,12 +247,14 @@
     render();
     YD.guildUI.next(); // 졸업을 권할 사람, 비어 있는 단장 자리
   }
+  // 첫 장을 아직 못 마친 이야기면 마을보다 먼저 보여 준다
+  function tale() { if (!c || !c.tut || !c.tut.tale || c.tut.known) return; const now = c; YD.first.play(() => { if (c !== now) return; delete c.tut.tale; save(); show(); }); }
   YD.townUI = {
     SAVE_KEY: KEY, slots, last,
     drop(n) { try { localStorage.removeItem(KEY + n); } catch (e) { /* 저장 불가 */ } },
     fresh(seed, mode, n) {
       slot = n; c = K.create(seed, mode, true); if (YD.tutor.seen()) c.tut.known = 1; exp = 'shallow'; save(); show();
-      YD.intro.play(() => {}); // 끝나면 첫걸음 안내(tutor.js)가 이어받는다
+      YD.intro.play(() => tale()); // 프롤로그 → 첫 장 → 첫걸음 안내(tutor.js)
     },
     welcome() { YD.ui.modal(`<p class="over">${K.MODES[c.mode].name}</p><h2>첫 번째 장비를 찾아서</h2><p>옛 전장 아래로 틈이 벌어졌다. 그 끝에는 두 수장의 무기가 잠들어 있다고 한다.</p><ul class="notes"><li>던전에서 <b>재료</b>를 모아 마을에서 <b>장비</b>를 만든다. 쓰는 기술은 장비에서 나온다.</li><li>용병은 죽으면 돌아오지 않는다. 하지만 장비는 다음 사람이 이어 쓴다.</li><li>던전의 주인을 쓰러뜨려 흔적 셋을 모으면 <b>레이드 보스</b>에 도전한다. 전설은 거기서 나온다.</li></ul><div class="row"><button type="button" class="main" data-t="shutModal">마을로</button></div>`); },
     resume(n) {
@@ -260,7 +262,7 @@
       if (!c) return false;
       const run = T.resumeRun(c);
       try { localStorage.setItem(LAST, slot); } catch (e) { /* 저장 불가 */ }
-      if (run) YD.ui.startRun(run); else show();
+      if (run) YD.ui.startRun(run); else { show(); tale(); }
       return true;
     },
     saveRun(run) { if (c && run && !run.settled) save(run); },

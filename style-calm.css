@@ -34,3 +34,10 @@
 .sheet .vit { display: none; } .bed-ok { font-size: 22px; padding: 0 14px; } #ways p:empty { display: none; }
 #lightTier { opacity: 0; transition: opacity .15s; } #light:hover #lightTier { opacity: 1; }
 .fight #info { overflow-y: auto; }
+
+#town.in .exp i.tick { top: 5px; transform: none; line-height: 1; }
+/* 던전의 층: 단추와 제목, 들어설 때 뜨는 큰 글씨 */
+.exp .fl { display: block; font-style: normal; font-size: 14px; line-height: 1.2; color: #d9b36a; } .gate-i h3 .fl { font-size: .72em; color: #d9b36a; margin-right: 6px; }
+.phone .exp .fl { font-size: 12px; line-height: 1.1; }
+.placecard { position: absolute; left: 0; right: 0; top: 24%; z-index: 9; text-align: center; pointer-events: none; animation: placecard 3s both; text-shadow: 0 2px 0 #000, 0 0 18px #000; } .placecard small { display: block; font: 700 24px var(--brush); color: #e6bd6c; } .placecard b { font: 700 58px/1.2 var(--brush); color: #f6ead0; } .phone .placecard { top: 17%; } .phone .placecard b { font-size: 44px; } .phone .placecard small { font-size: 19px; }
+@keyframes placecard { 0% { opacity: 0; transform: translateY(-10px); } 15%, 75% { opacity: 1; transform: none; } 100% { opacity: 0; } }
