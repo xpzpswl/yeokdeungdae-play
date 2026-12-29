@@ -113,5 +113,5 @@
     if (!X.h && S.view !== 'store') S.view = 'main';
     return `<div class="fg v-${S.view}">${{ main, pick, item, store }[S.view](X)}</div>`;
   }
-  YD.forgeUI = { S, stand, bare, show, make, reset, options };
+  YD.forgeUI = { S, stand, big, bare, show, make, reset, options };
 })(window);

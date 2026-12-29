@@ -296,6 +296,14 @@
     if (act === 'hire') { price = c.roster.length < TW.partySize ? 0 : COST.hire + U.extra(c.recruits.find((r) => r.uid === arg) || { key: 'gate', gear: {} }); why = !c.recruits.some((r) => r.uid === arg) ? '이미 떠났다' : c.roster.length >= U.seats(c) ? `명단이 가득 찼다 (${U.seats(c)}명)` : ''; }
     return { price, why: why || (c.silver < price ? '은화가 모자라다' : '') };
   }
+  // 소모품을 한꺼번에 산다. packMax: 자리와 은화로 살 수 있는 수
+  const packMax = (c, k) => Math.max(0, Math.min(6 - (c.items[k] || 0), Math.floor(c.silver / COST[k])));
+  function pack(c, k, n) {
+    const max = packMax(c, k), why = deal(c, 'item', k).why;
+    if (why || n < 1 || n > max) return { ok: false, text: why || '그만큼은 살 수 없다' };
+    for (let i = 0; i < n; i++) buy(c, 'item', k);
+    return { ok: true, text: `${D.ITEMS[k].name} +${n}` };
+  }
   // 급한 차례. 여관은 조금 지친 정도(10 아래)는 세지 않는다
   const sick = (h) => (h.hp < h.maxHp ? 1 + (1 - h.hp / h.maxHp) * 3 : 0) + h.cracks.length * 2 + U.shade(h) * 0.4;
   const queue = (c, act) => (act === 'rest' ? c.roster.filter((h) => h.stress >= 10).sort((a, b) => b.stress - a.stress) : c.roster.filter((h) => h.hp < h.maxHp).sort((a, b) => a.hp / a.maxHp - b.hp / b.maxHp));
@@ -537,5 +545,5 @@ G.grow(it, c.lore).forEach((g) => {
   }
 
   const enshrine = (c, id) => LG.place(c, id, YD.camp), unshrine = (c, id) => LG.take(c, id, YD.camp);
-  YD.camp = { tend, queue, sick, trade, better, liking, rise, enshrine, unshrine, every, guildOf, found, tutGoods, tutHook, tutSkip, DEX, AWAKE, look, tally, prizes, claim, master, upMax, MODES, GROW, OPEN, WORK, HOUSE, BAG, TRACE, COST, CHANCE, BAD, isOpen, nextOpen, create, need, has, lack, all, item, hero, holder, craft, legend, upgrade, awaken, reroll, fix, yieldOf, scrap, scrapAll, equip, unequip, auto, nameWhy, rename, deal, buy, dismiss, graduate, growHall, canRaid, departBlocked, lostRate, depart, comeHome, load, hint, reach };
+  YD.camp = { pack, packMax, tend, queue, sick, trade, better, liking, rise, enshrine, unshrine, every, guildOf, found, tutGoods, tutHook, tutSkip, DEX, AWAKE, look, tally, prizes, claim, master, upMax, MODES, GROW, OPEN, WORK, HOUSE, BAG, TRACE, COST, CHANCE, BAD, isOpen, nextOpen, create, need, has, lack, all, item, hero, holder, craft, legend, upgrade, awaken, reroll, fix, yieldOf, scrap, scrapAll, equip, unequip, auto, nameWhy, rename, deal, buy, dismiss, graduate, growHall, canRaid, departBlocked, lostRate, depart, comeHome, load, hint, reach };
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -153,14 +153,6 @@
     return b ? `<button type="button" class="ti-row wait" data-gear="${k}" data-tab="stat" aria-label="${esc(TI.short(b))} 보기">${pair(it, b, 'off')}<span><b>가까워지는 중</b><small>${esc(TI.short(b))}${b.log.mate ? ' (다른 짝이 있다)' : ''}</small><span class="ti-bar"><i style="width:${Math.min(100, (l.pals[k].n / TI.AT[0]) * 100)}%"></i></span></span><em class="ti-n">${Math.min(l.pals[k].n, TI.AT[0])} / ${TI.AT[0]}</em></button>` : '';
   }
 
-  // 비전서 책장: 이름 새기는 집
-  function shelf() {
-    const c = camp(), Lo = YD.lore, best = (k) => K.all(c).filter((it) => it.log.who.length && !G.opened(it).includes(k)).map((it) => { const q = G.reqs(it, k).slice(0, c.lore[k] || 0); return { it, q, v: q.reduce((s, x) => s + x.n / x.max, 0) }; }).sort((x, y) => y.v - x.v)[0];
-    return `<div class="gl"><p class="note">던전의 주인과 강적, 벽 뒤의 방, 두고 온 유품에서 비전서를 한 쪽씩 줍는다. 세 쪽을 모으고 조건을 채운 장비는 노인이 깨운다. 장비는 비전서가 없을 때 한 일도 모두 기억한다.</p><div class="gl-books">${Object.keys(Lo.BOOK).map((k) => {
-      const n = c.lore[k] || 0, max = Lo.max(k), all = n >= max, b = n ? best(k) : null, open = K.all(c).filter((it) => G.opened(it).includes(k)).length, rows = b ? b.q : n ? G.reqs({ b: 'w_great', r: 0, up: 0, log: { who: [], kills: 0, back: 0 } }, k).slice(0, n) : [];
-      return `<div class="gl-book evo-${k} ${n ? '' : 'none'}"><h3>${YD.art.icon('blueprint')}<span>${n ? Lo.BOOK[k] : '? ? ?'}<small>${n ? `${G.EVO[k].name} 장비` : '아직 한 쪽도 없다'}</small></span>${pips(n, max)}</h3>${n ? `<ul class="gw-req">${rows.concat(Array(max - n).fill(null)).map(line).join('')}</ul><p>${all ? G.sumText(G.EVO[k].w) + (G.EVO[k].note ? `. ${G.EVO[k].note}` : '') + ' (무기)' : '효과 ???'}</p>${b ? `<button type="button" data-gear="${b.it.id}" data-tab="evo">가장 가까운 장비: ${esc(G.nameOf(b.it))}</button>` : ''}${open ? `<small>깨운 장비 ${open}점</small>` : ''}` : ''}</div>`;
-    }).join('')}</div><h3>사냥 쪽지 <small>칭호의 조건이 한 쪽에 하나씩 적혀 있다</small></h3><div class="gl-notes">${Lo.TITLES.map((k) => (c.lore[k] ? `<span><b>${G.TITLE[k].name}</b> ${G.titleAsk(k)} ${G.titleMax(k)} · ${G.sumText(G.TITLE[k].mod)}</span>` : '<span class="none">? ? ?</span>')).join('')}</div></div>`;
-  }
   const pageCard = (p) => (p ? `<p class="gl-got evo-${p.k}">${YD.art.icon('blueprint')}<span><b>비전서를 주웠다</b>${esc(p.text)}</span></p>` : '');
   const TABS = { stat: ['능력', (it) => `<div class="gw-stat">${U().stats(it)}</div>`], evo: ['진화', tree], past: ['이력', (it) => tale(it) + U().history(it)] };
   function draw() {
@@ -269,5 +261,5 @@
     }
     if (d.gw === 'pack') { YD.sound.play('click'); YD.ui.toReward(); }
   });
-  YD.gearUI = { hearts, named, kin, tale, rise, riseSay, risen, heart, mood, tag, wills, owed, ties, tied, remember, minds, trace, skillsNow, shelf, pageCard, open, found, news, shine, fame, graves, diff, chips, burst };
+  YD.gearUI = { hearts, named, kin, tale, rise, riseSay, risen, heart, mood, tag, wills, owed, ties, tied, remember, minds, trace, skillsNow, woke, pageCard, open, found, news, shine, fame, graves, diff, chips, burst };
 })(window);

@@ -26,14 +26,14 @@
     if (c.roster.length < 4) {
       if (room() !== 'board') return way('board', 'cap', '먼저 사람을 모아야 한다. 「이름 없는 부두」로 가자.');
       if (!said('dock')) return talk('dock');
-      return { sel: '.at-board .g-hire', hit: '.at-board [data-a="hire"]', who: 'dock', text: `${hired ? `${hired} ` : ''}함께 갈 사람을 고용하자. 앞으로 ${4 - c.roster.length}명.` };
+      return { ...(YD.marketUI.S.at ? { sel: '.at-board .cr-foot', hit: '.at-board .cr-foot button' } : { sel: '.ms-line', hit: '.ms-line .cr-man' }), who: 'dock', text: `${hired ? `${hired} ` : ''}함께 갈 사람을 고용하자. 앞으로 ${4 - c.roster.length}명.` };
     }
     if (said('dock') && !said('hired')) return talk('hired');
     const goods = K.tutGoods(c);
     if (goods) {
       if (room() !== 'shop') return way('shop', 'cap', '이대로 빈손으로 내려가는 건 위험할 것 같군… 먼저 「난파 잡화점」에 들러서 필요한 것 좀 챙기자.');
-      return goods === 'item' ? { sel: '.at-shop [data-a="item"][data-v="bandage"]', who: 'shop', text: '첫 출발이라고? 그럼 붕대는 꼭 챙겨야지. 가장 많이 다친 사람의 상처를 아물게 해 줘.' }
-        : { sel: '.at-shop [data-a="gear"][data-v="0"]', who: 'shop', text: '이건 오늘 떠내려온 낫이야. 녹만 벗기면 쓸 만해. 날랜 손에 딱 맞을걸.' };
+      return goods === 'item' ? { sel: YD.marketUI.S.at ? '.at-shop [data-ms="pack"]' : '.ms-good[data-v="bandage"]', who: 'shop', text: '첫 출발이라고? 그럼 붕대는 꼭 챙겨야지. 가장 많이 다친 사람의 상처를 아물게 해 줘.' }
+        : { sel: YD.marketUI.S.at ? '.at-shop [data-a="gear"]' : '.ms-gear[data-v="0"]', who: 'shop', text: '이건 오늘 떠내려온 낫이야. 녹만 벗기면 쓸 만해. 날랜 손에 딱 맞을걸.' };
     }
     const hook = K.tutHook(c);
     if (hook) {
