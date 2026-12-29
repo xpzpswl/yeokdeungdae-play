@@ -423,7 +423,7 @@
   const best = (run) => run.pick.who.flatMap((h) => h.items.slice().sort((x, y) => worth(y) - worth(x)).slice(0, run.pick.n).map((it) => it.id));
 
   // 퇴각 주사위 2개: 10 이상 크게 성공, 7 이상 성공
-  const diceBonus = (b) => (b.heroes.some((h) => h.key === 'rogue') ? 1 : 0) + (b.run.light >= 60 ? 1 : 0);
+  const diceBonus = (b) => (b.heroes.some((h) => h.key === 'rogue') ? 1 : 0) + (b.run.light >= 60 ? 1 : 0) + (b.smoke || 0);
   const dicePct = (n) => { let k = 0; for (let x = 1; x <= 6; x++) for (let y = 1; y <= 6; y++) if (x + y + n >= 7) k++; return Math.round((k / 36) * 100); };
   Lab.fleeOdds = (b) => (on(b) ? (b.enc.flee === 100 ? 100 : dicePct(diceBonus(b))) : null);
   Lab.fleeDice = (b) => {

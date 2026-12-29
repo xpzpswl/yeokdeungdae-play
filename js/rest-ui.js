@@ -7,7 +7,7 @@
 
   // ---------- 모닥불 ----------
   // 앉아 쉬는 그림이 있는 직업. 없으면 무릎 꿇은 그림, 그것도 없으면 서 있는 그림
-  const REST = ['knight', 'rogue', 'archer', 'priest'], KNEEL = { knight: 'rig/knight_kneel', rogue: 'chars/rogue_kneel', archer: 'chars/archer_kneel', priest: 'chars/priest_kneel' };
+  const REST = ['knight', 'rogue', 'archer', 'priest', 'gate', 'brawler', 'hook', 'lamp', 'sew', 'tuner', 'h_mask', 'h_hound'].filter((k) => D.HEROES[k]), KNEEL = { knight: 'rig/knight_kneel', rogue: 'chars/rogue_kneel', archer: 'chars/archer_kneel', priest: 'chars/priest_kneel' };
   const pic = (k) => (REST.includes(k) ? `rest/${k}` : KNEEL[k] || `chars/${k}_idle`);
   // 네 자리: 앞자리일수록 오른쪽. 가로는 가운데에서, 세로는 화면 가운데에서 잰 발밑, 키, 왼쪽을 보는가
   const SEAT = [[69, 20, 41, 1], [36, -3, 34, 1], [-36, -3, 34, 0], [-69, 20, 41, 0]]; // 배경 그림(camp.jpg)의 담요 자리에 맞췄다

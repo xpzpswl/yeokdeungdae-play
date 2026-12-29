@@ -229,8 +229,8 @@
     shown = h.uid;
     const can = R.free(run);
     const right = b ? '<div id="detail"></div><div id="info"></div>' : `<div id="map"></div>
-      <div class="supply ${X().bagButton(run) ? 'withbag' : ''}">${E.OLD.map((id) => `<button type="button" data-item="${id}" aria-disabled="${!!R.itemBlocked(run, id)}" title="${D.ITEMS[id].name}: ${D.ITEMS[id].desc}">${YD.art.icon(id)}<b>${run.items[id]}</b><small>${D.ITEMS[id].desc.replace(/^최\S+ (부상자 )?/, '')}</small></button>`).join('')}
-      ${X().bagButton(run)}<button type="button" class="home ${run.goal ? 'main' : ''}" data-do="retreat" ${can ? '' : 'disabled'}><b>${askRetreat ? '정말?' : '귀환'}</b><small>${askRetreat ? '다시 누르기' : run.well ? '올라가기' : run.goal ? '보수 받기' : '보수 포기'}</small></button></div>`;
+      <div class="supply ${X().bagButton(run) || YD.itemsUI.button(run) ? 'withbag' : ''}">${E.OLD.map((id) => `<button type="button" data-item="${id}" aria-disabled="${!!R.itemBlocked(run, id)}" title="${D.ITEMS[id].name}: ${D.ITEMS[id].desc}">${YD.art.icon(id)}<b>${run.items[id]}</b><small>${D.ITEMS[id].desc.replace(/^최\S+ (부상자 )?/, '')}</small></button>`).join('')}
+      ${X().bagButton(run) || YD.itemsUI.button(run)}<button type="button" class="home ${run.goal ? 'main' : ''}" data-do="retreat" ${can ? '' : 'disabled'}><b>${askRetreat ? '정말?' : '귀환'}</b><small>${askRetreat ? '다시 누르기' : run.well ? '올라가기' : run.goal ? '보수 받기' : '보수 포기'}</small></button></div>`;
     $('panel').innerHTML = `${heroSheet(b, h, can)}<div class="deck">${skillRow(b, h)}</div><div class="side">${right}</div>`
       + (b ? '' : run.phase === 'walk' ? `<button type="button" id="walkBtn" data-do="walk">${walking ? '멈추기 ■' : '전진 ▶'}<small>꾹 누르기 · ← → 키</small></button>` : wayButtons());
     if (!b) drawMap();

@@ -4,7 +4,7 @@
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const S = { who: null, job: null };
   const reset = () => Object.assign(S, { who: null, job: null });
-  const REST = ['knight', 'rogue', 'archer', 'priest'], KNEEL = ['rogue', 'archer', 'priest'], FRONT = 5; // 앉은 그림, 무릎 꿇은 그림이 있는 직업, 방에 세우는 사람 수
+  const REST = ['knight', 'rogue', 'archer', 'priest', 'gate', 'brawler', 'hook', 'lamp', 'sew', 'tuner', 'h_mask', 'h_hound'].filter((k) => D.HEROES[k]), KNEEL = ['rogue', 'archer', 'priest'], FRONT = 5; // 앉은 그림, 무릎 꿇은 그림이 있는 직업, 방에 세우는 사람 수
   const SAY = { // [여관, 치료소]
     knight: ['하암… 아니, 하품한 게 아니다. …조금만 눕겠다.', '이 정도는 별거 아니다. …윽, 거긴 누르지 마라!'],
     rogue: ['이불에서 햇볕 냄새 나… 나 오늘 안 일어날 거야, 깨우지 마~', '아야야, 살살 좀 해~! 이거 그냥 긁힌 거라구…'],

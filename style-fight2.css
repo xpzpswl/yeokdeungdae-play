@@ -1,0 +1,7 @@
+/* 전투 화면의 칸: 손그림 (그림자 뿌리 안에서 쓴다) */
+.sk, #pick .back, #pick .gi, #cap, #plates div, #sign .got p { background: none; border: 3px solid transparent; border-image: url(assets/ui/w_row.webp) 24 44 fill / 15px 28px / 2px stretch; border-radius: 0; } .sk.on { border-image-source: url(assets/ui/w_row_on.webp); box-shadow: none; }
+#pick .back { border-image: url(assets/ui/w_btn.webp) 24 fill / 16px / 1px stretch; } #pick .gi { padding: 0 16px; } #pick .itm { padding: 4px 12px; } #plates .r2 b { color: #8cc4ff; } #plates .r3 b { color: #cba4ff; } #plates .r4 b { color: #ffb14e; }
+#top span, #top button, #top a { background: none; border: 1px solid transparent; border-image: url(assets/ui/w_btn.webp) 24 fill / 13px / 2px stretch; padding: 7px 15px; }
+#roll { background: none; border: 2px solid transparent; border-image: url(assets/ui/w_info.webp) 16 fill / 16px / 4px stretch; }
+#end { background: none; border: 3px solid transparent; border-image: url(assets/ui/w_main.webp) 26 fill / 17px / 2px stretch; padding: 14px 26px; color: #fff3d8; }
+#pow { background: none; border: 1px solid transparent; border-image: url(assets/ui/w_row.webp) 24 44 fill / 10px 19px / 2px stretch; padding: 4px 16px; } #pick .itm em { right: 14px; top: 7px; } #pick .itm .go { right: 14px; bottom: 7px; }

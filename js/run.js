@@ -215,7 +215,7 @@
     return '';
   }
   function campTalk(run, notes) { // 쉬는 동안 오가는 말
-    const h = run.rng.pick(run.party), t = D.TEMPERS[h.temper];
+    const h = run.rng.pick(run.party), t = D.VOICE[h.key];
     if (t) notes.push(`${h.name}: "${run.rng.pick(t.camp)}"`);
   }
   function chooseEvent(run, i) {
@@ -319,12 +319,13 @@
 
   // 전투의 흔적을 지운다. 사경에서 끝났다면 체력 1로 버틴다.
   function settle(h) {
-    h.st = {}; h.used = {}; delete h.salted;
+    h.st = {}; h.used = {}; delete h.salted; delete h.whet;
     if (h.door || h.hp <= 0) { h.door = false; h.hp = 1; }
   }
 
   function rollRewards(run, relicsOnly) {
     const relics = unowned(run).map((id) => ({ kind: 'relic', id }));
+    if (!relicsOnly && R.squad) return YD.items.rewards(run, relics);
     const out = [];
     const take = (arr) => { if (arr.length) out.push(arr.splice(Math.floor(run.rng.next() * arr.length), 1)[0]); };
     if (relicsOnly) while (out.length < 3 && relics.length) take(relics);
@@ -340,7 +341,7 @@
     if (run.phase !== 'reward' || !run.reward.options[i]) return false;
     const o = run.reward.options.splice(i, 1)[0];
     if (o.kind === 'relic') run.relics.push(o.id);
-    else run.items[o.id] += o.n;
+    else run.items[o.id] = (run.items[o.id] || 0) + o.n;
     if (--run.reward.picks <= 0 || !run.reward.options.length) leaveSpot(run);
     return true;
   }

@@ -237,6 +237,7 @@
     emit(b, 'door', h);
     if (YD.guild && YD.guild.doomed(h)) { log(b, `죽음의 그림자가 ${josa(h.name, '을', '를')} 놓아주지 않았다.`, 'bad'); die(b, h); return; }
     log(b, `${josa(h.name, '이', '가')} ${h.doors > 1 ? `${h.doors}번째 ` : ''}사경에 들었다! 피해를 받을 때마다 버틸 확률은 ${grit(b, h)}%다.`, 'bad');
+    { const l = b.heroes.filter((o) => o !== h && !o.door && D.VOICE[o.key]); if (l.length) speak(b, b.run.rng.pick(l), 'door', 35, h); }
     addStress(b, h, 10);
     partyStress(b, 6, h);
   }
@@ -374,13 +375,14 @@
     hurt(b, dst, n, { crit });
     if (!wasCorpse) Lab.struck(b, src, dst, n, crit);
     if (s.loot && !wasCorpse) { b.run.silver += s.loot; emit(b, 'status', src, { text: `은화 +${s.loot}` }); }
-    if (crit && src.side === 'hero') { b.run.stats.crits = (b.run.stats.crits || 0) + 1; mutter(b, src, 'crit', 45); rush(b, src, 'crit'); }
+    if (crit && src.side === 'hero') { b.run.stats.crits = (b.run.stats.crits || 0) + 1; speak(b, src, 'crit', 32); rush(b, src, 'crit'); }
     if (crit && dst.side === 'hero') rush(b, dst, 'hurt');
-    if (!crit && dst.side === 'hero' && b.heroes.includes(dst) && dst.hp > 0 && dst.hp < dst.maxHp * 0.35) mutter(b, dst, 'hurt', 40);
+    if (!crit && dst.side === 'hero' && b.heroes.includes(dst) && dst.hp > 0 && dst.hp < dst.maxHp * 0.35) speak(b, dst, 'hurt', 28);
     if (crit) { // 치명타는 사기를 흔든다
       if (src.side === 'hero') b.heroes.slice().forEach((h) => addStress(b, h, h === src ? -5 : -3));
       else if (!b.over) { addStress(b, dst, 8); partyStress(b, 3, dst); }
     }
+    if (!crit && !wasCorpse && src.side === 'hero' && dst.side === 'foe' && (dst.corpse || !find(b, dst.uid))) speak(b, src, 'kill', 8);
     if (b.over || wasCorpse || dst.corpse || !find(b, dst.uid)) return;
     const more = src.mutant ? Lab.MUTANTS[src.mutant].stress || 0 : 0;
     if (s.stress || more) addStress(b, dst, src.side === 'foe' ? ((s.stress || 0) + more) * R.foeStress : s.stress);
@@ -407,10 +409,13 @@
     }
   }
 
-  // 성격에 맞는 혼잣말
-  function mutter(b, h, when, pct) {
-    const t = h.temper && D.TEMPERS[h.temper];
-    if (t && b.run.rng.chance(pct)) emit(b, 'line', h, { text: b.run.rng.pick(t[when]), when });
+  // 가끔 던지는 한마디(voice.js). 한 라운드에 두 번까지, 같은 전투에서 같은 말은 하지 않는다. 동료가 사경에 빠졌을 때는 세지 않는다
+  function speak(b, h, when, pct, o) {
+    const v = b.vo = b.vo && b.vo.r === b.round ? b.vo : { r: b.round, n: 0, said: b.vo ? b.vo.said : [] }, l = ((D.VOICE[h.key] || {})[when] || []).map((t, i) => [t, h.key + when + i]).filter((x) => !v.said.includes(x[1]));
+    if (!l.length || b.over || (!o && v.n >= 2) || !b.run.rng.chance(pct)) return;
+    const [text, id] = b.run.rng.pick(l);
+    v.said.push(id); if (!o) v.n++;
+    emit(b, 'line', h, { text: o ? text.replace('{name}', o.name) : text, when });
   }
   const COUNTER = { name: '되받아치기', mod: -0.35, acc: 92, crit: 4 };
   function counter(b, h, f) {
@@ -651,17 +656,17 @@
     if (b.over) return;
     for (const q of b.queue) {
       const f = q.uid && find(b, q.uid), a = f && f.aim;
-      if (!f || f.side !== 'foe' || f.corpse || !a || a.r !== b.round || a.slot !== q.slot) continue;
+      if (!f || f.side !== 'foe' || f.corpse || !a || a.r !== b.round || a.slot !== q.slot || a.bell) continue; // 종소리에 멈칫한 적은 다시 노리지 않는다
       const s = a.id && D.FOE_SKILLS[a.id];
       if (fixed(f)) {
         const was = f.g_step, to = a.to; f.g_step = a.step;
         aimAt(b, f, q.slot);
-        if (f.aim.id === a.id && to.length === 1 && good(b, s, to)) f.aim.to = to; // 노리던 사람은 그대로
+        if (f.aim.id === a.id && to.length === 1 && good(b, s, to)) { f.aim.to = to; if (a.lure) f.aim.lure = true; } // 노리던 사람은 그대로
         if (was === undefined && f.g_step === undefined) delete f.g_step;
       } else if (s && !reaches(b, f, s.from)) aimAt(b, f, q.slot);
       else if (s && attacks(s)) { if (s.pick === 'all') a.to = foeTargets(b, s).map((h) => h.uid); else if (!good(b, s, a.to)) a.to = foeTargets(b, s).map((h) => h.uid); }
       const n = f.aim, t = n.id && D.FOE_SKILLS[n.id];
-      if (t && attacks(t) && t.pick !== 'all' && !drawn(b, f)) { // 도발: 표식을 단 사람에게 눈이 간다
+      if (!n.lure && t && attacks(t) && t.pick !== 'all' && !drawn(b, f)) { // 도발: 표식을 단 사람에게 눈이 간다
         const bait = b.heroes.find((h) => h.st.mark && (h.st.bait || 0) !== b.round && good(b, t, [h.uid]));
         if (bait && b.run.rng.chance(R.taunt)) n.to = [bait.uid];
       }
@@ -675,16 +680,22 @@
     if (f.corpse || (D.FOES[f.key] || {}).still || !b.queue.some((q) => q.uid === f.uid)) return null;
     if (f.st.stun) return { name: '기절', idle: true, to: [] };
     if (!a || a.r !== b.round) return null;
+    if (a.bell) return { name: '멈칫한다', idle: true, to: [] };
     if (!a.id) return { name: f.charging && f.charging.broken ? '비틀거린다' : '다가온다', idle: true, to: [] };
     const s = D.FOE_SKILLS[a.id], to = a.to.map((id) => b.heroes.find((h) => h.uid === id)).filter(Boolean), out = { id: a.id, name: s.name, s, to, all: s.pick === 'all', charge: !!s.charge, idle: !attacks(s) };
     if (out.idle || !to.length) return out;
     const can = b.heroes.filter((h) => s.ranks.includes(rankOf(b, h))), l = (can.length ? can : to).map((h) => damageRange(b, f, h, s));
-    out.sure = !out.all && (f.st.mark > 0 || to[0].st.mark > 0 || can.length === 1);
+    out.sure = !out.all && (!!a.lure || f.st.mark > 0 || to[0].st.mark > 0 || can.length === 1);
     const d = out.sure ? [damageRange(b, f, to[0], s)] : l;
     out.dmg = [Math.min(...d.map((x) => x[0])) * (s.hits || 1), Math.max(...d.map((x) => x[1])) * (s.hits || 1)];
     out.rows = [...new Set((out.all || out.sure ? to : to).map((h) => (rankOf(b, h) <= 2 ? 'f' : 'b')))];
     return out;
   }
+
+  // 강력한 공격인가: 화면의 붉은 테두리와 녹슨 종이 함께 쓴다
+  const fierce = (b, f) => { const I = intent(b, f); return !!I && !!I.dmg && ((I.all && I.dmg[1] >= 6) || I.dmg[1] >= 0.42 * (b.heroes.reduce((n, h) => n + h.maxHp, 0) / b.heroes.length)); };
+  // 사람이 움직이지 않는 행동 (소모품): 누구의 차례도 쓰지 않는다
+  function aside(b, f) { b.w_who = null; f(); checkOver(b); if (b.over) b.sq.on = false; else regroup(b); return { events: flush(b) }; }
 
   // 다음 차례를 시작한다. b.active가 null이면 (기절 등으로) 차례가 지나간 것이니 다시 부르면 된다.
   function next(b) {
@@ -822,7 +833,7 @@
         emit(b, 'status', t, { text: '뿌리침' }); log(b, `${josa(t.name, '이', '가')} 도움을 뿌리쳤다.`, 'bad'); continue;
       }
       if (s.heal || s.cure || s.stress < 0) Lab.soothed(b, t);
-      if (s.heal) { const r = healRange(b, s, u); heal(b, t, b.run.rng.int(r[0], r[1])); Lab.mended(b, u, t); }
+      if (s.heal) { const r = healRange(b, s, u); heal(b, t, b.run.rng.int(r[0], r[1])); Lab.mended(b, u, t); if (u !== t) speak(b, u, 'heal', 9); }
       if (s.cure && t.st.dots.length) { t.st.dots = []; emit(b, 'status', t, { text: '지혈' }); }
       if (s.stress) addStress(b, t, s.stress);
       if (s.mark) { t.st.mark = s.mark; emit(b, 'status', t, { text: '표식' }); }
@@ -904,6 +915,11 @@
     if (b.over || !f || f.side !== 'foe') return flush(b);
     const broken = f.charging && f.charging.broken, a = R.squad && f.aim && f.aim.r === b.round && f.aim.slot === f.slot && !b.queue.some((q) => q.squad) ? f.aim : null;
     if (a && a.id && attacks(D.FOE_SKILLS[a.id]) && !good(b, D.FOE_SKILLS[a.id], a.to)) a.to = null; // 노리던 사람이 먼저 쓰러졌다
+    if (a && a.bell && !broken) { // 녹슨 종: 이번에는 멈칫하고, 다음 턴에 그대로 온다
+      const wear = wearOff(f); b.active = null;
+      emit(b, 'act', f, { name: '멈칫거림' }); log(b, `${josa(f.name, '이', '가')} 종소리에 멈칫한다.`, 'good');
+      wear(); checkOver(b); return flush(b);
+    }
     const id = a ? a.id : chooseFoeSkill(b, f);
     f.charging = null;
     const wear = wearOff(f);
@@ -938,5 +954,5 @@
 
   YD.util = { makeRng, clamp, josa };
   // 보스 규칙(js/bosses.js)이 쓰는 안쪽 함수
-  YD.battle = { grit, core: { emit, log, hurt, addStress, partyStress, changeLight, makeFoe, checkOver, interrupt, heal, addMods }, sizeOf, ranksOf, createBattle, options, preview, damageRange, next, skillsOf, heroAct, foeAct, flee, activeUnit, endSquad, pick, costOf, partOf, defends, intent, able, rankOf, find, living, stat, dotOf, resist, attacks, lightOf, lightTier, relicMod };
+  YD.battle = { fierce, aside, grit, core: { emit, log, hurt, addStress, partyStress, changeLight, makeFoe, checkOver, interrupt, heal, addMods }, sizeOf, ranksOf, createBattle, options, preview, damageRange, next, skillsOf, heroAct, foeAct, flee, activeUnit, endSquad, pick, costOf, partOf, defends, intent, able, rankOf, find, living, stat, dotOf, resist, attacks, lightOf, lightTier, relicMod };
 })(typeof window !== 'undefined' ? window : globalThis);

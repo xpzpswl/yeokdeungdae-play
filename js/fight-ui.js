@@ -5,11 +5,12 @@
   const V = (((document.currentScript || {}).src || '').match(/\?v=\d+/) || [''])[0]; // 새 판을 올렸을 때 옛 모양이 남지 않게
   const A = 'assets/', esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const host = document.createElement('div'); host.id = 'fight'; host.hidden = true; document.body.insertBefore(host, document.getElementById('toast'));
-  const sh = host.attachShadow({ mode: 'open' }); sh.innerHTML = '<link rel="stylesheet" href="style-trial1.css' + V + '"><link rel="stylesheet" href="style-fight.css' + V + '"><div id="app"></div>';
+  const sh = host.attachShadow({ mode: 'open' }); sh.innerHTML = '<link rel="stylesheet" href="style-trial1.css' + V + '"><link rel="stylesheet" href="style-fight.css' + V + '"><link rel="stylesheet" href="style-fight2.css' + V + '"><div id="app"></div>';
   const app = sh.getElementById('app'), $ = (id) => sh.getElementById(id), all = (q) => [...sh.querySelectorAll(q)];
   let run = null, b = null, token = 0, W = 1280, els = {}, shown = {}, sel = null, busy = true, open = null, waiter = null, echo = null, calm = 0, tint = 0, rolls = 0, bossX = {};
   const mark = {};
   const w = (ms) => new Promise((r) => setTimeout(r, ms / FX.speed)), ms = (n) => n / FX.speed;
+  const It = YD.items; let bag = null;
   const icon = (id) => `<img src="${A}icons/${(D.ICON || {})[id] || id}.webp" alt="" draggable="false">`, dia = (n) => '<i class="d"></i>'.repeat(n);
   const unit = (id) => (b && B.find(b, id)) || (els[id] && els[id].u), hero = (u) => u.side === 'hero', kin = (u) => D.FOES[u.key] || {};
   const squad = () => !!(b.sq && b.sq.on);
@@ -85,7 +86,7 @@
     $('hand').onclick = (v) => { const e = v.target.closest('.ic'); if (e) choose(e.dataset.h, e.dataset.p); };
     $('end').onclick = finish; $('pow').onclick = () => { if (busy) return; S.play('click'); brief('네 명이 함께 쓰는 점수예요. 턴마다 다시 차요.', 3600); };
     $('flee').onclick = () => { if (!busy) answer(() => B.flee(b)); };
-    $('bag').onclick = () => { if (busy) return; const x = document.querySelector('#fightBag') || Object.assign(document.createElement('button'), { id: 'fightBag', hidden: true }); x.dataset.x = 'bag'; document.body.append(x); x.click(); };
+    $('bag').onclick = () => { if (busy) return; if (!Lab.on(run, 'tools')) return bag ? (S.play('click'), drop()) : openBag(); const x = document.querySelector('#fightBag') || Object.assign(document.createElement('button'), { id: 'fightBag', hidden: true }); x.dataset.x = 'bag'; document.body.append(x); x.click(); };
     $('menu').onclick = () => menu($('more').hidden);
     $('more').onclick = (v) => { const m = v.target.dataset.m; if (!m) return; if (m === 'speed') { document.getElementById('speedBtn').click(); speedName(); return; } menu(false); if (m === 'sound') setTimeout(S.panel); if (m === 'log') YD.ui.log(); if (m === 'help') YD.ui.help(); };
     speedName(); sync();
@@ -102,7 +103,7 @@
       if (!e) {
         e = els[u.uid] = document.createElement('div'); e.dataset.id = u.uid; e.dataset.key = u.key;
         e.innerHTML = `<i class="sh"></i><div class="b"></div><div class="ail">${INK.wound}${INK.fume}${INK.dizzy}</div><div class="foot"><em class="rk"></em><div class="hp"><i><u></u></i><b></b></div><div class="st"><u></u></div><div class="nm"></div></div><div class="tg"></div><div class="it"></div><div class="hitbox"></div>`;
-        e.onclick = (v) => (sel ? aim(near(v) || u.uid) : tell(u.uid));
+        e.onclick = (v) => (sel || bag ? aim(near(v) || u.uid) : tell(u.uid));
         [e.ax, e.ay] = SHOULDER[u.key] || (hero(u) ? [38, 32] : [75, 32]); $('stage').append(e); shown[u.uid] = { hp: u.hp, st: u.stress, max: u.maxHp };
       }
       if (e.look !== look(u)) { e.look = look(u); e.querySelector('.b').innerHTML = pics(u); pose(u.uid, 'idle'); }
@@ -126,7 +127,7 @@
     if (I.idle || !I.dmg) return esc(I.charge ? '힘을 모은다' : I.name);
     return `${I.sure ? face(I.to[0]) : `<s>${I.all ? '모두' : I.rows[0] === 'f' ? '전열' : '후열'}</s>`}${esc(I.name)} <b>${I.dmg[0] === I.dmg[1] ? I.dmg[0] : I.dmg.join('~')}</b>`;
   }
-  const mad = (f) => { const I = B.intent(b, f); return !!I && (I.charge || (!!I.dmg && ((I.all && I.dmg[1] >= 6) || I.dmg[1] >= 0.42 * (b.heroes.reduce((n, h) => n + h.maxHp, 0) / b.heroes.length)))); };
+  const mad = (f) => { const I = B.intent(b, f); return !!I && (I.charge || B.fierce(b, f)); };
   function more(u) {
     const row = (k, t) => (t ? `<p>${k ? `<em>${k}</em>` : ''}${t}</p>` : '');
     const tags = YD.ui.tags(u).map(([t]) => t).join(' · ');
@@ -154,7 +155,7 @@
     labels();
     const L = B.lightOf(run.light); $('lt').textContent = `등불 ${Math.round(run.light)}`; $('lt').title = `${L.name}. ${L.info}`; app.dataset.light = L.tone;
     $('rd').textContent = `${Math.max(1, b.round)}턴`;
-    $('flee').textContent = `퇴각 ${Lab.fleeOdds(b) || b.enc.flee || D.RULES.fleeChance}%`; $('flee').classList.toggle('off', !!(b.sq && b.sq.fled)); $('bag').hidden = !Lab.on(run, 'tools');
+    $('flee').textContent = `퇴각 ${Lab.fleeOdds(b) || b.enc.flee || D.RULES.fleeChance}%`; $('flee').classList.toggle('off', !!(b.sq && b.sq.fled)); { const n = It.all.filter((k) => D.ITEMS[k].use !== 'walk').reduce((s, k) => s + It.have(run, k), 0); $('bag').hidden = !Lab.on(run, 'tools') && (!b.sq || !n); $('bag').textContent = Lab.on(run, 'tools') ? '배낭' : `배낭 ${n}`; $('bag').classList.toggle('off', !!b.sq && b.itemAt === b.round); }
     hand(); power();
   }
   // 예고끼리 겹치면 한 칸 위로, 화면 밖으로 나가면 안쪽으로
@@ -198,7 +199,7 @@
     b.heroes.forEach((h) => { const e = els[h.uid]; if (e) e.querySelector('.rk').classList.toggle('fit', !!from && from.includes(B.rankOf(b, h))); });
     if (from) rankT = setTimeout(() => ranks(!!sel && !!D.SKILLS[sel.id].swap), 2600);
   }
-  function drop() { sel = null; ranks(false); if (squad()) power(); app.classList.remove('picking'); all('.un').forEach((e) => { e.classList.remove('can'); const s = e.querySelector('.gs'); if (s) s.remove(); }); hint(''); }
+  function drop() { sel = null; bag = null; app.classList.remove('bagging'); ranks(false); if (squad()) power(); app.classList.remove('picking'); all('.un').forEach((e) => { e.classList.remove('can'); const s = e.querySelector('.gs'); if (s) s.remove(); }); hint(''); }
   function gist(h, id) {
     const s = Lab.tuned(run, h, id), t = [];
     if (B.attacks(s)) t.push(`피해 ${B.damageRange(b, h, NEUTRAL, s).map((n) => n * (s.hits || 1)).join('~')}`); if (s.aoe) t.push(s.side === 'foe' ? '여럿에게' : '모두에게');
@@ -223,8 +224,42 @@
   }
   // 그림이 겹쳐 있어도 누른 곳에서 가장 가까운 대상을 고른다
   function near(v) { let best = null, d = 1e9; all('.un.can').forEach((e) => { const r = e.querySelector('.hitbox').getBoundingClientRect(), n = Math.hypot(v.clientX - r.x - r.width / 2, v.clientY - r.y - r.height / 2); if (n < d) { d = n; best = e.dataset.id; } }); return best; }
-  function aim(id) { if (busy || !sel) return; const h = b.heroes.find((x) => x.uid === sel.uid); if (B.options(b, h, sel.id).targets.includes(id)) use(id); }
+  function aim(id) { if (bag) return bagAim(id); if (busy || !sel) return; const h = b.heroes.find((x) => x.uid === sel.uid); if (B.options(b, h, sel.id).targets.includes(id)) use(id); }
   function use(to) { const { uid, id } = sel; answer(() => { if (squad()) B.pick(b, uid); return B.heroAct(b, id, to); }); }
+  // ---------- 배낭: 한 턴에 하나, 행동력 1 ----------
+  // bag = { id 고른 소모품, foe 미끼를 던진 적 }
+  function openBag() { if (!squad()) return; S.play('click'); if (open) { open = null; draw(); } sel = null; bag = { id: null }; app.classList.add('picking', 'bagging'); pickBag(); }
+  function pickBag() {
+    const l = It.all.filter((k) => D.ITEMS[k].use !== 'walk' && It.have(run, k) > 0), k = bag.id, solo = k && It.solo(k);
+    $('pick').innerHTML = `<button class="back">← 뒤로</button>` + l.map((id) => `<button class="sk itm ${id === k ? 'on' : ''} ${It.blocked(b, id) ? 'na' : ''}" data-k="${id}">${icon(id)}<b>${D.ITEMS[id].name}</b><em>×${It.have(run, id)}</em>${id === k && solo ? '<span class="go">눌러서 쓰기</span>' : ''}</button>`).join('');
+    $('pick').dataset.n = l.length; power(k ? It.COST : 0);
+    $('pick').querySelector('.back').onclick = () => { S.play('click'); if (bag.foe) { bag.foe = null; pickBag(); } else drop(); };
+    $('pick').querySelectorAll('.sk').forEach((e) => { e.onclick = () => { const id = e.dataset.k, no = It.blocked(b, id); if (no) { S.play('deny'); return brief(no); } if (id === bag.id && It.solo(id)) return useBag(null); S.play('click'); bag = { id }; pickBag(); }; });
+    const on = !k ? [] : bag.foe ? It.lured(b, unit(bag.foe)) : It.targets(b, k);
+    all('.un').forEach((e) => {
+      const u = unit(e.dataset.id), can = on.includes(u), old = e.querySelector('.gs'); if (old) old.remove(); e.classList.toggle('can', can); if (!can) return;
+      const t = k === 'i_pot' ? It.potDmg(u) : k === 'bandage' ? `+${It.FIGHT.bandage.hp}` : k === 'tea' ? `스트레스 −${It.FIGHT.tea.calm}` : bag.foe ? '유인한다' : '';
+      if (t) e.insertAdjacentHTML('beforeend', `<div class="gs">${t}</div>`);
+    });
+    hint(bag.foe ? '누구를 노리게 할까요?' : k ? It.descOf(k, true).replace(/^전투에서 [^.]*\. /, '') : '');
+  }
+  function bagAim(id) {
+    if (busy || !bag.id) return; const k = bag.id, l = (bag.foe ? It.lured(b, unit(bag.foe)) : It.targets(b, k)).map((u) => u.uid); if (!l.includes(id)) return;
+    if (k === 'i_bait' && !bag.foe) { S.play('click'); bag.foe = id; return pickBag(); }
+    useBag(bag.foe || id, bag.foe ? id : undefined);
+  }
+  function useBag(to, by) { const k = bag.id; answer(() => It.use(b, k, to, by)); }
+  // 우리 쪽에서 던지거나, 쓰는 사람 머리 위에 띄운다
+  async function toss(e) {
+    const foes = e.all || (e.uid && unit(e.uid) && !hero(unit(e.uid)) ? [e.uid] : []), us = crew(true), mid = (l) => l.reduce((p, id) => [p[0] + at(id)[0] / l.length, p[1] + (at(id)[1] - at(id)[2] * 0.45) / l.length], [0, 0]);
+    const from = mid(us.map((u) => u.uid)), to = foes.length ? mid(foes) : e.uid ? [at(e.uid)[0], at(e.uid)[1] - at(e.uid)[2] * 0.8] : [from[0], from[1] - 60], el = add('toss', `left:${to[0] - 48}px;top:${to[1] - 48}px`); el.innerHTML = icon(e.id);
+    S.play('use/' + e.id);
+    if (foes.length) { const dx = from[0] - to[0], dy = from[1] - to[1]; await el.animate([{ transform: `translate(${dx}px,${dy}px) rotate(-200deg) scale(.7)` }, { transform: `translate(${dx / 2}px,${dy / 2 - 130}px) rotate(-90deg)`, offset: 0.5 }, { transform: 'none' }], { duration: ms(480) }).finished.catch(() => {}); el.remove(); }
+    else once(el, [{ transform: 'scale(.5)', opacity: 0 }, { transform: 'none', opacity: 1, offset: 0.25 }, { transform: 'translateY(-14px)', opacity: 1, offset: 0.75 }, { transform: 'translateY(-34px)', opacity: 0 }], 900);
+    if (e.id === 'i_pot') { fx(null, 'fire', to); shake(1.2); foes.forEach((id) => { if (els[id]) { pose(id, 'hurt'); flash(id); knock(id, 0.8); } }); await w(160); }
+    else if (e.id === 'i_smoke') { us.forEach((u, i) => { const [x, y, h] = at(u.uid); for (let n = 0; n < 2; n++) { const p = add('puff', `left:${x - 90 + n * 50}px;top:${y - h * (0.35 + n * 0.3)}px`, 'img'); p.src = `${A}fx/ink_fume.webp`; once(p, [{ transform: 'scale(.4)', opacity: 0 }, { transform: 'scale(1.3)', opacity: 0.85, offset: 0.35 }, { transform: 'translateY(-50px) scale(1.7)', opacity: 0 }], 1500, { delay: ms(i * 70), fill: 'both' }); } }); brief(`퇴각 ${Lab.fleeOdds(b)}%`, 1800); await w(900); }
+    else await w(foes.length ? 120 : 520);
+  }
   function finish() { if (busy) return; answer(() => (squad() ? B.endSquad(b) : B.heroAct(b, 'pass', b.active))); }
   function answer(f) {
     if (!waiter) return; const r = f(); if (r.error) { S.play('deny'); return brief(r.error); }
@@ -250,7 +285,7 @@
   const chest = (id) => { const [x, y, h] = at(id); return [x, y - h * 0.45]; };
   const cam = (id, on) => { if (on && els[id]) { const [x, y, h] = at(id); app.style.setProperty('--dx', x + 'px'); app.style.setProperty('--dy', y - h * 0.45 + 'px'); $('dim').style.opacity = on; $('cam').style.transform = `translateX(${Math.max(-130, Math.min(60, 330 - x))}px) scale(1.1)`; } else { $('dim').style.opacity = 0; $('cam').style.transform = ''; } };
   async function banner(t, c, n) { const e = $('ban'); e.textContent = t; e.style.color = c; e.classList.toggle('long', t.length > 6); e.animate([{ opacity: 0, transform: 'scale(1.5)' }, { opacity: 1, transform: 'none', offset: 0.16 }, { opacity: 1, offset: 0.75 }, { opacity: 0 }], { duration: ms(n) }); await w(n * 0.8); }
-  function speech(id, t) { if (!els[id] || !t) return; const [x, y, h] = at(id), e = add('sayb', `left:${x}px;top:${y - h * 0.98}px`); e.textContent = t; setTimeout(() => e.remove(), ms(2100)); }
+  function speech(id, t) { if (!els[id] || !t) return; const [x, y, h] = at(id), e = add('sayb', `left:${x}px;top:${y - h * 0.98}px`); e.textContent = t; const r = e.offsetWidth / 2 + 8, W = e.offsetParent ? e.offsetParent.clientWidth : 1280; e.style.left = Math.max(r, Math.min(W - r, x)) + 'px'; setTimeout(() => e.remove(), ms(1400 + t.length * 55)); }
   function plate(e) { const p = document.createElement('div'); p.className = `r${e.r}`; p.innerHTML = `${icon(e.ico)}<span><b>${esc(e.name)}</b><small>${esc(e.text)}</small></span>`; $('plates').append(p); while ($('plates').children.length > 2) $('plates').firstChild.remove(); setTimeout(() => p.remove(), ms(3600)); }
   // 치명타 잔상
   function ghost(id, dx, op, n) {
@@ -377,6 +412,7 @@
         continue;
       }
       if (e.t === 'dice') { await dice(e); continue; }
+      if (e.t === 'item') { actor = act = null; await toss(e); continue; }
       if (e.t === 'light') { $('lt').textContent = `등불 ${Math.round(run.light)}`; hear(e); continue; }
       if (e.t === 'pet') { brief(`${e.name}!`); hear(e); const p = sh.querySelector('.pet'); if (p) p.animate([{ transform: 'none' }, { transform: 'translateY(-40px)' }, { transform: 'none' }], ms(420)); await w(420); continue; }
       if (e.t === 'shine') { plate(Object.assign({}, e, { name: `「${e.name}」` })); S.play('perk'); await w(420); continue; }
@@ -506,5 +542,5 @@
     if (/^[1-9]$/.test(e.key)) { const l = sel ? all('.sk') : all('.ic:not(.x)'); if (l[e.key - 1]) l[e.key - 1].click(); }
     else if (sel && (e.key === 'Enter' || e.key === ' ')) { const o = all('.un.can'); e.preventDefault(); if (o.length === 1 || sh.querySelector('.sk.on .go')) use(o[0].dataset.id); }
   });
-  YD.fight = { loop, outro, close, redraw: () => { if (b && !busy) { sync(); draw(); } }, get busy() { return busy; }, get on() { return !host.hidden; }, get root() { return sh; } };
+  YD.fight = { loop, speech, outro, close, redraw: () => { if (b && !busy) { sync(); draw(); } }, get busy() { return busy; }, get on() { return !host.hidden; }, get root() { return sh; } };
 })(window);

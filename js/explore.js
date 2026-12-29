@@ -29,7 +29,7 @@
   Object.assign(D.RULES.startItems, { x_key: 1, x_shovel: 1, x_herb: 1, x_salt: 0, x_anti: 0, x_bread: 4 }); // 첫 탐험에 쥐여 주는 한 벌
   T.buildings.shop.desc = '바다가 돌려준 물건을 판다. 산 것은 배낭에 들어간다.';
   // 파는 물건, 화면에 나오는 물건
-  const wares = (x) => (on(x, 'tools') ? Object.keys(D.ITEMS) : OLD);
+  const wares = (x) => (on(x, 'tools') ? OLD.concat(SUPPLY) : OLD);
   const itemMax = (c, id) => (id === 'x_bread' ? 12 : on(c, 'pack') || Lab.lv(c, 'shop') >= 2 ? 6 : T.itemMax);
 
   // --- 귀중품: 마을에 돌아오면 저절로 팔린다 ---
@@ -246,7 +246,7 @@
     if (id === 'starve') pct(run, -0.08, notes);
     if (id === 'loot') found(1);
     if (id === 'vault') { const t = Lab.drop(run, 'goal'); if (t) notes.push(`장신구 「${Lab.TRINKETS[t].name}」: ${Lab.TRINKETS[t].desc}`); found(t ? 2 : 3); }
-    if (id === 'supply') for (let i = 0; i < 2; i++) { const k = rng.pick(wares(run)); run.items[k]++; notes.push(`${D.ITEMS[k].name} +1`); }
+    if (id === 'supply') for (let i = 0; i < 2; i++) { const k = rng.pick(i && D.RULES.squad && !on(run, 'tools') ? YD.items.NEW : wares(run)); run.items[k] = (run.items[k] || 0) + 1; notes.push(`${D.ITEMS[k].name} +1`); }
     if (id === 'mats' && run.mats) { const got = { wood: 0, iron: 0, plan: 0 }; for (let i = 0; i < 3; i++) got[rng.chance(55) ? 'wood' : 'iron']++; for (const k in got) run.mats[k] += got[k]; notes.push(Lab.matText(got)); }
     if (id === 'peek') {
       const { far } = paths(run.map, run.hall ? run.hall.to : run.at), h = run.hall && run.map.halls[run.hall.i];

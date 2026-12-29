@@ -9,7 +9,7 @@
 .trinkets.worn { max-height: none; overflow: visible; } .trinkets .hole { grid-column: auto; margin: 0; display: grid; place-items: center; min-height: 40px; border: 2px dashed #6b5a3c; } .trinkets .pairs { margin: 0; color: #ffcf7d; }
 .trinkets [aria-disabled=true] { opacity: .5; }
 .yard .more { display: grid; gap: 6px; margin-top: 10px; } .yard .more button { padding: 5px 10px; font-size: 16px; } .yard .more small { margin-left: 8px; color: var(--amber); }
-.choices .sel { border-image-source: url(assets/ui/button_sel.svg); } .dress img { display: block; height: 250px; margin: 0 auto; object-fit: contain; } .dress button { text-align: center !important; }
+.choices .sel { border-image-source: url(assets/ui/w_sel.webp); } .dress img { display: block; height: 250px; margin: 0 auto; object-fit: contain; } .dress button { text-align: center !important; }
 .fig .idle.on, .fig .attack.on { visibility: hidden; } .masked .fig .idle:not(.on) { visibility: hidden; } .masked:not(.striking):not(.reeling) .fig .idle.on { visibility: visible; }
 .masked.striking .fig .attack:not(.on) { visibility: hidden; } .masked.striking:not(.reeling) .fig .attack.on { visibility: visible; } .striking:not(.masked) .fig .attack.on { visibility: hidden; }
 .skills.n8 { grid-template-columns: repeat(8, 1fr); } .skills.n8 .skill > b { white-space: normal; }

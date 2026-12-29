@@ -58,6 +58,7 @@
     pack: [['sfx_pack'], 'click'], secret: [['sfx_secret'], 'heal'], shard: [['sfx_shard'], 'heal'], ember: [['sfx_ember', 'sfx_light'], 'heal'], rescue: [['sfx_rescue'], 'heal'],
     // 소모품과 도구
     'use/oil': [['sfx_light']], 'use/bandage': [['sfx_heal']], 'use/tea': [['sfx_calm', 'sfx_heal']],
+    'use/i_whet': [['sfx_forge']], 'use/i_pot': [['sfx_hit_fire']], 'use/i_bait': [['sfx_swing']], 'use/i_bell': [['sfx_cue']], 'use/i_smoke': [['sfx_hide']], 'use/i_brew': [['sfx_drink']],
     'use/x_key': [['sfx_unlock', 'sfx_disarm']], 'use/x_shovel': [['sfx_shovel', 'sfx_dig']], 'use/x_bread': [['sfx_eat', 'sfx_heal']],
     'use/x_herb': [['sfx_heal']], 'use/x_anti': [['sfx_heal']], 'use/x_salt': [['sfx_buff']],
     // 마을에서 치른 값

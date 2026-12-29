@@ -13,7 +13,7 @@
     dark: { lamp: '등불을 아끼라니… 저, 저는 반대예요! …그래도 따라는 갈게요.', rogue: '어두운 데서 더 잘 보이는 사람, 여기 있잖아~? 나 말이야, 나.' },
     look: { archer: '구석구석 다 보고 오라는 거네… 이상한 거 만지지만 않으면 괜찮겠지…?', priest: '아래에 뭐가 있는지 적어 오면 되나 봐요. 글씨는 제가 쓸게요.' },
   };
-  const ART = false; // 노인의 그림(assets/scene/npc_old.webp)이 오면 true
+  const ART = true; // 노인의 그림(assets/scene/npc_old.webp)이 오면 true
   const OLD = { hi: ['어디 보자… 오래 쓴 물건일수록 할 말이 많은 법이지. 하나 올려 보게.', '왔는가. 천천히 고르게, 이름은 한 번 새기면 오래 가거든.'], none: '아직 새길 만한 게 없구먼… 좀 더 들고 다니다 오게나.' };
   const coin = (n) => `<span class="cr-c">${YD.art.icon('silver')}${n}</span>`, say = (t) => (t ? `<p class="hl-say">${t}</p>` : ''), cls = (it) => G.RARE[it.r].cls;
   const wrap = (v, html) => `<div class="fg hl cr nk ${v}">${html}</div>`, foot = (note, btns) => `<div class="fg-foot cr-foot"><p>${note || ''}</p>${btns}</div>`;
@@ -52,14 +52,14 @@
       if (can) go = '<button type="button" class="main" data-t="name">새기기</button>';
     } else if (S.todo === 'wake') {
       const r = ready.find((x) => x.k === S.evo) || ready[0];
-      if (r) { const n = K.need.wake(r.k); S.evo = r.k; body = `<p class="big">${ready.map((x) => `<button type="button" class="nk-evo evo-${x.k} ${x === r ? 'sel' : ''}" data-nk="evo" data-v="${x.k}" aria-pressed="${x === r}">${x.name} ${x.kind}</button>`).join('')}<span class="up">${r.effect}</span></p><p>${X.need(n)}</p>`; go = `<button type="button" class="main" data-nk="wake" aria-disabled="${!K.has(c, n)}">깨우기</button>`; } else body = '<p>비전서를 모으고 이력을 더 쌓으면 깨울 수 있다.</p>';
+      if (r) { const n = K.need.wake(r.k); S.evo = r.k; body = `<p class="big">${ready.map((x) => `<button type="button" class="nk-evo evo-${x.k} ${x === r ? 'sel' : ''}" data-nk="evo" data-v="${x.k}" aria-pressed="${x === r}">${x.name} ${x.kind}</button>`).join('')}${r.effect.split(', ').map((t) => `<span class="${/−/.test(t) ? 'loss' : 'up'}">${t}</span>`).join('')}</p><p>${X.need(n)}</p>`; go = `<button type="button" class="main" data-nk="wake" aria-disabled="${!K.has(c, n)}">깨우기</button>`; } else body = '<p>비전서를 모으고 이력을 더 쌓으면 깨울 수 있다.</p>';
       go = `<button type="button" data-gear="${it.id}" data-tab="evo">진화 보기</button>${go}`;
     } else if (!old) body = '<p>노인은 깨운 영웅·전설 장비만 벼린다.</p>';
     else if (it.up < G.UP_MAX) body = `<p>대장간에서 +${G.UP_MAX}까지 강화하면 노인이 이어서 벼린다.</p>`;
     else if (it.up >= max) body = '<p>끝까지 벼렸다.</p>';
     else { const n = K.need.up(it); body = `<p class="big">+${it.up} <u>▶</u> +${it.up + 1} <span>성공 ${K.CHANCE[it.up]}%</span></p><p>${X.need(n)}<span class="down">실패하면 재료만 잃는다</span></p>`; go = `<button type="button" class="main" data-t="up" aria-disabled="${!K.has(c, n)}">맡기기</button>`; }
     const act = (k, i, t, s, dim) => `<button type="button" class="${S.todo === k ? 'on' : ''} ${dim ? 'dim' : ''}" data-nk="todo" data-v="${k}" aria-pressed="${S.todo === k}">${YD.art.icon(i)}<b>${t}</b><small>${s}</small></button>`;
-    return wrap('v-man', `<div class="fg-pic ${cls(it)} ${it.log.evo ? 'evo-' + it.log.evo : ''}">${YD.forgeUI.big(it)}</div><div class="nk-in"><small>${YD.gearUI.named(it)}${G.RARE[it.r].name} ${o.line ? G.LINES[o.line].name + ' ' : ''}${G.SLOT[o.slot]} · ${age(it)}${h ? ` · ${YD.util.josa(h.name, '이', '가')} 쓰는 중` : ''}</small><h3 class="${cls(it)}">${esc(G.nameOf(it))}</h3>
+    return wrap('v-man', `<div class="fg-pic ${cls(it)} ${it.log.evo ? 'evo-' + it.log.evo : ''}">${YD.forgeUI.big(it)}</div><div class="nk-in"><small>${YD.gearUI.named(it)}${G.RARE[it.r].name} ${o.line ? G.LINES[o.line].name.replace(/^방어$/, o.slot === 'a' ? '' : '방어') + ' ' : ''}${G.SLOT[o.slot]} · ${age(it)}${h ? ` · ${YD.util.josa(h.name, '이', '가')} 쓰는 중` : ''}</small><h3 class="${cls(it)}">${esc(G.nameOf(it))}</h3>
       <div class="fg-acts">${act('name', 'c_quill', '이름 새기기', can ? (it.nick ? '다시 새기기' : '아직 없다') : '영웅부터', !can)}${act('wake', 'ember', '깨우기', ready.length ? '깨울 수 있다' : '아직 못 한다', !ready.length)}${act('up', 'w_iron', '강화 맡기기', !old ? '아직 못 한다' : it.up >= max ? '끝까지 했다' : `+${it.up}`, !old || it.up < G.UP_MAX || it.up >= max)}<button type="button" data-gear="${it.id}" data-tab="past">${YD.art.icon('blueprint')}<b>이력 보기</b><small>${it.log.who.length ? `${it.log.who.length}대째` : '없음'}</small></button></div>
       <div class="fg-do">${body}</div></div>${foot('', `<button type="button" data-nk="main">취소</button>${go}`)}`);
   }
@@ -70,7 +70,7 @@
     const rows = n ? G.reqs(it || { b: 'w_great', r: 0, up: 0, log: { who: [], kills: 0, back: 0 } }, at).slice(0, n) : [];
     const body = S.notes ? `<div class="nk-t">${Lo.TITLES.map((k) => (c.lore[k] ? `<p><b>${G.TITLE[k].name}</b> ${G.titleAsk(k)} ${G.titleMax(k)} · <span class="up">${G.sumText(G.TITLE[k].mod)}</span></p>` : '<p class="dim">? ? ?</p>')).join('')}</div>`
       : !n ? '<p>아직 한 쪽도 찾지 못했다. 던전의 주인과 강적이 지니고 있다.</p>'
-        : `<p class="big"><b class="evo-${at}">「${G.EVO[at].name}」 장비로 깨운다</b>${n >= max ? `<span class="up">무기 ${G.sumText(G.EVO[at].w)}</span>` : ''}</p><p>${rows.map((q) => `<span class="${it && q.n >= q.max ? 'up' : ''}">${it && q.n >= q.max ? '✔ ' : ''}${q.ask} ${it ? `${q.n} / ${q.max}` : q.max}</span>`).join('')}${n < max ? `<span class="nk-dim">? ? ? 못 찾은 쪽 ${max - n}</span>` : ''}</p>${it ? `<p><button type="button" class="nk-near" data-gear="${it.id}" data-tab="evo">가장 가까운 장비: ${esc(G.nameOf(it))}</button></p>` : ''}`;
+        : `<p class="big"><b class="evo-${at}">「${G.EVO[at].name}」 장비로 깨운다</b>${n >= max ? `<span class="up">무기 ${G.sumText(G.EVO[at].w)}</span>` : ''}</p><p>${rows.map((q) => `<span class="${it && q.n >= q.max ? 'up' : 'wait'}">${it && q.n >= q.max ? '✔ ' : ''}${q.ask} ${it ? `${q.n} / ${q.max}` : q.max}</span>`).join('')}${n < max ? `<span class="nk-dim">? ? ? 못 찾은 쪽 ${max - n}</span>` : ''}</p>${it ? `<p><button type="button" class="nk-near" data-gear="${it.id}" data-tab="evo">가장 가까운 장비: ${esc(G.nameOf(it))}</button></p>` : ''}`;
     return wrap(`v-man v-lore ${S.notes ? 'v-notes' : ''}`, `<div class="nk-books">${ks.map((k) => { const m = c.lore[k] || 0; return `<button type="button" class="fg-card evo-${k} ${m ? '' : 'none'} ${k === at && !S.notes ? 'on' : ''}" data-nk="book" data-v="${k}" aria-pressed="${k === at && !S.notes}">${YD.art.icon('book')}<strong>${m ? Lo.BOOK[k] : '? ? ?'}</strong>${pips(m, Lo.max(k))}</button>`; }).join('')}</div><div class="fg-do">${body}</div>
       ${foot('', `<button type="button" data-nk="notes" aria-pressed="${S.notes}">칭호 쪽지 ${got.length} / ${Lo.TITLES.length}</button><button type="button" class="main" data-nk="main">돌아가기</button>`)}`);
   }
