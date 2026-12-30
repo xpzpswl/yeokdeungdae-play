@@ -22,7 +22,7 @@
     fatigueRound: 10, // 이 라운드부터 매 라운드 추가 스트레스 (무한 지연 방지)
     fatigueStress: 10,
     // 함께 움직이는 차례: 행동력 = 움직일 수 있는 사람 수 + powMore (적어도 powMin). 우리가 더 빠르면 +1 (powQuick 2 = 턴마다, 1 = 첫 턴만, 0 = 없음), 기습하면 첫 차례에 +powSneak
-    squad: true, powMore: 1, powMin: 2, powQuick: 2, powSneak: 2, taunt: 80, raidShare: 0.5, // taunt: 도발이 노림수를 돌릴 확률(%), raidShare: 기습당했을 때 먼저 덤비는 적의 비율
+    squad: true, powMore: 1, powMin: 2, powQuick: 2, powSneak: 2, taunt: 80, raidShare: 0.5, sneakStun: 0.5, // taunt: 도발이 노림수를 돌릴 확률(%), raidShare: 기습당했을 때 먼저 덤비는 적의 비율, sneakStun: 우리가 기습했을 때 기절한 채 시작하는 적의 비율
     passSilver: 10, // 전리품을 고르지 않을 때 받는 은화
     startItems: { oil: 2, bandage: 1, tea: 1 },
   };

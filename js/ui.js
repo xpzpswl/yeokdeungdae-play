@@ -33,7 +33,7 @@
     $('lightName').textContent = L.name;
     $('lightTier').textContent = L.info;
     $('light').title = `${L.name}(${L.info}). 밝을수록 안전하고 기습하기도 쉽다. 어두울수록 적이 세지지만 치명타가 잘 터지고 보상도 는다.`;
-    document.querySelectorAll('.gauge i').forEach((i) => (i.style.width = run.light + '%'));
+    document.querySelectorAll('.gauge i').forEach((i) => i.style.setProperty('--lv', run.light + '%'));
     document.body.dataset.light = L.tone;
   }
   function drawRelics() {
@@ -352,7 +352,11 @@
     keep();
     const won = run.phase === 'reward' && run.reward || {}, got = [run.silver > coin ? `은화 +${run.silver - coin}` : ''].concat(won.mats ? String(won.mats).split(', ') : []).filter(Boolean).map((t) => `<span>${matIcon(t)}${esc(t)}</span>`).join('');
     if (!(await YD.fight.outro(over, got, run.phase === 'reward')) || tok !== token) return;
-    if (run.phase === 'reward') { showReward(); await YD.glass.wipe(); if (tok === token) S.play('reward'); return; }
+    if (run.phase === 'reward') { // 닦는 동안은 승리와 전리품만 보인다. 새 장비는 다 닦고 한 박자 뒤에 꺼낸다
+      const late = YD.glass.on; showReward(false, late); await YD.glass.wipe(); if (tok !== token) return;
+      if (!document.querySelector('.sp.wait')) { S.play('reward'); return; }
+      S.play('reward'); await new Promise((r) => setTimeout(r, 900)); if (tok === token) YD.gearUI.reveal(); return;
+    }
     YD.fight.close();
     refresh();
     const s = YD.cut.scene(); await s.w(400); s.run($('stage'), [{ transform: 'scale(1.09)' }, { transform: 'none' }], 1000, { fill: 'none' }); await YD.cut.lift(s); s.close();
@@ -410,7 +414,7 @@
       ${part('단장', `함께 내려간 단장은 살아 있는 동안 모두에게 도움을 줍니다. ${Object.keys(YD.guild.LEAD).map((k) => `<b>${YD.gear.LINES[k].name}</b> ${YD.guild.LEAD[k].text.replace('함께 간 모두 ', '')}`).join(', ')}.`)}
       ${part('용병단', `탐험을 돌파하면 명성이 오르고, 이름이 알려질수록 부두에 좋은 용병이 찾아옵니다. 본부에서 쉬는 용병을 파견 보내면 다음 탐험이 끝날 때 돌아옵니다. 맞는 계열이면 ${YD.guild.ODDS[1]}%, 아니면 ${YD.guild.ODDS[0]}% 확률로 성공합니다. 졸업한 용병은 가끔 찾아와 신입 한 명을 가르쳐 줍니다.`)}
       ${part('스트레스', '적에게 맞거나 어둠이 다가오면 오르고, 세게 맞으면 더 오릅니다. 우리가 치명타를 터뜨리거나 모닥불에서 쉬거나 찻잎을 쓰면 내려갑니다. 100이 되면 대개 무너져서 멋대로 행동하고, 드물게 각성합니다. 200이 되면 심장마비로 사경에 빠지고, 이미 사경이면 죽습니다.')}
-      ${part('등불', '밝을수록 안전하고 기습하기도 쉽습니다. 어두울수록 적이 세지지만 치명타가 잘 터지고 보상도 늘어납니다.')}
+      ${part('등불', '밝을수록 안전하고 기습하기도 쉽습니다. 기습하면 적의 대열이 뒤엉키고 절반이 기절한 채 시작합니다. 기습당하면 우리 대열이 뒤엉키고 적이 먼저 덤빕니다. 어두울수록 적이 세지지만 치명타가 잘 터지고 보상도 늘어납니다.')}
       ${part('저장', '마을에서든 탐험이나 전투 중이든, 행동할 때마다 자동으로 저장됩니다. 저장 칸은 셋입니다.')}</div>
       <div class="row"><button type="button" class="main" data-do="closeHelp">닫기</button>${YD.townUI.campaign && document.body.dataset.mode ? '<button type="button" data-do="title">타이틀로</button>' : ''}</div>`, 'wide');
   }
@@ -420,7 +424,7 @@
   function showEvent() {
     const ev = Lab.view(run), r = run.event.result;
     if (ev.camp) return YD.restUI.camp(run, ev);
-    if (r) modal(`${r.sprung ? '<p class="over trapped">함정에 걸렸다!</p>' : ''}<h2>${ev.title}</h2>${r.itch ? `<p class="itch">${esc(r.itch)}</p>` : ''}<p>${r.text}</p>${r.notes.length ? `<ul class="notes">${r.notes.map(YD.restUI.note).join('')}</ul>` : ''}<div class="row"><button type="button" class="main" data-do="continue">계속 내려간다</button></div>`);
+    if (r) modal(`${r.sprung ? '<p class="over trapped">함정에 걸렸다!</p>' : ''}<h2>${ev.title}</h2>${r.itch ? `<p class="itch">${esc(r.itch)}</p>` : ''}<p>${r.text}</p>${r.notes.length ? `<ul class="notes">${r.notes.map(YD.restUI.note).join('')}</ul>` : ''}<div class="row"><button type="button" class="main" data-do="continue">확인</button></div>`);
     else modal(`${ev.trap ? '<p class="over">함정을 알아챘다</p>' : ''}<h2>${ev.title}${ev.camp ? ` <small class="left">여유 ${'●'.repeat(ev.camp.left)}${'○'.repeat(3 - ev.camp.left)}</small>` : ''}</h2><p>${ev.text}</p>${HU.warn(run)}<div class="choices ${ev.camp ? 'camp' : ''}">${ev.choices.map((c, i) => {
       const no = R.choiceBlocked(run, c);
       return `<button type="button" data-choice="${i}" ${no ? 'disabled' : ''} class="${c.role ? 'by-role' : ''}">${c.role && !no ? YD.art.face(c.role) : ''}<b>${c.role ? `[${D.HEROES[c.role].role}] ` : ''}${c.label}</b><small>${c.hint}${no ? ` (${no})` : ''}</small></button>`;
@@ -443,9 +447,9 @@
     if (r.dark) put('', '어둠 속의 승리', '보상을 하나 더 고를 수 있다.', 'gold');
     return l;
   }
-  function showReward(again) {
+  function showReward(again, late) {
     const r = run.reward;
-    if (r.gear && (!r.seen || again === true)) { r.seen = true; keep(); if (YD.gearUI.found(r.gear.it.id, YD.restUI.head(run, spoils()), again === true)) return; }
+    if (r.gear && (!r.seen || again === true)) { r.seen = true; keep(); if (YD.gearUI.found(r.gear.it.id, YD.restUI.head(run, spoils()), again === true, late)) return; }
     YD.restUI.prizes(run, spoils());
   }
   // 보상을 다 고르면 그제야 싸움터를 떠난다

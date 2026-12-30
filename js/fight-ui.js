@@ -234,7 +234,7 @@
     all('.un').forEach((e) => {
       const u = unit(e.dataset.id), on = o.targets.includes(e.dataset.id), old = e.querySelector('.gs'); if (old) old.remove(); e.classList.toggle('can', on); if (!on) return;
       const p = B.preview(b, h, u, sel.id), n = p.hits || 1, x = p.dmg && p.dmg.map((v) => v * n);
-      const t = x ? `${x[0] === x[1] ? x[0] : x.join('~')}<small>${x[0] >= u.hp ? '<em>쓰러진다</em> ' : ''}명중 ${p.hit}%</small>` : p.heal ? `+${p.heal.join('~')}` : p.stress < 0 ? `스트레스 −${-p.stress}` : s.guard ? '지킨다' : s.swap ? '바꾼다' : '';
+      const t = x ? `${x[0] === x[1] ? x[0] : x.join('~')}<small>${x[0] >= u.hp ? '<em>쓰러진다</em> ' : ''}명중 ${p.hit}%</small>` : p.heal ? `+${p.heal.join('~')}` : p.stress < 0 ? `스트레스 −${-p.stress}` : s.guard ? '지킨다' : s.swap ? '교체' : '';
       if (t) e.insertAdjacentHTML('beforeend', `<div class="gs">${t}</div>`);
     });
     hint(B.defends(s) && squad() ? `막으면 ${josa(h.name, '은', '는')} 이번 차례가 끝난다` : ''); // 누르는 법은 첫 장에서만 알려 준다
@@ -646,6 +646,20 @@
   }
   async function dice(e) { hint(`주사위 ${e.d[0]} + ${e.d[1]}${e.plus ? ` + ${e.plus}` : ''} = ${e.sum}`); S.play(e.ok ? 'mark' : 'miss'); await banner(e.great ? '크게 성공' : e.ok ? '퇴각 성공' : '퇴각 실패', e.ok ? '#ffd25e' : '#ff8a4a', 1600); hint(''); }
 
+  // 기습: 당한 쪽 위로 붓질이 지나가고, 놀란 사람들의 자리가 뒤바뀐다. 우리가 기습했으면 절반이 기절한다
+  async function raid(e) {
+    const my = token, ours = e.side === 'hero', l = crew(ours), was = l.map((u) => at(u.uid)), calm = calmView(); if (!l.length) return; app.classList.add('raiding');
+    const cx = was.reduce((s, p) => s + p[0], 0) / was.length, cy = was.reduce((s, p) => s + p[1] - p[2] * 0.45, 0) / was.length, wd = 760, d = ours ? -1 : 1;
+    S.play(ours ? 'ambush' : 'crit'); const f = add('raid', `left:${cx - wd / 2}px;top:${cy - wd / 3}px;width:${wd}px;height:${(wd * 2) / 3}px`, 'img'); f.src = `${A}fx/raid_${ours ? 'foe' : 'us'}.webp`;
+    const A0 = d > 0 ? 'inset(0 100% 0 0)' : 'inset(0 0 0 100%)', B0 = 'inset(0 0 0 0)'; once(f, calm ? [{ opacity: 1 }, { opacity: 0 }] : [{ clipPath: A0, transform: `translateX(${-d * 60}px)` }, { clipPath: B0, transform: 'none', offset: 0.2 }, { clipPath: B0, opacity: 1, transform: 'none', offset: 0.6 }, { clipPath: B0, opacity: 0, transform: `translateX(${d * 30}px)` }], 900);
+    await w(130); if (my !== token) return; if (!calm) shake(2.2); l.forEach((u) => { pose(u.uid, 'hurt'); flash(u.uid); }); await w(330); if (my !== token) return;
+    const word = banner(ours ? '대열이 뒤엉켰다!' : '적 대열이 뒤엉켰다!', ours ? '#ff8a4a' : '#ffd25e', 1500); S.play('move');
+    place(); l.forEach((u, i) => { if (Math.abs(was[i][0] - at(u.uid)[0]) < 5) return; puff(u); if (!calm) body(u.uid).animate([{ transform: 'none' }, { transform: `translateY(-${26 + (i % 2) * 16}px) rotate(${d * 7}deg)` }, { transform: 'none' }], { duration: ms(420), easing: 'ease-out' }); });
+    await w(430); if (my !== token) return; l.forEach(puff);
+    for (const id of e.out) { if (my !== token) return; if (!els[id]) continue; const [x, y, h] = at(id), q = add('bang', `left:${x - 45}px;top:${y - h * 1.12}px;width:90px;height:90px`, 'img'); q.src = `${A}fx/bang.webp`; once(q, [{ transform: 'scale(.2) rotate(-18deg)', opacity: 0 }, { transform: 'scale(1.2) rotate(6deg)', opacity: 1, offset: 0.18 }, { transform: 'none', opacity: 1, offset: 0.75 }, { transform: 'translateY(-14px)', opacity: 0 }], 1000); ail(id); S.play('stun'); num(id, '기절!', 'good'); await w(170); }
+    await word; await w(e.out.length ? 420 : 120); if (my !== token) return; l.forEach((u) => { if (!e.out.includes(u.uid)) pose(u.uid, rest(u)); }); app.classList.remove('raiding');
+  }
+
   // ---------- 사건을 차례로 보여 준다 ----------
   const OLD = { hit: (e) => (e.crit ? 'crit' : 'hit'), miss: () => 'miss', heal: () => 'heal', door: () => 'down', dead: () => 'down', stress: (e) => (e.n > 0 ? 'stress' : ''), mind: (e) => (e.good ? 'win' : 'down') };
   function hear(e, blow) { const seen = S.batch([e], blow, b), n = OLD[e.t] && OLD[e.t](e); if (n && !seen.has(n)) S.play(n); }
@@ -660,6 +674,7 @@
       if (/^(log|corpse)$/.test(e.t)) continue;
       if (e.uid && !els[e.uid]) { if (unit(e.uid)) sync(); else if (e.t !== 'act') continue; }
       if (e.t === 'round') { pluck(); if (e.surprise && named) named = false; else if (e.surprise) { hear(e); await banner(e.surprise === 'hero' ? '기습당했다' : '기습', e.surprise === 'hero' ? '#ff8a4a' : '#ffd25e', 1300); } else if (e.n > 1) brief(`${e.n}턴`, 1300); YD.ui.logPush({ text: `— ${e.n}턴 —`, tone: 'dim' }); $('rd').textContent = `${e.n}턴`; continue; }
+      if (e.t === 'raid') { await raid(e); continue; }
       if (e.t === 'act') {
         const u = unit(e.uid); if (!u || !els[e.uid]) continue; actor = e.uid; act = e; rear = null; swapFor(u, e.id); S.act(e, u);
         if (e.ult) { S.play('ult'); cam(actor, 0.8); await banner(e.name, '#ffd25e', 1100); cam(); }

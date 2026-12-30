@@ -71,8 +71,8 @@
   // 이 사람이 이 무기를 든 그림이 있는가
   R.ACT = ACT;
   const BOWS = ['w_long', 'w_fan', 'w_cross'];
-  R.can = (who, wp) => (who === 'archer' ? BOWS.includes(wp) : who === 'musa' ? wp === 'w_musa' : OWN[wp] === who || !!(HANDS[who] && KIT[who].includes(wp) && HOLD[wp]));
+  R.can = (who, wp) => (who === 'archer' ? BOWS.includes(wp) : who === 'musa' ? wp === 'w_musa' : who === 'rogue' && ['w_fist', 'w_spin', 'w_chain'].includes(wp) || OWN[wp] === who || !!(HANDS[who] && KIT[who].includes(wp) && HOLD[wp]));
   R.first = (who) => (KIT[who] || [])[0]; HOLD.w_musa = { grip: [256, 420], size: 0.8, far: 0.58, raise: 1 }; R.KIT = KIT; R.HANDS = HANDS; R.art = art; R.ART = ART;
-  R.rig = (wp, p, gr, who) => (who === 'archer' ? R.silbi(wp, p, gr) : who === 'musa' ? whole(p) : who && OWN[wp] !== who ? draw(who, wp, p, gr) : rig(wp, p, gr));
+  R.rig = (wp, p, gr, who) => (who === 'archer' ? R.silbi(wp, p, gr) : who === 'musa' ? whole(p) : who && who !== 'rogue' && OWN[wp] !== who ? draw(who, wp, p, gr) : rig(wp, p, gr, who));
   R.poses = (who, wp) => (who === 'musa' ? Object.keys(MUSA) : HANDS[who] ? Object.keys(HANDS[who]) : poses(who, wp));
 })();

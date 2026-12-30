@@ -51,7 +51,7 @@
       : ask ? `<div class="cf-ask"><div class="cf-rows">${ask.map(line).join('')}</div><button type="button" class="cf-no" data-rest="">취소</button></div>`
         : `<div class="cf-acts">${group.map(({ c, i }, n) => `<button type="button" data-rest="c${i}" class="${blocked(c) ? 'off' : ''}"><i>${YD.art.icon(ACTS[n] || 'campfire')}</i>${c.label}</button>`).join('')}</div>`;
     const html = `<div class="cf ${ask ? 'asking' : ''} ${r ? 'over' : ''}"><div class="cf-bg"></div><div class="cf-glow"></div>${folk}${got.rest.length && !r ? `<p class="cf-chips fly">${got.rest.map((n) => `<span>${n}</span>`).join('')}</p>` : ''}
-      <header><h2>모닥불</h2>${r ? '' : `<span>남은 여유 ${dots(t.left, 3)}</span>`}${r ? '<button type="button" class="main" data-do="continue">계속 내려간다</button>' : `<button type="button" class="${t.left ? '' : 'main'}" data-rest="c${end}">일어나기</button>`}</header>${foot}</div>`;
+      <header><h2>모닥불</h2>${r ? '' : `<span>남은 여유 ${dots(t.left, 3)}</span>`}${r ? '<button type="button" class="main" data-do="continue">일어나기</button>' : `<button type="button" class="${t.left ? '' : 'main'}" data-rest="c${end}">일어나기</button>`}</header>${foot}</div>`;
     YD.ui.modal(html, 'full');
   }
 

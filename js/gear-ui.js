@@ -183,17 +183,19 @@
   function skillsNow(h, s) { return s === 'c' ? [] : h.gear[s] ? G.skillsOf(h.gear[s]) : s === 'w' ? G.WORN[h.key].slice(0, 2) : G.WORN[h.key].slice(2); }
   const burst = (it) => `<div class="gr-burst ${tone(it)}"><img src="assets/fx/crit_gold.webp" alt="">${big(it)}</div>`;
   // 던전에서 얻은 장비
-  function found(id, top, quiet) {
+  let held = '';
+  function found(id, top, quiet, late) { // late: 자리만 잡아 두고 reveal()이 꺼낸다
     const run = YD.ui.run, it = run.loot.find((x) => x.id === id);
     if (!it) return false;
     const s = G.BASES[it.b].slot, own = it.x && G.NAMED[it.x], fit = run.party.filter((h) => G.fits(h, it)), names = (l) => l.map((k) => D.SKILLS[k].name).join(', ');
     const all = G.lines(it), change = (h) => { const l = diff(h, it).filter((x) => !top || h.gear[s] || !all.includes(x[0])); return top && !l.length ? '' : chips(l); }; // 빈 칸이면 위에 적은 능력이 그대로 늘어난다
-    if (!quiet) YD.sound.play(it.r >= 3 ? 'perk' : 'reward');
-    YD.ui.modal(`${top ? `<div class="sp">${top}<h3>새 장비를 찾았다</h3>` : ''}<div class="gr ${tone(it)}">${burst(it)}<div class="gr-in"><p class="over">${named(it)}${G.RARE[it.r].name} ${G.SLOT[s]}${G.BASES[it.b].line ? ` · ${G.BASES[it.b].only ? G.ofWho(G.BASES[it.b]).trim() : G.LINES[G.BASES[it.b].line].name + ' 계열'}` : ''}</p><h2>${esc(G.nameOf(it))}</h2><p class="g-stat">${G.lines(it).filter((t) => !own || t !== own.desc).map((t) => `<b>${t}</b>`).join('')}</p>${own ? `<p class="g-own"><b>고유 효과</b> ${own.desc}</p>${top ? '' : tale(it)}` : ''}${s === 'c' ? '' : `<p class="gr-sk">기술: <b>${names(G.skillsOf(it))}</b></p>`}</div>
+    const ring = it.r >= 3 ? 'perk' : 'reward'; held = late ? ring : ''; if (!quiet && !late) YD.sound.play(ring);
+    YD.ui.modal(`${top ? `<div class="sp${late ? ' wait' : ''}">${top}<h3>새 장비를 찾았다</h3>` : ''}<div class="gr ${tone(it)}">${burst(it)}<div class="gr-in"><p class="over">${named(it)}${G.RARE[it.r].name} ${G.SLOT[s]}${G.BASES[it.b].line ? ` · ${G.BASES[it.b].only ? G.ofWho(G.BASES[it.b]).trim() : G.LINES[G.BASES[it.b].line].name + ' 계열'}` : ''}</p><h2>${esc(G.nameOf(it))}</h2><p class="g-stat">${G.lines(it).filter((t) => !own || t !== own.desc).map((t) => `<b>${t}</b>`).join('')}</p>${own ? `<p class="g-own"><b>고유 효과</b> ${own.desc}</p>${top ? '' : tale(it)}` : ''}${s === 'c' ? '' : `<p class="gr-sk">기술: <b>${names(G.skillsOf(it))}</b></p>`}</div>
       <div class="gr-fit">${fit.map((h) => `<div><span class="mini">${YD.art.head(h)}</span><p><b>${h.name}</b> <small>${h.gear[s] ? esc(G.nameOf(h.gear[s])) : s === 'c' ? '빈 장신구 칸' : `낡은 ${G.SLOT[s]}`}${s === 'c' ? '' : ` (${names(skillsNow(h, s))})`}</small><span class="gr-diff">${change(h)}</span></p><button type="button" class="${top ? 'main' : ''}" data-gw="wear" data-v="${h.uid}" data-id="${it.id}">지금 장착하기</button></div>`).join('') || '<p class="note">지금 일행 중에는 쓸 사람이 없다. 마을에서 임자를 찾아 주자.</p>'}</div>
       <div class="row"><button type="button" class="${top ? '' : 'main'}" data-gw="pack">가방에 넣기</button></div></div>${top ? '</div>' : ''}`, top ? `full spoils ${YD.fight.on ? '' : 'alone'}` : 'wide');
     return true;
   }
+  function reveal() { const e = document.querySelector('.sp.wait'); if (!e) return; e.classList.remove('wait'); YD.sound.play(held); const b = e.querySelector('.gr button'); if (b) b.focus({ preventScroll: true }); }
   // 귀환 보고에서 장비가 자란 소식
   function news(l) {
     if (l.page) return `<li class="gl-li">${pageCard({ k: l.page, text: l.text })}</li>`;
@@ -260,5 +262,5 @@
     }
     if (d.gw === 'pack') { YD.sound.play('click'); YD.ui.toReward(); }
   });
-  YD.gearUI = { hearts, named, kin, tale, rise, riseSay, risen, heart, mood, tag, wills, owed, ties, tied, remember, minds, trace, skillsNow, woke, pageCard, open, found, news, shine, fame, graves, diff, chips, burst };
+  YD.gearUI = { hearts, named, kin, tale, rise, riseSay, risen, heart, mood, tag, wills, owed, ties, tied, remember, minds, trace, skillsNow, woke, pageCard, open, found, reveal, news, shine, fame, graves, diff, chips, burst };
 })(window);

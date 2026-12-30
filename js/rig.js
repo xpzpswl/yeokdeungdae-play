@@ -14,6 +14,9 @@
     idle: { h: [[189, 406, 225, 1], [453, 408, 135]] }, raise: { h: [[128, 367, 221, 1], [507, 324, 22]] }, attack: { dx: 4, h: [[512, 379, 95], [135, 460, 224, 2]] }, hurt: { h: [[103, 365, 216, 1], [536, 156, 154, 3]] },
     kneel: { h: [[131, 436, 219, 1], [548, 612, 84, 3]] }, // 주먹으로 땅을 짚고 무기는 옆으로 쥔다
   };
+  // 주먹 무기를 끼면 팔뚝이 뻗은 쪽을 따른다 [가까운 손, 먼 손]
+  const FIST = { idle: [195, 172], raise: [196, 75], attack: [90, 244], hurt: [212, 110], kneel: [194, 173], after: [248, 264], aim: [15], beckon: [10], coin: [190], cross: [125, 50], fling: [0, 185], fold: [65, 255], hide: [235, 12], leap: [126, 340], rest: [180, 135], slide: [78, 172], smear: [0, 85], snatch: [262], throw: [0, 200] };
+  FIST.low = FIST.back = FIST.torn = FIST.idle;
   Object.assign(HOLD, { w_twin: { belly: 1, /* 배가 부른 바깥쪽이 날이라 낫과 반대로 쥔다 */ far: 0.58, grip: [255, 372], size: 0.5, raise: 1 }, w_venom: { far: 0.57, grip: [256, 372], size: 0.5, raise: 1 }, w_sickle: { far: 0.6, lie: 72, grip: [263, 408], size: 0.5, raise: 1 } });
   // 실비: bow = 활을 쥔 손 [x, y, 각도], s = 시위를 건 손가락 자리(없으면 시위가 곧다), bend = 활이 휜 정도
   const ARCH = {
@@ -60,8 +63,13 @@
     const t = (B.dir * Math.PI) / 180, u = a.hang && (a.hang[0] - a.x) * z * (B.turn ? -1 : 1), v = a.hang && (a.hang[1] - gy) * z, pot = a.hang ? `<g transform="translate(${B.hand[0] + u * Math.cos(t) - v * Math.sin(t)} ${B.hand[1] + u * Math.sin(t) + v * Math.cos(t)})"><g class="pot"><image href="${A}arms/${wp}_pot.webp" width="512" height="512" transform="scale(${z}) translate(${-a.hang[0]} ${-a.hang[1]})"/></g></g>` : '';
     return layer('priest', p, `<g transform="translate(${B.hand}) rotate(${B.dir}) scale(${z}) translate(${-a.x} ${-gy})${a.hang && B.turn ? ` translate(${a.x * 2} 0) scale(-1 1)` : ''}"><image href="${art(wp, gr)}" width="512" height="512"/></g>` + pot, '', B.dx);
   }
-  function rig(wp, p, gr = 0) {
+  function rig(wp, p, gr = 0, who) {
     if (OWN[wp] === 'archer') return rigBow(wp, p, gr); if (OWN[wp] === 'priest') return rigPole(wp, p, gr);
+    if (who === 'rogue' && OWN[wp] !== 'rogue') { // 핀이 드는 주먹 무기는 두 손에 씌우고(FIST: 팔이 뻗은 쪽), 갈고리는 가까운 손에만 든다
+      const a = HOLD[wp], B = TWO[p], F = FIST[p] || [], src = window.RIG.art(wp, gr), one = ([x, y, d], img, f) => `<g transform="translate(${x} ${y}) rotate(${d}) scale(${a.size}) translate(${-a.grip[0]} ${-a.grip[1]})${f ? ` translate(${a.grip[0] * 2} 0) scale(-1 1)` : ''}"><image href="${img}" width="512" height="512"/></g>`;
+      const worn = a.glove ? B.h.map((q, i) => (q && F[i] !== null ? one([q[0], q[1], F[i] === undefined ? q[2] : F[i]], src.replace('.webp', '_on.webp'), i) : '')).join('') : '', held = a.glove || !B.h[0] ? '' : one(B.h[0], src, 0);
+      return `<svg class="pic" data-p="${p}" viewBox="0 0 640 640"><g${B.dx ? ` transform="translate(${B.dx} 0)"` : ''}><g filter="url(#ol)">${held}<image href="${A}rig/rogue_${p}.webp" width="640" height="640"/>${marks('rogue', p)}${worn}</g></g></svg>`;
+    }
     if (OWN[wp] === 'rogue') {
       const a = HOLD[wp], B = TWO[p], one = ([x, y, d, f]) => `<g transform="translate(${x} ${y}) rotate(${d === 84 && a.lie || d}) scale(${a.size}) translate(${-a.grip[0]} ${-a.grip[1]})${(a.belly ? !f || f === 3 : f === 1 || f === 3) ? ` translate(${a.grip[0] * 2} 0) scale(-1 1)` : ''}"><image href="${art(wp, gr)}" width="512" height="512"/></g>`, arms = B.h.slice().reverse().map((q) => (q ? one(q) : '')).join('');
       return `<svg class="pic" data-p="${p}" viewBox="0 0 640 640"><g${B.dx ? ` transform="translate(${B.dx} 0)"` : ''}><g filter="url(#ol)">${arms}<image href="${A}rig/rogue_${p}.webp" width="640" height="640"/>${marks('rogue', p)}</g></g></svg>`;
@@ -75,5 +83,5 @@
   }
   // 그 사람이 가진 자세들
   const poses = (who, wp) => (who === 'knight' ? ['idle', 'raise', 'attack', 'hurt', 'guard', 'kneel', 'low', 'back', 'torn'].filter((p) => p !== 'raise' || HOLD[wp].raise).concat(Object.keys(ACTS.knight)) : Object.keys(SETS[who]));
-  window.RIG = { silbi: rigSilbi, OWN, HOLD, BODY, TWO, ARCH, PRIE, SETS, GRADE, GLOW, rig, poses };
+  window.RIG = { FIST, silbi: rigSilbi, OWN, HOLD, BODY, TWO, ARCH, PRIE, SETS, GRADE, GLOW, rig, poses };
 })();

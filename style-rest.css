@@ -71,3 +71,7 @@
 .itm-foot { position: relative; min-height: calc(var(--u) * 21); display: flex; align-items: center; gap: calc(var(--u) * 3); } .itm-who { display: flex; gap: calc(var(--u) * 1.6); } .itm-who button { width: calc(var(--u) * 17); padding: calc(var(--u) * .8) !important; display: flex; flex-direction: column; align-items: center; } .itm-who img { width: calc(var(--u) * 12); height: calc(var(--u) * 12); object-fit: contain; } .itm-who button:disabled { opacity: .4; } .itm-x { min-width: calc(var(--u) * 18); min-height: calc(var(--u) * 11); }
 .itm-card small { font-size: calc(var(--u) * 3.3); line-height: 1.35; color: #e2d6bc; }
 .cf-n .st { --c: #b784f0; height: calc(var(--u) * 1.2); }
+/* 유리를 닦는 동안 새 장비는 자리만 잡고 기다린다 */
+.sp.wait > h3, .sp.wait > .gr { visibility: hidden; } .sp.wait .gr * { animation: none !important; }
+.sp > .gr { animation: gr-in .32s cubic-bezier(.2, 1.3, .4, 1) both; } .sp.wait > .gr, .calm .sp > .gr { animation: none; } @keyframes gr-in { from { opacity: 0; transform: translateY(12%) scale(.94); } }
+.sp .gr-fit > .note { text-align: center; }

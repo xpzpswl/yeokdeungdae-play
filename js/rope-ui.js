@@ -61,10 +61,17 @@
     gate: { priest: '길을 막고 있어요… 비켜 갈 틈이 없네요.', lamp: '저, 저길 지나가야 해요…?', sew: '비켜 줄 생각은 없어 보이네요.', brawler: '드디어 제대로 된 상대네!', '': '…길을 막고 있네. 비켜 갈 틈도 없어 보여.' },
   };
   let hush = 0;
+  // 지금 낀 무기를 든 모습. 겉옷을 바꿔 입었거나 무기 그림이 없으면 원래 그림
+  function figure(h) {
+    const R = window.RIG, w = h.gear && h.gear.w, b = w ? w.b : { musa: 'w_musa', knight: 'w_great', rogue: 'w_twin', archer: 'w_long', priest: 'w_bell' }[h.key] || (R && R.first(h.key));
+    return R && b && R.can(h.key, b) && !YD.lab.skinOf(RUN(), h) ? R.rig(b, 'idle', w ? w.r : 0, h.key).replace('class="pic"', 'class="rp-pic idle"').replace(' filter="url(#ol)"', '') : YD.art.portrait(h);
+  }
+  // 장면은 그대로인데 장비만 바꿨으면 그 사람 그림만 갈아 끼운다
+  function dress(run) { all('span[data-h]').forEach((e) => { const h = run.party.find((x) => x.uid === e.dataset.h), t = h && figure(h); if (t && e.look !== t) { if (e.look !== undefined || e.innerHTML !== t) e.innerHTML = t; e.look = t; } }); }
   function say(k, h) {
     const run = RUN(), t = SAY[k]; h = h || run.party[Math.floor(Math.random() * run.party.length)]; if (!h || !t) return;
     const old = $('#rptalk'); if (old) old.remove();
-    const e = el(`<div id="rptalk"><span>${YD.art.head(h)}</span><p>${t[h.key] || t['']}</p></div>`); clearTimeout(hush); hush = setTimeout(() => e.remove(), 3600);
+    const e = el(`<div id="rptalk"><span>${YD.art.head(h)}</span><p>${t[h.key] || t['']}</p></div>`); const lt = document.querySelector('.torch').getBoundingClientRect(), me = st.getBoundingClientRect(); if (lt.height) e.style.top = Math.max(84, Math.round(((lt.bottom - me.top) * 720) / me.height) + 16) + 'px'; const men = all('.rp-h'); if (men.length) { const xs = men.map((m) => { const r = m.getBoundingClientRect(); return ((r.left + r.width / 2 - me.left) * 1280) / me.width; }), x = xs.reduce((s, v) => s + v, 0) / xs.length; e.style.left = Math.max(310, Math.min(970, Math.round(x))) + 'px'; e.style.top = 'auto'; e.style.bottom = '232px'; } /* 방에서는 팻말을 가리지 않게 일행 머리 위에 띄운다 */ clearTimeout(hush); hush = setTimeout(() => e.remove(), 3600);
   }
 
   // ---------- 언제나 보이는 것: 밧줄, 어둠, 일행, 소모품 ----------
@@ -129,7 +136,7 @@
       if (!t) return;
       el(`<button type="button" class="rp-room ${now ? 'now' : ''}" ${now ? `data-rp="go" data-v="${i}"` : 'disabled'} style="left:${side(i) ? 742 : 38}px;top:${RY[r.x]}px"><span class="rp-s">${t}</span>${now ? `<span class="rp-m">${r.seen ? '다시 들어간다' : '들어간다'}</span>` : ''}</button>`, wd);
     });
-    el(`<div id="rplift" style="top:${FLOOR[o.at] - 194}px"><i class="line"></i><img src="assets/scene/rp_lift.webp" alt="">${run.party.slice().reverse().map((h, i) => `<span style="left:${8 + i * 42}px">${YD.art.portrait(h)}</span>`).join('')}</div>`, wd);
+    el(`<div id="rplift" style="top:${FLOOR[o.at] - 194}px"><i class="line"></i><img src="assets/scene/rp_lift.webp" alt="">${run.party.slice().reverse().map((h, i) => `<span data-h="${h.uid}" style="left:${8 + i * 42}px">${figure(h)}</span>`).join('')}</div>`, wd);
     hud(); foot(); cam(true);
   }
   function cam(now) { const e = $('#rpworld'); if (!e) return; if (now) e.style.transition = 'none'; e.style.transform = far ? 'translate(420px,64px) scale(.34)' : `translate(0,${-CAM[RUN().rope.at]}px)`; st.classList.toggle('farview', far); if (now) { e.offsetWidth; e.style.transition = ''; } }
@@ -158,7 +165,7 @@
     st.classList.remove('inshaft');
     const run = RUN(), bg = P.place(run, i).bg, ev = D.EVENTS[r.id], src = r.kind === 'rest' ? 'camp' : bg ? 'rp_' + bg : P.PLACES[run.expedition].art ? 'bg_' + run.expedition : 'bt_wet'; scene = { lit: true };
     st.innerHTML = `<img class="bg side" src="assets/scene/${src}.jpg" alt=""><img class="bg side r" src="assets/scene/${src}.jpg" alt=""><img class="bg" src="assets/scene/${src}.jpg" alt="">${ev && ev.prop && r.kind !== 'rest' ? `<img class="rp-f" src="assets/scene/prop_${ev.prop}.webp" alt="" style="height:300px;left:640px;top:360px">` : ''}`;
-    run.party.slice().reverse().forEach((h, j) => stand(el(`<span class="rp-h">${YD.art.portrait(h)}</span>`), 130 + j * 100, 680));
+    run.party.slice().reverse().forEach((h, j) => stand(el(`<span class="rp-h" data-h="${h.uid}">${figure(h)}</span>`), 130 + j * 100, 680));
     hud(); all('.rp-tr').forEach((e) => e.remove());
   }
   const stand = (e, x, y) => { e.style.left = x - H / 2 + 'px'; e.style.top = y - H * 0.985 + 'px'; };
@@ -173,7 +180,7 @@
     const s = r.cells.findIndex((c) => c.kind === 'battle' && !c.roam);
     if (!r.cells[s].done) { const l = troop(r.cells[s].id, run), [x] = at[s]; l.forEach((k, n) => el(`<img class="rp-f sleep" src="${foeSrc(k)}" alt="" style="height:${n ? 172 : 200}px;left:${Math.max(10, Math.min(1080, x - 100 + (n - (l.length - 1) / 2) * 96))}px;top:${n ? 404 : 384}px">`)); }
     all('.sleep').forEach((e) => { e.style.visibility = r.cells[s].lit ? '' : 'hidden'; });
-    run.party.slice().reverse().forEach((h, j) => { const e = el(`<span class="rp-h" data-h="${h.uid}">${YD.art.portrait(h)}</span>`); e.home = home(j); e.at = e.home.slice(); stand(e, ...e.at); });
+    run.party.slice().reverse().forEach((h, j) => { const e = el(`<span class="rp-h" data-h="${h.uid}">${figure(h)}</span>`); e.home = home(j); e.at = e.home.slice(); stand(e, ...e.at); });
     size(el('<canvas aria-hidden="true"></canvas>'));
     me.L.push({ x: CX, y: CY, r: 60, t: () => (118 + run.light * 1.55) * (1 - me.show * 0.055), a: 0.95, main: true });
     r.cells.forEach((c, k) => { if (c.roam) return; if (c.lit) { me.L.push({ x: at[k][0], y: at[k][1], r: at[k][2] + 40, t: () => (at[k][2] + 48) * (1 - me.show * 0.05), a: 1 }); label(k, true); } else el(`<button type="button" class="rp-spot ${c.kind === 'battle' ? 'breath' : ''}" data-rp="shine" data-v="${k}" style="left:${at[k][0]}px;top:${at[k][1]}px">${c.known ? nameOf(run, k) : c.kind === 'battle' ? '숨소리' : P.place(run, i).cells[k][1]}<small>비춘다</small></button>`); });
@@ -286,7 +293,7 @@
     if (run.phase === 'battle' || run.phase === 'reward') { if (YD.fight.on) { hide(); return; } if (!box.hidden) return; if (!run.battle || run.battle.round) return; } // 먹이 덮일 때까지 굴을 그대로 둔다
     if (busy) return;
     const first = box.hidden; if (first) { box.hidden = false; document.body.classList.add('roping'); fit(); }
-    const k = keyOf(run); if (k === key) { hud(); if (document.querySelector('#modal .rp-people')) crew(); return; }
+    const k = keyOf(run); if (k === key) { dress(run); hud(); if (document.querySelector('#modal .rp-people')) crew(); return; }
     key = k; const i = run.rope.room, r = i > 0 ? run.map.rooms[i] : null, fresh = seenRun !== run; seenRun = run;
     if (!first) { veil.classList.remove('go'); veil.offsetWidth; veil.classList.add('go'); }
     if (!r) { shaft(); if (fresh && !run.rope.lit && run.rope.deep === 1 && !run.map.rooms.some((x, n) => n && x.seen)) setTimeout(() => { if (RUN() === run && scene && scene.shaft && !busy && run.rope.deep === 1) say('top'); }, 3100); } else if (r.cells) dark(r, i); else lit(r, i);

@@ -460,9 +460,14 @@
     }
     if (stink) { log(b, '시체 썩는 냄새에 앞 열이 괴로워한다.', 'bad'); front().forEach((h) => addStress(b, h, Math.min(Q.max, stink))); checkOver(b); }
   }
+  // 대열을 뒤섞는다. 섞어도 그대로면 한 칸씩 민다
+  function tangle(l, rng) {
+    const was = l.slice(); for (let i = l.length - 1; i > 0; i--) { const j = rng.int(0, i); [l[i], l[j]] = [l[j], l[i]]; }
+    if (l.length > 1 && l.every((u, i) => u === was[i])) l.push(l.shift());
+  }
   function newRound(b) {
     b.round++;
-    const rng = b.run.rng;
+    const rng = b.run.rng; let raid = null;
     if (b.round > 1) {
       rot(b);
       if (b.over) return;
@@ -474,10 +479,14 @@
         if (b.over) return;
       }
     } else if (b.surprise === 'hero') {
-      log(b, '기습당했다! 대열이 뒤엉켰다.', 'bad');
-      for (let i = b.heroes.length - 1; i > 0; i--) { const j = rng.int(0, i); [b.heroes[i], b.heroes[j]] = [b.heroes[j], b.heroes[i]]; }
-    } else if (b.surprise === 'foe') log(b, '적이 아직 우리를 못 봤다! 먼저 움직인다.', 'good');
+      log(b, '기습당했다! 대열이 뒤엉켰다.', 'bad'); tangle(b.heroes, rng); raid = { side: 'hero', out: [] };
+    } else if (b.surprise === 'foe') { // 우리가 기습했다: 적의 대열이 뒤엉키고, 날랜 절반은 기절한 채로 첫 턴을 맞는다
+      tangle(b.foes, rng); const l = living(b).filter((f) => !f.boss && !(D.FOES[f.key] || {}).still).sort((x, y) => stat(b, y, 'speed') - stat(b, x, 'speed')), out = l.slice(0, Math.ceil(l.length * R.sneakStun));
+      out.forEach((f) => { f.st.stun = true; }); raid = { side: 'foe', out: out.map((f) => f.uid) };
+      log(b, `기습! 적의 대열이 뒤엉키고 ${out.length}마리가 기절했다.`, 'good');
+    }
     emit(b, 'round', null, { n: b.round, surprise: b.round === 1 ? b.surprise : null });
+    if (raid) emit(b, 'raid', null, raid);
     petActs(b);
     if (b.over) return;
     Lab.round(b);
