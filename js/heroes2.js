@@ -331,7 +331,7 @@
   function flip(run, h) { h.st.mask = !h.st.mask; return run.rng.pick(h.st.mask ? SAY.on : SAY.off); }
   const BITE = { name: '덤벼드는 보리', mod: -0.55, acc: 96, crit: 4 };
   // 표식이 있는 적을 때리면 개가 한 번 더 문다
-  const follow = (b, u, t, marked) => (u.key === 'h_hound' && marked && !b.over && b.foes.includes(t) && !t.corpse && b.run.rng.chance(35) ? BITE : null);
+  const follow = (b, u, t, marked) => (u.key === 'h_hound' && marked && !b.over && b.foes.includes(t) && !t.corpse && b.run.rng.chance(Lab.sure && Lab.sure(b, u) ? 100 : 35) ? BITE : null);
   // 훈련은 두 얼굴이 함께 쓴다
   const baseTuned = Lab.tuned;
   Lab.tuned = (x, h, id) => { const s = D.SKILLS[id], n = s.of && h && h.train && h.train[s.of]; return n ? baseTuned(x, { train: { [id]: n } }, id) : baseTuned(x, h, id); };

@@ -16,7 +16,7 @@
     return open ? `「${D.EXPEDITIONS[from].name}」의 재료로 대장간에서 만들거나 던전에서 줍는다.` : '아직 가 보지 못한 곳의 재료로 만든다. 던전에서 줍기도 한다.';
   }
   function info(id) {
-    const e = seen(id), n = G.NAMED[id], o = G.BASES[n ? n.b : id], lore = camp().lore, line = G.ofWho(o);
+    const e = seen(id), n = G.NAMED[id], o = G.BASES[n ? n.b : id], lore = camp().lore, line = G.ofWho(n ? G.baseOf({ x: id, b: n.b }) : o);
     if (!e) return `<div class="dx-in"><h3 class="dim"><span class="g-i">${YD.art.icon(picOf(id))}</span><span>? ? ?<small>${line}${G.SLOT[o.slot]}</small></span></h3><p>${where(id)}</p></div>`;
     const skills = o.sk.map((k) => D.SKILLS[k].name).join(', ');
     return `<div class="dx-in"><h3 class="${G.RARE[e.r].cls}"><span class="g-i ${G.RARE[e.r].cls}">${YD.art.icon(picOf(id))}</span><span>${nameOf(id)}<small>${n ? `${n.aka} · ` : ''}${YD.gearUI.kin(n ? { x: id } : { b: id })}${line}${G.SLOT[o.slot]} · 가장 좋은 것: ${G.RARE[e.r].name}</small></span></h3>${n ? `<p class="g-own"><b>고유 효과</b> ${n.desc}</p>${YD.gearUI.tale({ x: id })}` : YD.gearUI.tale({ b: id })}${skills ? `<p>기술: <b>${skills}</b></p>` : ''}

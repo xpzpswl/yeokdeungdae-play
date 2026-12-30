@@ -62,7 +62,7 @@
   function create(seed, mode, tut) {
     const c = T.newCampaign(seed);
     for (const k in Lab.LIST) c.lab[k] = KEEP.includes(k);
-    Object.assign(c, { g: 1, own: 1, mem: 1, tie: 1, will: 1, mode: MODES[mode] ? mode : 'normal', trips: 0, bag: [], mat: {}, piles: [], raids: 0, stock: [], known: {}, lore: {}, jobs: [], job: null, tale: null, wiped: 0, silver: 40 });
+    Object.assign(c, { g: 1, own: 3, mem: 1, tie: 1, will: 1, mode: MODES[mode] ? mode : 'normal', trips: 0, bag: [], mat: {}, piles: [], raids: 0, stock: [], known: {}, lore: {}, jobs: [], job: null, tale: null, wiped: 0, silver: 40 });
     c.items = { oil: 2, bandage: 2, tea: 1 };
     if (tut) taleParty(c);
     c.roster.forEach((h) => { h.w_off = null; G.sync(h); });
@@ -238,7 +238,7 @@
     const h = hero(c, uid), i = c.bag.findIndex((it) => it.id === id), it = c.bag[i];
     if (!h || !it) return '창고에 없다';
     if (it.broken) return '부서졌다. 먼저 고쳐야 한다';
-    if (!G.fits(h, it)) return `${G.jobsOf(G.BASES[it.b]).map((k) => D.HEROES[k].role).join(', ')}만 쓸 수 있다`;
+    if (!G.fits(h, it)) return `${G.jobsOf(G.baseOf(it)).map((k) => D.HEROES[k].role).join(', ')}만 쓸 수 있다`;
     const s = G.BASES[it.b].slot, old = h.gear[s];
     c.bag.splice(i, 1);
     if (old) c.bag.push(old);
@@ -525,10 +525,10 @@ G.grow(it, c.lore).forEach((g) => {
     if (!c.tie) { TI.recall(c.roster); c.tie = 1; } // 인연이 없던 때의 저장
     if (!c.will) { WL.recall(every(c)); c.will = 1; } // 유언이 없던 때의 저장
     c.lore = c.lore || {}; // 비전서가 없던 때의 저장
-    if (!c.own) { // 전용 장비가 없던 때의 저장: 남의 장비는 벗겨 창고에 두고, 무기가 품은 남의 기술은 제 기술로 바꾼다
+    if (c.own !== 3) { // 전용 장비가 없거나 적던 때의 저장: 남의 장비는 벗겨 창고에 두고, 무기가 품은 남의 기술은 제 기술로 바꾼다
       const rng = roll(c); every(c).forEach((it) => { const o = G.BASES[it.b], l = o && o.slot === 'w' && it.sk && !it.bind && G.spare(it.b); if (l && !l.includes(it.sk)) it.sk = rng.pick(l); });
-      c.roster.concat(c.recruits || []).forEach((h) => ['w', 'a'].forEach((s) => { const it = h.gear && h.gear[s]; if (it && !it.bind && !G.usable(h.key, it.b)) { h.gear[s] = null; if (c.roster.includes(h)) c.bag.push(it); } }));
-      c.own = 1;
+      c.roster.concat(c.recruits || []).forEach((h) => ['w', 'a'].forEach((s) => { const it = h.gear && h.gear[s]; if (it && !it.bind && !G.wears(h.key, it)) { h.gear[s] = null; if (c.roster.includes(h)) c.bag.push(it); } }));
+      c.own = 3;
     }
     U.ready(c); YD.chapter.ready(c); YD.chat.ready(c); YD.side.ready(c); c.roster.concat(c.recruits || []).forEach(G.sync); look(c);
     return c;

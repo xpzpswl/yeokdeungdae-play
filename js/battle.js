@@ -118,10 +118,10 @@
     const c = s.acc + stat(b, src, 'acc') - stat(b, dst, 'dodge') + (src.side === 'foe' ? lightOf(b.run.light).foeAcc : (src.weapon || 0) * 3);
     return clamp(Lab.aimed ? Lab.aimed(b, src, dst, c) : c, 5, 95);
   }
-  function critChance(b, src, s) {
+  function critChance(b, src, s, dst) {
     const L = lightOf(b.run.light);
     const c = (s.crit === undefined && src.side === 'foe' ? 2 : s.crit || 0) + stat(b, src, 'crit');
-    return clamp(src.side === 'hero' ? c + D.HEROES[src.key].crit + L.crit : c + L.foeCrit, 0, 60);
+    return clamp(src.side === 'hero' ? c + D.HEROES[src.key].crit + L.crit + (Lab.keen ? Lab.keen(b, src, dst) : 0) : c + L.foeCrit, 0, 60);
   }
   function damageRange(b, src, dst, s) {
     let m = 1 + stat(b, src, 'dmg');
@@ -142,7 +142,7 @@
     const p = {};
     if (attacks(s)) {
       p.hit = Math.round(hitChance(b, src, dst, s));
-      p.crit = Math.round(critChance(b, src, s));
+      p.crit = Math.round(critChance(b, src, s, dst));
       p.dmg = damageRange(b, src, dst, s);
       p.hits = s.hits || 1;
       p.kill = p.dmg[0] * p.hits >= dst.hp;
@@ -380,7 +380,7 @@
       return;
     }
     const range = damageRange(b, src, dst, s);
-    const crit = !dst.corpse && rng.chance(critChance(b, src, s));
+    const crit = !dst.corpse && rng.chance(critChance(b, src, s, dst));
     const n = crit ? Math.round(range[1] * 1.5) : rng.int(range[0], range[1]);
     const wasCorpse = dst.corpse;
     Lab.reveal(b, dst);
@@ -572,7 +572,7 @@
     if (b.over || !living(b).length) { S.on = false; checkOver(b); return; }
     const foes = living(b).filter((f) => !(D.FOES[f.key] || {}).still);
     S.quick = S.left.length > 0 && foes.length > 0 && mean(S.left.map((id) => stat(b, find(b, id), 'speed'))) > mean(foes.map((f) => stat(b, f, 'speed')));
-    S.pow = S.max = Math.max(R.powMin, S.left.length + S.late.length + R.powMore) + (S.quick && (R.powQuick === 2 || b.round === 1 && R.powQuick) ? 1 : 0) + (b.round === 1 && b.surprise === 'foe' ? R.powSneak : 0);
+    S.pow = S.max = Math.max(R.powMin, S.left.length + S.late.length + R.powMore) + (S.quick && (R.powQuick === 2 || b.round === 1 && R.powQuick) ? 1 : 0) + (b.round === 1 && b.surprise === 'foe' ? R.powSneak : 0) + (Lab.burst ? Lab.burst(b) : 0);
     b.queue.forEach((q) => { const f = q.uid && find(b, q.uid); if (f && f.side === 'foe') aimAt(b, f, q.slot); });
     b.active = S.left[0] || null;
   }
@@ -802,7 +802,7 @@
     if (D.SKILLS[skillId].free) { // 차례를 쓰지 않는 행동: 대기열 맨 앞에 다시 선다
       b.active = null;
       emit(b, 'act', u, { name: D.SKILLS[skillId].name, targets: [u.uid] });
-      emit(b, 'line', u, { text: Lab.flip(b.run, u), when: 'mask' });
+      emit(b, 'line', u, { text: Lab.flip(b.run, u), when: 'mask' }); u.st.flip = b.round;
       if (b.sq && b.sq.on) { u.slot = 2; b.active = u.uid; return { events: flush(b) }; }
       b.queue.unshift({ uid: u.uid, slot: 2, v: 99 });
       return { events: flush(b) };

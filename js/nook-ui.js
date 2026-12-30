@@ -59,7 +59,7 @@
     else if (it.up >= max) body = '<p>더 벼릴 수 없다.</p>';
     else { const n = K.need.up(it); body = `<p class="big">+${it.up} <u>▶</u> +${it.up + 1} <span>성공 ${K.CHANCE[it.up]}%</span></p><p>${X.need(n)}<span class="down">실패하면 재료만 잃는다</span></p>`; go = `<button type="button" class="main" data-t="up" aria-disabled="${!K.has(c, n)}">맡기기</button>`; }
     const act = (k, i, t, s, dim) => `<button type="button" class="${S.todo === k ? 'on' : ''} ${dim ? 'dim' : ''}" data-nk="todo" data-v="${k}" aria-pressed="${S.todo === k}">${YD.art.icon(i)}<b>${t}</b><small>${s}</small></button>`;
-    return wrap('v-man', `<div class="fg-pic ${cls(it)} ${it.log.evo ? 'evo-' + it.log.evo : ''}">${YD.forgeUI.big(it)}</div><div class="nk-in"><small>${YD.gearUI.named(it)}${G.RARE[it.r].name} ${G.ofWho(o, 1)}${G.SLOT[o.slot]} · ${age(it)}${h ? ` · ${YD.util.josa(h.name, '이', '가')} 쓰는 중` : ''}</small><h3 class="${cls(it)}">${esc(G.nameOf(it))}</h3>
+    return wrap('v-man', `<div class="fg-pic ${cls(it)} ${it.log.evo ? 'evo-' + it.log.evo : ''}">${YD.forgeUI.big(it)}</div><div class="nk-in"><small>${YD.gearUI.named(it)}${G.RARE[it.r].name} ${G.ofWho(G.baseOf(it), 1)}${G.SLOT[o.slot]} · ${age(it)}${h ? ` · ${YD.util.josa(h.name, '이', '가')} 쓰는 중` : ''}</small><h3 class="${cls(it)}">${esc(G.nameOf(it))}</h3>
       <div class="fg-acts">${act('name', 'c_quill', '이름 새기기', can ? (it.nick ? '다시 새기기' : '아직 없다') : '영웅부터', !can)}${act('wake', 'ember', '깨우기', ready.length ? '깨울 수 있다' : '아직 못 한다', !ready.length)}${act('up', 'w_iron', '강화 맡기기', !old ? '아직 못 한다' : it.up >= max ? '다 올렸다' : `+${it.up}`, !old || it.up < G.UP_MAX || it.up >= max)}<button type="button" data-gear="${it.id}" data-tab="past">${YD.art.icon('blueprint')}<b>이력 보기</b><small>${it.log.who.length ? `${it.log.who.length}대째` : '없음'}</small></button></div>
       <div class="fg-do">${body}</div></div>${foot('', `<button type="button" data-nk="main">취소</button>${go}`)}`);
   }
@@ -77,13 +77,13 @@
 
   // ---------- 대장간의 「전설」 ----------
   function legend(X) {
-    const { c } = X, ks = Object.keys(G.LEGEND), kind = (x) => { const o = G.BASES[G.NAMED[x].b]; return `${G.ofWho(o)}${G.SLOT[o.slot]}`; };
+    const { c } = X, who = (x) => G.NAMED[x].only, here = (x) => c.roster.some((h) => h.key === who(x)), ks = Object.keys(G.LEGEND).sort((p, q) => here(q) - here(p)), /* 내 용병이 쓸 수 있는 것부터 */ kind = (x) => { const o = G.baseOf({ x, b: G.NAMED[x].b }); return `${G.ofWho(o)}${G.SLOT[o.slot]}`; };
     if (S.leg) {
       const x = S.leg, n = K.need.legend(x), own = G.NAMED[x];
-      return `<div class="fg v-item v-make nk-leg"><div class="fg-pic r4">${YD.art.icon(x)}</div><div class="fg-it"><small>전설 · ${kind(x)} · ${G.jobsOf(G.BASES[own.b]).map((k) => D.HEROES[k].role).join(', ')}</small><h3 class="r4">${own.name} <small>${own.aka}</small></h3><div class="fg-do"><p><b>고유 효과</b></p><p>${own.desc}</p></div><div class="nk-need">${X.need(n)}</div></div>
+      return `<div class="fg v-item v-make nk-leg"><div class="fg-pic r4">${YD.art.icon(x)}</div><div class="fg-it"><small>전설 · ${kind(x)}</small><h3 class="r4">${own.name} <small>${own.aka}</small></h3><div class="fg-do"><p><b>고유 효과</b></p><p>${own.desc}</p></div><div class="nk-need">${X.need(n)}</div></div>
         ${foot('', `<button type="button" data-nk="tale">사연 읽기</button><button type="button" data-nk="leg">취소</button><button type="button" class="main" data-t="legend" data-v="${x}" aria-disabled="${!K.has(c, n)}">만들기</button>`)}</div>`;
     }
-    return `<div class="fg v-make v-plans nk-legs"><div class="fg-cards">${ks.map((x) => { const n = G.LEGEND[x], ok = K.has(c, K.need.legend(x)); return `<button type="button" class="fg-card r4 ${ok ? 'can' : ''}" data-nk="leg" data-v="${x}">${ok ? '<i class="fg-new">제작 가능</i>' : ''}${YD.art.icon(x)}<strong>${G.NAMED[x].name}</strong><span>${kind(x)}</span><em>${Object.keys(n).map((m) => `<span class="${(c.mat[m] || 0) < n[m] ? 'down' : ''}">${YD.art.icon(G.MAT[m].ico)}${n[m]}</span>`).join('')}</em></button>`; }).join('')}</div></div>`;
+    return `<div class="fg v-make v-plans nk-legs"><div class="fg-cards">${ks.map((x) => { const n = G.LEGEND[x], ok = K.has(c, K.need.legend(x)); return `<button type="button" class="fg-card r4 ${ok ? 'can' : ''}" data-nk="leg" data-v="${x}">${ok ? '<i class="fg-new">제작 가능</i>' : ''}${YD.art.icon(x)}<strong>${G.NAMED[x].name}</strong><span>${D.HEROES[who(x)].role}</span><em>${Object.keys(n).map((m) => `<span class="${(c.mat[m] || 0) < n[m] ? 'down' : ''}">${YD.art.icon(G.MAT[m].ico)}${n[m]}</span>`).join('')}</em></button>`; }).join('')}</div></div>`;
   }
 
   document.addEventListener('click', (e) => {

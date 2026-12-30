@@ -32,7 +32,7 @@
   }
 
   // ---------- 칸 하나를 카드로 ----------
-  const options = (c, h, s) => c.bag.filter((it) => slotOf(it) === s && G.usable(h.key, it.b)).sort((a, b) => (a.broken ? 1 : 0) - (b.broken ? 1 : 0) || K.liking(h, b) - K.liking(h, a));
+  const options = (c, h, s) => c.bag.filter((it) => slotOf(it) === s && G.wears(h.key, it)).sort((a, b) => (a.broken ? 1 : 0) - (b.broken ? 1 : 0) || K.liking(h, b) - K.liking(h, a));
   function pick(X) {
     const { c, h } = X, s = S.slot, now = h.gear[s], l = options(c, h, s), at = l.find((it) => it.id === X.cur) || null, top = K.better(c, h.uid, s);
     const card = (it) => {
@@ -81,7 +81,7 @@
         scrap: () => `<p class="big">장비를 없애고 재료를 얻는다</p><p><span class="up">${G.matText(K.yieldOf(it))}</span>${n ? '<span class="down">이력도 함께 사라진다</span>' : ''}</p>` }[at[0]]();
     }
     const wear = !by && h && G.fits(h, it), full = G.lines(it);
-    return `<div class="fg-pic ${cls(it)} ${it.log.evo ? 'evo-' + it.log.evo : ''}">${big(it)}</div><div class="fg-it"><small>${YD.gearUI.named(it)}${YD.gearUI.kin(it)}${G.RARE[it.r].name} ${G.ofWho(G.BASES[it.b], 1)}${NAME[slotOf(it)]}${by ? ` · ${josa(by.name, '이', '가')} 쓰는 중` : ''}</small><h3 class="${cls(it)}">${title(it)}</h3><p class="fg-st">${full.slice(0, 4).map((t) => `<b>${t}</b>`).join('')}${full.length > 4 ? `<small>외 ${full.length - 4}개</small>` : ''}</p>
+    return `<div class="fg-pic ${cls(it)} ${it.log.evo ? 'evo-' + it.log.evo : ''}">${big(it)}</div><div class="fg-it"><small>${YD.gearUI.named(it)}${YD.gearUI.kin(it)}${G.RARE[it.r].name} ${G.ofWho(G.baseOf(it), 1)}${NAME[slotOf(it)]}${by ? ` · ${josa(by.name, '이', '가')} 쓰는 중` : ''}</small><h3 class="${cls(it)}">${title(it)}</h3><p class="fg-st">${full.slice(0, 4).map((t) => `<b>${t}</b>`).join('')}${full.length > 4 ? `<small>외 ${full.length - 4}개</small>` : ''}</p>
       <div class="fg-acts">${l.map(([k, i, t, s, no]) => `<button type="button" class="${S.todo === k ? 'on' : ''} ${no ? 'dim' : ''}" data-t="todo" data-v="${k}" aria-pressed="${S.todo === k}">${ico(i)}<b>${t}</b><small>${s}</small></button>`).join('')}<button type="button" data-gear="${it.id}" data-tab="stat">${ico('blueprint')}<b>기술·이력</b><small>${n ? `${n}대째` : '새것'}</small></button></div>
       ${at ? `<div class="fg-do">${body}</div>` : ''}</div><div class="fg-foot"><p></p><button type="button" data-t="back">취소</button>${wear ? `<button type="button" data-t="on">${h.name}에게 장착하기</button>` : ''}${at && !at[4] ? `<button type="button" class="main" data-t="go" aria-disabled="${!can}">진행</button>` : ''}</div>`;
   }
