@@ -55,7 +55,7 @@
     return `<svg class="pic" data-p="${p}" viewBox="0 0 640 640"><g${B.dx ? ` transform="translate(${B.dx} 0)"` : ''}><g filter="url(#ol)">${back}<image href="${A}rig/${who}_${q}.webp" width="640" height="640"/>${marks}${front}</g></g></svg>`;
   }
   // 서린은 칼을 바꾸지 않아 칼까지 함께 그려 둔 그림을 쓴다. [그림, 배율, 가로 옮김]
-  const MUSA = /*MUSA*/{ idle: ['idle', 1, 0], raise: ['raise', 1.191, -13], attack: ['attack', 1.25, 0] }/*END*/;
+  const MUSA = /*MUSA*/{ idle: ['idle', 0.96, -1], raise: ['raise', 1.02, 37], attack: ['attack', 1.1475, 73], dodge: ['dodge', 0.951, -10], counter: ['counter', 1.1, 25], slip: ['slip', 1.3275, 96], dash: ['dash', 1.1475, -10], draw: ['draw', 0.93, -30], grip: ['grip', 0.93, -31], sheathe: ['sheathe', 0.957, -10], shut: ['shut', 0.957, -10], breathe: ['breathe', 0.98, -43], exhale: ['exhale', 0.98, -44], dare: ['dare', 1.04, 9], flick: ['flick', 1.04, 1], hide: ['hide', 0.9, 10], snatch: ['snatch', 1.84, 51], loot: ['loot', 1.006, -12], hurt: ['hurt', 1.1, -10], guard: ['guard', 0.963, -8], kneel: ['kneel', 1.02, 63], low: ['low', 1.02, -2], back: ['back', 1, -10], torn: ['torn', 1, -8], through: ['through', 0.94, -32] }/*END*/;
   const whole = (p) => { const q = MUSA[p] ? p : 'idle', [f, z, dx] = MUSA[q] || ['idle', 1, 0], s = 640 * z; return `<svg class="pic" data-p="${p}" viewBox="0 0 640 640"><g filter="url(#ol)"><image href="${A}rig/musa_${f}.webp" x="${320 - s / 2 + dx}" y="${631 - 631 * z}" width="${s}" height="${s}"/></g></svg>`; };
   // 기술마다 다른 자세. [치켜드는 자세, 닿는 자세, 움직임]. 그 그림이 없으면 예전처럼 raise와 attack을 쓴다
   const ACT = {
@@ -63,7 +63,7 @@
     rogue: { stab: ['raise', 'attack', 'stab'], backstab: ['raise', 'leap', 'leap'], slash: ['raise', 'cross', 'swing'], reap: ['raise', 'cross', 'swing'], hook: ['raise', 'cross', 'swing'], sweep: ['raise', 'cross', 'swing'], combo: ['raise', 'cross', 'swing'], whirl: ['raise', 'slide', 'slide'], upper: ['raise', 'slide', 'slide'], toss: ['raise', 'slide', 'slide'], venom: ['raise', 'slide', 'slide'], pilfer: ['raise', 'slide', 'slide'], knife: ['raise', 'throw', 'throw'], vanish: ['hide'], breathe: ['hide'], taunt: ['cross'] },
     archer: { volley: ['raise', 'sky'], pin: ['raise', 'knee'], aim: ['raise', 'knee'], skirmish: ['raise', 'hop'], finisher: ['raise', 'last'], h_hunt: ['raise', 'last'], u_archer: ['raise', 'sky'] },
     priest: { brand: ['raise', 'point', 'cast'], jab: ['raise', 'point', 'cast'], acid: ['raise', 'point', 'cast'], snip: ['raise', 'point', 'cast'], mend: ['heal'], suture: ['care'], patch: ['care'], absolve: ['care'], hymn: ['hymn'], incense: ['hymn'], ward: ['ward'], u_priest: ['ward'] },
-    musa: { m_cut: ['raise', 'attack', 'chop'], m_slip: ['dash', 'slip', 'run'], m_high: ['raise'], u_musa: ['draw', 'wave', 'flash'], breathe: ['breathe'], vanish: ['hide'], taunt: ['dare'], pilfer: ['dash', 'snatch', 'slide'] },
+    musa: { m_cut: ['raise', 'attack', 'cut'], m_slip: ['dash', 'slip', 'pass'], m_high: ['raise'], u_musa: ['draw', 'sheathe', 'flash'], breathe: ['breathe'], vanish: ['hide'], taunt: ['dare'], pilfer: ['dash', 'snatch', 'filch'] },
   };
   const { rig, poses } = R;
   // 이 사람이 이 무기를 든 그림이 있는가

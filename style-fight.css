@@ -11,7 +11,7 @@
 .un .nm { font-size: 20px; line-height: 1.2; } .un .nm small { font-size: 20px; } .un .tg i { font-size: 18px; padding: 0 5px; } .no.mindb { font-size: 30px; color: #cfa9ff; }
 .un .hitbox { pointer-events: auto; cursor: pointer; } .picking .un:not(.can) .hitbox { pointer-events: none; }
 .un .it { font-size: 21px; } .un .it.open { white-space: normal; width: 380px; } .un .it.open > div { font-weight: 700; } .un:not(.foe) .it > div::after { content: none; } .un.foe .it:not(.open):has(> div)::after { content: none; }
-.un.body .b { filter: brightness(1); } .un.body .hp { zoom: .72; } .un.hid .b { opacity: .45; } .un.nem .nm { color: #ff9a7a; }
+.un.body .b { filter: brightness(1); } .un.body .hp { zoom: .72; } .un.hid .b { opacity: .45; } .un.foe .foot { transition: opacity .2s; } .spot .un.foe .foot { opacity: 0; } .un.nem .nm { color: #ff9a7a; }
 .pet { position: absolute; left: calc(196px + (var(--w) - 1280px) * .2); top: 520px; width: 70px; z-index: 560; filter: drop-shadow(0 0 1px #efe0bd) brightness(1.1); }
 .fly .knife { left: -38px; top: -38px; width: 76px; height: 76px; background: center / contain no-repeat; transform: rotate(90deg); }
 .fly .ember { left: -22px; top: -22px; width: 44px; height: 44px; border-radius: 50%; background: radial-gradient(#fff3c0, #ffb13c 45%, #d9480f00 72%); }

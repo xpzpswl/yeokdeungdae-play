@@ -76,7 +76,7 @@
   function visit(c, rng) {
     const m = (c.musa = c.musa || { next: RULE.from });
     m.missed = false;
-    if (m.done || c.tut || (YD.seorin.wait && !m.here)) return null; // wait: 그림이 다 들어올 때까지 저절로 나타나지 않는다
+    if (m.done || c.tut) return null;
     if (m.here) { m.here = null; m.missed = true; m.next = c.trips + RULE.again; return null; }
     if (c.trips < m.next || !rng.chance(RULE.pct)) return null;
     const h = born(c, rng); m.here = h.uid; c.recruits.push(h);
@@ -85,5 +85,5 @@
   const here = (c) => (c.musa && c.musa.here && (c.recruits || []).find((h) => h.uid === c.musa.here)) || null;
   function joined(c, h) { if (h.uniq && c.musa) { c.musa.here = null; c.musa.done = 1; } }
 
-  YD.seorin = { wait: true, KEY, SWORD, NAME, RULE, visit, born, here, joined, locked, mine };
+  YD.seorin = { KEY, SWORD, NAME, RULE, visit, born, here, joined, locked, mine };
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -26,7 +26,7 @@
   Object.assign(HOLD, { w_long: { far: 0.36, grip: [313, 254], tip: [[186, 26], [189, 480]], size: 0.85, raise: 1 }, w_fan: { arrow: 325, far: 0.36, grip: [279, 254], tip: [[165, 29], [164, 479]], size: 0.85, raise: 1 }, w_bell: { far: 0.88, x: 255, top: 15, end: 495, size: 1.2, raise: 1 }, w_iron: { far: 0.88, x: 255, top: 12, end: 498, size: 1.2, raise: 1 }, w_censer: { far: 0.88, hang: [283, 50], x: 250, top: 13, end: 495, size: 1.2, raise: 1 } });
   for (const l of [TWO, ARCH, PRIE]) l.low = l.back = l.torn = l.idle; // 지친 모습과 사경을 넘긴 모습은 서 있는 자세와 손의 자리가 같다
   // 기술마다 새로 그린 자세의 손자리. acts/mkacts.mjs가 색 막대를 재서 적는다. 언제 쓰는지는 rig2.js의 ACT
-  const ACTS = /*ACTS*/{ knight: {}, rogue: {}, archer: {}, priest: {} }/*END*/;
+  const ACTS = /*ACTS*/{"knight":{},"rogue":{},"archer":{},"priest":{}}/*END*/;
   Object.assign(BODY, ACTS.knight); Object.assign(TWO, ACTS.rogue); Object.assign(ARCH, ACTS.archer); Object.assign(PRIE, ACTS.priest);
   if (ARCH.knee) ARCH.kneeup = Object.assign({ of: 'knee', ar: 1, bend: 1 }, ARCH.knee);
   const SETS = { rogue: TWO, archer: ARCH, priest: PRIE };
@@ -62,7 +62,7 @@
     }
     const a = HOLD[wp], name = a[p] || p, B = Object.assign({}, BODY[name], /low|back|torn/.test(p) && a.idle === 'tall' ? { dir: 0, cut: 0 } : {}), gy = B.floor ? 16 + (634 - B.hand[1]) / a.size : a.grip[1] + (p === 'raise' && a.up || 0), im = (s) => `<image href="${A}rig/knight_${B.body || name}${s}.webp" width="640" height="640"/>`;
     // 한쪽만 날인 칼은 치켜들고 벨 때 뒤집어 날이 앞과 아래를 보게 한다
-    const flip = a.edge && (p === 'attack' || p === 'raise') ? ` translate(${a.grip[0] * 2} 0) scale(-1 1)` : '';
+    const flip = a.edge && /^(attack|raise|sweep|dash|pommel|oath)$/.test(p) ? ` translate(${a.grip[0] * 2} 0) scale(-1 1)` : '';
     const at0 = `transform="translate(${B.hand}) rotate(${B.dir}) scale(${a.size}) translate(${-a.grip[0]} ${-gy})${flip}"`, blade = `<svg width="512" height="${B.cut ? a.grip[1] + 12 : 512}"><image href="${art(wp, gr)}" width="512" height="512"/></svg>`;
     const arm = `<g ${at0}>${blade}</g>`; // 밝은 테두리는 사람과 무기에만
     return `<svg class="pic" data-p="${p}" viewBox="0 0 640 640"><g${B.dx ? ` transform="translate(${B.dx} 0)"` : ''}><g filter="url(#ol)">${B.back ? arm + im('') + marks('knight', B.body || name) : im('') + marks('knight', B.body || name) + arm + im('_f')}</g></g></svg>`;
