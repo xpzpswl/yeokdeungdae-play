@@ -45,7 +45,7 @@
     const l = c.party.map((u) => K.hero(c, u)).filter(Boolean), rest = c.roster.filter((h) => !c.party.includes(h.uid)), sel = K.hero(c, S.sel), to = real(c, exp), e = D.EXPEDITIONS[to], pile = c.piles.find((p) => p.exp === to), tier = tierOf(c, exp), why = K.departBlocked(c, exp);
     if (!sel) S.sel = null;
     const spot = (i) => { const h = l[i], me = h && h === sel;
-      return h ? `<button type="button" class="gt-man ${me ? 'on' : ''}" style="--i:${i}" data-gate="man" data-v="${h.uid}" aria-label="${i + 1}번 자리 ${esc(h.name)}, ${h.role}"><span class="fg-sh"></span>${YD.forgeUI.stand(h)}${sel && !me ? `<span class="gt-sw">⇄ 교체</span>` : ''}<span class="gt-n"><i>${i + 1}</i>${esc(h.name)}${bars(h)}</span></button>` : `<div class="gt-man none" style="--i:${i}"><span class="gt-n"><i>${i + 1}</i>빈 자리</span></div>`; };
+      return h ? `<button type="button" class="gt-man ${me ? 'on' : ''}" style="--i:${i}" data-gate="man" data-v="${h.uid}" aria-label="${i + 1}번 자리 ${esc(h.name)}, ${h.role}"><span class="fg-sh"></span>${YD.forgeUI.stand(h)}${sel && !me ? `<span class="gt-sw">⇄ 교체</span>` : ''}<span class="gt-n"><span><i>${i + 1}</i>${esc(h.name)}</span>${bars(h)}</span></button>` : `<div class="gt-man none" style="--i:${i}"><span class="gt-n"><i>${i + 1}</i>빈 자리</span></div>`; };
     // 떠나기 전에 볼 것
     const own = l.flatMap((h) => ['w', 'a'].map((s) => (h.gear[s] && !h.gear[s].broken ? h.gear[s].r : 0))), avg = own.length ? own.reduce((a, b) => a + b, 0) / own.length : 0, want = [0, 0, 1, 1.5, 2, 3][tier], n = (f) => l.filter(f).length;
     const hurt = n((h) => h.hp < h.maxHp * 0.6), tired = n((h) => h.stress >= 50), bare = l.reduce((k, h) => k + ['w', 'a'].filter((s) => !h.gear[s]).length, 0), weak = avg < want - 0.4 && tier > 1;

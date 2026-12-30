@@ -94,6 +94,7 @@
     if (s.free && u.slot === 2) return no('한 차례에 한 번만 바꾼다');
     if (s.uses && (u.used[id] || 0) >= s.uses) return no('이번 전투의 사용 횟수를 모두 썼다');
     if (s.light && b.run.light < -s.light) return no(`등불이 ${-s.light} 필요하다`);
+    if (s.high && u.st.high) return no('이미 칼을 들고 있다');
     let targets;
     if (s.side === 'self') targets = [u];
     else if (s.side === 'foe') {
@@ -115,7 +116,7 @@
   function hitChance(b, src, dst, s) {
     if (dst.corpse) return 100;
     const c = s.acc + stat(b, src, 'acc') - stat(b, dst, 'dodge') + (src.side === 'foe' ? lightOf(b.run.light).foeAcc : (src.weapon || 0) * 3);
-    return clamp(c, 5, 95);
+    return clamp(Lab.aimed ? Lab.aimed(b, src, dst, c) : c, 5, 95);
   }
   function critChance(b, src, s) {
     const L = lightOf(b.run.light);
@@ -374,7 +375,7 @@
       if (g) { log(b, `${josa(g.name, '이', '가')} ${josa(dst.name, '을', '를')} 막아섰다.`, 'good'); emit(b, 'status', g, { text: '대신 막음' }); dst = g; stood = true; }
     }
     if (!rng.chance(hitChance(b, src, dst, s))) {
-      emit(b, 'miss', dst);
+      emit(b, 'miss', dst); if (src.side === 'foe' && dst.side === 'hero') dst.st.slid = 1; // 피했다: 되받아칠 수 있는 사람이면 counter에서 쓴다
       log(b, `${josa(dst.name, '이', '가')} ${josa(s.name, '을', '를')} 피했다.`);
       return;
     }
@@ -433,11 +434,12 @@
   // 반격 자세는 한 번 되받아치면 풀린다
   const COUNTER = { name: '되받아치기', mod: 0, acc: 92, crit: 4 };
   function counter(b, h, f) {
-    if (b.over || !h.st.riposte || !b.heroes.includes(h) || !living(b).includes(f)) return;
+    const slid = h.st.slid; h.st.slid = 0;
+    if (b.over || !(h.st.riposte || (slid && Lab.dodged(b, h))) || !b.heroes.includes(h) || !living(b).includes(f)) return;
     log(b, `${josa(h.name, '이', '가')} 되받아친다!`, 'good');
-    h.st.riposte = 0;
+    if (!slid || !Lab.dodged(b, h)) h.st.riposte = 0;
     emit(b, 'status', h, { text: '반격!' });
-    strike(b, h, f, COUNTER);
+    strike(b, h, f, slid && Lab.dodged(b, h) || COUNTER);
   }
 
   // --- 차례 진행 ---
@@ -825,7 +827,7 @@
     const s = Lab.tuned(b.run, u, skillId);
     const o = options(b, u, skillId);
     const targets = (o.aoe ? o.targets : [targetUid]).map((id) => find(b, id));
-    emit(b, 'act', u, { name: s.name, ult: !!s.ult, attack: s.side === 'foe', targets: targets.map((t) => t.uid) });
+    emit(b, 'act', u, { id: skillId, name: s.name, ult: !!s.ult, attack: s.side === 'foe', targets: targets.map((t) => t.uid) });
     if (s.ult) b.run.rush = 0;
     if (s.uses) u.used[skillId] = (u.used[skillId] || 0) + 1;
     Lab.acted(b, u, s);

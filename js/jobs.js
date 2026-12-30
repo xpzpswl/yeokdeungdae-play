@@ -183,7 +183,7 @@
   function soothe(run, fx) {
     if (run.phase !== 'event' || !run.event || !fx) return fx;
     const ev = D.EVENTS[run.event.id], none = ev && ['altar', 'booth'].includes(ev.prop) && by(run, 'priest');
-    const rate = none ? 0 : by(run, 'h_mask') ? 0.7 : 1;
+    const rate = none ? 0 : by(run, 'h_mask') ? 0.7 : by(run, 'musa') ? 0.8 : 1;
     if (rate === 1) return fx;
     const less = (n) => (n > 0 ? Math.round(n * rate) : n), out = { ...fx };
     if (out.stressAll > 0) out.stressAll = less(out.stressAll);

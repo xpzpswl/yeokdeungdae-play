@@ -17,3 +17,13 @@
 @media (min-width: 1100px) and (max-aspect-ratio: 17/10) { :root { --hbar: 104px; } }
 @media (prefers-reduced-motion: reduce) { .h-area.fresh polygon { animation: none; opacity: .28; } }
 .h-old .icon { opacity: .38; filter: grayscale(1); } .h-pride b, .h-pride small { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .h-pride > span:last-child { min-width: 0; }
+
+/* 서린이 온 날 부두에 몰린 구경꾼 */
+.h-pic > img.h-crowd { inset: auto; left: 83%; top: 67%; width: 10%; height: auto; pointer-events: none; }
+/* 오른쪽 칸 없이 마을을 화면 가득. 아주 넓은 화면의 양옆은 같은 그림을 흐리게 깔아 잇는다 */
+#town.wide { --crew: 0px; grid-template: minmax(0, 1fr) var(--hbar) / minmax(0, 1fr) !important; } #town.wide .h-bar { padding-right: 16px; }
+#town.wide .view::before { content: ""; position: absolute; inset: -20px; background: url(assets/scene/hill.jpg) 50% 45% / cover; filter: blur(12px) brightness(.8); } #town.wide .hill > .h-pic { -webkit-mask: linear-gradient(90deg, #0000, #000 5%, #000 95%, #0000); mask: linear-gradient(90deg, #0000, #000 5%, #000 95%, #0000); }
+.h-crew { margin-left: auto; display: flex; gap: 9px; flex: none; } .h-bar .h-crew + .main { margin-left: 0; }
+#town .h-crew .h-mate { display: block; position: relative; width: 56px; height: 64px; padding: 0; background: #1b2a2a !important; border: 2px solid #a08e6b !important; border-image: none !important; border-radius: 6px 8px 5px 7px; overflow: hidden; } #town .h-crew .h-mate:hover { border-color: var(--amber) !important; } .h-crew .h-mate img, .h-crew .h-mate svg { position: absolute; left: 0; top: 0; width: 100%; height: auto; }
+.h-crew u { position: absolute; left: 0; right: 0; height: 7px; bottom: 5px; --c: #d8402e; background: linear-gradient(90deg, var(--c) var(--v), #1a1210 var(--v)); border-top: 2px solid #120d0a; } .h-crew u.st { bottom: 0; height: 4px; --c: #b784f0; border-top-width: 1px; } .h-crew u.st.hot { --c: #ff62d8; }
+#town .h-crew .h-mate.none { background: #0c0a09 !important; border-style: dashed !important; color: #cbb98f; font: 700 26px/1 var(--brush); }

@@ -7,12 +7,13 @@
 
   // ---------- 모닥불 ----------
   // 앉아 쉬는 그림이 있는 직업. 없으면 무릎 꿇은 그림, 그것도 없으면 서 있는 그림
-  const REST = ['knight', 'rogue', 'archer', 'priest', 'gate', 'brawler', 'hook', 'lamp', 'sew', 'tuner', 'h_mask', 'h_hound'].filter((k) => D.HEROES[k]), KNEEL = { knight: 'rig/knight_kneel', rogue: 'chars/rogue_kneel', archer: 'chars/archer_kneel', priest: 'chars/priest_kneel' };
+  const REST = ['knight', 'rogue', 'archer', 'priest', 'gate', 'brawler', 'hook', 'lamp', 'sew', 'tuner', 'h_mask', 'h_hound', 'musa'].filter((k) => D.HEROES[k]), KNEEL = { knight: 'rig/knight_kneel', rogue: 'chars/rogue_kneel', archer: 'chars/archer_kneel', priest: 'chars/priest_kneel' };
   const pic = (k) => (REST.includes(k) ? `rest/${k}` : KNEEL[k] || `chars/${k}_idle`);
   // 네 자리: 앞자리일수록 오른쪽. 가로는 가운데에서, 세로는 화면 가운데에서 잰 발밑, 키, 왼쪽을 보는가
-  const SEAT = [[69, 20, 41, 1], [36, -3, 34, 1], [-36, -3, 34, 0], [-69, 20, 41, 0]]; // 배경 그림(camp.jpg)의 담요 자리에 맞췄다
+  const SEAT = [[69, 20, 42.5, 1], [36, -3, 35, 1], [-36, -3, 35, 0], [-69, 20, 42.5, 0]]; // 배경 그림(camp.jpg)의 담요 자리에 맞췄다
   // 느낌표를 누르면 하는 말. 일마다 다른 말이 없으면 직업의 말을 쓴다
   const SAY = {
+    musa: '칼 좀 닦고 있을게. 시끄러우면 말해 줘.', h_c_tea: '차 마실래? 고향에서 가져온 건데… 이제 조금밖에 안 남았네.', h_c_east: '동쪽 바다 얘기, 들어 볼래? 별건 없지만… 조용하긴 해.',
     knight: '다들 표정이 어둡군… 옛날 얘기라도 하나 해 줄까?', h_c_polish: '갑옷이 엉망이야. 지금 닦아 둬야 할 것 같군…', h_c_vow: '잊을 뻔했군… 서약이라도 한번 외워 보겠다.',
     rogue: '신발에 천 좀 감아 봐. 발소리가 너무 크다구~', h_c_search: '이런 잿더미엔 꼭 뭐가 있더라? 잠깐만 있어 봐~', h_c_exit: '혹시 모르니까 도망칠 길은 봐 둬야지, 안 그래?',
     archer: '저 앞이 조용한 게 더 이상해… 내가 살짝 보고 올까?', h_c_fletch: '깃이 다 상했네… 지금 갈아 두는 게 나을 것 같아.', h_c_stars: '여긴 별이 안 보이네… 그래도 얘기는 해 줄 수 있어.',

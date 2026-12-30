@@ -86,7 +86,7 @@
       if (c.trips >= 12) { h.maxHp += 2; h.hp += 2; }
       c.recruits.push(G.sync(h));
     }
-    U.welcome(c, rng);
+    U.welcome(c, rng); YD.seorin.visit(c, roll(c));
   }
   function postJobs(c) { const rng = roll(c), ids = Object.keys(D.JOBS).filter((k) => k !== c.job); c.jobs = [0, 1, 2].map(() => ids.splice(rng.int(0, ids.length - 1), 1)[0]); }
   const reach = (c) => Math.max(1, ...Object.keys(c.cleared).map((k) => G.TIER[k] || 1));
@@ -245,7 +245,7 @@
     h.gear[s] = it; G.sync(h);
     return '';
   }
-  function unequip(c, uid, s) { const h = hero(c, uid), it = h && h.gear[s]; if (!it) return false; h.gear[s] = null; c.bag.push(it); G.sync(h); return true; }
+  function unequip(c, uid, s) { const h = hero(c, uid), it = h && h.gear[s]; if (!it || YD.seorin.locked(h, s)) return false; h.gear[s] = null; c.bag.push(it); G.sync(h); return true; }
   const liking = (h, it) => G.worth(it) + (TI.wakes(h, it) ? 8 : 0) + HR.worth(h, it); // 아끼는 것을 먼저, 꺼리는 것은 나중에. 짝이 깨어 있으면 웬만해서는 갈라놓지 않는다
   // 그 칸에 지금 것보다 나은 장비가 창고에 있으면 돌려준다
   function better(c, uid, s) {
@@ -293,7 +293,7 @@
     if (act === 'shade') why = !isOpen(c, 'clinic') ? '아직 닫혀 있다' : !h ? '없는 사람이다' : !U.shade(h) ? '그림자가 없다' : U.marked(h) ? '너무 짙어 지울 수 없다' : !c.mat.m_scroll ? '저주 해제 주문서가 없다' : '';
     if (act === 'item') { price = COST[arg]; why = !isOpen(c, 'shop') ? '아직 닫혀 있다' : (c.items[arg] || 0) >= 6 ? '여섯 개까지만 든다' : ''; }
     if (act === 'gear') { const s = c.stock[+arg]; price = s ? s.price : 0; why = !isOpen(c, 'shop') ? '아직 닫혀 있다' : !s ? '팔렸다' : c.bag.length >= BAG ? '창고가 가득 찼다' : ''; }
-    if (act === 'hire') { price = c.roster.length < TW.partySize ? 0 : COST.hire + U.extra(c.recruits.find((r) => r.uid === arg) || { key: 'gate', gear: {} }); why = !c.recruits.some((r) => r.uid === arg) ? '이미 떠났다' : c.roster.length >= U.seats(c) ? `명단이 가득 찼다 (${U.seats(c)}명)` : ''; }
+    if (act === 'hire') { const r0 = c.recruits.find((r) => r.uid === arg); price = r0 && r0.uniq ? YD.seorin.RULE.price : c.roster.length < TW.partySize ? 0 : COST.hire + U.extra(c.recruits.find((r) => r.uid === arg) || { key: 'gate', gear: {} }); why = !c.recruits.some((r) => r.uid === arg) ? '이미 떠났다' : c.roster.length >= U.seats(c) ? `명단이 가득 찼다 (${U.seats(c)}명)` : ''; }
     return { price, why: why || (c.silver < price ? '은화가 모자라다' : '') };
   }
   // 소모품을 한꺼번에 산다. packMax: 자리와 은화로 살 수 있는 수
@@ -324,7 +324,7 @@
     if (act === 'item') { c.items[arg] = (c.items[arg] || 0) + 1; return { ok: true, text: `${D.ITEMS[arg].name} +1` }; }
     if (act === 'gear') { const it = c.stock[+arg].it; c.stock[+arg] = null; c.bag.push(it); return { ok: true, text: `${G.tagOf(it)} 창고에 넣었다` }; }
     const r = c.recruits.splice(c.recruits.findIndex((x) => x.uid === arg), 1)[0];
-    c.roster.push(r);
+    c.roster.push(r); YD.seorin.joined(c, r);
     if (c.roster.length === 1 && !U.cap(c)) U.elect(c, r.uid); // 모두 잃은 뒤 처음 온 이가 용병단을 잇는다
     if (c.party.length < TW.partySize) T.toggleParty(c, r.uid);
     if (c.tut) c.party.sort((x, y) => D.PARTY.indexOf(hero(c, x).key) - D.PARTY.indexOf(hero(c, y).key)); // 처음에는 단장이 자리를 정해 준다
@@ -333,7 +333,7 @@
   function dismiss(c, uid) { // 내보내기: 장비는 두고 간다
     const h = hero(c, uid);
     if (!h || c.roster.length <= 1) return false;
-    c.bag.push(...G.strip(h));
+    c.bag.push(...G.leave(h));
     c.roster.splice(c.roster.indexOf(h), 1); c.party = c.party.filter((u) => u !== uid); if (c.cap === uid) c.cap = null;
     return true;
   }

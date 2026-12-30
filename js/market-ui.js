@@ -7,13 +7,15 @@
   const GOODS = ['bandage', 'oil', 'tea'], USE = { bandage: '가장 많이 다친 사람의 체력 +12', oil: '등불 +30', tea: '가장 지친 사람의 스트레스 −35' };
   const SHOP = { hi: ['어머, 또 왔네? 붕대는 넉넉히 챙겨 가~', '어서 와~ 어젯밤 파도에 이것저것 떠내려왔더라고.'], none: '장비는 다 팔렸어. 한 번 다녀오면 또 뭔가 떠내려와 있을걸?', bandage: '그거 하나로 사람 하나 살리는 거야. 더 가져가~', oil: '아래는 정말 캄캄하다며? 기름은 아끼는 거 아니야.', tea: '맛은 없는데, 마시면 손이 덜 떨린대. 진짜야~' };
   const COUNT = ['', '한 명이야', '둘이야', '셋이야', '넷이야'];
-  const DOCK = { none: '오늘은 아무도 없어. 한 번 다녀오면 새 얼굴이 와 있을 거야.', full: '너희 본부, 누울 자리도 없잖아. 방부터 넓혀.' };
+  const DOCK = { none: '오늘은 아무도 없어. 한 번 다녀오면 새 얼굴이 와 있을 거야.', musa: '야, 야! 저기 삿갓 쓴 사람 보여?! 동방에서 이름난 무인이래! 저런 사람이 왜 우리 부두에…?', missed: '어제 그 무인? 아침 배로 떠났지… 설마 못 본 거야?!',
+    full: '너희 본부, 누울 자리도 없잖아. 방부터 넓혀.' };
   const SAY = { // 용병의 자기소개
     knight: '검 하나는 자신 있다. …밥만 제때 준다면 더 바랄 것도 없고.', rogue: '나? 손 빠르고, 발 빠르고, 배는 많이 고프고! 데려갈 거지~?',
     archer: '멀리 있는 건 잘 맞혀… 가까이 오면? 음, 그땐 도와줄 거지…?', priest: '다친 분이 있다면 저도 데려가 주세요. 적어도 짐은 되지 않을게요.',
     gate: '앞에 서는 건 내가 할게. 문이든 사람이든, 지키는 건 익숙하니까.', brawler: '무기? 여기 두 개 달려 있잖아! 그래서, 누구부터 때리면 돼?',
     hook: '타던 배가 가라앉아서 말이야. 갈고리질이라면 맡겨 둬.', lamp: '저, 등불 드는 일이라면 할 수 있어요… 무서운 건 좀 참아 볼게요!',
     sew: '찢어진 건 뭐든 꿰매요. 옷도, 사람도… 아, 농담이에요. 반쯤은요.', tuner: '여기 파도 소리, 반음 낮은 거 알아? …아무튼, 나 데려가면 심심하진 않을걸.',
+    musa: '…소문만큼 대단한 사람은 아니야. 그래도 저 아래로 내려간다면… 같이 가도 될까?',
     h_mask: '어떤 사람이 필요해? 웃는 사람? 무서운 사람? 얼굴이라면 많아.', h_hound: '둘이서 한 사람 몫만 받을게. 아, 이 녀석 밥은 따로 챙겨 줘야 해.',
   };
   const coin = (n) => `<span class="cr-c">${YD.art.icon('silver')}${n}</span>`, fee = (n) => (n ? coin(n) : '<span class="cr-c">공짜</span>');
@@ -56,8 +58,8 @@
     if (at) return man(c, at, X);
     reset();
     const mid = (l.length - 1) / 2;
-    return wrap('v-room v-dock', `${npc('dock')}${c.tut ? '' : say(!l.length ? DOCK.none : full ? DOCK.full : `오늘은 ${COUNT[l.length] || `${l.length}명이야`}. 다들 제 발로 걸어 내려왔지.`)}<div class="hl-top"><span>용병 ${c.roster.length} / ${seats}</span></div>
-      <div class="cr-line ms-line n${l.length}">${l.map((h, i) => `<button type="button" class="cr-man ${i > mid ? 'l' : ''}" style="--i:${i - mid}" data-ms="man" data-v="${h.uid}" aria-label="${esc(h.name)}, ${h.role}"><span class="fg-sh"></span>${YD.forgeUI.stand(h)}${h.vet || !c.roster.some((x) => x.key === h.key) ? `<i class="fg-new">${h.vet ? '고참' : '없는 직업'}</i>` : ''}<span class="cr-n"><span>${esc(h.name)} <small>${h.role}</small></span>${fee(K.deal(c, 'hire', h.uid).price)}</span></button>`).join('')}</div>`);
+    return wrap('v-room v-dock', `${npc('dock')}${c.tut ? '' : say(YD.seorin.here(c) ? DOCK.musa : c.musa && c.musa.missed ? DOCK.missed : !l.length ? DOCK.none : full ? DOCK.full : `오늘은 ${COUNT[l.length] || `${l.length}명이야`}. 다들 제 발로 걸어 내려왔지.`)}<div class="hl-top"><span>용병 ${c.roster.length} / ${seats}</span></div>
+      <div class="cr-line ms-line n${l.length}">${l.map((h, i) => `<button type="button" class="cr-man ${i > mid ? 'l' : ''}" style="--i:${i - mid}" data-ms="man" data-v="${h.uid}" aria-label="${esc(h.name)}, ${h.role}"><span class="fg-sh"></span>${YD.forgeUI.stand(h)}${h.uniq ? '<i class="fg-new ms-uniq">동방의 무인</i>' : h.vet || !c.roster.some((x) => x.key === h.key) ? `<i class="fg-new">${h.vet ? '고참' : '없는 직업'}</i>` : ''}<span class="cr-n"><span>${esc(h.name)} <small>${h.role}</small></span>${fee(K.deal(c, 'hire', h.uid).price)}</span></button>`).join('')}</div>`);
   }
   function man(c, h, X) {
     const { price, why } = K.deal(c, 'hire', h.uid), its = G.items(h);

@@ -28,3 +28,6 @@
 .gt-do { display: grid; grid-template-columns: 1fr 1fr; gap: calc(var(--u) * 1.6); } .gt-do button { min-height: calc(var(--u) * 11); padding: 0 !important; font-size: calc(var(--u) * 4); } .gt-do button:first-child { grid-column: 1 / -1; } .gt-do button:nth-child(2):last-child { grid-column: 1 / -1; }
 .gt-faces.gt-faces { left: calc(50% - var(--u) * 103); translate: none; bottom: calc(var(--u) * 2); max-width: calc(var(--u) * 152); padding: calc(var(--u) * 1); overflow-x: auto; scrollbar-width: none; gap: calc(var(--u) * 1.8); } .gt-faces .fg-face { flex: none; width: calc(var(--u) * 11.4); height: calc(var(--u) * 11.4); } .gt-faces u { position: absolute; left: 6%; bottom: 6%; width: 88%; outline: 0; } .gt-faces u.hp { bottom: 14%; } .gt-tip { flex: none; align-self: center; margin-left: calc(var(--u) * 2); font-size: calc(var(--u) * 3.7); white-space: nowrap; color: #ffe3a6; text-shadow: 0 0 4px #000, 0 0 3px #000; }
 @media (prefers-reduced-motion: reduce) { .gt * { animation: none !important; } }
+/* 이름은 늘 한 줄, 막대는 그 아래. 이름 길이에 따라 막대가 옆으로 올라붙지 않는다 */
+.gt-n { flex-direction: column; flex-wrap: nowrap; } .gt-n > span { display: flex; align-items: center; gap: calc(var(--u) * 1.4); white-space: nowrap; }
+.gt u.st { --c: #b784f0; height: calc(var(--u) * 1.3); }

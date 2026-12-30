@@ -4,7 +4,7 @@
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const S = { who: null, job: null };
   const reset = () => Object.assign(S, { who: null, job: null });
-  const REST = ['knight', 'rogue', 'archer', 'priest', 'gate', 'brawler', 'hook', 'lamp', 'sew', 'tuner', 'h_mask', 'h_hound'].filter((k) => D.HEROES[k]), KNEEL = ['rogue', 'archer', 'priest'], FRONT = 5; // 앉은 그림, 무릎 꿇은 그림이 있는 직업, 방에 세우는 사람 수
+  const REST = ['knight', 'rogue', 'archer', 'priest', 'gate', 'brawler', 'hook', 'lamp', 'sew', 'tuner', 'h_mask', 'h_hound', 'musa'].filter((k) => D.HEROES[k]), KNEEL = ['rogue', 'archer', 'priest'], FRONT = 5; // 앉은 그림, 무릎 꿇은 그림이 있는 직업, 방에 세우는 사람 수
   const SAY = { // [여관, 치료소]
     knight: ['하암… 아니, 하품한 게 아니다. …조금만 눕겠다.', '이 정도는 별거 아니다. …윽, 거긴 누르지 마라!'],
     rogue: ['이불에서 햇볕 냄새 나… 나 오늘 안 일어날 거야, 깨우지 마~', '아야야, 살살 좀 해~! 이거 그냥 긁힌 거라구…'],
@@ -16,6 +16,7 @@
     lamp: ['등을 끄고 자는 게 아직도 좀 무서워요… 하나만 켜 둬도 될까요?', '조금 데인 것뿐이에요. 찬물만 있으면… 아, 따가워요!'],
     sew: ['손이 떨려서 바늘귀에 실도 안 들어가네… 오늘은 좀 자야겠어요.', '남은 잘 꿰매면서 내 건 영 못 하겠네요. 좀 도와줄래요?'],
     tuner: ['옆방에서 코 고는 소리, 박자가 하나도 안 맞아… 그래도 졸리다.', '맥이 엇박으로 뛰는데… 이거 괜찮은 거 맞지?'],
+    musa: ['누워서 자는 건 오랜만이야. …배에서는 앉아서 잤거든.', '이 정도는 침만 발라도… 아니, 농담이야. 부탁할게.'],
     h_mask: ['잘 때는 어떤 얼굴을 해야 하지…? 그냥 벗고 잘까.', '웃는 얼굴인데 왜 아파 보이냐고? …아프니까 그렇지.'],
     h_hound: ['이 녀석이 먼저 이불 속에 들어가 버렸어. 나는 어디서 자라고?', '나보다 이 녀석부터 봐 줘. 아까부터 발을 절더라고.'],
   };

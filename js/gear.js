@@ -10,7 +10,7 @@
     guard: { name: '방어', jobs: ['gate', 'knight'] }, blade: { name: '근접 딜러', jobs: ['rogue', 'hook', 'brawler'] }, bow: { name: '원거리 딜러', jobs: ['archer', 'h_hound'] },
     heal: { name: '치유', jobs: ['priest', 'sew'] }, arcane: { name: '술사', jobs: ['lamp', 'tuner', 'h_mask'] },
   };
-  const lineOf = (key) => Object.keys(LINES).find((k) => LINES[k].jobs.includes(key));
+  const lineOf = (key) => (key === 'musa' ? 'blade' : Object.keys(LINES).find((k) => LINES[k].jobs.includes(key))); // 서린(seorin.js)은 뽑기에 섞이지 않게 jobs에 넣지 않는다
   const rank = (b, h) => (b.heroes.indexOf(h) + 1) || 1, dot = (u, kind) => !!(u.st && u.st.dots && u.st.dots.some((d) => d.kind === kind));
   // mod(b, h): 늘 걸리는 것과 조건이 맞을 때 걸리는 것. vs(b, h, 적): 그 적에게 더하는 피해
   const PASSIVE = {
@@ -385,7 +385,7 @@
   // 던전에서 막 얻은 장비를 그 자리에서 낀다. 쓰던 것은 챙겨 간다
   function wear(run, h, id) {
     const i = run.loot.findIndex((x) => x.id === id), it = run.loot[i];
-    if (!it || run.battle && !run.battle.over || !run.party.includes(h) || !fits(h, it)) return false;
+    if (!it || run.battle && !run.battle.over || !run.party.includes(h) || !YD.gear.fits(h, it)) return false;
     const s = BASES[it.b].slot, old = h.gear[s];
     run.loot.splice(i, 1);
     if (old) { old.log.cur = null; run.kept.push(old); }

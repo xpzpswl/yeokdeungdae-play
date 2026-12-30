@@ -83,7 +83,7 @@
     $('town').className = `home ${wide ? 'wide' : `in ${BARE.includes(at) ? 'bare' : 'solo'}`}`;
     $('campaign').innerHTML = `<b title="탐험 ${c.trips}번 · ${K.MODES[c.mode].name}">${YD.guildUI.banner(c.flag, 'mark')}${esc(K.guildOf(c) || '소금목')}</b><span class="silver" title="은화">${YD.art.icon('silver')}<small>은화</small> <b>${c.silver}</b></span>${['m_scrap', 'm_spark'].map((k) => `<span title="${G.MAT[k].name}: ${G.MAT[k].desc}">${YD.art.icon(G.MAT[k].ico)}<small>${G.MAT[k].name}</small> <b>${c.mat[k] || 0}</b></span>`).join('')}<button type="button" data-t="title">타이틀로</button>${canSave ? '' : '<span class="badtext">저장 불가</span>'}`;
     const V = YD.hillUI;
-    $('town').innerHTML = wide ? `<div class="view">${V.scene(c)}${V.pride(c, gi)}</div>${V.bar(c)}${V.crew(c, { vitals, gi })}`
+    $('town').innerHTML = wide ? `<div class="view">${V.scene(c)}${V.pride(c, gi)}</div>${V.bar(c)}`
       : `<div class="inside" style="background-image:url(assets/scene/in_${at}.jpg)"></div>${BARE.includes(at) ? '' : V.rail(c, at)}<section class="room at-${at}"><header>${(at === 'gate' && YD.gateUI.head(c, exp)) || `${BARE.includes(at) ? '<button type="button" class="fold" data-t="fold">◀ 마을로</button>' : ''}<h2 title="${K.HOUSE[at][1]}">${name(at)}</h2>`}${YD.sideUI.call(c, at)}</header>${ROOMS[at]()}</section>`;
     SC.forEach((q, i) => { const el = $('town').querySelector(q); if (el && same && (q !== '.g-scroll' || seenItem)) el[q === '.fg-cards' || /faces/.test(q) ? 'scrollLeft' : 'scrollTop'] = was[i]; });
     const on = $('town').querySelector('.fg-card.on'); if (on) on.scrollIntoView({ block: 'nearest', inline: 'nearest' });
@@ -126,7 +126,7 @@
       if (F.todo === 'roll') told(K.reroll(c, cur, F.aff)); else if (F.todo === 'scrap') { const r = K.scrap(c, cur); told(r, 'buy/mail'); if (r.ok) { cur = null; F.view = F.back; } } else ACT[F.todo]();
     },
     on() { const h = chosen(), why = K.equip(c, h.uid, cur), f = !why && YD.heart.feel(h, K.item(c, cur)); if (why) { YD.ui.toast(why); return; } F.view = 'main'; cur = null; YD.ui.toast(f ? `${h.name}: “${f.say}”` : '장착했다'); },
-    off() { K.unequip(c, chosen().uid, F.slot); },
+    off() { if (YD.seorin.locked(chosen(), F.slot)) { YD.ui.toast(`${chosen().name}: “이 칼은… 안 돼. 미안.”`); return; } K.unequip(c, chosen().uid, F.slot); },
     auto() { const n = K.auto(c, chosen().uid); YD.ui.toast(n ? `${n}점을 장착했다` : '지금 장착한 것이 가장 좋다'); },
     rise() { const r = K.rise(c, cur); if (!r.ok) return told(r); save(); render(); YD.gearUI.risen(r); return true; },
     up() { told(K.upgrade(c, cur, at === 'yard')); }, fix() { told(K.fix(c, cur)); },
