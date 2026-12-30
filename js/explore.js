@@ -6,40 +6,40 @@
   const PACK = 12, OLD = ['oil', 'bandage', 'tea'];
 
   Object.assign(Lab.LIST, {
-    mission: { name: '여러 임무', icon: 'x_map', desc: '이미 돌파한 곳에는 밤마다 다른 임무가 둘 더 걸린다: 답사, 소탕, 수거, 점등, 구조.', where: '봉인의 틈' },
-    pack: { name: '배낭', icon: 'x_bag', desc: '소모품, 자재, 귀중품이 배낭 12칸을 나눠 쓴다. 넘치면 버릴 것을 고른다.', where: '봉인의 틈, 던전의 「배낭」' },
-    tools: { name: '도구', icon: 'x_key', desc: '열쇠, 삽, 약초, 소금, 해독제, 빵. 던전의 물건에 맞는 도구를 쓰면 나쁜 일 없이 더 얻고, 전투에서는 상태를 지운다.', where: '난파 잡화점, 던전의 사건, 전투' },
-    road: { name: '길 위의 변수', icon: 'x_block', desc: '막힌 통로와 비밀 방이 있고, 이긴 싸움에서 가끔 마을에 팔 귀중품이 나온다.', where: '던전' },
-    meal: { name: '식사', icon: 'x_meal', desc: '탐험마다 한두 번 배가 고파진다. 마른 빵 4개를 먹거나 굶는다. 「도구」가 켜져 있어야 한다.', where: '던전' },
+    mission: { name: '여러 임무', icon: 'x_map', desc: '한번 돌파한 곳에는 밤마다 다른 임무가 둘 더 걸린다: 답사, 소탕, 수거, 점등, 구조.', where: '봉인의 틈' },
+    pack: { name: '배낭', icon: 'x_bag', desc: '소모품, 자재, 귀중품을 배낭 12칸에 나눠 담는다. 넘치면 버릴 것을 고른다.', where: '봉인의 틈, 던전의 「배낭」' },
+    tools: { name: '도구', icon: 'x_key', desc: '열쇠, 삽, 약초, 소금, 해독제, 빵. 던전에서 물건에 맞는 도구를 쓰면 탈 없이 더 얻는다. 전투에서는 나쁜 상태를 지운다.', where: '난파 잡화점, 던전의 사건, 전투' },
+    road: { name: '길 위의 변수', icon: 'x_block', desc: '막힌 통로와 비밀 방이 나온다. 싸움에서 이기면 가끔 마을에 내다 팔 귀중품도 떨어진다.', where: '던전' },
+    meal: { name: '식사', icon: 'x_meal', desc: '탐험할 때마다 한두 번 배가 고파진다. 마른 빵 4개를 나눠 먹거나 그냥 굶는다. 「도구」가 켜져 있어야 한다.', where: '던전' },
   });
   Object.assign(Lab.WEIGHT, { mission: -0.015, tools: -0.005, road: 0.02, meal: -0.04 }); // 봇으로 재어 맞춘 값: 식사와 임무는 우리를 지치게 하고, 귀중품은 넉넉하게 한다
 
   // --- 보급품 ---
   Object.assign(D.ITEMS, {
-    x_key: { name: '열쇠', desc: '잠긴 것과 비밀 방을 연다' },
-    x_shovel: { name: '삽', desc: '막힌 통로를 치우고 벽을 판다' },
-    x_herb: { name: '말린 약초', desc: '물건의 독을 막는다', fight: '한 명의 약화를 모두 지운다' },
-    x_salt: { name: '굵은소금', desc: '한 명의 저항 +25, 다음 전투 동안', fight: '한 명의 저항 +25, 이 전투 동안' },
-    x_anti: { name: '해독제', desc: '전투에서 부식을 지운다', fight: '한 명의 부식을 지운다' },
-    x_bread: { name: '마른 빵', desc: '한 끼에 4개 · 최다 부상자 체력 +3' },
+    x_key: { name: '열쇠', desc: '잠긴 상자와 비밀 방을 연다' },
+    x_shovel: { name: '삽', desc: '막힌 통로를 치우고 벽을 파낸다' },
+    x_herb: { name: '말린 약초', desc: '물건에 묻은 독을 막는다', fight: '한 명에게 걸린 약화를 모두 지운다' },
+    x_salt: { name: '굵은소금', desc: '다음 전투 동안 한 명의 저항 +25', fight: '이 전투 동안 한 명의 저항 +25' },
+    x_anti: { name: '해독제', desc: '전투에서 부식을 없앤다', fight: '한 명의 부식을 없앤다' },
+    x_bread: { name: '마른 빵', desc: '한 끼에 4개 · 가장 많이 다친 사람 체력 +3' },
   });
   D.ITEMS.bandage.fight = '한 명의 출혈을 멎게 한다';
   Object.assign(T.cost.items, { x_key: 9, x_shovel: 9, x_herb: 7, x_salt: 7, x_anti: 6, x_bread: 3 });
   const SUPPLY = Object.keys(D.ITEMS).filter((k) => !OLD.includes(k));
   Object.assign(D.RULES.startItems, { x_key: 1, x_shovel: 1, x_herb: 1, x_salt: 0, x_anti: 0, x_bread: 4 }); // 첫 탐험에 쥐여 주는 한 벌
-  T.buildings.shop.desc = '바다가 돌려준 물건을 판다. 산 것은 배낭에 들어간다.';
+  T.buildings.shop.desc = '바다에서 건져 올린 물건을 판다. 산 물건은 배낭에 들어간다.';
   // 파는 물건, 화면에 나오는 물건
   const wares = (x) => (on(x, 'tools') ? OLD.concat(SUPPLY) : OLD);
   const itemMax = (c, id) => (id === 'x_bread' ? 12 : on(c, 'pack') || Lab.lv(c, 'shop') >= 2 ? 6 : T.itemMax);
 
   // --- 귀중품: 마을에 돌아오면 저절로 팔린다 ---
   const LOOT = {
-    x_button: { name: '진주 단추', price: 8, w: 5, desc: '단춧구멍 넷이 모두 다른 데를 본다' },
-    x_spoon: { name: '은수저', price: 11, w: 5, desc: '국물이 아니라 말을 뜨던 수저' },
-    x_eye: { name: '유리 눈알', price: 15, w: 4, desc: '밤에는 천으로 덮어 두는 편이 낫다' },
-    x_watch: { name: '멈춘 회중시계', price: 19, w: 3, desc: '하루에 두 번은 맞는다. 언제인지는 모른다' },
-    x_horse: { name: '고래뼈 말', price: 24, w: 2, desc: '체스판은 바다가 가져갔다' },
-    x_ring: { name: '선장의 반지', price: 30, w: 1, desc: '안쪽에 배 이름이 셋 새겨져 있다' },
+    x_button: { name: '진주 단추', price: 8, w: 5, desc: '단춧구멍 네 개가 저마다 다른 데를 쳐다본다' },
+    x_spoon: { name: '은수저', price: 11, w: 5, desc: '국 말고 말을 떠먹던 수저라고 한다' },
+    x_eye: { name: '유리 눈알', price: 15, w: 4, desc: '밤에는 천으로 덮어 두는 게 좋다' },
+    x_watch: { name: '멈춘 회중시계', price: 19, w: 3, desc: '하루에 두 번은 맞는데, 그게 언제인지는 모른다' },
+    x_horse: { name: '고래뼈 말', price: 24, w: 2, desc: '체스판은 바다가 가져가 버렸다' },
+    x_ring: { name: '선장의 반지', price: 30, w: 1, desc: '안쪽에 배 이름 세 개가 새겨져 있다' },
   };
   function find(run, n) {
     const got = [], all = Object.keys(LOOT).reduce((a, k) => a.concat(Array(LOOT[k].w).fill(k)), []), x = state(run);
@@ -100,15 +100,15 @@
     return true;
   }
   const fits = (c, id) => split(things(Object.assign({}, c.items, { [id]: (c.items[id] || 0) + 1 }), c)).length <= townSize(c);
-  const buyBlocked = (c, id) => (!wares(c).includes(id) ? '팔지 않는다' : (c.items[id] || 0) >= itemMax(c, id) ? `${itemMax(c, id)}개까지만 들 수 있다` : fits(c, id) ? '' : `배낭 ${townSize(c)}칸이 가득 찼다`);
+  const buyBlocked = (c, id) => (!wares(c).includes(id) ? '파는 물건이 아니다' : (c.items[id] || 0) >= itemMax(c, id) ? `${itemMax(c, id)}개까지만 들 수 있다` : fits(c, id) ? '' : `배낭 ${townSize(c)}칸이 꽉 찼다`);
 
   // --- 임무 ---
   const MISSIONS = {
     hunt: { name: '토벌', icon: 'x_hunt', rate: 1, goal: '', extra: '' }, // 글은 탐험지의 목표를 쓴다
-    scout: { name: '답사', icon: 'x_map', rate: 0.9, goal: '방의 90%에 발을 들인다. 싸우다 물러나도 된다', extra: '도면 1' },
-    sweep: { name: '소탕', icon: 'x_sweep', rate: 1.1, goal: '전투 방과 강적 방을 모두 비운다', extra: '쇠붙이 6' },
-    collect: { name: '수거', icon: 'x_collect', rate: 1, goal: '흩어진 봉인석 조각 3개를 모은다. 조각마다 배낭 한 칸', extra: '장신구 1' },
-    light: { name: '점등', icon: 'x_lantern', rate: 1, goal: '꺼진 등잔 3곳에 불을 붙인다. 켤 때마다 등불 +10', extra: '도면 2' },
+    scout: { name: '답사', icon: 'x_map', rate: 0.9, goal: '방의 90%를 둘러본다. 싸우다 물러나도 된다', extra: '도면 1' },
+    sweep: { name: '소탕', icon: 'x_sweep', rate: 1.1, goal: '전투 방과 강적 방을 싹 비운다', extra: '쇠붙이 6' },
+    collect: { name: '수거', icon: 'x_collect', rate: 1, goal: '흩어진 봉인석 조각 3개를 모은다. 조각마다 배낭 한 칸을 차지한다', extra: '장신구 1' },
+    light: { name: '점등', icon: 'x_lantern', rate: 1, goal: '꺼진 등잔 3곳에 불을 붙인다. 하나 켤 때마다 등불 +10', extra: '도면 2' },
     rescue: { name: '구조', icon: 'x_rescue', rate: 0.7, goal: '길 잃은 사람을 찾아 입구로 데려온다', extra: '새 동료 1명' },
   };
   const OTHERS = Object.keys(MISSIONS).slice(1);
@@ -171,7 +171,7 @@
   function check(run) {
     if (!run.quest || run.goal || !progress(run)) return;
     run.goal = true;
-    state(run).news = `임무 ${josa(`「${MISSIONS[run.quest.kind].name}`, '」을', '」를')} 이뤘다! 「귀환」하면 보수를 받는다. 더 둘러봐도 된다.`;
+    state(run).news = `임무 ${josa(`「${MISSIONS[run.quest.kind].name}`, '」을', '」를')} 이뤘다! 「귀환」하면 보수를 받는다. 더 둘러보고 가도 된다.`;
   }
   // 지도 아래에 적을 글: [이름, 진행]
   function goalText(run) {
@@ -187,44 +187,44 @@
   }
 
   // --- 새 사건 ---
-  const skip = { label: '지나친다', hint: '아무 일도 없다', fx: {}, result: '언젠가 다시 오겠다고 했다. 다들 그렇게 말한다.' };
+  const skip = { label: '지나친다', hint: '아무 일도 없다', fx: {}, result: '언젠가 다시 오겠다고 했다. 다들 말은 그렇게 한다.' };
   Object.assign(D.EVENTS, {
     x_shard: { title: '깨진 봉인석', prop: 'x_shard', own: true,
-      text: '돌무더기에 두꺼운 유리 조각이 박혀 있다. 등불을 가까이 대자 조각 속의 불꽃이 반대쪽으로 기운다.',
+      text: '돌무더기에 두꺼운 유리 조각이 박혀 있다. 등불을 가까이 댔더니 조각 속 불꽃이 반대쪽으로 기운다.',
       choices: [
-        { label: '천으로 감싸 꺼낸다', hint: '봉인석 조각 +1 (배낭 1칸) · 전원 스트레스 +3', fx: { stressAll: 3, x: 'shard' }, result: '천 너머로도 따뜻했다. 누가 방금까지 들고 있던 것처럼.' },
-        { label: '맨손으로 주위까지 뒤진다', hint: '봉인석 조각 +1 (배낭 1칸) · 은화 +10 · 한 사람 체력 −4', fx: { silver: 10, one: { hp: -4 }, x: 'shard' }, result: '{name}의 손바닥에 얇은 금이 갔다. 피는 나중에 났다.' },
+        { label: '천으로 감싸서 꺼낸다', hint: '봉인석 조각 +1 (배낭 1칸) · 전원 스트레스 +3', fx: { stressAll: 3, x: 'shard' }, result: '천으로 감쌌는데도 따뜻하다. 방금까지 누가 쥐고 있었나?' },
+        { label: '맨손으로 주변까지 뒤진다', hint: '봉인석 조각 +1 (배낭 1칸) · 은화 +10 · 한 사람 체력 −4', fx: { silver: 10, one: { hp: -4 }, x: 'shard' }, result: '{name}의 손바닥에 실금 같은 상처가 났다. 피는 한참 뒤에야 배어 나왔다.' },
       ] },
     x_lamp: { title: '꺼진 등잔', prop: 'x_lamp', own: true,
-      text: '통로를 지키던 등잔이다. 심지에는 거미가 살고, 기름받이에는 누가 동전 대신 단추를 넣어 두었다.',
+      text: '통로를 밝히던 등잔이다. 심지에는 거미가 살고, 기름받이에는 누가 동전 대신 단추를 넣어 놨다.',
       choices: [
-        { label: '불씨를 옮겨 붙인다', hint: '불씨 −1 · 등불 +10', fx: { light: 10, x: 'lamp' }, result: '거미가 짐을 싸서 나갔다. 벽이 오랜만에 제 색을 냈다.' },
-        { label: '등유를 부어 크게 켠다', hint: '불씨 −1 · 등유 −1 · 등불 +25 · 전원 스트레스 −6', need: 'oil', fx: { item: { oil: -1 }, light: 25, stressAll: -6, x: 'lamp' }, result: '불길이 유리를 가득 채웠다. 어둠이 한 걸음 물러나 투덜거렸다.' },
+        { label: '불씨를 옮겨붙인다', hint: '불씨 −1 · 등불 +10', fx: { light: 10, x: 'lamp' }, result: '거미가 짐을 싸서 나갔다. 불을 켜니 벽이 무슨 색이었는지 이제야 보인다.' },
+        { label: '등유를 부어 활활 켠다', hint: '불씨 −1 · 등유 −1 · 등불 +25 · 전원 스트레스 −6', need: 'oil', fx: { item: { oil: -1 }, light: 25, stressAll: -6, x: 'lamp' }, result: '등잔 가득 불길이 올랐다. 어둠이 투덜거리면서 한 걸음 물러났다.' },
       ] },
     x_lost: { title: '담요를 쓴 사람', prop: 'x_lost', own: true,
-      text: '꺼진 등을 든 사람이 담요를 뒤집어쓰고 앉아 있다. 우리를 보고도 인사하지 않는다. 벌써 몇 번이나 헛것에게 인사했다고 한다.',
+      text: '꺼진 등을 든 사람이 담요를 뒤집어쓰고 앉아 있다. 우리를 보고도 본체만체한다. 헛것한테 인사한 게 벌써 몇 번째라나.',
       choices: [
-        { label: '손을 잡아 일으킨다', hint: '함께 입구로 돌아간다 · 돌아가는 길에 무언가 따라붙을지 모른다', fx: { x: 'lost' }, result: '손이 닿고 나서야 고개를 들었다. 진짜라는 걸 믿는 데 시간이 조금 걸렸다.' },
-        { label: '빵부터 나눠 준다', hint: '마른 빵 −1 · 함께 돌아간다 · 전원 스트레스 −6', need: 'x_bread', fx: { item: { x_bread: -1 }, stressAll: -6, x: 'lost' }, result: '두 입 만에 사라졌다. 이름은 빵을 다 먹고 나서 알려 주었다.' },
+        { label: '손을 잡아 일으킨다', hint: '함께 입구로 돌아간다 · 가는 길에 뭔가 따라붙을지도 모른다', fx: { x: 'lost' }, result: '손이 닿고 나서야 고개를 들었다. 우리가 진짜 사람인 걸 믿기까지 시간이 좀 걸렸다.' },
+        { label: '빵부터 나눠 준다', hint: '마른 빵 −1 · 함께 돌아간다 · 전원 스트레스 −6', need: 'x_bread', fx: { item: { x_bread: -1 }, stressAll: -6, x: 'lost' }, result: '빵이 두 입 만에 사라졌다. 이름은 다 먹고 나서야 알려 줬다.' },
       ] },
     x_block: { title: '막힌 통로', prop: 'x_block', own: true,
-      text: '천장이 내려앉아 길이 막혔다. 돌 틈으로 저쪽 공기가 새어 나온다. 저쪽도 별로 반기는 냄새는 아니다.',
+      text: '천장이 내려앉아 길이 막혔다. 돌 틈으로 저쪽 공기가 새어 나오는데, 저쪽도 썩 반가운 냄새는 아니다.',
       choices: [
-        { label: '삽으로 치운다', hint: '삽 −1', need: 'x_shovel', fx: { item: { x_shovel: -1 } }, result: '삽자루가 부러질 때쯤 길이 뚫렸다. 셈이 정확한 삽이었다.' },
-        { label: '손으로 파헤친다', hint: '전원 체력 −10% · 등불 −15', fx: { x: 'claw' }, result: '손톱과 시간을 두고 왔다. 등불은 그동안에도 제 몫을 태웠다.' },
+        { label: '삽으로 치운다', hint: '삽 −1', need: 'x_shovel', fx: { item: { x_shovel: -1 } }, result: '길이 뚫리자마자 삽자루가 부러졌다. 딱 제 몫만 하고 간 삽이다.' },
+        { label: '손으로 파헤친다', hint: '전원 체력 −10% · 등불 −15', fx: { x: 'claw' }, result: '손톱도 깨지고 시간도 꽤 걸렸다. 그동안에도 등불은 계속 닳았다.' },
       ] },
     x_secret: { title: '벽 뒤의 방', prop: 'x_secret', own: true,
-      text: '벽돌 하나가 숨을 쉬듯 들락거린다. 밀어 보니 문이다. 자물쇠는 안쪽이 아니라 이쪽에 달려 있다.',
+      text: '벽돌 하나가 숨 쉬듯 들락날락한다. 밀어 보니 문이다. 그런데 자물쇠가 안쪽이 아니라 이쪽에 달려 있다.',
       choices: [
-        { label: '열쇠로 연다', hint: '열쇠 −1 · 귀중품 2개 · 장신구 1개 · 비전서 한 쪽', need: 'x_key', fx: { item: { x_key: -1 }, x: 'vault' }, result: '안에는 아무도 없었다. 다만 찻잔 하나가 아직 따뜻했다.' },
-        { label: '자물쇠를 돌로 친다', hint: '40% 귀중품 1개와 비전서 한 쪽 · 실패하면 전원 체력 −4', chance: 40, fx: { x: 'loot' }, result: '자물쇠가 먼저 포기했다. 선반에 남은 것 하나를 집었다.', bad: { hpAll: -4 }, badResult: '벽이 먼저 화를 냈다. 돌이 쏟아지고 문은 사라졌다.' },
+        { label: '열쇠로 연다', hint: '열쇠 −1 · 귀중품 2개 · 장신구 1개 · 비전서 한 쪽', need: 'x_key', fx: { item: { x_key: -1 }, x: 'vault' }, result: '안에는 아무도 없었다. 그런데 찻잔 하나가 아직 따뜻하다.' },
+        { label: '자물쇠를 돌로 내려친다', hint: '40% 귀중품 1개와 비전서 한 쪽 · 실패하면 전원 체력 −4', chance: 40, fx: { x: 'loot' }, result: '자물쇠가 먼저 항복했다. 선반에 남아 있던 것을 하나 집어 왔다.', bad: { hpAll: -4 }, badResult: '벽이 먼저 화를 냈다. 돌이 쏟아져 내리더니 문이 사라져 버렸다.' },
         skip,
       ] },
     x_meal: { title: '배고픔', prop: 'camp', own: true,
-      text: '넷의 배가 차례로 운다. 마지막 소리는 넷 가운데 누구의 것도 아니었지만, 일단은 앉기로 했다.',
+      text: '배에서 차례로 꼬르륵 소리가 난다. 그런데 마지막 소리는 우리 넷 중 누구도 아니다. 일단 앉아서 쉬기로 했다.',
       choices: [
-        { label: '마른 빵을 나눠 먹는다', hint: '마른 빵 −4 · 전원 체력 +5%', need: 'x_bread', count: 4, fx: { item: { x_bread: -4 }, x: 'eat' }, result: '빵은 돌 같았고 다들 돌이라도 고맙다고 했다.' },
-        { label: '허리띠를 조인다', hint: '전원 체력 −8% · 전원 스트레스 +8', fx: { stressAll: 8, x: 'starve' }, result: '아무도 배고프다고 말하지 않았다. 배가 대신 말했다.' },
+        { label: '마른 빵을 나눠 먹는다', hint: '마른 빵 −4 · 전원 체력 +5%', need: 'x_bread', count: 4, fx: { item: { x_bread: -4 }, x: 'eat' }, result: '빵이 돌처럼 딱딱했다. 그래도 다들 돌이라도 고맙다며 먹었다.' },
+        { label: '허리띠를 졸라맨다', hint: '전원 체력 −8% · 전원 스트레스 +8', fx: { stressAll: 8, x: 'starve' }, result: '배고프다고 말한 사람은 없었다. 배에서 나는 소리로 다 알았다.' },
       ] },
   });
   const pct = (run, n, notes) => { run.party.forEach((h) => { h.hp = clamp(h.hp + Math.round(h.maxHp * n), 1, h.maxHp); }); notes.push(`전원 체력 ${n > 0 ? '+' : '−'}${Math.round(Math.abs(n) * 100)}%`); };
@@ -239,7 +239,7 @@
       const { via } = paths(run.map, 0), way = [], pool = D.EXPEDITIONS[run.expedition].pools.hallBattle;
       for (let i = run.at; via[i]; i = via[i].from) if (via[i].from !== 0) way.push(run.map.halls[via[i].hall]);
       const calm = way.filter((h) => h.done);
-      if (calm.length) { Object.assign(rng.pick(calm), { kind: 'battle', id: rng.pick(pool), done: false, known: true }); notes.push('돌아가는 길에서 발소리가 난다'); }
+      if (calm.length) { Object.assign(rng.pick(calm), { kind: 'battle', id: rng.pick(pool), done: false, known: true }); notes.push('돌아가는 길 쪽에서 발소리가 난다'); }
     }
     if (id === 'claw') { const w = Lab.clawRate(run); if (w.hp) pct(run, w.hp, notes); const was = Math.round(run.light); run.light = Math.max(0, run.light - w.light); notes.push(`등불 −${was - Math.round(run.light)}`); }
     if (id === 'eat') pct(run, 0.05, notes);
@@ -253,20 +253,20 @@
       const near = run.map.rooms.map((r, i) => i).filter((i) => !run.map.rooms[i].known).sort((a, b) => far[a] - far[b]).slice(0, 2);
       near.forEach((i) => { run.map.rooms[i].known = true; });
       if (h) h.trod = true; // 지름길: 남은 통로는 등불이 절반만 닳는다
-      notes.push(near.length ? `가까운 방 ${near.length}곳에 무엇이 있는지 알았다` : '가까운 방은 이미 다 안다');
+      notes.push(near.length ? `가까운 방 ${near.length}곳에 무엇이 있는지 알아냈다` : '가까운 방은 이미 다 알고 있다');
     }
   }
 
   // --- 물건에 도구 쓰기 ---
   const TOOLS = {
-    chest: { name: '상자', tool: 'x_key', gain: '함정 없이 열고 은화 15와 귀중품 1개', fx: { silver: 15, x: 'loot' }, text: '열쇠가 한 번에 맞았다. 상자가 조금 실망한 소리를 냈다.' },
-    sacks: { name: '자루', tool: 'x_herb', gain: '썩은 것을 피하고 소모품 2개', fx: { x: 'supply' }, text: '약초 연기가 닿자 썩은 것들이 먼저 기어 나갔다. 남은 것은 쓸 만했다.' },
-    wall: { name: '벽', tool: 'x_shovel', gain: '벽 뒤에서 자재 3개', fx: { x: 'mats' }, text: '벽 뒤에 벽이 또 있었다. 그 사이에 누가 자재를 숨겨 두었다.' },
-    spring: { name: '샘', tool: 'x_herb', gain: '전원 체력 +25%', fx: { hpPct: 0.25 }, text: '약초를 띄우자 물이 맑아졌다. 바닥의 얼굴도 그제야 눈을 감았다.' },
-    altar: { name: '제단', tool: 'x_salt', gain: '저주 없이 전원 스트레스 −15', fx: { stressAll: -15 }, text: '소금 금 안쪽은 조용했다. 바깥에서 무언가 예의 바르게 기다렸다.' },
-    valve: { name: '밸브', tool: 'oil', gain: '부드럽게 돌아가 등불 +25', fx: { light: 25 }, text: '기름을 먹은 밸브가 고분고분 돌았다. 관 끝에서 불꽃이 올라왔다.' },
-    fork: { name: '갈림길', tool: 'x_shovel', gain: '지름길. 가까운 방 둘의 내용을 안다', fx: { x: 'peek' }, text: '흙을 걷어 내자 오래된 발자국이 나왔다. 돌아 나온 발자국까지 있었다.' },
-    booth: { name: '고해실', tool: 'tea', gain: '한 명의 스트레스 −40', fx: { tired: { stress: -40 } }, text: '{name}이 차 두 잔을 놓았다. 나올 때는 두 잔 다 비어 있었다.' },
+    chest: { name: '상자', tool: 'x_key', gain: '함정 없이 열고 은화 15와 귀중품 1개', fx: { silver: 15, x: 'loot' }, text: '열쇠가 한 번에 맞았다. 상자가 조금 실망한 듯 끼익 소리를 냈다.' },
+    sacks: { name: '자루', tool: 'x_herb', gain: '썩은 것은 빼고 소모품 2개', fx: { x: 'supply' }, text: '약초 연기를 쐬자 썩은 것들이 알아서 기어 나갔다. 남은 것은 쓸 만하다.' },
+    wall: { name: '벽', tool: 'x_shovel', gain: '벽 뒤에서 자재 3개', fx: { x: 'mats' }, text: '벽 뒤에 벽이 또 있었다. 누가 그 사이에 자재를 숨겨 놨다.' },
+    spring: { name: '샘', tool: 'x_herb', gain: '전원 체력 +25%', fx: { hpPct: 0.25 }, text: '약초를 띄우자 물이 맑아졌다. 바닥에 비치던 얼굴도 그제야 눈을 감았다.' },
+    altar: { name: '제단', tool: 'x_salt', gain: '저주 없이 전원 스트레스 −15', fx: { stressAll: -15 }, text: '소금으로 금을 그었더니 안쪽이 조용해졌다. 금 밖에서는 뭔가가 예의 바르게 기다리고 있다.' },
+    valve: { name: '밸브', tool: 'oil', gain: '부드럽게 돌아가 등불 +25', fx: { light: 25 }, text: '기름칠을 해 주니 밸브가 고분고분 돌아갔다. 관 끝에서 불꽃이 올라왔다.' },
+    fork: { name: '갈림길', tool: 'x_shovel', gain: '지름길. 가까운 방 둘에 무엇이 있는지 안다', fx: { x: 'peek' }, text: '흙을 걷어 내자 오래된 발자국이 나왔다. 들어간 발자국도 있고 돌아 나온 발자국도 있다.' },
+    booth: { name: '고해실', tool: 'tea', gain: '한 명의 스트레스 −40', fx: { tired: { stress: -40 } }, text: '{name}이 차 두 잔을 놓고 들어갔다. 나올 때 보니 두 잔 다 비어 있었다.' },
   };
   const USABLE = ['x_key', 'x_shovel', 'x_herb', 'x_salt', 'oil', 'tea', 'bandage', 'x_anti'];
   // 지금 사건의 물건. 도구를 쓸 수 없는 사건이면 null
@@ -287,7 +287,7 @@
     run.items[id]--;
     if (id !== t.tool) {
       if (!k.no.includes(id)) k.no.push(id);
-      return { ok: true, hit: false, text: `${josa(D.ITEMS[id].name, '은', '는')} ${t.name}에 듣지 않았다. 그냥 사라졌다.` };
+      return { ok: true, hit: false, text: `${josa(D.ITEMS[id].name, '은', '는')} ${t.name}에 듣지 않았다. 도구만 날렸다.` };
     }
     k.ok = id;
     const r = YD.run.applyEffects(run, t.fx);
@@ -312,14 +312,14 @@
       if (!u || u.side !== 'hero' || b.over) return '우리 차례에만 쓸 수 있다';
       if (!(run.items[id] > 0)) return '남은 것이 없다';
       if (b.xUsed === turnKey(b)) return '한 차례에 하나만 쓸 수 있다';
-      if (id === 'x_salt') return b.heroes.every((h) => h.salted) ? '모두 소금을 지녔다' : '';
+      if (id === 'x_salt') return b.heroes.every((h) => h.salted) ? '이미 모두 소금을 쥐었다' : '';
       return b.heroes.some((h) => HARM[id](h)) ? '' : { bandage: '피 흘리는 동료가 없다', x_anti: '부식된 동료가 없다', x_herb: '약해진 동료가 없다' }[id];
     }
     if (!SUPPLY.includes(id)) return null;
-    if (b || !on(run, 'tools') || !YD.run.free(run)) return '이동 중에만 쓸 수 있다';
+    if (b || !on(run, 'tools') || !YD.run.free(run)) return '이동할 때만 쓸 수 있다';
     if (!(run.items[id] > 0)) return '남은 것이 없다';
     if (id === 'x_bread') return run.party.every((h) => h.hp >= h.maxHp) ? '다친 동료가 없다' : '';
-    if (id === 'x_salt') return run.party.every((h) => h.salted) ? '모두 소금을 지녔다' : '';
+    if (id === 'x_salt') return run.party.every((h) => h.salted) ? '이미 모두 소금을 쥐었다' : '';
     return { x_key: '잠긴 것 앞에서 쓴다', x_shovel: '막힌 길이나 벽 앞에서 쓴다', x_herb: '물건 앞이나 전투에서 쓴다', x_anti: '전투에서 쓴다' }[id];
   }
   const RES = ['stun', 'bleed', 'blight', 'move'];
@@ -330,7 +330,7 @@
     if (!b && !SUPPLY.includes(id)) return null;
     run.items[id]--;
     if (b) b.xUsed = turnKey(b);
-    if (id === 'x_bread') { const h = worst(run.party, (o) => 1 - o.hp / o.maxHp); h.hp = Math.min(h.maxHp, h.hp + 3); return { ok: true, text: `${josa(h.name, '이', '가')} 빵을 뜯었다. 체력 +3` }; }
+    if (id === 'x_bread') { const h = worst(run.party, (o) => 1 - o.hp / o.maxHp); h.hp = Math.min(h.maxHp, h.hp + 3); return { ok: true, text: `${josa(h.name, '이', '가')} 빵을 뜯어 먹었다. 체력 +3` }; }
     if (id === 'x_salt') {
       const can = run.party.filter((h) => !h.salted), h = can.find((o) => o.uid === who) || worst(can, (o) => -RES.reduce((s, k) => s + (o.res[k] || 0), 0));
       h.salted = true;
@@ -340,7 +340,7 @@
     const h = worst(b.heroes, HARM[id]);
     if (id === 'x_herb') { const bad = weakMods(h); h.st.mods = h.st.mods.filter((m) => !bad.includes(m)); }
     else h.st.dots = h.st.dots.filter((d) => d.kind !== (id === 'bandage' ? 'bleed' : 'blight'));
-    return { ok: true, uid: h.uid, text: `${h.name}의 ${{ bandage: '피가 멎었다', x_anti: '부식이 가셨다', x_herb: '약해진 몸이 풀렸다' }[id]}` };
+    return { ok: true, uid: h.uid, text: `${h.name}의 ${{ bandage: '피가 멎었다', x_anti: '부식이 가셨다', x_herb: '약해졌던 몸이 풀렸다' }[id]}` };
   }
   const baseMutate = Lab.mutate;
   Lab.mutate = (b) => { baseMutate(b); b.heroes.forEach((h) => { if (h.salted) salt(h); }); }; // 전투가 만들어질 때 불린다
@@ -348,6 +348,7 @@
   // --- 길 위의 변수와 식사 ---
   const BLOCK = 6, SECRET = 25, BRIGHT = 51; // 막힌 통로 %, 비밀 방 %, 비밀 방이 보이는 등불(「밝음」부터)
   function lay(run) {
+    if (run.rope) return; // 밧줄로 내려가는 곳에는 통로가 없다
     const { rooms, halls } = run.map, rng = run.rng, x = state(run);
     if (on(run, 'tools')) halls.forEach((h) => { if (h.a && h.b && !h.nem && rng.chance(BLOCK)) Object.assign(h, { kind: 'event', id: 'x_block', done: false }); });
     if (!rng.chance(SECRET)) return;
@@ -361,7 +362,7 @@
     run.map.rooms.push({ name: 'X', x: s.x, y: s.y, kind: 'event', id: 'x_secret', done: false, known: true, secret: true });
     run.map.halls.push({ a: s.at, b: run.map.rooms.length - 1, kind: 'empty', id: null, done: true, known: true, trod: false });
     run.x.secret = null;
-    run.x.news = '벽 뒤에서 바람이 샌다. 비밀 방을 찾았다!';
+    run.x.news = '벽 뒤에서 바람이 새어 나온다. 비밀 방을 찾았다!';
     run.x.cue = 'secret';
   }
   // 방에 들어섰을 때 (만난 것을 겪기 전)
@@ -426,12 +427,12 @@
       c.xKnow[p] = now;
     }
     if (q && run.end === 'clear') {
-      if (q.kind === 'scout') { c.mats.plan++; lines.push({ text: '답사 기록으로 도면 1장을 그렸다.' }); }
-      if (q.kind === 'light') { c.mats.plan += 2; lines.push({ text: '켠 등잔 밑에서 도면 2장을 찾았다.' }); }
-      if (q.kind === 'sweep') { c.mats.iron += 6; lines.push({ text: '비운 방에서 쇠붙이 6개를 거두었다.' }); }
+      if (q.kind === 'scout') { c.mats.plan++; lines.push({ text: '답사하며 적은 것으로 도면 1장을 그렸다.' }); }
+      if (q.kind === 'light') { c.mats.plan += 2; lines.push({ text: '불을 켠 등잔 밑에서 도면 2장을 찾았다.' }); }
+      if (q.kind === 'sweep') { c.mats.iron += 6; lines.push({ text: '싹 비운 방에서 쇠붙이 6개를 거두었다.' }); }
       if (q.kind === 'rescue') {
-        if (c.roster.length < YD.town.rosterMax(c)) { c.roster.push(q.who); lines.push({ text: `${josa(q.who.name, '이', '가')} (${D.HEROES[q.who.key].role}) 품삯 없이 명단에 이름을 올렸다.` }); }
-        else { c.silver += T.cost.hire; lines.push({ text: `명단이 가득 차 ${josa(q.who.name, '은', '는')} 사례금 은화 ${T.cost.hire}을 두고 떠났다.` }); }
+        if (c.roster.length < YD.town.rosterMax(c)) { c.roster.push(q.who); lines.push({ text: `${josa(q.who.name, '이', '가')} (${D.HEROES[q.who.key].role}) 품삯도 안 받고 명단에 이름을 올렸다.` }); }
+        else { c.silver += T.cost.hire; lines.push({ text: `명단이 꽉 차서 ${josa(q.who.name, '은', '는')} 사례금 은화 ${T.cost.hire}을 두고 떠났다.` }); }
       }
     }
     return lines;

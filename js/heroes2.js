@@ -6,12 +6,12 @@
   const ALL = [1, 2, 3, 4];
 
   Object.assign(Lab.LIST, {
-    quirk: { no: 28, name: '버릇 여러 개', icon: 'ear', desc: '좋은 버릇 셋, 나쁜 버릇 셋까지 생긴다. 치료소에서 나쁜 것은 지우고 좋은 것 하나는 굳힌다.', where: '마을로 돌아왔을 때, 치료소' },
-    itch: { no: 29, name: '손이 먼저 나가는 버릇', icon: 'pilfer', desc: '도벽, 상자 욕심 같은 나쁜 버릇 넷은 던전의 사건에서 묻지 않고 움직인다.', where: '던전 지도의 붉은 느낌표' },
-    twin: { no: 30, name: '장신구 두 칸', icon: 'comb', desc: '한 사람이 둘씩 찬다. 흔함, 드묾, 귀함 세 등급에 직업 전용과 짝이 있는 것까지 30종.', where: '대장간' },
-    level: { no: 31, name: '레벨', icon: 'upper', desc: '0~5레벨. 오를 때마다 명중, 회피, 저항이 조금씩 는다. 2·4·5레벨에 승급을 고른다.', where: '마을로 돌아왔을 때' },
-    campset: { no: 32, name: '야영 기술 고르기', icon: 'campfire', desc: '직업마다 야영 일이 셋이다. 그중 둘을 골라 간다.', where: '허수아비 마당, 던전의 쉼터' },
-    newbie: { no: 33, name: '탈꾼, 사냥개지기, 옷 색', icon: 'u_h_mask', desc: '새 직업 둘이 부두에 찾아오고, 직업마다 옷 색 세 벌을 고른다.', where: '이름 없는 부두, 허수아비 마당' },
+    quirk: { no: 28, name: '버릇 여러 개', icon: 'ear', desc: '좋은 버릇 셋, 나쁜 버릇 셋까지 생긴다. 나쁜 버릇은 치료소에서 지우고, 좋은 버릇 하나는 굳힐 수 있다.', where: '마을로 돌아왔을 때, 치료소' },
+    itch: { no: 29, name: '손이 먼저 나가는 버릇', icon: 'pilfer', desc: '도벽, 상자 욕심 같은 나쁜 버릇 넷은 던전 사건에서 묻지도 않고 손부터 나간다.', where: '던전 지도의 붉은 느낌표' },
+    twin: { no: 30, name: '장신구 두 칸', icon: 'comb', desc: '한 사람이 두 개씩 찬다. 흔함, 드묾, 귀함 세 등급이 있고, 직업 전용과 짝을 이루는 것까지 30종이다.', where: '대장간' },
+    level: { no: 31, name: '레벨', icon: 'upper', desc: '0~5레벨. 오를 때마다 명중, 회피, 저항이 조금씩 늘고, 2·4·5레벨에는 승급을 고른다.', where: '마을로 돌아왔을 때' },
+    campset: { no: 32, name: '야영 기술 고르기', icon: 'campfire', desc: '직업마다 야영 기술이 셋씩 있다. 그중 둘을 골라 간다.', where: '허수아비 마당, 던전의 쉼터' },
+    newbie: { no: 33, name: '탈꾼, 사냥개지기, 옷 색', icon: 'u_h_mask', desc: '새 직업 둘이 부두에 찾아온다. 옷 색은 직업마다 세 벌 중에 고른다.', where: '이름 없는 부두, 허수아비 마당' },
   });
   Object.assign(Lab.WEIGHT, { quirk: 0.015, twin: 0.03, level: 0.02, campset: 0.01 });
 
@@ -35,21 +35,21 @@
     h_q_sea: q('good', '소금 먹은 뼈', '바다 것에게 피해 +15%', { vs_sea: 0.15 }),
     h_q_gear: q('good', '나사 눈썰미', '장치에게 피해 +15%', { vs_machine: 0.15 }),
     h_q_owl: q('good', '올빼미 피', '등불 50 이하에서 치명타 +6', { crit: 6 }, { when: 'dark' }),
-    h_q_first: q('good', '첫 삽', '첫 라운드에 속도 +4, 피해 +10%', { speed: 4, dmg: 0.1 }, { when: 'first' }),
+    h_q_first: q('good', '첫 삽', '첫 턴에 속도 +4, 피해 +10%', { speed: 4, dmg: 0.1 }, { when: 'first' }),
     h_q_front: q('good', '전열 체질', '1열에서 방어 +8%', { prot: 0.08 }, { when: 'front' }),
     h_q_back: q('good', '후열 눈', '3·4열에서 명중 +6, 치명타 +2', { acc: 6, crit: 2 }, { when: 'back' }),
     h_q_blood: q('good', '되직한 피', '출혈과 부식 저항 +20', { res_bleed: 20, res_blight: 20 }),
     h_q_root: q('good', '무거운 엉덩이', '기절과 이동 저항 +20', { res_stun: 20, res_move: 20 }),
     h_q_grit: q('good', '오기', '체력이 절반 아래면 피해 +18%', { dmg: 0.18 }, { when: 'hurt' }),
 
-    h_q_steal: q('bad', '도벽', '사건에서 은화가 생기면 25%로 절반을 빼돌린다', {}, { itch: 'silver' }),
-    h_q_chest: q('bad', '상자 욕심', '상자나 자루가 있는 사건에서 25%로 묻지 않고 연다', {}, { itch: ['chest', 'sacks'] }),
-    h_q_water: q('bad', '우물 입', '샘이나 우물이 있는 사건에서 25%로 멋대로 입을 댄다', {}, { itch: ['spring'] }),
-    h_q_altar: q('bad', '제단 말벗', '제단이나 고해실이 있는 사건에서 25%로 멋대로 말을 건다', {}, { itch: ['altar', 'booth'] }),
+    h_q_steal: q('bad', '도벽', '사건에서 은화가 생기면 25% 확률로 절반을 빼돌린다', {}, { itch: 'silver' }),
+    h_q_chest: q('bad', '상자 욕심', '상자나 자루가 나오는 사건에서 25% 확률로 묻지도 않고 연다', {}, { itch: ['chest', 'sacks'] }),
+    h_q_water: q('bad', '우물 입', '샘이나 우물이 나오는 사건에서 25% 확률로 덥석 마신다', {}, { itch: ['spring'] }),
+    h_q_altar: q('bad', '제단 말벗', '제단이나 고해실이 나오는 사건에서 25% 확률로 멋대로 말을 건다', {}, { itch: ['altar', 'booth'] }),
     h_q_afraid: q('bad', '어둠 울렁증', '등불 50 이하에서 받는 스트레스 +20%', { stressTaken: 0.2 }, { when: 'dark' }),
     h_q_dogs: q('bad', '물린 기억', '짐승에게 피해 −15%', { vs_beast: -0.15 }),
     h_q_face: q('bad', '아는 얼굴', '사람이던 것에게 피해 −15%', { vs_human: -0.15 }),
-    h_q_late: q('bad', '늦잠', '첫 라운드에 속도 −5', { speed: -5 }, { when: 'first' }),
+    h_q_late: q('bad', '늦잠', '첫 턴에 속도 −5', { speed: -5 }, { when: 'first' }),
     h_q_shy: q('bad', '전열 울렁증', '1·2열에서 명중 −6', { acc: -6 }, { when: 'fore' }),
     h_q_thin: q('bad', '묽은 피', '출혈과 부식 저항 −20', { res_bleed: -20, res_blight: -20 }),
     h_q_knees: q('bad', '무른 무릎', '기절과 이동 저항 −20', { res_stun: -20, res_move: -20 }),
@@ -92,7 +92,7 @@
     if (!i) return;
     const all = Lab.view(run).choices, n = all.findIndex((c) => !c.role && !blocked(run, c) && Object.keys(c.fx).length);
     if (n < 0 || !choose(run, n)) return; // 지나치는 것뿐이면 참는다
-    run.event.result.itch = `${josa(i.h.name, '이', '가')} 묻지도 않고 손을 댔다: 「${all[n].label}」 (버릇: ${QUIRKS[i.k].name})`;
+    run.event.result.itch = `${josa(i.h.name, '이', '가')} 묻지도 않고 손부터 댔다: 「${all[n].label}」 (버릇: ${QUIRKS[i.k].name})`;
   }
   // 은화가 생긴 뒤: 도벽
   function sticky(run, was, r) {
@@ -102,7 +102,7 @@
     if (!i) return;
     const n = Math.floor(got / 2);
     run.silver -= n;
-    r.notes.push(`${i.h.name}의 소매가 무거워졌다. 은화 −${n} (버릇: 도벽)`);
+    r.notes.push(`${i.h.name}의 소매가 어쩐지 묵직해졌다. 은화 −${n} (버릇: 도벽)`);
   }
 
   // ---------- 장신구 ----------
@@ -217,22 +217,22 @@
   const next2 = '다음 두 전투 동안 전원';
   const CAMPS = {
     gate: [null, job('h_c_wedge', '문틈을 막는다', '등불 +10 · 전원 스트레스 −4', { light: 10, stressAll: -4 }), job('h_c_doze', '문짝에 기대 존다', '문지기 체력 +10, 스트레스 −12', { who: { hp: 10, stress: -12 } })],
-    knight: [null, job('h_c_polish', '갑주를 닦는다', `${next2} 방어 +6%, 치명타 +3`, { camp: { prot: 0.06, crit: 3 } }), job('h_c_vow', '낡은 서약을 왼다', `${next2} 속도 +2 · 전원 스트레스 −4`, { camp: { speed: 2 }, stressAll: -4 })],
+    knight: [null, job('h_c_polish', '갑주를 닦는다', `${next2} 방어 +6%, 치명타 +3`, { camp: { prot: 0.06, crit: 3 } }), job('h_c_vow', '옛 서약을 외운다', `${next2} 속도 +2 · 전원 스트레스 −4`, { camp: { speed: 2 }, stressAll: -4 })],
     brawler: [null, job('h_c_wrestle', '팔씨름 판을 벌인다', `${next2} 피해 +7% · 전원 스트레스 −3`, { camp: { dmg: 0.07 }, stressAll: -3 }), job('h_c_stand', '물구나무로 잔다', '격투가 체력 +14, 스트레스 −6', { who: { hp: 14, stress: -6 } })],
     hook: [null, job('h_c_net', '그물에서 먹을 것을 건진다', '전원 체력 +3 · 은화 +6', { hpAll: 3, silver: 6 }), job('h_c_hone', '칼날을 간다', `${next2} 치명타 +6`, { camp: { crit: 6 } })],
     rogue: [null, job('h_c_search', '재 속을 뒤진다', '은화 +13', { silver: 13 }), job('h_c_exit', '달아날 길을 그린다', `${next2} 속도 +3, 회피 +3`, { camp: { speed: 3, dodge: 3 } })],
     archer: [null, job('h_c_fletch', '깃을 새로 단다', `${next2} 명중 +8`, { camp: { acc: 8 } }), job('h_c_stars', '없는 별을 읽어 준다', '가장 지친 동료 스트레스 −20', { tired: { stress: -20 } })],
     lamp: [null, job('h_c_spare', '남은 기름을 모은다', '등유 +1', { item: { oil: 1 } }), job('h_c_shadow', '그림자놀이를 한다', '등불 +6 · 전원 스트레스 −6', { light: 6, stressAll: -6 })],
-    sew: [null, job('h_c_brew', '약을 달인다', '한 사람의 병을 고친다. 앓는 이가 없으면 가장 다친 동료 체력 +9', { h: { cure: 9 } }), job('h_c_boil', '붕대를 삶는다', '붕대 +1 · 가장 다친 동료 체력 +3', { item: { bandage: 1 }, low: { hp: 3 } })],
-    priest: [null, job('h_c_night', '밤을 달래는 노래를 이끈다', `전원 스트레스 −5 · ${next2} 방어 +4%`, { stressAll: -5, camp: { prot: 0.04 } }), job('h_c_brow', '이마를 짚어 준다', '가장 다친 동료 체력 +9, 스트레스 −6', { low: { hp: 9, stress: -6 } })],
+    sew: [null, job('h_c_brew', '약을 달인다', '한 사람의 병을 고친다. 아픈 사람이 없으면 가장 다친 동료 체력 +9', { h: { cure: 9 } }), job('h_c_boil', '붕대를 삶는다', '붕대 +1 · 가장 다친 동료 체력 +3', { item: { bandage: 1 }, low: { hp: 3 } })],
+    priest: [null, job('h_c_night', '밤 노래를 함께 부른다', `전원 스트레스 −5 · ${next2} 방어 +4%`, { stressAll: -5, camp: { prot: 0.04 } }), job('h_c_brow', '이마를 짚어 준다', '가장 다친 동료 체력 +9, 스트레스 −6', { low: { hp: 9, stress: -6 } })],
     tuner: [null, job('h_c_gears', '어긋난 이음매를 조인다', `${next2} 명중 +5, 속도 +2`, { camp: { acc: 5, speed: 2 } }), job('h_c_lull', '자장가를 흥얼거린다', '가장 지친 동료 스트레스 −14 · 가장 다친 동료 체력 +6', { tired: { stress: -14 }, low: { hp: 6 } })],
-    h_mask: [null, job('h_c_paint', '탈을 다시 칠한다', `${next2} 피해 +7%, 치명타 +3`, { camp: { dmg: 0.07, crit: 3 } }), job('h_c_voice', '속엣말을 대신 해 준다', '무너진 한 사람을 달랜다. 없으면 가장 지친 동료 스트레스 −16', { h: { mind: 16 } })],
-    h_hound: [null, job('h_c_cuddle', '개를 빌려준다', '가장 지친 동료 스트레스 −18 · 체력 +4', { tired: { stress: -18, hp: 4 } }), job('h_c_rabbit', '토끼를 물어 오게 한다', '전원 체력 +5', { hpAll: 5 })],
+    h_mask: [null, job('h_c_paint', '탈을 다시 칠한다', `${next2} 피해 +7%, 치명타 +3`, { camp: { dmg: 0.07, crit: 3 } }), job('h_c_voice', '속마음을 대신 말해 준다', '무너진 동료 한 명을 달랜다. 없으면 가장 지친 동료 스트레스 −16', { h: { mind: 16 } })],
+    h_hound: [null, job('h_c_cuddle', '개를 빌려준다', '가장 지친 동료 스트레스 −18 · 체력 +4', { tired: { stress: -18, hp: 4 } }), job('h_c_rabbit', '개에게 토끼 사냥을 시킨다', '전원 체력 +5', { hpAll: 5 })],
   };
   // 새 직업의 첫째 야영 일은 lab3.js의 자료와 같은 꼴로 여기 둔다
   const FIRST = {
     h_mask: { label: '탈놀이 한 판을 벌인다', hint: '전원 스트레스 −8', fx: { stressAll: -8 } },
-    h_hound: { label: '개에게 망을 보인다', hint: `${next2} 방어 +5%, 회피 +5`, fx: { camp: { prot: 0.05, dodge: 5 } } },
+    h_hound: { label: '개에게 망을 보게 한다', hint: `${next2} 방어 +5%, 회피 +5`, fx: { camp: { prot: 0.05, dodge: 5 } } },
   };
   const CAMP = Object.assign(Lab.CAMP, FIRST);
   for (const k in CAMPS) CAMPS[k][0] = Object.assign({ id: k }, CAMP[k]); // 첫째는 예전부터 하던 일: id가 곧 직업
@@ -241,21 +241,21 @@
   function toggleCamp(c, uid, id) {
     const h = c.roster.find((o) => o.uid === uid), mine = h && campsOf(h);
     if (!h || !CAMPS[h.key].some((j) => j.id === id)) return '모르는 일이다';
-    if (mine.includes(id)) { if (mine.length === 1) return '하나는 맡아야 한다'; h.camps = mine.filter((k) => k !== id); return ''; }
-    if (mine.length >= CARRY) return '둘까지만 고를 수 있다. 먼저 하나를 내려놓자';
+    if (mine.includes(id)) { if (mine.length === 1) return '하나는 골라야 한다'; h.camps = mine.filter((k) => k !== id); return ''; }
+    if (mine.length >= CARRY) return '둘까지만 고를 수 있다. 먼저 하나를 빼자';
     h.camps = CAMPS[h.key].map((j) => j.id).filter((k) => k === id || mine.includes(k));
     return '';
   }
   // 새 직업의 사건 선택지: 있는 사건의 맨 뒤에 더한다
   const bring = (ev, role, label, hint, fx, result) => D.EVENTS[ev].choices.push({ label, hint, role, fx, result, h_new: true });
-  bring('confess', 'h_mask', '탈을 씌워 대신 앉힌다', '전원 스트레스 −11', { stressAll: -11 }, '탈은 우리보다 말솜씨가 좋았다. 유리 너머에서 누가 코를 훌쩍였다.');
-  bring('letter', 'h_mask', '목소리를 바꿔 가며 읽는다', '전원 스트레스 −9', { stressAll: -9 }, '이모, 집주인, 빚쟁이가 차례로 나왔다. 빚쟁이가 가장 다정했다.');
-  bring('shelf', 'h_mask', '책과 말씨름을 한다', '전원 스트레스 −8 · 은화 +6', { stressAll: -8, silver: 6 }, '책이 먼저 입을 다물었다. 갈피에서 화해금이 나왔다.');
-  bring('coat', 'h_mask', '작업복을 입고 한 마디 해 준다', '붕대 +1 · 전원 스트레스 −4', { item: { bandage: 1 }, stressAll: -4 }, '“오늘은 그만 들어가 보게.” 소매 끝의 물이 뚝 그쳤다.');
-  bring('cellar', 'h_hound', '개에게 자루를 맡게 한다', '은화 +20', { silver: 20 }, '개는 숨 쉬는 자루에는 짖고 은화 자루에는 앉았다. 셈이 정확하다.');
-  bring('locker', 'h_hound', '개가 물어뜯게 둔다', '은화 +16 · 붕대 +1', { silver: 16, item: { bandage: 1 } }, '경고문까지 깨끗이 씹어 삼켰다. 반납은 어렵게 되었다.');
-  bring('ledger', 'h_hound', '개 발자국으로 서명한다', '은화 +22', { silver: 22 }, '벽 너머의 도장이 잠깐 머뭇거리다가 네 번 찍혔다.');
-  bring('breath', 'h_hound', '개와 함께 구멍에 대고 짖는다', '등불 +12 · 전원 스트레스 −6', { light: 12, stressAll: -6 }, '관 속의 숨소리가 멎었다. 한참 뒤 저쪽에서 작게 짖는 소리가 났다.');
+  bring('confess', 'h_mask', '탈을 씌워 대신 앉힌다', '전원 스트레스 −11', { stressAll: -11 }, '탈이 우리보다 말을 잘했다. 유리 너머에서 누가 코를 훌쩍였다.');
+  bring('letter', 'h_mask', '목소리를 바꿔 가며 읽는다', '전원 스트레스 −9', { stressAll: -9 }, '이모, 집주인, 빚쟁이가 차례로 나왔다. 그중에 빚쟁이가 제일 다정했다.');
+  bring('shelf', 'h_mask', '책과 말싸움을 한다', '전원 스트레스 −8 · 은화 +6', { stressAll: -8, silver: 6 }, '책이 먼저 입을 다물었다. 책갈피에는 화해금까지 끼워져 있었다.');
+  bring('coat', 'h_mask', '작업복을 입고 한 마디 해 준다', '붕대 +1 · 전원 스트레스 −4', { item: { bandage: 1 }, stressAll: -4 }, '“오늘은 그만 들어가 보게.” 소매 끝에서 떨어지던 물이 뚝 그쳤다.');
+  bring('cellar', 'h_hound', '개에게 자루 냄새를 맡게 한다', '은화 +20', { silver: 20 }, '개가 숨 쉬는 자루에는 짖더니 은화 자루 앞에는 얌전히 앉았다. 셈이 정확하다.');
+  bring('locker', 'h_hound', '개가 물어뜯게 둔다', '은화 +16 · 붕대 +1', { silver: 16, item: { bandage: 1 } }, '경고문까지 깨끗이 씹어 삼켰다. 이제 반납하기는 틀렸다.');
+  bring('ledger', 'h_hound', '개 발도장으로 서명한다', '은화 +22', { silver: 22 }, '벽 너머의 도장이 잠깐 머뭇거리더니 네 번 찍혔다.');
+  bring('breath', 'h_hound', '개와 함께 구멍에 대고 짖는다', '등불 +12 · 전원 스트레스 −6', { light: 12, stressAll: -6 }, '관 속의 숨소리가 뚝 멎었다. 한참 있다가 저쪽에서 작게 짖는 소리가 났다.');
 
   const baseView = Lab.view;
   Lab.view = (run) => {
@@ -288,34 +288,34 @@
   // ---------- 새 직업 ----------
   // 탈꾼의 기술은 두 얼굴이다. twin: 탈을 쓰면 바뀌는 기술, of: 그 반대
   const two = (id, bare, mask) => { D.SKILLS[id] = Object.assign({ twin: id + '_m' }, bare); D.SKILLS[id + '_m'] = Object.assign({ of: id }, mask); };
-  two('h_fan', { name: '부채 치기', from: [1, 2, 3], side: 'foe', ranks: [1, 2, 3], mod: -0.2, acc: 93, crit: 4, debuff: [['acc', -8, 2]], desc: '접은 부채로 손목을 친다. 2차례 동안 적의 명중 −8. 탈을 쓰면 「칼춤」.' },
-    { name: '칼춤', from: [1, 2, 3], side: 'foe', ranks: [1, 2], mod: 0.22, acc: 92, crit: 8, desc: '부채 속의 칼을 꺼내 돌며 벤다. 탈을 벗으면 「부채 치기」.' });
-  two('h_jest', { name: '재담', from: ALL, side: 'ally', ranks: ALL, notSelf: true, stress: -11, desc: '동료 한 명의 스트레스를 11 덜어 준다. 탈을 쓰면 「욕 한 바가지」.' },
-    { name: '욕 한 바가지', from: ALL, side: 'foe', ranks: ALL, mod: -0.35, acc: 96, crit: 3, mark: 3, debuff: [['prot', -0.15, 3]], desc: '어느 열이든 표식을 남기고 3차례 동안 방어를 15% 깎는다. 탈을 벗으면 「재담」.' });
-  two('h_beat', { name: '장단 넣기', from: [2, 3, 4], side: 'ally', ranks: ALL, aoe: true, stress: -2, buff: [['acc', 6, 2], ['dmg', 0.1, 2]], uses: 2, desc: '2차례 동안 전원의 명중 +6, 피해 +10%. 스트레스를 2 덜어 준다. 탈을 쓰면 「발 구르기」.' },
-    { name: '발 구르기', from: [1, 2, 3], side: 'foe', ranks: [1, 2], aoe: true, mod: -0.35, acc: 88, crit: 3, stun: 65, uses: 2, desc: '앞의 두 열을 짓밟아 가끔 기절시킨다. 탈을 벗으면 「장단 넣기」.' });
-  two('h_sash', { name: '소매로 감싸기', from: [2, 3, 4], side: 'ally', ranks: ALL, heal: [4, 7], desc: '한 사람의 상처를 긴 소매로 감싸 회복한다. 사경을 벗어나게 한다. 탈을 쓰면 「소매 할퀴기」.' },
-    { name: '소매 할퀴기', from: [1, 2, 3], side: 'foe', ranks: [1, 2, 3], mod: -0.35, acc: 94, crit: 5, bleed: [3, 3, 115], desc: '소매 끝의 쇠붙이로 할퀴어 출혈을 남긴다. 탈을 벗으면 「소매로 감싸기」.' });
-  two('h_role', { name: '배역 바꾸기', from: [2, 3, 4], side: 'ally', ranks: ALL, notSelf: true, stress: -4, buff: [['dodge', 12, 3], ['speed', 3, 3]], desc: '한 사람에게 날랜 역을 맡긴다. 3차례 동안 회피 +12, 속도 +3. 탈을 쓰면 「공중제비」.' },
-    { name: '공중제비', from: [2, 3, 4], side: 'foe', ranks: [2, 3, 4], mod: 0.05, acc: 90, crit: 9, selfMove: -1, desc: '한 열 앞으로 넘어가며 뒤쪽 적을 찬다. 탈을 벗으면 「배역 바꾸기」.' });
-  two('h_bow', { name: '큰절', from: ALL, side: 'foe', ranks: ALL, mod: -0.6, acc: 98, crit: 0, debuff: [['dmg', -0.2, 2]], uses: 2, desc: '절을 받은 적은 머쓱해진다. 2차례 동안 적의 피해 −20%. 탈을 쓰면 「탈 들이밀기」.' },
-    { name: '탈 들이밀기', from: [1, 2], side: 'foe', ranks: [1], mod: 0.35, acc: 88, crit: 6, push: 1, move: 100, desc: '맨 앞의 적에게 얼굴을 들이받아 한 열 민다. 탈을 벗으면 「큰절」.' });
+  two('h_fan', { name: '부채 치기', from: [1, 2, 3], side: 'foe', ranks: [1, 2, 3], mod: -0.2, acc: 93, crit: 4, debuff: [['acc', -8, 2]], desc: '2턴간 적 명중 −8. 탈을 쓰면 「칼춤」.' },
+    { name: '칼춤', from: [1, 2, 3], side: 'foe', ranks: [1, 2], mod: 0.22, acc: 92, crit: 8, desc: '부채 속 칼로 벤다. 탈을 벗으면 「부채 치기」.' });
+  two('h_jest', { name: '재담', from: ALL, side: 'ally', ranks: ALL, notSelf: true, stress: -11, desc: '동료 스트레스 −11. 탈을 쓰면 「욕 한 바가지」.' },
+    { name: '욕 한 바가지', from: ALL, side: 'foe', ranks: ALL, mod: -0.35, acc: 96, crit: 3, mark: 3, debuff: [['prot', -0.15, 3]], desc: '표식. 3턴간 방어 −15%. 어느 열이든 닿는다. 탈을 벗으면 「재담」.' });
+  two('h_beat', { name: '장단 넣기', from: [2, 3, 4], side: 'ally', ranks: ALL, aoe: true, stress: -2, buff: [['acc', 6, 2], ['dmg', 0.1, 2]], uses: 2, desc: '2턴간 모두 명중 +6, 피해 +10%. 스트레스 −2. 탈을 쓰면 「발 구르기」.' },
+    { name: '발 구르기', from: [1, 2, 3], side: 'foe', ranks: [1, 2], aoe: true, mod: -0.35, acc: 88, crit: 3, stun: 65, uses: 2, desc: '앞의 두 열을 짓밟는다. 가끔 기절. 탈을 벗으면 「장단 넣기」.' });
+  two('h_sash', { name: '소매로 감싸기', from: [2, 3, 4], side: 'ally', ranks: ALL, heal: [4, 7], desc: '한 명 체력 회복. 사경에서 살린다. 탈을 쓰면 「소매 할퀴기」.' },
+    { name: '소매 할퀴기', from: [1, 2, 3], side: 'foe', ranks: [1, 2, 3], mod: -0.35, acc: 94, crit: 5, bleed: [3, 3, 115], desc: '출혈. 탈을 벗으면 「소매로 감싸기」.' });
+  two('h_role', { name: '배역 바꾸기', from: [2, 3, 4], side: 'ally', ranks: ALL, notSelf: true, stress: -4, buff: [['dodge', 12, 3], ['speed', 3, 3]], desc: '3턴간 한 명 회피 +12, 속도 +3. 탈을 쓰면 「공중제비」.' },
+    { name: '공중제비', from: [2, 3, 4], side: 'foe', ranks: [2, 3, 4], mod: 0.05, acc: 90, crit: 9, selfMove: -1, desc: '한 열 앞으로 나가며 뒤쪽 적을 찬다. 탈을 벗으면 「배역 바꾸기」.' });
+  two('h_bow', { name: '큰절', from: ALL, side: 'foe', ranks: ALL, mod: -0.6, acc: 98, crit: 0, debuff: [['dmg', -0.2, 2]], uses: 2, desc: '2턴간 적 피해 −20%. 탈을 쓰면 「탈 들이밀기」.' },
+    { name: '탈 들이밀기', from: [1, 2], side: 'foe', ranks: [1], mod: 0.35, acc: 88, crit: 6, push: 1, move: 100, desc: '맨 앞의 적을 한 열 민다. 탈을 벗으면 「큰절」.' });
   Object.assign(D.SKILLS, {
-    h_don: { name: '탈 쓰기', from: ALL, side: 'self', ranks: ALL, free: true, common: true, desc: '기술 넷이 모두 공격으로 바뀐다. 차례를 쓰지 않는다. 쓰고 있는 동안 차례마다 동료의 스트레스 +2.' },
-    h_doff: { name: '탈 벗기', from: ALL, side: 'self', ranks: ALL, free: true, common: true, desc: '기술 넷이 모두 돕는 기술로 돌아온다. 차례를 쓰지 않는다.' },
-    u_h_mask: { ult: true, name: '끝없는 한 판', from: ALL, side: 'foe', ranks: ALL, aoe: true, mod: -0.05, acc: 102, crit: 10, debuff: [['dmg', -0.2, 2]], desc: '모든 적을 춤판에 끌어들여 치고, 2차례 동안 피해를 20% 줄인다.' },
+    h_don: { name: '탈 쓰기', from: ALL, side: 'self', ranks: ALL, free: true, common: true, desc: '네 기술이 공격으로 바뀐다. 차례를 쓰지 않는다. 쓰는 동안 차례마다 동료 스트레스 +2.' },
+    h_doff: { name: '탈 벗기', from: ALL, side: 'self', ranks: ALL, free: true, common: true, desc: '네 기술이 돕는 기술로 돌아온다. 차례를 쓰지 않는다.' },
+    u_h_mask: { ult: true, name: '끝없는 한 판', from: ALL, side: 'foe', ranks: ALL, aoe: true, mod: -0.05, acc: 102, crit: 10, debuff: [['dmg', -0.2, 2]], desc: '모든 적을 때린다. 2턴간 적 피해 −20%.' },
     // 사냥개지기
-    h_sic: { name: '물어!', from: [1, 2, 3], side: 'foe', ranks: [1, 2, 3], mod: -0.15, acc: 94, crit: 5, bleed: [2, 3, 115], desc: '개가 달려들어 물고 출혈을 남긴다.' },
-    h_scent: { name: '냄새 묻히기', from: ALL, side: 'foe', ranks: ALL, mod: -0.55, acc: 98, crit: 0, mark: 3, debuff: [['dodge', -10, 3]], desc: '표식을 남기고 3차례 동안 회피 −10. 표식이 있는 적을 때리면 개가 35%로 한 번 더 문다.' },
-    h_heel: { name: '곁을 지켜!', from: [1, 2, 3], side: 'ally', ranks: ALL, notSelf: true, guard: 2, selfBuff: [['prot', 0.12, 2], ['dodge', 5, 2]], desc: '2라운드 동안 개와 함께 동료 하나를 노린 공격을 대신 맞는다. 자신의 방어 +12%, 회피 +5.' },
-    h_club: { name: '몽둥이질', from: [1, 2], side: 'foe', ranks: [1, 2], mod: 0.05, acc: 88, crit: 4, stun: 60, desc: '짧은 몽둥이로 후려쳐 가끔 기절시킨다.' },
-    h_hunt: { name: '몰이', from: [1, 2, 3, 4], side: 'foe', ranks: ALL, mod: -0.15, acc: 92, crit: 6, vsMark: 1.6, desc: '표식이 있는 적에게 60% 더 큰 피해를 준다. 어느 열이든 닿는다.' },
-    h_lick: { name: '상처 핥기', from: ALL, side: 'ally', ranks: ALL, heal: [3, 5], stress: -5, uses: 3, desc: '개가 상처를 핥는다. 한 사람의 체력을 조금 회복하고 스트레스를 5 덜어 준다.' },
-    u_h_hound: { ult: true, name: '풀린 목줄', from: ALL, side: 'foe', ranks: ALL, aoe: false, mod: -0.1, acc: 105, crit: 12, hits: 3, bleed: [3, 3, 150], desc: '어느 자리의 적이든 개가 세 번 물어뜯고 깊은 출혈을 남긴다.' },
+    h_sic: { name: '물어!', from: [1, 2, 3], side: 'foe', ranks: [1, 2, 3], mod: -0.15, acc: 94, crit: 5, bleed: [2, 3, 115], desc: '개가 문다. 출혈.' },
+    h_scent: { name: '냄새 묻히기', from: ALL, side: 'foe', ranks: ALL, mod: -0.55, acc: 98, crit: 0, mark: 3, debuff: [['dodge', -10, 3]], desc: '표식. 3턴간 회피 −10. 표식이 있는 적을 때리면 35%로 개가 한 번 더 문다.' },
+    h_heel: { name: '곁을 지켜!', from: [1, 2, 3], side: 'ally', ranks: ALL, notSelf: true, guard: 2, selfBuff: [['prot', 0.12, 2], ['dodge', 5, 2]], desc: '2턴 동안 개와 함께 동료 대신 맞는다. 2턴간 방어 +12%, 회피 +5.' },
+    h_club: { name: '몽둥이질', from: [1, 2], side: 'foe', ranks: [1, 2], mod: 0.05, acc: 88, crit: 4, stun: 60, desc: '때린다. 가끔 기절.' },
+    h_hunt: { name: '몰이', from: [1, 2, 3, 4], side: 'foe', ranks: ALL, mod: -0.15, acc: 92, crit: 6, vsMark: 1.6, desc: '표식이 있는 적에게 피해 +60%. 어느 열이든 닿는다.' },
+    h_lick: { name: '상처 핥기', from: ALL, side: 'ally', ranks: ALL, heal: [3, 5], stress: -5, uses: 3, desc: '한 명 체력 조금 회복. 스트레스 −5.' },
+    u_h_hound: { ult: true, name: '풀린 목줄', from: ALL, side: 'foe', ranks: ALL, aoe: false, mod: -0.1, acc: 105, crit: 12, hits: 3, bleed: [3, 3, 150], desc: '어느 열이든 개가 세 번 문다. 깊은 출혈.' },
   });
   Object.assign(D.HEROES, {
-    h_mask: { name: '마고', blow: 'slash', role: '탈꾼', tip: '맨얼굴로는 동료를 돕고, 탈을 쓰면 기술이 모두 공격으로 바뀐다. 탈을 오래 쓰면 동료가 불안해한다.', hp: 25, dmg: [5, 9], speed: 6, dodge: 11, prot: 0, crit: 5, res: { stun: 30, bleed: 30, blight: 30, move: 35 } },
-    h_hound: { name: '브란카', blow: 'slash', role: '사냥개지기', tip: '개 「보리」와 함께 싸운다. 표식을 남기고, 물어뜯고, 동료 곁을 지킨다.', hp: 29, dmg: [5, 9], speed: 5, dodge: 8, prot: 0.05, crit: 5, res: { stun: 35, bleed: 35, blight: 30, move: 40 } },
+    h_mask: { name: '마고', blow: 'slash', role: '탈꾼', tip: '맨얼굴일 때는 동료를 돕고, 탈을 쓰면 기술이 모두 공격으로 바뀐다. 오래 쓰고 있으면 동료들이 불안해한다.', hp: 25, dmg: [5, 9], speed: 6, dodge: 11, prot: 0, crit: 5, res: { stun: 30, bleed: 30, blight: 30, move: 35 } },
+    h_hound: { name: '브란카', blow: 'slash', role: '사냥개지기', tip: '개 「보리」와 함께 싸운다. 표식을 찍고, 물어뜯고, 동료 곁을 지킨다.', hp: 29, dmg: [5, 9], speed: 5, dodge: 8, prot: 0.05, crit: 5, res: { stun: 35, bleed: 35, blight: 30, move: 40 } },
   });
   const POOL = { h_mask: ['h_fan', 'h_jest', 'h_beat', 'h_sash', 'h_role', 'h_bow'], h_hound: ['h_sic', 'h_scent', 'h_heel', 'h_hunt', 'h_club', 'h_lick'] }, CORE = { h_mask: ['h_fan'], h_hound: ['h_sic'] };
   for (const k in POOL) Object.assign(D.HEROES[k], { pool: POOL[k], core: CORE[k], skills: POOL[k].slice(0, 4) });
@@ -353,11 +353,11 @@
   const half = (c, n) => (c.built.clinic ? Math.ceil(n / 2) : n);
   Lab.DEALS = Object.assign(Lab.DEALS || {}, {
     purge: { price: (c) => half(c, 30),
-      why(c, arg) { const { h, id } = split(c, arg); return !on(c, 'quirk') || !h || !(h.quirks || []).includes(id) ? '그런 버릇이 없다' : QUIRKS[id].kind !== 'bad' ? '나쁜 버릇만 지운다' : ''; },
+      why(c, arg) { const { h, id } = split(c, arg); return !on(c, 'quirk') || !h || !(h.quirks || []).includes(id) ? '그런 버릇이 없다' : QUIRKS[id].kind !== 'bad' ? '나쁜 버릇만 지울 수 있다' : ''; },
       act(c, arg) { const { h, id } = split(c, arg); h.quirks = h.quirks.filter((k) => k !== id); return `${h.name}: 「${QUIRKS[id].name}」 버릇을 지웠다.`; } },
     firm: { price: (c) => half(c, 45),
-      why(c, arg) { const { h, id } = split(c, arg); return !on(c, 'quirk') || !h || !(h.quirks || []).includes(id) ? '그런 버릇이 없다' : QUIRKS[id].kind !== 'good' ? '좋은 버릇만 굳힌다' : h.firm && h.quirks.includes(h.firm) ? (h.firm === id ? '이미 굳혔다' : '한 사람에 하나만 굳힌다') : ''; },
-      act(c, arg) { const { h, id } = split(c, arg); h.firm = id; return `${h.name}: 「${QUIRKS[id].name}」 버릇을 굳혔다. 이제 밀려나지 않는다.`; } },
+      why(c, arg) { const { h, id } = split(c, arg); return !on(c, 'quirk') || !h || !(h.quirks || []).includes(id) ? '그런 버릇이 없다' : QUIRKS[id].kind !== 'good' ? '좋은 버릇만 굳힐 수 있다' : h.firm && h.quirks.includes(h.firm) ? (h.firm === id ? '이미 굳혔다' : '한 사람에 하나만 굳힐 수 있다') : ''; },
+      act(c, arg) { const { h, id } = split(c, arg); h.firm = id; return `${h.name}: 「${QUIRKS[id].name}」 버릇을 굳혔다. 이제 없어지지 않는다.`; } },
   });
 
   // ---------- 흐름에 얹기 ----------

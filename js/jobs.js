@@ -2,10 +2,10 @@
 (function (root) {
   const YD = root.YD, D = YD.data, Lab = YD.lab, E = YD.explore, on = Lab.on;
   Object.assign(Lab.LIST, {
-    r_jobs1: { no: 42, name: '직업의 손길 1', icon: 'x_shovel', desc: '빈 통로에 도적, 갈고리꾼, 격투가, 궁수, 등지기, 사냥개지기가 잘 다루는 물건이 놓인다. 이들을 데려가면 던전에서 저마다 도움이 된다.', where: '던전의 통로' },
-    r_jobs2: { no: 43, name: '직업의 손길 2', icon: 'x_salt', desc: '문지기, 나이트, 사제, 봉합사, 조율공, 탈꾼이 잘 다루는 물건이 놓인다. 이들을 데려가면 던전에서 저마다 도움이 된다.', where: '던전의 통로' },
+    r_jobs1: { no: 42, name: '직업의 손길 1', icon: 'x_shovel', desc: '빈 통로에 도적, 갈고리꾼, 격투가, 궁수, 등지기, 사냥개지기가 잘 다루는 물건이 놓인다. 이들을 데려가면 던전에서 저마다 한몫한다.', where: '던전의 통로' },
+    r_jobs2: { no: 43, name: '직업의 손길 2', icon: 'x_salt', desc: '문지기, 나이트, 사제, 봉합사, 조율공, 탈꾼이 잘 다루는 물건이 놓인다. 이들을 데려가면 던전에서 저마다 한몫한다.', where: '던전의 통로' },
   });
-  Object.assign(Lab.LIST, { r_duo: { no: 44, name: '둘이 함께', icon: 'x_bag', desc: '도적과 갈고리꾼, 등지기와 궁수, 격투가와 나이트, 사제와 봉합사가 함께 있으면 던전에서 둘이서만 하는 일이 생긴다.', where: '던전의 통로' } });
+  Object.assign(Lab.LIST, { r_duo: { no: 44, name: '둘이 함께', icon: 'x_bag', desc: '도적과 갈고리꾼, 등지기와 궁수, 격투가와 나이트, 사제와 봉합사를 함께 데려가면 던전에서 둘이 힘을 합쳐 할 일이 생긴다.', where: '던전의 통로' } });
   Object.assign(Lab.WEIGHT, { r_jobs1: 0.015, r_jobs2: 0.015, r_duo: 0 }); // 봇으로 재어 맞춘 값
 
   const NEAR = 9, PAST = 4, RATE = 65; // 앞에서 멈추는 거리, 지나쳐도 닿는 거리, 빈 통로에 물건이 놓일 확률 %
@@ -15,29 +15,29 @@
      fx: 성공, lose: 서툰 사람이 실패했을 때, cost: 잘하는 사람이 치르는 값, tool: 대신 쓸 수 있는 도구, gone: 쓰고 나면 사라진다, up: 떠 있는 높이 */
   const JOBS = {
     lock: { set: 1, job: 'rogue', title: '굳게 잠긴 함', prop: 'chest', verb: '자물쇠 따기', gain: '귀중품 1개', tool: 'x_key',
-      fx: { x: 'loot' }, good: '자물쇠가 열리면서 작게 감탄했다.', lose: { who: { hp: -3 } }, bad: '자물쇠가 {name}의 손가락을 물고 놓지 않았다. 떼어 냈을 때는 함도 삐쳐서 굳어 버렸다.' },
+      fx: { x: 'loot' }, good: '자물쇠가 열리면서 ‘오…’ 하고 작게 감탄했다.', lose: { who: { hp: -3 } }, bad: '자물쇠가 {name}의 손가락을 물고 안 놔줬다. 겨우 빼냈더니 함이 삐쳤는지 이제 꿈쩍도 안 한다.' },
     gap: { set: 1, job: 'hook', title: '구덩이 너머 짐', prop: 'r_gap', verb: '짐 낚아 오기', gain: '귀중품 1개',
-      fx: { x: 'loot' }, good: '짐이 날아왔다. 주인도 딸려 올까 봐 잠깐 다들 숨을 참았다.', lose: { who: { stress: 8 } }, bad: '짐은 구덩이로 떨어졌다. {name}은 바닥에 닿는 소리를 아직 기다리고 있다.' },
+      fx: { x: 'loot' }, good: '짐이 휙 날아왔다. 주인까지 딸려 올까 봐 다들 잠깐 숨을 죽였다.', lose: { who: { stress: 8 } }, bad: '짐이 구덩이로 떨어졌다. {name}은 바닥에 닿는 소리를 아직도 기다리고 있다.' },
     crack: { set: 1, job: 'brawler', title: '금 간 벽', prop: 'r_crack', verb: '벽 부수기', gain: '자재 3개 · 지름길', tool: 'x_shovel', short: true,
-      fx: { x: 'mats' }, good: '벽이 먼저 물러섰다. 안쪽에 쓸 만한 자재가 쌓여 있었다.', lose: { who: { hp: -4 } }, bad: '벽은 멀쩡했다. {name}의 어깨는 그렇지 않았다.' },
+      fx: { x: 'mats' }, good: '벽이 와르르 무너졌다. 안쪽에 쓸 만한 자재가 쌓여 있다.', lose: { who: { hp: -4 } }, bad: '벽은 멀쩡한데 {name}의 어깨가 안 멀쩡하다.' },
     hang: { set: 1, job: 'archer', title: '매달린 주머니', prop: 'r_hang', verb: '줄 맞히기', gain: '소모품 2개', gone: true, up: 0.22,
-      fx: { x: 'supply' }, good: '줄이 끊어지고 주머니가 얌전히 내려왔다. 연습을 많이 해 본 솜씨였다, 주머니 쪽이.', lose: { stressAll: 4 }, bad: '빗나간 소리가 통로 끝까지 갔다가, 조금 다른 목소리로 돌아왔다.' },
+      fx: { x: 'supply' }, good: '줄이 끊어지자 주머니가 사뿐히 내려앉았다. 한두 번 해 본 솜씨가 아니다. 주머니 쪽이.', lose: { stressAll: 4 }, bad: '빗나갔다. 그 소리가 통로 끝까지 갔다가, 조금 다른 목소리가 되어 돌아왔다.' },
     sconce: { set: 1, job: 'lamp', title: '꺼진 벽등', prop: 'r_sconce', verb: '불 붙이기', gain: '등불 +18 · 이 통로는 밝다', lit: true,
-      fx: { light: 18 }, good: '벽등이 오래 참은 숨처럼 켜졌다. 이 통로는 이제 어두워지지 않는다.', lose: { light: -6 }, bad: '심지가 불을 받아 마시고 시치미를 뗐다.' },
-    tracks: { set: 1, job: 'h_hound', title: '이어지는 발자국', prop: 'r_tracks', verb: '냄새 쫓기', gain: '은화 8 · 다음 싸움을 먼저 친다', gone: true, hunt: true,
-      fx: { silver: 8 }, good: '발자국 주인이 흘린 은화를 주웠다. 어디로 갔는지도 이제 안다.', lose: { stressAll: 4 }, bad: '한참 따라가 보니 우리 발자국이었다.' },
-    door: { set: 2, job: 'gate', title: '덜 닫힌 덧문', prop: 'r_door', verb: '빗장 걸기', gain: '전원 스트레스 −4 · 두 싸움 동안 기습 없음', bar: 2, tool: 'x_key',
-      fx: { stressAll: -4 }, good: '빗장이 걸리자 문 너머가 실망한 듯 조용해졌다.', lose: { stressAll: 4 }, bad: '문이 안쪽에서 당겨졌다. 힘겨루기는 비긴 것으로 하고 물러났다.' },
+      fx: { light: 18 }, good: '벽등이 참았던 숨을 내쉬듯 확 켜졌다. 이제 이 통로는 어두워지지 않는다.', lose: { light: -6 }, bad: '심지가 불만 홀랑 받아먹고 시치미를 뗀다.' },
+    tracks: { set: 1, job: 'h_hound', title: '이어지는 발자국', prop: 'r_tracks', verb: '냄새 쫓기', gain: '은화 8 · 다음 싸움에서 먼저 친다', gone: true, hunt: true,
+      fx: { silver: 8 }, good: '발자국 주인이 흘린 은화를 주웠다. 어디로 갔는지도 알아냈다.', lose: { stressAll: 4 }, bad: '한참 따라갔는데, 알고 보니 우리 발자국이었다.' },
+    door: { set: 2, job: 'gate', title: '덜 닫힌 덧문', prop: 'r_door', verb: '빗장 걸기', gain: '전원 스트레스 −4 · 두 번 싸우는 동안 기습 없음', bar: 2, tool: 'x_key',
+      fx: { stressAll: -4 }, good: '빗장을 걸자 문 너머가 조용해졌다. 어쩐지 실망한 눈치다.', lose: { stressAll: 4 }, bad: '안쪽에서 누가 문을 잡아당겼다. 힘겨루기는 비긴 셈 치고 물러났다.' },
     ceil: { set: 2, job: 'knight', title: '하품하는 천장', prop: 'r_ceil', verb: '천장 받치기', gain: '귀중품 1개 · 본인 체력 −3', cost: { who: { hp: -3 } },
-      fx: { x: 'loot' }, good: '{name}이 천장을 받치는 동안 돌 밑의 짐을 꺼냈다. 천장은 다시 입을 다물었다.', lose: { hpAll: -3 }, bad: '천장이 하품을 마저 했다. 다들 돌을 한 줌씩 뒤집어썼다.' },
+      fx: { x: 'loot' }, good: '{name}이 천장을 받치는 동안 돌 밑에 깔린 짐을 꺼냈다. 천장은 벌렸던 입을 도로 다물었다.', lose: { hpAll: -3 }, bad: '천장이 기어이 하품을 마저 했다. 다들 돌을 한 줌씩 뒤집어썼다.' },
     altar: { set: 2, job: 'priest', title: '더럽혀진 제단', prop: 'altar', verb: '정화하기', gain: '다음 싸움에 명중 +8, 피해 +10%', tool: 'x_salt', bless: true,
-      fx: {}, good: '검은 얼룩이 걷히고 촛불이 똑바로 섰다. 다음 싸움까지는 지켜봐 줄 모양이다.', lose: { who: { stress: 10 } }, bad: '제단이 {name}의 기도를 틀린 데까지 따라 읽었다.' },
-    fallen: { set: 2, job: 'sew', title: '쓰러진 사람', prop: 'r_fallen', verb: '치료해 주기', gain: '은화 10 · 가까운 방을 듣는다', tool: 'bandage', gone: true,
-      fx: { silver: 10, x: 'peek' }, good: '꿰맨 자리를 보고 웃더니, 앞에 무엇이 있는지 알려 주고 제 발로 떠났다.', lose: { stressAll: 5 }, bad: '붕대가 자꾸 풀렸다. 그 사람은 괜찮다며 벽 쪽으로 돌아누웠다.' },
-    pipe: { set: 2, job: 'tuner', title: '웅웅대는 관', prop: 'valve', verb: '소리 맞추기', gain: '가까운 방 둘을 안다 · 전원 스트레스 −3', short: true,
-      fx: { stressAll: -3, x: 'peek' }, good: '관이 제 음을 찾자, 이어진 방들이 차례로 대답했다.', lose: { stressAll: 5 }, bad: '관이 틀린 음을 마음에 들어 했다. 한동안 그 소리만 들렸다.' },
+      fx: {}, good: '검은 얼룩이 걷히고 촛불도 더는 흔들리지 않는다. 다음 싸움까지는 우리를 지켜봐 줄 모양이다.', lose: { who: { stress: 10 } }, bad: '제단이 {name}의 기도를 따라 읽는다. 틀린 데까지 그대로.' },
+    fallen: { set: 2, job: 'sew', title: '쓰러진 사람', prop: 'r_fallen', verb: '치료해 주기', gain: '은화 10 · 가까운 방 이야기를 듣는다', tool: 'bandage', gone: true,
+      fx: { silver: 10, x: 'peek' }, good: '꿰맨 자리를 보고 씩 웃더니, 앞에 뭐가 있는지 알려 주고 제 발로 떠났다.', lose: { stressAll: 5 }, bad: '붕대가 자꾸 풀린다. 그 사람은 괜찮다면서 벽 쪽으로 돌아누웠다.' },
+    pipe: { set: 2, job: 'tuner', title: '웅웅대는 관', prop: 'valve', verb: '소리 맞추기', gain: '가까운 방 둘을 미리 안다 · 전원 스트레스 −3', short: true,
+      fx: { stressAll: -3, x: 'peek' }, good: '관이 제 음을 찾았다. 그러자 이어진 방들이 차례로 같은 소리를 냈다.', lose: { stressAll: 5 }, bad: '관이 틀린 음을 마음에 들어 한다. 한동안 그 소리만 웅웅 울렸다.' },
     tramp: { set: 2, job: 'h_mask', title: '길을 막은 떠돌이', prop: 'r_tramp', verb: '말로 구슬리기', gain: '소모품 2개', tool: 'tea', gone: true,
-      fx: { x: 'supply' }, good: '한 대목을 다 듣고는 가진 것을 덜어 주었다. 길은 원래 비켜 줄 생각이었다고 한다.', lose: { silver: -6 }, bad: '통행료 이야기로 넘어갔다. 어느새 우리가 내고 있었다.' },
+      fx: { x: 'supply' }, good: '한 대목을 끝까지 듣더니 가진 것을 나눠 줬다. 길은 원래 비켜 줄 생각이었단다.', lose: { silver: -6 }, bad: '통행료 이야기로 넘어갔다. 정신을 차려 보니 우리가 돈을 내고 있었다.' },
   };
   const sw = (n) => 'r_jobs' + n;
   const SET = {}; // 직업 → 스위치 번호
@@ -91,10 +91,10 @@
     const r = A(run, good ? o.fx : o.lose, who);
     notes.push(...r.notes);
     if (good) {
-      if (o.short) { h.trod = true; if (o.fx.x !== 'peek') notes.push('지름길: 이 통로의 등불이 절반만 닳는다'); }
+      if (o.short) { h.trod = true; if (o.fx.x !== 'peek') notes.push('지름길: 이 통로에서는 등불이 절반만 닳는다'); }
       if (o.lit) { h.lit = true; notes.push('이 통로에서는 등불이 닳지 않는다'); }
-      if (o.hunt) { run.hunt = true; notes.push('다음 싸움을 먼저 친다'); }
-      if (o.bar) { run.barred = o.bar; notes.push(`${o.bar}번의 싸움 동안 기습당하지 않는다`); }
+      if (o.hunt) { run.hunt = true; notes.push('다음 싸움에서 먼저 친다'); }
+      if (o.bar) { run.barred = o.bar; notes.push(`${o.bar}번 싸우는 동안 기습당하지 않는다`); }
       if (o.bless) { run.blessed = true; notes.push('다음 싸움: 명중 +8, 피해 +10%'); }
       run.stats.jobs = (run.stats.jobs || 0) + 1;
     }
@@ -106,10 +106,10 @@
   // --- 둘이 함께: 둘 다 데려갔을 때만 단추가 하나 더 ---
   /* at: 어디서 (trap = 알아챈 함정), 언제나 성공한다 */
   const DUOS = {
-    trap: { pair: ['rogue', 'hook'], at: ['trap'], verb: '떼어 가기', gain: '다음 싸움에 쓴다', text: '{a}이 나사를 풀고 {b}이 통째로 걸어 올렸다. 함정은 새 직장이 마음에 드는 눈치다.' },
-    fire: { pair: ['lamp', 'archer'], at: ['sconce'], verb: '불화살 쏘기', gain: '앞 통로까지 켠다', text: '{a}이 불을 붙이고 {b}이 쏘았다. 저 앞 어둠에서 벽등이 하나씩 눈을 떴다.' },
-    heave: { pair: ['brawler', 'knight'], at: ['crack', 'ceil'], verb: '함께 밀어내기', gain: '숨은 방이나 귀중품 2개', text: '{a}과 {b}이 셋을 세지도 않고 밀었다. 돌이 셋을 세고 넘어갔다.' },
-    save: { pair: ['priest', 'sew'], at: ['fallen'], verb: '함께 살리기', gain: '새 동료 후보가 된다', text: '{a}이 붙들고 {b}이 꿰맸다. 그 사람은 마을 이름을 두 번 되묻고 제 발로 떠났다.' },
+    trap: { pair: ['rogue', 'hook'], at: ['trap'], verb: '떼어 가기', gain: '다음 싸움에 쓴다', text: '{a}이 나사를 풀고 {b}이 통째로 걸어 올렸다. 함정도 새 일자리가 마음에 드는 눈치다.' },
+    fire: { pair: ['lamp', 'archer'], at: ['sconce'], verb: '불화살 쏘기', gain: '앞쪽 통로까지 밝힌다', text: '{a}이 불을 붙이고 {b}이 쏘았다. 저 앞 어둠 속에서 벽등이 하나씩 켜진다.' },
+    heave: { pair: ['brawler', 'knight'], at: ['crack', 'ceil'], verb: '함께 밀어내기', gain: '숨은 방이나 귀중품 2개', text: '{a}과 {b}이 셋을 세기도 전에 밀어 버렸다. 돌은 셋까지 다 세고 나서 넘어갔다.' },
+    save: { pair: ['priest', 'sew'], at: ['fallen'], verb: '함께 살리기', gain: '새 동료로 찾아올 수 있다', text: '{a}이 붙잡고 {b}이 꿰맸다. 그 사람은 마을 이름을 두 번이나 되묻고는 제 발로 떠났다.' },
   };
   // 지금 자리에서 둘이 할 수 있는 일: { id, o, a, b }
   function duoView(run) {
@@ -135,10 +135,10 @@
     }
     if (v.id === 'heave') {
       h.trod = true;
-      if (run.x && run.x.secret) { E.reveal(run); run.x.news = null; run.x.cue = null; notes.push('벽 너머로 비밀 방이 보인다. 지도에 적었다'); }
+      if (run.x && run.x.secret) { E.reveal(run); run.x.news = null; run.x.cue = null; notes.push('벽 너머로 비밀 방이 보여서 지도에 적어 두었다'); }
       else notes.push(...A(run, { x: 'loot' }).notes, ...A(run, { x: 'loot' }).notes);
     }
-    if (v.id === 'save') { run.saved = (run.saved || 0) + 1; notes.push(...A(run, { stressAll: -5 }).notes, '무사히 돌아가면 새 동료 후보가 부두에 온다'); }
+    if (v.id === 'save') { run.saved = (run.saved || 0) + 1; notes.push(...A(run, { stressAll: -5 }).notes, '무사히 돌아가면 새 동료 후보가 부두로 찾아온다'); }
     run.party.forEach((p) => { p.stress = Math.round(p.stress); });
     const say = v.o.text.replace(/\{a\}(.)/, (_, p) => YD.run.named(`{name}${p}`, v.a)).replace(/\{b\}(.)/, (_, p) => YD.run.named(`{name}${p}`, v.b));
     return { good: true, who: null, text: say, notes };
@@ -164,8 +164,8 @@
   // --- 데려가면 ---
   const PERK = {
     rogue: '함정을 더 잘 알아챈다', hook: '막힌 통로를 맨손으로 치워도 절반만 지친다', brawler: '막힌 통로를 맨손으로 치워도 다치지 않는다',
-    archer: '이웃한 방을 미리 알아볼 확률 +10%', lamp: '걸을 때 등불이 12% 덜 닳는다', h_hound: '기습당할 확률 −30%',
-    gate: '달아날 때 받는 스트레스 10 → 4', knight: '밟은 함정을 대신 맞고 피해를 30% 줄인다', priest: '제단과 고해실의 사건에서 스트레스를 받지 않는다',
+    archer: '옆방을 미리 알아볼 확률 +10%', lamp: '걸을 때 등불이 12% 덜 닳는다', h_hound: '기습당할 확률 −30%',
+    gate: '달아날 때 받는 스트레스 10 → 4', knight: '함정을 밟으면 대신 맞고 피해를 30% 줄인다', priest: '제단과 고해실에서는 스트레스를 받지 않는다',
     sew: '싸움에서 이기면 20%로 붕대 1개를 만든다', tuner: '어두워도 비밀 방을 찾는다', h_mask: '사건에서 받는 스트레스 −30%',
   };
   const lightRate = (run) => (run.hall && run.map.halls[run.hall.i].lit ? 0 : by(run, 'lamp') ? 0.88 : 1);

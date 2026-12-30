@@ -35,7 +35,7 @@
   }
   function item(c) {
     const k = S.v, have = c.items[k] || 0, max = K.packMax(c, k), full = have >= 6; S.n = Math.max(1, Math.min(S.n, max));
-    const why = full ? '여섯 개까지만 든다' : !max ? '은화가 모자라다' : '';
+    const why = full ? '여섯 개까지만 들 수 있다' : !max ? '은화가 모자라다' : '';
     return wrap('v-man', `${npc('shop')}${c.tut ? '' : say(SHOP[k])}<div class="ms-one">${YD.art.icon(k)}<div><h3>${D.ITEMS[k].name}</h3><p>${USE[k]}</p><p class="ms-dim">가진 것 ${have} / 6</p>
       <div class="ms-n"><button type="button" data-ms="n" data-v="-1" aria-label="하나 빼기" aria-disabled="${S.n <= 1}">−</button><b aria-live="polite">${S.n}개</b><button type="button" data-ms="n" data-v="1" aria-label="하나 더" aria-disabled="${S.n >= max}">+</button></div></div></div>
       ${foot(why, `<button type="button" class="main" data-ms="pack" aria-disabled="${!!why}">사기${coin(K.COST[k] * S.n)}</button>`)}`);
@@ -47,7 +47,7 @@
       const d = YD.gearUI.diff(h, it), now = o.slot === 'c' ? [] : YD.gearUI.skillsNow(h, o.slot), sk = G.skillsOf(it), nm = (q) => q.map((k) => D.SKILLS[k].name).join(', '), got = sk.filter((k) => !now.includes(k)), out = o.slot === 'c' ? [] : now.filter((k) => !sk.includes(k));
       body = `<p><strong>${YD.util.josa(h.name, '이', '가')} 쓰면</strong></p><p class="ms-diff">${d.slice(0, 4).map(([t, ok]) => `<b class="${ok ? 'up' : 'down'}">${t}</b>`).join('') || '<b>달라지는 것이 없다</b>'}${d.length > 4 ? `<small>외 ${d.length - 4}개</small>` : ''}</p>${got.length || out.length ? `<p class="ms-diff">${got.length ? `<b class="up">새 기술: ${nm(got)}</b>` : ''}${out.length ? `<b class="down">잃는 기술: ${nm(out)}</b>` : ''}</p>` : ''}`;
     }
-    return wrap('v-man', `<div class="fg-pic ms-pic ${cls(it)}">${YD.art.icon(G.iconOf(it))}</div><div class="hl-in ms-in"><small>${YD.gearUI.named(it)}${G.RARE[it.r].name} ${o.line ? G.LINES[o.line].name.replace(/^방어$/, o.slot === 'a' ? '' : '방어') + ' ' : ''}${G.SLOT[o.slot]}</small><h3 class="${cls(it)}">${esc(G.nameOf(it))}</h3><p class="fg-st">${G.lines(it).slice(0, 4).map((t) => `<b>${t}</b>`).join('')}</p>
+    return wrap('v-man', `<div class="fg-pic ms-pic ${cls(it)}">${YD.art.icon(G.iconOf(it))}</div><div class="hl-in ms-in"><small>${YD.gearUI.named(it)}${G.RARE[it.r].name} ${G.ofWho(o, 1)}${G.SLOT[o.slot]}</small><h3 class="${cls(it)}">${esc(G.nameOf(it))}</h3><p class="fg-st">${G.lines(it).slice(0, 4).map((t) => `<b>${t}</b>`).join('')}</p>
       <div class="ms-use">${l.length > 1 ? `<div class="ms-who">${l.map((x) => `<button type="button" class="fg-face ${x === h ? 'on' : ''}" data-ms="who" data-v="${x.uid}" aria-label="${esc(x.name)}, ${x.role}" aria-pressed="${x === h}">${YD.art.head(x)}</button>`).join('')}</div>` : ''}<div>${body}</div></div></div>
       ${foot(why, `<button type="button" class="main" data-t="buy" data-a="gear" data-v="${S.v}" aria-disabled="${!!why}">사기${coin(price)}</button>`, `<span class="ms-dim">창고 ${c.bag.length} / ${K.BAG}</span>`)}`);
   }

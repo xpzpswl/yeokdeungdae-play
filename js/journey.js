@@ -5,17 +5,17 @@
   const josa = (...a) => YD.util.josa(...a); // util은 battle.js에서 뒤늦게 생긴다
 
   Object.assign(Lab.LIST, {
-    j_deep: { no: 38, name: '깊은 단계의 보스', icon: 'reap', desc: '24밤 이야기에서만. 깊은 단계의 보스는 새 기술을 하나 더 쓰고, 세 곳에는 두 번째 보스가 나온다.', where: '탐험지의 「깊게」' },
-    j_twofold: { no: 39, name: '두 겹의 등실', icon: 'door', desc: '24밤 이야기에서만. 「뒤집힌 등실」이 바깥과 심장부로 나뉜다. 바깥을 돌파한 사람은 심장부에 갈 수 없어 두 조를 키워야 한다.', where: '뒤집힌 등실' },
-    j_end: { no: 40, name: '세 가지 결말', icon: 'shine', desc: '남은 밤, 살아남은 사람, 묘비 수에 따라 끝이 달라진다.', where: '이야기의 끝' },
+    j_deep: { no: 38, name: '깊은 단계의 보스', icon: 'reap', desc: '24밤 이야기에만 나온다. 깊은 단계의 보스는 새 기술을 하나 더 쓰고, 세 곳에서는 두 번째 보스도 나온다.', where: '탐험지의 「깊게」' },
+    j_twofold: { no: 39, name: '두 겹의 등실', icon: 'door', desc: '24밤 이야기에만 나온다. 「뒤집힌 등실」이 바깥과 심장부로 나뉜다. 바깥을 돌파한 사람은 심장부에 못 가니 두 조를 키워야 한다.', where: '뒤집힌 등실' },
+    j_end: { no: 40, name: '세 가지 결말', icon: 'shine', desc: '남은 밤, 살아남은 사람, 묘비 수에 따라 결말이 달라진다.', where: '이야기의 끝' },
   });
   Object.assign(Lab.WEIGHT, { j_deep: 0, j_twofold: 0, j_end: 0 });
 
   // ---------- 난이도와 길이 ----------
   // dmg: 적 피해 배율 / power: 적 체력과 피해 / resist: 사경에서 버틸 확률의 증감 / nights: [짧은, 긴]
   const MODES = {
-    walk: { name: '산책', dmg: 0.8, power: 1, resist: 5, nights: [14, 28], desc: '적의 피해 −20%. 밤이 더 많고 사경에서 더 잘 버틴다. 이야기를 느긋하게 보고 싶을 때.' },
-    norm: { name: '보통', dmg: 1, power: 1, resist: 0, nights: [12, 24], desc: '만든 사람이 생각한 어려움. 처음이라면 한 번은 진다.' },
+    walk: { name: '산책', dmg: 0.8, power: 1, resist: 5, nights: [14, 28], desc: '적의 피해 −20%. 밤이 더 많고 사경에서도 더 잘 버틴다. 이야기를 느긋하게 즐기고 싶다면.' },
+    norm: { name: '보통', dmg: 1, power: 1, resist: 0, nights: [12, 24], desc: '만든 사람이 생각한 어려움이다. 처음이라면 한 번쯤은 진다.' },
     dread: { name: '악몽', dmg: 1.15, power: 1, resist: -10, nights: [12, 24], desc: '적의 피해 +15%. 사경에서 죽을 확률이 33%에서 43%로 오른다.' },
   };
   const modeOf = (c) => (c.j && MODES[c.j.mode] ? c.j.mode : 'norm');
@@ -64,9 +64,9 @@
   });
   const boss = (name, blow, hp, speed, dodge, prot, size, skills, res, tip) => ({ name, blow, hp, speed, dodge, prot, big: true, size, skills, res: { stun: res[0], bleed: res[1], blight: res[2], move: res[3] }, tip });
   const NEW = {
-    j_pillar: boss('소금 기둥', 'blunt', 82, 2, 0, 0.2, 2, ['j_slam', 'j_crust', 'j_crackle'], [70, 90, 15, 130], '두 열을 차지한다. 금 가는 소리 다음 차례에 천장이 쏟아진다. 피해 16을 주거나 기절시켜 끊어라. 피가 없어 출혈은 듣지 않고, 부식에 녹는다.'),
-    j_plug: boss('마개를 쥔 자', 'blunt', 72, 4, 4, 0.1, 1, ['j_plugswing', 'j_backwash', 'j_unplug'], [60, 35, 60, 90], '마개를 뽑은 다음 차례에 후열이 앞으로 빨려 든다. 피해 15나 기절로 끊고, 끌려오면 자리를 되돌려라. 출혈에 약하다.'),
-    j_ringer: boss('종 치는 자', 'slash', 64, 6, 9, 0, 1, ['j_lash', 'j_toll', 'j_wind'], [55, 30, 40, 55], '스트레스로 무너뜨린다. 줄을 감은 다음 차례에 종이 한꺼번에 울린다. 피해 14나 기절, 이동으로 끊어라.'),
+    j_pillar: boss('소금 기둥', 'blunt', 82, 2, 0, 0.2, 2, ['j_slam', 'j_crust', 'j_crackle'], [70, 90, 15, 130], '두 열을 차지한다. 「금 가는 소리」를 내면 다음 차례에 천장이 무너진다. 그 전에 피해 16을 주거나 기절시켜 끊어라. 피가 없어 출혈은 듣지 않고, 부식에는 녹는다.'),
+    j_plug: boss('마개를 쥔 자', 'blunt', 72, 4, 4, 0.1, 1, ['j_plugswing', 'j_backwash', 'j_unplug'], [60, 35, 60, 90], '마개를 뽑으면 다음 차례에 후열이 앞으로 빨려 든다. 피해 15를 주거나 기절시켜 끊고, 끌려왔으면 자리를 되돌려라. 출혈에 약하다.'),
+    j_ringer: boss('종 치는 자', 'slash', 64, 6, 9, 0, 1, ['j_lash', 'j_toll', 'j_wind'], [55, 30, 40, 55], '스트레스로 무너뜨리는 적이다. 줄을 감으면 다음 차례에 종이 한꺼번에 울린다. 피해 14를 주거나 기절시키거나 자리를 옮겨 끊어라.'),
   };
   // 짧은 이야기의 도감에는 나오지 않게 목록에서 숨긴다
   for (const k in NEW) Object.defineProperty(D.FOES, k, { enumerable: false, value: NEW[k] });
@@ -104,7 +104,7 @@
     { rooms: ['S 0 1 start', 'A 1 0 battle=easy', 'B 1 2 event', 'C 2 0 event', 'D 2 2 battle', 'E 3 1 event=lens', 'F 4 1 rest', 'G 5 1 goal=boss'], halls: 'S-A S-B A-C B-D C-E D-E E-F F-G' },
   ];
   const deep = D.EXPEDITIONS.deep;
-  Object.defineProperty(D.EXPEDITIONS, 'j_core', { enumerable: false, value: Object.assign({}, deep, { name: '등실 심장부', depth: '맨 아래', power: 1.75, need: null, info: '방 8개 · 쉼터 · 보스', maps: CORE_MAPS, desc: '바깥을 지나온 발은 여기서 멎는다. 「등을 삼킨 자」는 처음 보는 얼굴만 들인다.' }) });
+  Object.defineProperty(D.EXPEDITIONS, 'j_core', { enumerable: false, value: Object.assign({}, deep, { name: '등실 심장부', depth: '맨 아래', power: 1.75, need: null, info: '방 8개 · 쉼터 · 보스', maps: CORE_MAPS, desc: '바깥을 다녀온 사람은 여기서 더 못 간다. 「등을 삼킨 자」는 처음 보는 얼굴만 들여보낸다.' }) });
   const twofold = (c) => isLong(c) && on(c, 'j_twofold');
   const coreOpen = (c) => twofold(c) && !!c.cleared.deep;
   const wornOut = (c) => (twofold(c) ? c.party.map((u) => c.roster.find((h) => h.uid === u)).filter((h) => h && h.jOut) : []);
@@ -125,12 +125,12 @@
 
   // ---------- 결말 ----------
   const ENDS = {
-    dawn: { name: '동틀 녘', title: '등이 바다를 비춘다', pic: 'j_end_dawn', why: '밤을 두 번 넘게 남기고, 여섯이 넘게 살아남고, 묘비가 적을 때',
-      text: '거꾸로 선 등대가 백 년 만에 위를 비췄다. 동이 트자 배들이 하나둘 돌아왔고, 소금목 사람들은 처음으로 바다 쪽 창문을 열었다. 넷이 내려갔던 계단에는 이제 아이들이 앉아 있다.' },
+    dawn: { name: '동틀 녘', title: '등이 바다를 비춘다', pic: 'j_end_dawn', why: '밤을 두 번 넘게 남기고, 여섯 명 넘게 살아남고, 묘비가 적을 때',
+      text: '거꾸로 선 등대가 백 년 만에 위를 비췄다. 동이 트자 배들이 하나둘 돌아왔고, 소금목 사람들은 처음으로 바다 쪽 창문을 열었다. 넷이 내려갔던 그 계단에는 이제 아이들이 앉아 있다.' },
     lamp: { name: '등이 다시 켜졌다', title: '등이 다시 켜졌다', pic: 'j_end_lamp', why: '그 밖의 승리',
-      text: '아래에서 켜진 등은 이제 아무도 부르지 않는다. 그날 밤 여관의 창문 하나가 처음으로 바다 쪽으로 났다.' },
-    alone: { name: '남은 사람', title: '혼자 든 등불', pic: 'j_end_alone', why: '셋도 남지 않았거나 묘비가 너무 많을 때',
-      text: '이겼다고 말해 줄 사람이 몇 없었다. 남은 이는 묘비마다 등불을 하나씩 걸고 이름을 불렀다. 마지막 이름을 부를 때쯤 날이 밝았다. 대답은 바람이 했다.' },
+      text: '아래에서 켜진 등은 이제 아무도 부르지 않는다. 그날 밤, 여관에 처음으로 바다가 보이는 창문이 하나 생겼다.' },
+    alone: { name: '남은 사람', title: '혼자 든 등불', pic: 'j_end_alone', why: '세 명도 남지 않았거나 묘비가 너무 많을 때',
+      text: '이겼다고 말해 줄 사람도 몇 남지 않았다. 살아남은 사람들이 묘비마다 등불을 하나씩 걸고 이름을 불렀다. 마지막 이름을 부를 때쯤 날이 밝았다. 대답 대신 바람만 불었다.' },
   };
   function ending(c) {
     if (c.over !== 'win') return null;
@@ -166,12 +166,12 @@
     if (won && run.jDepth === 2) Lab.drop(run, 'goal'); // 깊은 단계의 덤: 장신구 줄에 함께 적힌다
     if (won && run.jDepth !== undefined && run.jDepth + 1 > reached(c, run.expedition)) {
       c.jDone[run.expedition] = run.jDepth + 1;
-      if (run.jDepth < 2) more.push({ text: `「${D.EXPEDITIONS[run.expedition].name}」에서 「${DEPTHS[run.jDepth + 1].name}」를 고를 수 있다.` });
+      if (run.jDepth < 2) more.push({ text: `「${D.EXPEDITIONS[run.expedition].name}」에서 「${DEPTHS[run.jDepth + 1].name}」를 고를 수 있게 됐다.` });
     }
     if (won && run.jDepth === 2) c.jSeen[run.expedition] = (c.jSeen[run.expedition] || 0) + 1;
     if (won && run.jOuter) {
       back.forEach((h) => { h.jOut = true; });
-      more.push({ text: `「${D.EXPEDITIONS.j_core.name}」로 가는 길이 열렸다. 바깥을 지나온 ${back.map((h) => h.name).join(', ')} 말고 다른 넷이 가야 한다.` });
+      more.push({ text: `「${D.EXPEDITIONS.j_core.name}」로 가는 길이 열렸다. 바깥을 다녀온 ${back.map((h) => h.name).join(', ')} 말고 다른 넷이 가야 한다.` });
     }
     return base.settle(c, run, back, dead, rng).concat(more);
   };

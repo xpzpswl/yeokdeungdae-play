@@ -13,17 +13,17 @@
   function scale(c) {
     if (!YD.chapter.order.every((k) => YD.chapter.seen(c, k))) return '';
     const s = YD.tale.scale(K.all(c).concat(L.all(c))), sum = s.sky + s.dem, t = sum ? ((s.dem - s.sky) / sum) * 16 : 0, y = Math.round(Math.sin((t * Math.PI) / 180) * 260) / 10, num = (n) => (n % 1 ? n.toFixed(1) : n);
-    return `<div class="lg-scale" aria-label="천족의 세월 ${num(s.sky)}, 악마족의 세월 ${num(s.dem)}"><span class="sky"><b>천족</b> ${num(s.sky)}</span><svg viewBox="0 0 80 40" aria-hidden="true"><path d="M40 6V35M30 36H50"/><path d="M14 ${10 - y}L66 ${10 + y}"/><path class="sky" d="M14 ${10 - y}l-8 13h16z"/><path class="dem" d="M66 ${10 + y}l-8 13h16z"/></svg><span class="dem"><b>악마족</b> ${num(s.dem)}</span><small>용병단의 장비가 쌓은 세월을 두 종족의 것으로 나누어 단다.</small></div>`;
+    return `<div class="lg-scale" aria-label="천족의 세월 ${num(s.sky)}, 악마족의 세월 ${num(s.dem)}"><span class="sky"><b>천족</b> ${num(s.sky)}</span><svg viewBox="0 0 80 40" aria-hidden="true"><path d="M40 6V35M30 36H50"/><path d="M14 ${10 - y}L66 ${10 + y}"/><path class="sky" d="M14 ${10 - y}l-8 13h16z"/><path class="dem" d="M66 ${10 + y}l-8 13h16z"/></svg><span class="dem"><b>악마족</b> ${num(s.dem)}</span><small>용병단 장비에 쌓인 세월을 두 종족으로 나눠 달아 본다.</small></div>`;
   }
   function heir(c, h, { gi }) {
     const on = L.active(c).map((x) => x.id), l = L.all(c), n = L.seats(c), can = L.ready(c, K).length;
     const cell = (i) => {
       const it = l[i];
       if (it) { const k = L.kindOf(it), lv = L.level(it); return `<section class="g-card lg-seat ${on.includes(it.id) ? 'on' : ''} ${G.RARE[it.r].cls}"><button type="button" class="lg-pic" data-gear="${it.id}" data-tab="past" aria-label="${esc(G.nameOf(it))} 이력 보기">${gi(it)}</button><h4>${esc(it.nick ? `「${it.nick}」` : G.nameOf(it))}</h4><p><b class="gold">${L.KIND[k].name}</b> <small>${deg(lv)}</small></p><p>${L.text(k, lv)}</p>${on.includes(it.id) ? '' : '<p class="bad">같은 종류가 이미 돕고 있다</p>'}<button type="button" data-guild="unheir" data-v="${it.id}">꺼내기</button></section>`; }
-      if (i < n) return `<section class="g-card lg-seat empty"><span class="lg-pic none"></span><h4>빈 자리</h4><p>오래 싸운 장비를 모시면 함께 떠나는 모두를 돕는다.</p><button type="button" class="${can ? 'main' : ''}" data-guild="heirs">모실 장비 고르기<small>${can ? `모실 수 있는 장비 ${can}점` : '아직 세월이 모자라다'}</small></button></section>`;
+      if (i < n) return `<section class="g-card lg-seat empty"><span class="lg-pic none"></span><h4>빈 자리</h4><p>오래 싸운 장비를 모시면 함께 떠나는 모두에게 도움이 된다.</p><button type="button" class="${can ? 'main' : ''}" data-guild="heirs">모실 장비 고르기<small>${can ? `모실 수 있는 장비 ${can}점` : '아직 세월이 모자라다'}</small></button></section>`;
       return '<section class="g-card lg-seat lock"><span class="lg-pic none"></span><h4>닫힌 자리</h4><p>본부를 넓히면 열린다.</p></section>';
     };
-    return `<div class="gu-room lg-room">${[0, 1, 2].map(cell).join('')}</div>${scale(c)}<p class="note g-foot">세월은 돌파, 처치, 거쳐 간 주인, 이룬 유언으로 쌓인다. 모신 장비는 싸울 수 없지만 잃지 않는다.</p>`;
+    return `<div class="gu-room lg-room">${[0, 1, 2].map(cell).join('')}</div>${scale(c)}<p class="note g-foot">세월은 돌파, 처치, 거쳐 간 주인, 이룬 유언으로 쌓인다. 모신 장비는 들고 싸울 수 없지만 잃을 일도 없다.</p>`;
   }
   function heirs() {
     const c = camp(), l = L.ready(c, K), near = K.all(c).filter((it) => !it.broken && !L.level(it) && it.log.who.length).sort((a, b) => L.years(b) - L.years(a)).slice(0, 3);
@@ -58,19 +58,19 @@
 
   // ---------- 졸업을 권한다 ----------
   const LINE = {
-    cap: { 5: '{N}, 그동안 고생했네. 더 이상 자네가 틈에 들어가는 것은 위험하네!', 6: '{N}, 자네 그림자가 더 짙어졌네. 부탁이네. 이제 그만 쉬게.', 7: '{N}, 다음에 쓰러지면 끝일세. 이번에는 정말로 살려서 보내고 싶네.' },
+    cap: { 5: '{N}, 그동안 고생 많았네. 이제 틈에는 그만 들어가게. 더는 위험하네!', 6: '{N}, 자네 그림자가 더 짙어졌네. 부탁이네. 이제 그만 쉬게.', 7: '{N}, 다음에 쓰러지면 끝일세. 이번만큼은 꼭 살려서 보내고 싶네.' },
     mate: { 5: '단장, 그동안 고생 많았어. 더는 틈에 들어가면 안 돼. 이제 우리가 이어받을게.', 6: '단장, 손이 떨리잖아. 용병단은 우리에게 맡기고 이제 쉬어.', 7: '단장, 다음에 쓰러지면 못 일어나. 제발 살아서 떠나 줘.' },
   };
   function ask(uid) {
     const c = camp(), h = K.hero(c, uid), cap = U.cap(c), own = cap === h, by = own ? c.roster.filter((o) => o !== h).sort((a, b) => b.trips - a.trips)[0] : cap;
     const n = U.shade(h), said = LINE[own ? 'mate' : 'cap'][n].replace('{N}', esc(h.name)), gear = G.items(h), gift = U.gift(h);
-    const risk = U.doomed(h) ? '사경에 드는 순간 바로 죽는다. 돌아올 수 없을지도 모른다' : `전투 중 죽을 위험이 크다. 첫 사경에서 버틸 확률 ${YD.data.RULES.deathResist[0] - U.SHADE.deep}%, 대신 피해 +${U.SHADE.dmg * 100}%`;
+    const risk = U.doomed(h) ? '사경에 빠지면 그 자리에서 죽는다. 돌아오지 못할 수도 있다' : `싸우다 죽을 위험이 크다. 첫 사경에서 버틸 확률 ${YD.data.RULES.deathResist[0] - U.SHADE.deep}%, 대신 피해 +${U.SHADE.dmg * 100}%`;
     YD.ui.modal(`<div class="gu-ask"><p class="over">죽음의 그림자 ${n}</p><div class="gu-duo"><figure class="who">${YD.art.portrait(h)}<figcaption>${esc(h.name)}<small>${h.role} · 탐험 ${h.trips}번</small>${pips(h)}</figcaption></figure>
       <div class="gu-say">${by ? `<span class="mini">${YD.art.head(by)}</span>` : '<span class="mini"><img src="assets/scene/npc_dock.webp" alt=""></span>'}<p><b>${by ? esc(by.name) : '부두 중개인'}<small>${by && by === cap ? '단장' : ''}</small></b>“${said}”</p>
       <div class="choices"><button type="button" class="main" data-guild="grad" data-v="${uid}">졸업시킨다<small>${gear.length ? `장비 ${gear.length}점을 반납하고 ` : ''}살아서 떠난다. 작별 선물: 은화 ${gift.silver}${gift.page ? ', 비전서 한 쪽' : ''}</small></button><button type="button" data-guild="stay" data-v="${uid}">그래도 들어가겠다<small>${risk}</small></button></div></div></div></div>`, 'wide');
   }
   const BYE = ['“내가 쓰던 것들, 다음 사람에게 잘 부탁해.”', '“살아서 나가는 날이 올 줄은 몰랐어.”', '“가끔 부두로 술 한잔하러 올게.”'];
-  const STAY = ['“한 번만 더. 아직 끝내지 못한 일이 있어.”', '“여기서 멈추면 내가 나를 용서하지 못해.”', '“이 장비가 아직 나를 놓아주지 않네.”'];
+  const STAY = ['“한 번만 더. 아직 끝내지 못한 일이 있어.”', '“여기서 그만두면 나 스스로를 용서 못 할 것 같아.”', '“아직은 이 장비를 못 내려놓겠어.”'];
   function done(r) {
     const c = camp();
     YD.ui.modal(`<div class="gu-ask"><p class="over">졸업</p><div class="gu-duo"><figure class="who bye">${YD.art.portrait(r.h)}</figure><div class="gu-say"><h2>${r.text}</h2><p>${BYE[c.annals.length % BYE.length]}</p><ul class="notes">${r.gear.length ? `<li>반납한 장비: ${r.gear.map((it) => esc(G.tagOf(it))).join(', ')}</li>` : ''}${r.got.map((t) => `<li>${t}</li>`).join('')}<li>기록의 벽과 쓰던 장비의 이력에 이름이 남았다.</li></ul><div class="row"><button type="button" class="main" data-guild="next">배웅한다</button></div></div></div></div>`, 'wide');
@@ -94,7 +94,7 @@
   function wall() {
     const c = camp(), l = c.annals.slice().reverse();
     const row = (a) => `<li class="${a.fate}">${YD.art.face(a.key)}<span><b>${esc(a.name)}</b>${a.nth ? `<em>${a.nth}대 단장</em>` : ''}<small>${a.role} · 탐험 ${a.trips}번${a.pupils ? ` · 제자 ${a.pupils}명` : ''}</small><small>${a.fate === 'grad' ? '무사히 졸업했다' : `「${a.at}」에서 쓰러짐 · ${esc(a.cause || '어둠')}`}</small></span></li>`;
-    YD.ui.over(`<div class="gw gu-wall"><header><h2>기록의 벽</h2><p>역대 단장: ${c.caps.map((x, i) => `${i + 1}대 ${esc(x.name)}`).join(' → ')}</p></header>${l.length ? `<ol>${l.map(row).join('')}</ol>` : '<p class="empty">아직 아무도 떠나지 않았다. 이 벽이 오래 비어 있기를.</p>'}<div class="row"><button type="button" class="main" data-do="closeHelp">닫기</button></div></div>`, 'wide gwbox');
+    YD.ui.over(`<div class="gw gu-wall"><header><h2>기록의 벽</h2><p>역대 단장: ${c.caps.map((x, i) => `${i + 1}대 ${esc(x.name)}`).join(' → ')}</p></header>${l.length ? `<ol>${l.map(row).join('')}</ol>` : '<p class="empty">아직 아무도 떠나지 않았다. 이 벽은 오래오래 비어 있으면 좋겠다.</p>'}<div class="row"><button type="button" class="main" data-do="closeHelp">닫기</button></div></div>`, 'wide gwbox');
   }
 
   // 마을로 돌아오면: 졸업을 권하고, 단장이 비었으면 정한다. 할 일이 없으면 false

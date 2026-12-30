@@ -4,9 +4,9 @@
   const YD = root.YD, D = YD.data, Lab = YD.lab, G = YD.gear, C = () => YD.battle.core, josa = (...a) => YD.util.josa(...a);
   const AT = [12, 28, 50], FAME = 2, big = (b) => YD.memory.big(b.run);
   const KIND = {
-    names: { name: '떠난 이름들', why: '여러 주인의 마지막을 보았다', mod: [{}, {}, {}], grit: [2, 3, 5] },
-    road: { name: '돌아온 길', why: '아무도 잃지 않고 거듭 돌아왔다', mod: [{ stressTaken: -0.03 }, { stressTaken: -0.05 }, { stressTaken: -0.08 }] },
-    throne: { name: '비워 낸 옥좌', why: '던전의 주인을 거듭 이겼다', mod: [{ dmg: 0.04 }, { dmg: 0.06 }, { dmg: 0.09 }], cond: '강적이나 던전의 주인과 싸울 때', when: big },
+    names: { name: '떠난 이름들', why: '여러 주인의 마지막을 지켜봤다', mod: [{}, {}, {}], grit: [2, 3, 5] },
+    road: { name: '돌아온 길', why: '아무도 잃지 않고 몇 번이나 돌아왔다', mod: [{ stressTaken: -0.03 }, { stressTaken: -0.05 }, { stressTaken: -0.08 }] },
+    throne: { name: '비워 낸 옥좌', why: '던전의 주인을 몇 번이나 이겼다', mod: [{ dmg: 0.04 }, { dmg: 0.06 }, { dmg: 0.09 }], cond: '강적이나 던전의 주인과 싸울 때', when: big },
     dark: { name: '어둠에 익은 눈', why: '빛이 없는 곳에서 많이 싸웠다', mod: [{ acc: 3 }, { acc: 4, crit: 1 }, { acc: 6, crit: 2 }], cond: `등불이 ${G.DARK}보다 어두우면`, when: (b) => b.run.light < G.DARK },
     edge: { name: '무뎌진 날', why: '셀 수 없이 많은 적을 쓰러뜨렸다', mod: [{ dmg: 0.02 }, { dmg: 0.03 }, { dmg: 0.05 }] },
     w: { name: '벽에 걸린 무기', why: '오래 싸운 무기다', mod: [{ crit: 1 }, { crit: 2 }, { crit: 3 }] },
@@ -34,9 +34,9 @@
   function place(c, id, K) {
     const it = K.item(c, id), h = K.holder(c, id);
     if (!it) return { ok: false, text: '마을에 없는 장비다' };
-    if (it.broken) return { ok: false, text: '부서졌다. 먼저 고쳐야 한다' };
-    if (!level(it)) return { ok: false, text: `세월이 ${years(it)} / ${AT[0]} 쌓였다. 더 함께해야 한다` };
-    if (all(c).length >= seats(c)) return { ok: false, text: '빈 자리가 없다. 본부를 넓히면 자리가 늘어난다' };
+    if (it.broken) return { ok: false, text: '부서진 장비다. 먼저 고쳐야 한다' };
+    if (!level(it)) return { ok: false, text: `세월이 ${years(it)} / ${AT[0]} 쌓였다. 조금 더 함께 다녀야 한다` };
+    if (all(c).length >= seats(c)) return { ok: false, text: '빈자리가 없다. 본부를 넓히면 자리가 늘어난다' };
     if (h) { h.gear[G.BASES[it.b].slot] = null; G.sync(h); } else c.bag.splice(c.bag.indexOf(it), 1);
     c.shrine = all(c).concat(it);
     const first = !it.log.shrine, got = first ? YD.guild.praise(c, FAME) : [];
@@ -45,10 +45,10 @@
   }
   function take(c, id, K) {
     const it = all(c).find((x) => x.id === id);
-    if (!it) return { ok: false, text: '모신 장비가 아니다' };
+    if (!it) return { ok: false, text: '본부에 모신 장비가 아니다' };
     if (c.bag.length >= K.BAG) return { ok: false, text: '창고가 가득 찼다' };
     c.shrine = c.shrine.filter((x) => x !== it); c.bag.push(it);
-    return { ok: true, it, text: `${josa(G.tagOf(it), '을', '를')} 다시 창고로 꺼냈다` };
+    return { ok: true, it, text: `${josa(G.tagOf(it), '을', '를')} 창고로 도로 꺼냈다` };
   }
   const depart = (c, run) => { run.legacy = active(c).map(({ kind, lv, name }) => ({ kind, lv, name })); };
 

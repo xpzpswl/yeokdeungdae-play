@@ -14,11 +14,11 @@
     w_hinge: { own: 'knight', name: '신령한 문짝 망치', short: '문짝 망치', kind: 'blunt', skills: [
       sk('문짝 내려치기', 2, 'foe', '큰 피해, 비틀거림', { dmg: [8, 12], acc: 88, melee: 1, stagger: 1 }), sk('쾅 닫기', 3, 'foes', '적 전체를 비틀거리게 한다', { dmg: [4, 7], acc: 90, melee: 1, stagger: 1 })] },
     w_lance: { own: 'knight', name: '요사스러운 랜스', short: '랜스', kind: 'pierce', mul: 1.2, skills: [
-      sk('꿰기', 1, 'foe', '후열에서도 제 힘을 낸다', { dmg: [5, 7], acc: 92, walk: 1 }), sk('돌격', 2, 'foe', '아주 큰 피해, 빗나가기 쉽다', { dmg: [12, 17], acc: 84, walk: 1 })] },
+      sk('꿰기', 1, 'foe', '후열에서도 제 힘을 낸다', { dmg: [5, 7], acc: 92, walk: 1 }), sk('돌격', 2, 'foe', '아주 아프지만 잘 빗나간다', { dmg: [12, 17], acc: 84, walk: 1 })] },
     a_plate: { own: 'knight', name: '스파이크 아머', strong: 'heavy', skills: [sk('막기', 1, 'me', '묵직한 공격을 받아친다', { fx: 'stance' }), sk('막아서기', 1, 'other', '대신 막고 묵직한 공격은 받아친다', { fx: 'guard' })] },
     c_coin: { own: 'knight', name: '럭키 코인', skills: [sk('동전 던지기', 1, 'all', '앞면이면 행동력 +3, 뒷면이면 꽝', { fx: 'coin' })] },
     w_twin: { own: 'rogue', name: '요사스러운 트윈 대거', short: '트윈 대거', kind: 'pierce', mul: 1.2, skills: [
-      sk('연속 찌르기', 1, 'foe', '두 번 찌른다', { dmg: [3, 5], hits: 2, acc: 95, melee: 1 }), sk('급소', 2, 'foe', '비틀거리는 적에게 꼭 치명타', { dmg: [8, 11], acc: 95, melee: 1, sure: 1 })] },
+      sk('연속 찌르기', 1, 'foe', '두 번 찌른다', { dmg: [3, 5], hits: 2, acc: 95, melee: 1 }), sk('급소', 2, 'foe', '비틀거리는 적에게는 무조건 치명타', { dmg: [8, 11], acc: 95, melee: 1, sure: 1 })] },
     w_venom: { own: 'rogue', name: '이름난 베놈 대거', short: '베놈 대거', kind: 'pierce', skills: [
       sk('독 바른 칼끝', 1, 'foe', '세 차례 독 피해 3', { dmg: [3, 5], acc: 95, melee: 1, bleed: 3, tox: 1 }), sk('상처 헤집기', 2, 'foe', '독이나 출혈이 있으면 피해 +50%', { dmg: [9, 12], acc: 92, melee: 1, rot: 1 })] },
     w_sickle: { own: 'rogue', name: '신령한 시클', short: '시클', kind: 'slash', skills: [
@@ -43,30 +43,30 @@
   const g = (t, d, n, c, img, say) => ({ t, d, n, c, img, say });
   const HERO = {
     knight: { name: '로제트', role: '나이트', row: 'f', hp: 32, gear: ['w_great', 'a_plate', 'c_coin'], past: '1대 오르한 · 2대 힐다', nth: 3, trips: '아홉 번', grit: [
-      g('스파이크 아머', '장비 능력', 4, 2, 'a_plate', '갑주가 마지막 충격을 받아 냈다'), g('죽음의 그림자 1', '지난 탐험의 흔적', -5)] },
+      g('스파이크 아머', '장비 능력', 4, 2, 'a_plate', '갑주가 마지막 한 방을 막아 줬다'), g('죽음의 그림자 1', '지난 탐험의 흔적', -5)] },
     rogue: { name: '핀', role: '도적', row: 'f', hp: 24, gear: ['w_twin', 'a_shade', 'c_key'], past: '1대 테오', nth: 2, trips: '네 번', grit: [
-      g('올드 키', '장비 능력', 4, 2, 'c_key', '열쇠가 닫히는 문을 붙들었다'), g('핀과 트윈 대거의 유대', '함께한 탐험 네 번', 3, 3, 'w_twin', '함께한 네 번의 탐험이 핀을 붙들었다'), g('「요사스러운」 트윈 대거', '접두사: 피해 +20%의 값', -8, 0, 'w_twin')] },
+      g('올드 키', '장비 능력', 4, 2, 'c_key', '열쇠가 닫히던 문을 붙잡아 줬다'), g('핀과 트윈 대거의 유대', '함께한 탐험 네 번', 3, 3, 'w_twin', '탐험 네 번을 함께한 정이 핀을 살렸다'), g('「요사스러운」 트윈 대거', '접두사: 피해 +20%의 대가', -8, 0, 'w_twin')] },
     archer: { name: '실비', role: '궁수', row: 'b', hp: 24, gear: ['w_long', 'a_coat', 'c_lens'], past: '1대 마레 · 2대 요나', nth: 3, trips: '여섯 번', grit: [
-      g('「이름난」 롱 보우', '접두사', 3, 1, 'w_long', '이름난 활이 실비를 부끄럽게 두지 않았다'), g('실비와 롱 보우의 유대', '함께한 탐험 여섯 번', 5, 3, 'w_long', '함께한 여섯 번의 탐험이 실비를 붙들었다'), g('죽음의 그림자 2', '지난 탐험의 흔적', -10)] },
+      g('「이름난」 롱 보우', '접두사', 3, 1, 'w_long', '이름난 활이 이름값을 하며 실비를 살렸다'), g('실비와 롱 보우의 유대', '함께한 탐험 여섯 번', 5, 3, 'w_long', '탐험 여섯 번을 함께한 정이 실비를 살렸다'), g('죽음의 그림자 2', '지난 탐험의 흔적', -10)] },
     priest: { name: '아네사', role: '사제', row: 'b', hp: 26, gear: ['w_bell', 'a_choir', 'c_bell'], past: '1대 그레타', nth: 2, trips: '열두 번', grit: [
-      g('그레타의 기억', '전 주인이 남긴 「마지막 버팀」', 6, 1, 'w_bell', '손을 놓지 마. 그레타의 목소리였다'), g('아네사와 촛대의 유대', '함께한 탐험 열두 번', 7, 3, 'w_bell', '함께한 열두 번의 탐험이 아네사를 붙들었다')] },
+      g('그레타의 기억', '전 주인이 남긴 「마지막 버팀」', 6, 1, 'w_bell', '손 놓지 마. 그레타의 목소리였다'), g('아네사와 촛대의 유대', '함께한 탐험 열두 번', 7, 3, 'w_bell', '탐험 열두 번을 함께한 정이 아네사를 살렸다')] },
   };
   // 로제트의 무기 넷. 무기마다 기술, 접두사, 함께한 시간이 다르다
   const ARMS = {
-    w_great: { trips: '아홉 번', past: '1대 오르한 · 2대 힐다', nth: 3, note: '큰 피해, 여럿 베기', grit: [g('「성스러운」 브로드 소드', '접두사', 5, 1, 'w_great', '성스러운 빛이 로제트를 붙들었다'), g('로제트와 대검의 유대', '함께한 탐험 아홉 번', 6, 3, 'w_great', '함께한 아홉 번의 탐험이 로제트를 붙들었다')] },
-    w_bar: { trips: '세 번', past: '1대 힐다', nth: 2, note: '싸게 비틀거리게 한다', grit: [g('「이름난」 우드 메이스', '접두사', 3, 1, 'w_bar', '이름난 무기가 로제트를 부끄럽게 두지 않았다'), g('로제트와 방망이의 유대', '함께한 탐험 세 번', 2, 3, 'w_bar', '함께한 세 번의 탐험이 로제트를 붙들었다')] },
-    w_hinge: { trips: '두 번', past: '1대 보른', nth: 2, note: '적 전체를 비틀거리게 한다', grit: [g('「신령한」 문짝 망치', '접두사', 4, 1, 'w_hinge', '신령한 문짝이 닫히며 죽음을 막았다'), g('로제트와 망치의 유대', '함께한 탐험 두 번', 1, 3, 'w_hinge', '함께한 두 번의 탐험이 로제트를 붙들었다')] },
-    w_lance: { trips: '한 번', past: '', nth: 1, note: '후열에서도 찌른다. 세지만 잘 죽는다', grit: [g('로제트와 랜스의 유대', '함께한 탐험 한 번', 1, 3, 'w_lance', '함께한 한 번의 탐험이 로제트를 붙들었다'), g('「요사스러운」 랜스', '접두사: 피해 +20%의 값', -8, 0, 'w_lance')] },
+    w_great: { trips: '아홉 번', past: '1대 오르한 · 2대 힐다', nth: 3, note: '큰 피해, 여럿 베기', grit: [g('「성스러운」 브로드 소드', '접두사', 5, 1, 'w_great', '성스러운 빛이 로제트를 살렸다'), g('로제트와 대검의 유대', '함께한 탐험 아홉 번', 6, 3, 'w_great', '탐험 아홉 번을 함께한 정이 로제트를 살렸다')] },
+    w_bar: { trips: '세 번', past: '1대 힐다', nth: 2, note: '힘 덜 들이고 비틀거리게', grit: [g('「이름난」 우드 메이스', '접두사', 3, 1, 'w_bar', '이름난 무기가 이름값을 하며 로제트를 살렸다'), g('로제트와 방망이의 유대', '함께한 탐험 세 번', 2, 3, 'w_bar', '탐험 세 번을 함께한 정이 로제트를 살렸다')] },
+    w_hinge: { trips: '두 번', past: '1대 보른', nth: 2, note: '적 전체를 비틀거리게 한다', grit: [g('「신령한」 문짝 망치', '접두사', 4, 1, 'w_hinge', '신령한 문짝이 닫히며 죽음을 막아 줬다'), g('로제트와 망치의 유대', '함께한 탐험 두 번', 1, 3, 'w_hinge', '탐험 두 번을 함께한 정이 로제트를 살렸다')] },
+    w_lance: { trips: '한 번', past: '', nth: 1, note: '후열에서도 찌른다. 세지만 잘 죽는다', grit: [g('로제트와 랜스의 유대', '함께한 탐험 한 번', 1, 3, 'w_lance', '탐험 한 번을 함께한 정이 로제트를 살렸다'), g('「요사스러운」 랜스', '접두사: 피해 +20%의 대가', -8, 0, 'w_lance')] },
     // 핀의 무기 셋
     w_twin: { trips: '네 번', past: '1대 테오', nth: 2, note: '한 번에 두 번 찌른다. 세지만 잘 죽는다', grit: HERO.rogue.grit.slice(1) },
-    w_venom: { trips: '여섯 번', past: '1대 테오', nth: 2, note: '독이 세 차례 갉아먹는다', grit: [g('핀과 베놈 대거의 유대', '함께한 탐험 여섯 번', 4, 3, 'w_venom', '함께한 여섯 번의 탐험이 핀을 붙들었다'), g('「이름난」 베놈 대거', '접두사', 3, 1, 'w_venom', '이름난 무기가 핀을 부끄럽게 두지 않았다')] },
-    w_sickle: { trips: '두 번', past: '', nth: 1, note: '적 전체를 벤다', grit: [g('「신령한」 시클', '접두사', 4, 1, 'w_sickle', '신령한 낫이 핀 대신 어둠을 베었다'), g('핀과 시클의 유대', '함께한 탐험 두 번', 1, 3, 'w_sickle', '함께한 두 번의 탐험이 핀을 붙들었다')] },
+    w_venom: { trips: '여섯 번', past: '1대 테오', nth: 2, note: '독이 세 차례 갉아먹는다', grit: [g('핀과 베놈 대거의 유대', '함께한 탐험 여섯 번', 4, 3, 'w_venom', '탐험 여섯 번을 함께한 정이 핀을 살렸다'), g('「이름난」 베놈 대거', '접두사', 3, 1, 'w_venom', '이름난 무기가 이름값을 하며 핀을 살렸다')] },
+    w_sickle: { trips: '두 번', past: '', nth: 1, note: '적 전체를 벤다', grit: [g('「신령한」 시클', '접두사', 4, 1, 'w_sickle', '신령한 낫이 핀 대신 어둠을 베었다'), g('핀과 시클의 유대', '함께한 탐험 두 번', 1, 3, 'w_sickle', '탐험 두 번을 함께한 정이 핀을 살렸다')] },
     // 실비의 활 둘, 아네사의 지팡이 셋
     w_long: { trips: '여섯 번', past: '1대 마레 · 2대 요나', nth: 3, note: '한 발이 묵직하다', grit: HERO.archer.grit.slice(0, 2) },
-    w_fan: { trips: '두 번', past: '1대 마레', nth: 2, note: '두 발씩, 또는 모두에게', grit: [g('「신령한」 윙 보우', '접두사', 4, 1, 'w_fan', '신령한 활살이 실비를 감쌌다'), g('실비와 윙 보우의 유대', '함께한 탐험 두 번', 1, 3, 'w_fan', '함께한 두 번의 탐험이 실비를 붙들었다')] },
-    w_bell: { trips: '열두 번', past: '1대 그레타', nth: 2, note: '비틀거리게 하고 크게 고친다', grit: HERO.priest.grit },
-    w_iron: { trips: '네 번', past: '1대 그레타', nth: 2, note: '약점을 새기고, 고치며 막는다', grit: [g('「이름난」 아이언 로드', '접두사', 3, 1, 'w_iron', '이름난 쇠가 아네사를 부끄럽게 두지 않았다'), g('아네사와 인두의 유대', '함께한 탐험 네 번', 3, 3, 'w_iron', '함께한 네 번의 탐험이 아네사를 붙들었다')] },
-    w_censer: { trips: '한 번', past: '', nth: 1, note: '중독시키고, 모두를 고친다', grit: [g('「성스러운」 향로', '접두사', 5, 1, 'w_censer', '성스러운 향이 아네사를 붙들었다'), g('아네사와 향로의 유대', '함께한 탐험 한 번', 1, 3, 'w_censer', '함께한 한 번의 탐험이 아네사를 붙들었다')] },
+    w_fan: { trips: '두 번', past: '1대 마레', nth: 2, note: '두 발씩, 또는 모두에게', grit: [g('「신령한」 윙 보우', '접두사', 4, 1, 'w_fan', '신령한 활살이 실비를 감싸 줬다'), g('실비와 윙 보우의 유대', '함께한 탐험 두 번', 1, 3, 'w_fan', '탐험 두 번을 함께한 정이 실비를 살렸다')] },
+    w_bell: { trips: '열두 번', past: '1대 그레타', nth: 2, note: '비틀거리게 하고 체력을 많이 채운다', grit: HERO.priest.grit },
+    w_iron: { trips: '네 번', past: '1대 그레타', nth: 2, note: '약점을 찍고, 체력을 채우며 막는다', grit: [g('「이름난」 아이언 로드', '접두사', 3, 1, 'w_iron', '이름난 쇠가 이름값을 하며 아네사를 살렸다'), g('아네사와 인두의 유대', '함께한 탐험 네 번', 3, 3, 'w_iron', '탐험 네 번을 함께한 정이 아네사를 살렸다')] },
+    w_censer: { trips: '한 번', past: '', nth: 1, note: '중독시키고, 모두의 체력을 채운다', grit: [g('「성스러운」 향로', '접두사', 5, 1, 'w_censer', '성스러운 향이 아네사를 살렸다'), g('아네사와 향로의 유대', '함께한 탐험 한 번', 1, 3, 'w_censer', '탐험 한 번을 함께한 정이 아네사를 살렸다')] },
   };
   const BASE = { knight: HERO.knight.grit, rogue: HERO.rogue.grit.slice(0, 1), archer: HERO.archer.grit.slice(2), priest: [] };
   function arm(id) { const a = ARMS[id], o = GEAR[id].own, H = HERO[o]; Object.assign(H, { gear: [id].concat(H.gear.slice(1)), past: a.past, nth: a.nth, trips: a.trips, grit: a.grit.concat(BASE[o]) }); }
@@ -184,8 +184,8 @@
     const k = Math.min(h.held, 2), parts = [{ t: ['첫 고비', '두 번째 고비', '세 번째 고비'][k], d: '고비를 넘길수록 낮아진다', n: DOOR[k], c: 0 }];
     let left = CAP;
     HERO[h.id].grit.forEach((x) => { const n = x.n > 0 ? Math.min(left, x.n) : x.n; if (x.n > 0) left -= n; if (n) parts.push(Object.assign({}, x, { n })); });
-    if (h.stance) parts.push({ t: '갑옷으로 막는다', d: GEAR[HERO[h.id].gear[1]].name, n: 10, c: 2, img: HERO[h.id].gear[1], say: `${GEAR[HERO[h.id].gear[1]].name}${(GEAR[HERO[h.id].gear[1]].name.slice(-1).charCodeAt(0) - 44032) % 28 ? '이' : '가'} 마지막 충격을 막아 냈다` });
-    if (h.watch) parts.push({ t: '아네사가 곁을 지킨다', d: '사일런트 벨', n: h.watch, c: 4, img: 'c_bell', say: `아네사가 ${h.id === 'priest' ? '스스로를 다잡았다' : `${h.name}의 손을 놓지 않았다`}` });
+    if (h.stance) parts.push({ t: '갑옷으로 막는다', d: GEAR[HERO[h.id].gear[1]].name, n: 10, c: 2, img: HERO[h.id].gear[1], say: `${GEAR[HERO[h.id].gear[1]].name}${(GEAR[HERO[h.id].gear[1]].name.slice(-1).charCodeAt(0) - 44032) % 28 ? '이' : '가'} 마지막 한 방을 막아 줬다` });
+    if (h.watch) parts.push({ t: '아네사가 곁을 지킨다', d: '사일런트 벨', n: h.watch, c: 4, img: 'c_bell', say: `아네사가 ${h.id === 'priest' ? '마음을 다잡았다' : `${h.name}의 손을 놓지 않았다`}` });
     return { parts, sum: Math.max(5, Math.min(95, parts.reduce((a, x) => a + x.n, 0))) };
   }
   function hurtHero(S, ev, h, n, f, main) { // main: 정면으로 맞는다

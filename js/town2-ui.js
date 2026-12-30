@@ -44,7 +44,7 @@
         <rect class="sign" x="${-w / 2}" y="10" width="${w}" height="${SIGN * 1.55}" rx="3"/><text y="${10 + SIGN * 1.16}" style="font-size:${SIGN * 1.06}px">${name}</text></g>`;
     }).join('');
   }
-  const ROOM = { name: '빈터', desc: '마을 끝의 두 자리. 한 번 지으면 이 이야기가 끝날 때까지 바꿀 수 없다.' };
+  const ROOM = { name: '빈터', desc: '마을 끝에 있는 빈터 두 곳이다. 한번 지으면 이 이야기가 끝날 때까지 못 바꾼다.' };
   const price = (c, id) => { const n = Lab.LOTS[id].cost; return `<span class="price">${YD.art.icon('silver')}${n[0]}${Object.keys(Lab.MATS).map((k, i) => (n[i + 1] ? `<span class="${c.mats[k] < n[i + 1] ? 'short' : ''}">${YD.art.icon(k)}${n[i + 1]}</span>` : '')).join('')}</span>`; };
   function lotCard(c, id, why) {
     const l = Lab.LOTS[id], own = c.w_lots.includes(id);
@@ -52,7 +52,7 @@
   }
   const lotRoom = (c) => `<div class="lotrow">${Object.keys(Lab.LOTS).map((id) => lotCard(c, id, YD.town.blocked(c, 'w_lot', id))).join('')}</div>`;
   // 증축 창 아래쪽의 한 줄
-  const lotNote = (c) => (!Lab.on(c, 'w_lots') ? '' : `<p class="lotnote">${lotsOpen(c) ? `빈터 ${Lab.LOT_MAX - c.w_lots.length}곳 남음. 지도 양 끝의 「빈터」에서 짓는다.` : `건물 단계 합 <b>${Lab.levels(c)} / ${Lab.LOT_NEED}</b>. 다 모으면 빈터 두 곳에 새 구역을 짓는다.`}</p>`);
+  const lotNote = (c) => (!Lab.on(c, 'w_lots') ? '' : `<p class="lotnote">${lotsOpen(c) ? `빈터 ${Lab.LOT_MAX - c.w_lots.length}곳 남음. 지도 양 끝의 「빈터」에서 짓는다.` : `건물 단계 합 <b>${Lab.levels(c)} / ${Lab.LOT_NEED}</b>. 다 채우면 빈터 두 곳에 새 구역을 짓는다.`}</p>`);
 
   // ---------- 묘비록 ----------
   function showTombs(c) {

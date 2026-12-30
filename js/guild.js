@@ -8,7 +8,7 @@
   // ---------- 그림자 ----------
   const shade = (h) => h.gloom || 0, doomed = (h) => shade(h) >= SHADE.max, marked = (h) => shade(h) >= SHADE.ask;
   const grip = (h) => (marked(h) ? -SHADE.deep : -SHADE.step * shade(h)); // 사경에서 버틸 확률에 더하는 값
-  const shadeText = (h) => (doomed(h) ? '사경에 드는 순간 죽는다' : marked(h) ? `버틸 확률 −${SHADE.deep}%, 피해 +${SHADE.dmg * 100}%. 이제 지울 수 없다` : shade(h) ? `버틸 확률 −${SHADE.step * shade(h)}%` : '그림자가 없다');
+  const shadeText = (h) => (doomed(h) ? '사경에 빠지는 순간 죽는다' : marked(h) ? `버틸 확률 −${SHADE.deep}%, 피해 +${SHADE.dmg * 100}%. 이제 지울 수 없다` : shade(h) ? `버틸 확률 −${SHADE.step * shade(h)}%` : '그림자가 없다');
   // 탐험이 끝났다: 돌아온 이는 쌓이고, 쉰 이는 옅어진다
   function dusk(c, back) {
     const lines = [], up = [], down = [];
@@ -18,18 +18,18 @@
  h.gloom--; down.push(`${h.name} ${h.gloom}`); }
       delete h.falls;
     });
-    if (up.length) lines.push({ bad: true, text: `사경을 헤맨 이에게 죽음의 그림자가 짙어졌다: ${up.join(', ')}` });
+    if (up.length) lines.push({ bad: true, text: `사경을 헤맨 동료에게 죽음의 그림자가 더 짙어졌다: ${up.join(', ')}` });
     if (down.length) lines.push({ text: `쉬는 동안 그림자가 옅어졌다: ${down.join(', ')}` });
     return lines;
   }
 
   // ---------- 단장: 계열마다 함께 간 모두를 돕는 것이 다르다 ----------
   const LEAD = {
-    guard: { name: '물러서지 않는 단장', text: '함께 간 모두 사경에서 버틸 확률 +5%', mod: { grit: 5 } },
-    blade: { name: '앞장서는 단장', text: '함께 간 모두 치명타 +3', mod: { crit: 3 } },
-    bow: { name: '눈 밝은 단장', text: '함께 간 모두 속도 +1', mod: { speed: 1 } },
-    arcane: { name: '흔들리지 않는 단장', text: '함께 간 모두 받는 스트레스 −10%', mod: { stressTaken: -0.1 } },
-    heal: { name: '돌보는 단장', text: '함께 간 모두 치료량 +15%', mod: { heal: 0.15 } },
+    guard: { name: '물러서지 않는 단장', text: '함께 간 모두가 사경에서 버틸 확률 +5%', mod: { grit: 5 } },
+    blade: { name: '앞장서는 단장', text: '함께 간 모두의 치명타 +3', mod: { crit: 3 } },
+    bow: { name: '눈 밝은 단장', text: '함께 간 모두의 속도 +1', mod: { speed: 1 } },
+    arcane: { name: '흔들리지 않는 단장', text: '함께 간 모두가 받는 스트레스 −10%', mod: { stressTaken: -0.1 } },
+    heal: { name: '돌보는 단장', text: '함께 간 모두의 치료량 +15%', mod: { heal: 0.15 } },
   };
   const leadOf = (h) => LEAD[G.lineOf(h.key)];
   const byUid = (c, uid) => c.roster.find((h) => h.uid === uid);
@@ -94,22 +94,22 @@
   // ---------- 명성: 돌파와 레이드, 졸업, 파견으로 쌓인다. 줄지 않는다 ----------
   const FAME = { clear: 1, far: 1, raid: 8, grad: 3 }; // far: 네 번째 층부터 더
   const GRADES = [
-    { at: 0, name: '이름 없는 무리', text: '아직 아무도 모른다' },
+    { at: 0, name: '이름 없는 무리', text: '아직 알아보는 사람이 없다' },
     { at: 10, name: '소문난 용병단', text: '부두에 용병이 한 명 더 온다' },
-    { at: 25, name: '알아주는 용병단', text: '새 용병 한 명은 제 무기를 들고 온다' },
+    { at: 25, name: '알아주는 용병단', text: '새 용병 한 명은 자기 무기를 들고 온다' },
     { at: 50, name: '이름 높은 용병단', text: '새 용병 한 명은 고참이다' },
-    { at: 90, name: '노래가 된 용병단', text: '들고 오는 무기가 희귀 이상이다' },
+    { at: 90, name: '노래가 된 용병단', text: '들고 오는 무기가 희귀 등급 이상이다' },
   ];
   const grade = (c) => GRADES.reduce((g, x, i) => ((c.fame || 0) >= x.at ? i : g), 0);
   function praise(c, n) {
     const was = grade(c); c.fame = (c.fame || 0) + n; const g = grade(c);
-    return [`명성 +${n}`].concat(g > was ? [`이제 「${GRADES[g].name}」이다. ${GRADES[g].text}`] : []);
+    return [`명성 +${n}`].concat(g > was ? [`이제 「${GRADES[g].name}」으로 불린다. ${GRADES[g].text}`] : []);
   }
   // 새 용병이 왔다: 이름이 알려질수록 좋은 이가 섞인다
   function welcome(c, rng) {
     const g = grade(c), l = c.recruits;
     if (!l.length) return;
-    if (g >= 2) { const h = l[0]; h.gear.w = G.make(rng, rng.pick(G.byLine(G.lineOf(h.key), 'w')), g >= 4 ? (rng.chance(25) ? 3 : 2) : rng.chance(30) ? 2 : 1); G.sync(h); }
+    if (g >= 2) { const h = l[0]; h.gear.w = G.make(rng, rng.pick(G.forJob(h.key, 'w')), g >= 4 ? (rng.chance(25) ? 3 : 2) : rng.chance(30) ? 2 : 1); G.sync(h); }
     if (g >= 3) { const h = l[l.length - 1]; h.trips = h.came = G.VETERAN; h.vet = rng.pick(Object.keys(G.SECOND)); h.base += 2; G.sync(h); }
   }
   const extra = (h) => (h.vet ? 20 : 0) + G.items(h).reduce((s, it) => s + 15 * it.r, 0); // 품삯에 더하는 값
@@ -156,7 +156,7 @@
     const h = byUid(c, uid), out = c.roster.filter((o) => o.away);
     if (!h || !c.errands.includes(id)) return '보낼 수 없다';
     if (h.away) return '이미 파견을 나갔다';
-    if (out.some((o) => o.away === id)) return '이미 맡은 이가 있다';
+    if (out.some((o) => o.away === id)) return '이미 맡은 사람이 있다';
     if (out.length >= slots(c)) return `한 번에 ${slots(c)}명까지 보낸다`;
     if (c.roster.length - out.length - 1 < D.TOWN.partySize) return '탐험할 네 명은 남겨야 한다';
     return '';
@@ -176,7 +176,7 @@
       if (e.silver) c.silver += e.silver;
       for (const k in e.mat) { c.mat[k] = (c.mat[k] || 0) + e.mat[k]; c.known[k] = 1; }
       for (const k in e.items) c.items[k] = Math.min(6, (c.items[k] || 0) + e.items[k]);
-      return { text: `파견 「${e.name}」: ${josa(h.name, '이', '가')} 해냈다. ${reward(id).replace(/, 명성.*/, '')}, ${praise(c, e.fame || 1).join('. ')}` };
+      return { text: `파견 「${e.name}」: ${josa(h.name, '이', '가')} 일을 해냈다. ${reward(id).replace(/, 명성.*/, '')}, ${praise(c, e.fame || 1).join('. ')}` };
     });
   }
   // 탐험이 끝나고 하루가 지난 뒤
@@ -189,7 +189,7 @@
   }
 
   // ---------- 깃발 ----------
-  const EMBLEM = ['등불', '검', '닻', '까마귀', '금 간 방패', '열쇠', '늑대', '배', '망치', '갈라진 문', '끊은 사슬', '불씨'];
+  const EMBLEM = ['등불', '검', '닻', '까마귀', '금 간 방패', '열쇠', '늑대', '배', '망치', '갈라진 문', '끊어진 사슬', '불씨'];
   const CLOTH = [['녹슨 붉은색', '#7a2f27'], ['밤바다색', '#2a4162'], ['이끼색', '#46572f'], ['먹색', '#2c2830'], ['그림자색', '#4d3769'], ['겨자색', '#86631f'], ['틈의 빛', '#22595a'], ['잿빛', '#5d5850']];
   const CUT = ['민무늬', '가운데 띠', '반반', '빗금', '테두리'];
   function paint(c, k, v) { const max = { e: EMBLEM, c: CLOTH, p: CUT }[k]; if (!max || !max[v]) return false; c.flag[k] = +v; return true; }

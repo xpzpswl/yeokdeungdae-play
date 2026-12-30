@@ -31,7 +31,7 @@
   function wait(c) {
     const w = YD.chapter.waiting(c); if (!w || c.tut) return '';
     const n = YD.chapterUI.NPC[w][0];
-    return `<p class="h-wait">${YD.util.josa(n, '이', '가')} 할 말이 있는 것 같다.</p>`;
+    return `<p class="h-wait">${YD.util.josa(n, '이', '가')} 할 말이 있는 눈치다.</p>`;
   }
   // 「지난 이야기」 아래쪽: 옛날이야기와 두 종족의 기록
   function kept(c) {

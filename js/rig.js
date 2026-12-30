@@ -1,6 +1,6 @@
 // 무기를 든 모습: 빈손으로 그린 몸 위에 무기 그림을 얹는다. 체험판(trial1-ui.js)과 본 전투(fight-ui.js)가 함께 쓴다
 (function () {
-  const A = 'assets/', OWN = { w_bar: 'knight', w_hinge: 'knight', w_great: 'knight', w_lance: 'knight', w_twin: 'rogue', w_venom: 'rogue', w_sickle: 'rogue', w_long: 'archer', w_fan: 'archer', w_bell: 'priest', w_iron: 'priest', w_censer: 'priest' };
+  const A = 'assets/', OWN = { w_bar: 'knight', w_hinge: 'knight', w_great: 'knight', w_lance: 'knight', w_twin: 'rogue', w_venom: 'rogue', w_sickle: 'rogue', w_long: 'archer', w_cross: 'archer', w_fan: 'archer', w_bell: 'priest', w_iron: 'priest', w_censer: 'priest' };
   // 나이트는 무기를 따로 그린다: 빈손 몸 위에 무기를 얹고, 맨 위에 주먹을 다시 얹는다(640칸 그림 기준). dir 0 = 위, 90 = 앞
   const BODY = {
     down: { hand: [154, 290], dir: 182, cut: 1 }, low: { hand: [154, 290], dir: 182, cut: 1 }, back: { hand: [154, 290], dir: 182, cut: 1 }, torn: { hand: [154, 290], dir: 182, cut: 1 }, /* 지친 모습, 사경을 넘긴 모습, 나았지만 옷이 망가진 모습 */ tall: { hand: [79, 220], dir: 0 }, hurt: { hand: [92, 408], dir: 229, cut: 1 }, hurtup: { body: 'hurt', hand: [90, 404], dir: 338, back: 1 },
@@ -23,12 +23,11 @@
   const PRIE = {
     idle: { hand: [506, 352], dir: 1.5, floor: 1 }, raise: { hand: [210, 91], dir: 289.5, at: 0.8, turn: 1 }, attack: { dx: 75, hand: [426, 376], dir: 95.8, at: 0.8 }, heal: { hand: [570, 193], dir: 0, floor: 1 }, hurt: { hand: [548, 293], dir: 9.5, floor: 1 }, kneel: { hand: [521, 313], dir: 0, floor: 1 },
   };
-  Object.assign(HOLD, { w_long: { far: 0.36, grip: [313, 254], tip: [[186, 26], [189, 480]], size: 0.85, raise: 1 }, w_fan: { arrow: 325, far: 0.36, grip: [279, 254], tip: [[165, 29], [164, 479]], size: 0.85, raise: 1 }, w_bell: { far: 0.88, x: 255, top: 15, end: 495, size: 1.2, raise: 1 }, w_iron: { far: 0.88, x: 255, top: 12, end: 498, size: 1.2, raise: 1 }, w_censer: { far: 0.88, hang: [283, 50], x: 250, top: 13, end: 495, size: 1.2, raise: 1 } });
+  Object.assign(HOLD, { w_long: { far: 0.36, grip: [313, 254], tip: [[186, 26], [189, 480]], size: 0.85, raise: 1 }, w_cross: { far: 0.36, grip: [124, 341], size: 0.5, raise: 1 }, w_fan: { arrow: 325, far: 0.36, grip: [279, 254], tip: [[165, 29], [164, 479]], size: 0.85, raise: 1 }, w_bell: { far: 0.88, x: 255, top: 15, end: 495, size: 1.2, raise: 1 }, w_iron: { far: 0.88, x: 255, top: 12, end: 498, size: 1.2, raise: 1 }, w_censer: { far: 0.88, hang: [283, 50], x: 250, top: 13, end: 495, size: 1.2, raise: 1 } });
   for (const l of [TWO, ARCH, PRIE]) l.low = l.back = l.torn = l.idle; // 지친 모습과 사경을 넘긴 모습은 서 있는 자세와 손의 자리가 같다
   // 기술마다 새로 그린 자세의 손자리. acts/mkacts.mjs가 색 막대를 재서 적는다. 언제 쓰는지는 rig2.js의 ACT
-  const ACTS = /*ACTS*/{"knight":{},"rogue":{},"archer":{},"priest":{}}/*END*/;
+  const ACTS = /*ACTS*/{"knight":{},"rogue":{},"archer":{"reach":{"bow":[535.7,413.4,26]},"kneedraw":{"bow":[527.9,337.5,0],"s":[262,313],"ar":1,"bend":1},"knee":{"bow":[529.8,337.5,0]},"skydraw":{"bow":[458.9,101.8,-53],"s":[196,229],"ar":1,"bend":1},"sky":{"bow":[458.7,100.1,-54]},"hopdraw":{"bow":[553,277.4,15.7],"s":[194,172],"ar":1,"bend":1},"hop":{"bow":[549.2,318.2,15.2]},"land":{"bow":[515,416.8,0]}},"priest":{}}/*END*/;
   Object.assign(BODY, ACTS.knight); Object.assign(TWO, ACTS.rogue); Object.assign(ARCH, ACTS.archer); Object.assign(PRIE, ACTS.priest);
-  if (ARCH.knee) ARCH.kneeup = Object.assign({ of: 'knee', ar: 1, bend: 1 }, ARCH.knee);
   const SETS = { rogue: TWO, archer: ARCH, priest: PRIE };
   const GRADE = [['일반', '#f1ece0'], ['고급', '#6fe05a'], ['희귀', '#4fa8ff'], ['영웅', '#b45cff'], ['전설', '#ff9a1f']];
   const GLOW = `<svg width="0" height="0" style="position:absolute"><filter id="ol" x="-60%" y="-40%" width="220%" height="160%"><feMorphology in="SourceAlpha" operator="dilate" radius="2" result="m"/><feGaussianBlur in="m" stdDeviation="2" result="n"/><feFlood flood-color="#efe0bd"/><feComposite in2="n" operator="in" result="o"/><feMerge><feMergeNode in="o"/><feMergeNode in="SourceGraphic"/></feMerge></filter></svg>`;
@@ -43,10 +42,17 @@
       [hx, hy, d] = B.bow, t = (d * Math.PI) / 180, kx = a.size * (B.bend ? 1.16 : B.slim || 1), ky = a.size * (B.bend ? 0.95 : 1);
     const P = ([x, y]) => { const u = (x - a.grip[0]) * kx, v = (y - a.grip[1]) * ky; return [hx + u * Math.cos(t) - v * Math.sin(t), hy + u * Math.sin(t) + v * Math.cos(t)]; }, [A1, B1] = a.tip.map(P), m = B.s || [(A1[0] + B1[0]) / 2, (A1[1] + B1[1]) / 2];
     const line = [A1, m, B1].map((q) => q.map((v) => v.toFixed(1)).join(',')).join(' '), str = `<polyline class="bs" points="${line}" fill="none" stroke="#14100d" stroke-width="5.5"/><polyline class="bs" points="${line}" fill="none" stroke="#a8967a" stroke-width="2.4"/>`;
-    const an = B.ar && (Math.atan2(hy - 18 - m[1], hx - m[0]) * 180) / Math.PI, L = a.arrow || 300, arrow = B.ar ? `<g transform="translate(${m}) rotate(${an})"><path d="M-6 0H${L}" stroke="#14100d" stroke-width="11"/><path d="M-4 0H${L}" stroke="#7a5a3a" stroke-width="4.5"/><path d="M${L - 6} -11L${L + 26} 0L${L - 6} 11L${L + 2} 0Z" fill="#c3bda9" stroke="#14100d" stroke-width="5" stroke-linejoin="round"/><path d="M2 0L-9 -11H3L8 -6L11 -11H20L31 0L20 11H11L8 6L3 11H-9Z" fill="#a89777" stroke="#14100d" stroke-width="4.5" stroke-linejoin="round"/></g>` : '';
+    const an = B.ar && (Math.atan2(hy - 18 * Math.cos(t) - m[1], hx + 18 * Math.sin(t) - m[0]) * 180) / Math.PI, L = a.arrow || 300, arrow = B.ar ? `<g transform="translate(${m}) rotate(${an})"><path d="M-6 0H${L}" stroke="#14100d" stroke-width="11"/><path d="M-4 0H${L}" stroke="#7a5a3a" stroke-width="4.5"/><path d="M${L - 6} -11L${L + 26} 0L${L - 6} 11L${L + 2} 0Z" fill="#c3bda9" stroke="#14100d" stroke-width="5" stroke-linejoin="round"/><path d="M2 0L-9 -11H3L8 -6L11 -11H20L31 0L20 11H11L8 6L3 11H-9Z" fill="#a89777" stroke="#14100d" stroke-width="4.5" stroke-linejoin="round"/></g>` : '';
     const put = (x) => `<g transform="translate(${hx} ${hy}) rotate(${d}) scale(${kx} ${ky}) translate(${-a.grip[0]} ${-a.grip[1]})">${x}</g>`, img = `<image href="${art(wp, gr)}" width="512" height="512"/>`, bow = put(img);
     const up = a.grip[1] - 48, dn = a.grip[1] + 48, limbs = put(`<svg width="512" height="${up}">${img}</svg><svg y="${dn}" width="512" height="${512 - dn}" viewBox="0 ${dn} 512 ${512 - dn}">${img}</svg>`); // 손에 쥔 가운데만 손가락이 덮고, 위아래 활대는 몸 앞에 온다
     return layer('archer', p, bow, limbs + str + arrow, B.dx, B.of); // 가슴이 우리 쪽을 보고 먼 팔로 활을 드니, 시위는 늘 팔 앞(안쪽)에 보인다
+  }
+  // 석궁은 한 손으로 든다. 화살이 나간 자세에서는 빈 석궁 그림(_off)을 쓴다
+  const LOOSED = /^(attack|knee|sky|hop|land)$/;
+  function rigSilbi(wp, p, gr) {
+    if (wp !== 'w_cross') return rigBow(wp, p, gr);
+    const B = ARCH[p] || ARCH.idle, a = HOLD[wp], [x, y, d] = B.bow, src = window.RIG.art(wp, gr), im = LOOSED.test(p) ? src.replace('.webp', '_off.webp') : src;
+    return layer('archer', p, `<g transform="translate(${x} ${y}) rotate(${d}) scale(${a.size}) translate(${-a.grip[0]} ${-a.grip[1]})"><image href="${im}" width="512" height="512"/></g>`, '', B.dx, B.of);
   }
   function rigPole(wp, p, gr) {
     const a = HOLD[wp], B = PRIE[p], z = B.floor ? a.size : a.size * 0.9, gy = B.floor ? a.end - (629 - B.hand[1]) / Math.cos((B.dir * Math.PI) / 180) / z : a.top + (a.end - a.top) * B.at;
@@ -69,5 +75,5 @@
   }
   // 그 사람이 가진 자세들
   const poses = (who, wp) => (who === 'knight' ? ['idle', 'raise', 'attack', 'hurt', 'guard', 'kneel', 'low', 'back', 'torn'].filter((p) => p !== 'raise' || HOLD[wp].raise).concat(Object.keys(ACTS.knight)) : Object.keys(SETS[who]));
-  window.RIG = { OWN, HOLD, BODY, TWO, ARCH, PRIE, SETS, GRADE, GLOW, rig, poses };
+  window.RIG = { silbi: rigSilbi, OWN, HOLD, BODY, TWO, ARCH, PRIE, SETS, GRADE, GLOW, rig, poses };
 })();

@@ -103,10 +103,10 @@
     if (a.to === 'charge') return row('', '다음 차례에 모두를 친다') + row('막는 법', '비틀거리게 하면 끊긴다');
     if (a.to === 'rally') return row('', '이번에 다른 적이 더 세게 때린다');
     const m = marks(f), g = Object.keys(GEAR).find((x) => GEAR[x].strong === a.way), wide = !a.run && a.to !== 'one' && a.to !== 'all' && T.living(S.heroes).filter((h) => h.row === a.to).length > 1;
-    return row('', a.to === 'all' ? '전열을 치고 후열로 번진다' : T.dark(S, f) ? (a.hide ? '누구를 노리는지 모른다' : `${(a.row || a.to) === 'f' ? '전열' : '후열'}의 한 사람을 노린다${wide ? '. 옆 사람도 다친다' : ''}`) : m.length > 1 ? `${m.map((h) => h.name).join(', ')} 모두 맞는다` : m[0] ? `${josa(m[0].name)} 노린다${wide ? '. 옆 사람도 다친다' : ''}` : '')
+    return row('', a.to === 'all' ? '전열을 치고 후열까지 번진다' : T.dark(S, f) ? (a.hide ? '누구를 노리는지 모른다' : `${(a.row || a.to) === 'f' ? '전열' : '후열'}의 한 사람을 노린다${wide ? '. 옆 사람도 다친다' : ''}`) : m.length > 1 ? `${m.map((h) => h.name).join(', ')} 모두 맞는다` : m[0] ? `${josa(m[0].name)} 노린다${wide ? '. 옆 사람도 다친다' : ''}` : '')
       + row('버릇', T.dark(S, f) && T.HABIT[T.FOE[f.id].habit])
       + row('막으면', !T.dark(S, f) && g && `${HERO[GEAR[g].own].name}의 ${last(g)}${/갑주|외투/.test(last(g)) ? '' : '으'}로 받아친다`)
-      + row('못 막으면', { pin: '물려서 장비를 못 쓴다', reel: '다음 차례 행동력이 준다', deaf: '공격이 잘 빗나간다' }[a.bad]);
+      + row('못 막으면', { pin: '물려서 장비를 못 쓴다', reel: '다음 차례 행동력이 줄어든다', deaf: '공격이 잘 빗나간다' }[a.bad]);
   }
   function tell(id) { const f = T.find(S, id); if (busy || S.over || !f.foe || f.dead || !f.act || f.act.to === 'none') return; open = open === id ? null : id; snd('sfx_click', 0.3); draw(); }
   const power = (use = 0) => { const n = S.pow, m = Math.max(T.POWER, n); $('pow').innerHTML = `행동력 <b>${n}/${m}</b>` + Array.from({ length: m }, (_, i) => `<i class="d ${i < n ? (i >= n - use ? 'use' : '') : 'o'}"></i>`).join(''); };
@@ -173,7 +173,7 @@
     if (busy || S.over) return; if (guide && !guide.end) return nudge(); drop(); hint(''); lock(true); snd('sfx_click', 0.4);
     const ev = T.endTurn(S); await play(ev); if (await over()) return; lock(false); done(); if (tale) return;
     const pin = S.heroes.find((h) => !h.dead && T.held(S, h));
-    brief(S.round === T.K.rage && !S.safe ? '싸움이 길어져 적이 거칠어진다' : pin ? `${ga(pin.name)} 물렸다. 사냥개를 잡거나 비틀거리게 하면 풀린다` : `${S.round}턴`, pin ? 2800 : 1500);
+    brief(S.round === T.K.rage && !S.safe ? '싸움이 길어지자 적이 사나워진다' : pin ? `${ga(pin.name)} 물렸다. 사냥개를 잡거나 비틀거리게 하면 풀린다` : `${S.round}턴`, pin ? 2800 : 1500);
   }
   function lock(b) { busy = b; if (b) open = null; app.classList.toggle('busy', b); draw(); }
   // ---------- 연출 ----------
@@ -401,14 +401,14 @@
     el.querySelector('.b').animate([{ transform: 'none' }, { transform: 'translate(-30px, 10px) rotate(-74deg)' }], { duration: 700 / speed, fill: 'forwards' }); await w(500); el.classList.add('gone'); await w(350);
     const s = document.createElement('div'); s.className = 'stuck'; s.style.cssText = `left:${x - 75}px;top:${y - 155}px;z-index:${y - 1}`; s.innerHTML = icon(H.gear[0]); s.firstChild.style.transform = 'rotate(155deg)'; $('stage').append(s);
     s.animate([{ transform: 'translateY(-240px)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 240 / speed, easing: 'ease-in' }); await w(240); shake(); snd('sfx_hit_blunt', 0.8);
-    u.end = u.held ? `${['', '한', '두', '세', '네', '다섯'][Math.min(5, u.held)]} 번의 고비를 버티고, 다음 고비에 쓰러졌다` : '첫 고비를 넘기지 못했다';
+    u.end = u.held ? `${['', '한', '두', '세', '네', '다섯'][Math.min(5, u.held)]} 번은 버텼지만, 다음 고비에 쓰러졌다` : '첫 고비를 넘기지 못했다';
     $('log').innerHTML = `${icon(H.gear[0])}<h3>${G.name}</h3>${H.past ? H.past + '<br>' : ''}<b>${H.nth}대 ${H.name}</b> · 탐험 ${H.trips}<br><em>${u.end}</em>`; $('log').style.display = 'block'; hint('사람은 떠나고, 장비는 남았다'); await w(2600); $('log').style.display = 'none'; hint(''); cam(); await w(200);
   }
   // ---------- 처음과 끝 ----------
   function box(html) { const b = document.createElement('div'); b.id = 'box'; b.innerHTML = `<div>${html}</div>`; app.append(b); return b; }
   async function over() {
     if (!S.over) return false; lock(true); await w(500); if (tale) { done(); return true; } snd(S.over === 'win' ? 'sfx_goal' : 'sfx_heart_attack', 0.8);
-    const b = box(`<h1>${S.over === 'win' ? '이겼다' : '모두 쓰러졌다'}</h1><div>${S.round}턴 · 사경의 고비 ${S.rolls}번 가운데 ${S.saved}번 버팀</div><table>${S.heroes.map((h) => `<tr><td>${icon(HERO[h.id].gear[0])}</td><td><b>${GEAR[HERO[h.id].gear[0]].name}</b><br>${HERO[h.id].nth}대 ${h.name}</td><td>${h.dead ? h.end : h.door ? '사경인 채로 업혀 돌아왔다' : h.held ? `고비를 ${h.held}번 버티고 살아 돌아왔다` : '무사히 돌아왔다'}</td></tr>`).join('')}</table><button id="re">다시 하기</button><button id="wp">무기 바꾸기</button><a href="index.html">본 게임으로</a>`);
+    const b = box(`<h1>${S.over === 'win' ? '이겼다' : '모두 쓰러졌다'}</h1><div>${S.round}턴 · 죽을 고비 ${S.rolls}번 중 ${S.saved}번 버팀</div><table>${S.heroes.map((h) => `<tr><td>${icon(HERO[h.id].gear[0])}</td><td><b>${GEAR[HERO[h.id].gear[0]].name}</b><br>${HERO[h.id].nth}대 ${h.name}</td><td>${h.dead ? h.end : h.door ? '사경에 빠진 채 업혀 돌아왔다' : h.held ? `고비를 ${h.held}번 버티고 살아 돌아왔다` : '무사히 돌아왔다'}</td></tr>`).join('')}</table><button id="re">다시 하기</button><button id="wp">무기 바꾸기</button><a href="index.html">본 게임으로</a>`);
     b.querySelector('#re').onclick = () => start(); b.querySelector('#wp').onclick = () => { b.remove(); pickArm(); }; return true;
   }
   function start(amb) { token++; sel = null; busy = false; app.classList.remove('picking', 'busy'); const q = new URLSearchParams(location.search).get('seed'); S = T.create(q ? +q : (Date.now() ^ (Math.random() * 1e9)) >>> 0, ...Object.values(wear)); up = {}; build(); if (tip < 1) tip = 1; draw(); if (amb === true || (!q && Math.random() < 0.2)) surprise(); else brief('빛나는 무기 가운데 하나를 누르세요', 5000); }
@@ -417,8 +417,7 @@
   fit(); addEventListener('resize', fit); addEventListener('orientationchange', () => setTimeout(fit, 300));
   // 처음: 네 사람의 무기를 고른다. 고르면 모습도 바뀐다
   function pickArm(first) {
-    const b = box(`<h1>${first ? '전투 체험판' : '무기 고르기'}</h1><div class="arms"><div class="ml"><div class="tab">${Object.keys(wear).map((h) => `<button data-h="${h}">${HERO[h].name}</button>`).join('')}</div><div class="me"></div></div><div class="wl"></div></div>
-      <ul><li><b>1.</b> <b>장비</b> → 기술 → <b>대상</b> 순서로 누른다. 한 차례에 <b>행동력 4</b>를 나눠 쓴다.</li><li><b>2.</b> 적은 <b>어느 줄</b>을 노리는지만 보인다. 적을 눌러 <b>버릇</b>을 읽고, 노리는 사람을 짐작해 막는다.</li><li><b>3.</b> 체력이 0이 되면 <b>사경</b>. 행동력이 하나 줄고, 맞을 때마다 죽거나 버틴다.</li></ul><button id="st">시작</button><button id="am">기습당한 채 시작</button>`);
+    const b = box(`<h1>${first ? '전투 체험판' : '무기 고르기'}</h1><div class="arms"><div class="ml"><div class="tab">${Object.keys(wear).map((h) => `<button data-h="${h}">${HERO[h].name}</button>`).join('')}</div><div class="me"></div></div><div class="wl"></div></div><ul><li><b>1.</b> <b>장비</b> → 기술 → <b>대상</b> 순서로 누른다. 한 차례에 <b>행동력 4</b>를 나눠 쓴다.</li><li><b>2.</b> 적이 <b>어느 줄</b>을 노리는지만 보인다. 적을 눌러 <b>버릇</b>을 읽고, 누구를 노릴지 짐작해서 막는다.</li><li><b>3.</b> 체력이 0이 되면 <b>사경</b>. 행동력이 하나 줄고, 맞을 때마다 죽거나 버틴다.</li></ul><button id="st">시작</button><button id="am">기습당한 채 시작</button>`);
     let t; const m = b.querySelector('.me'), tap = (l, f) => b.querySelectorAll(l).forEach((x) => (x.onclick = () => { f(x.dataset); snd('sfx_click', 0.4); show(); }));
     const show = () => {
       const now = wear[who1], steps = [['idle', 350], ...(HOLD[now].raise ? [['raise', 480]] : []), ...(who1 === 'archer' ? [['draw', 520]] : []), ['attack', 700], ['idle', 0]];

@@ -29,5 +29,34 @@
   const fume = `<span class="fu">${[0, 1, 2, 3].map((i) => `<i style="left:${[8, 62, 34, 84][i]}%;--z:${[34, 20, 16, 30][i]}px;animation-delay:${-i * 0.65}s">${i % 3 ? BUB : FUME}</i>`).join('')}</span>`;
   const dizzy = `<span class="dz"><b>${SWIRL}</b>${[0, 1, 2].map((i) => `<i style="animation-delay:${-i * 0.5}s">${STAR}</i>`).join('')}</span>`;
   for (const n of ['cross', 'glint', 'spark', 'ember', 'splat', 'drop', 'bubble', 'pop', 'breath']) new Image().src = `assets/fx/ink_${n}.webp`; // 처음 쓸 때 늦지 않게 미리 받는다
-  window.INK = { heal, breath, spark, ooze, wound, fume, dizzy };
+  // 마지막 일격의 피: 그려 둔 붓질 세 순간이 맞은 자리에서 때린 쪽의 반대로 솟고, 방울은 바닥에 떨어져 고인다
+  const GUSH = [[1, 0, 90, 0.14, 0.833], [2, 90, 640, 0.148, 0.853], [3, 640, 1500, 0.14, 0.82]]; // 그림, 나오는 때, 사라지는 때, 그림 속 시작점
+  function gush(cam, x, y, floor, dir, W, h, speed) {
+    const c = document.createElement('canvas'), g = c.getContext('2d'), RED = '#b3120f', INKY = '#0d0302', R = (a, b) => a + Math.random() * (b - a), drops = [], pools = [], T0 = performance.now(), S = Math.max(520, Math.min(720, h * 2.5)), art = [];
+    c.className = 'gush'; c.width = W; c.height = 720; cam.append(c);
+    for (const [n, a, b, ox, oy] of GUSH) {
+      const e = document.createElement('img'), d = b - a, at = (k, dx, dy) => `translate(${dx * dir}px, ${dy}px) scale(${k * dir}, ${k})`; e.src = `assets/fx/gush${n}.webp`; e.className = 'gush'; e.alt = '';
+      e.style.cssText = `left:${x - S * ox}px;top:${y - S * oy}px;width:${S}px;height:${S}px;transform-origin:${ox * 100}% ${oy * 100}%;opacity:0`; cam.append(e); art.push(e);
+      const f = n === 1 ? [{ transform: at(0.55, 0, 0), opacity: 1 }, { transform: at(1.15, 0, 0), opacity: 1 }] : n === 2 ? [{ transform: at(0.86, 0, 0), opacity: 1 }, { transform: at(1.02, 0, 0), opacity: 1, offset: 0.22 }, { transform: at(1.09, 0, 0), opacity: 1 }] : [{ transform: at(1.02, 0, 0), opacity: 1 }, { transform: at(1.1, 14, 40), opacity: 1, offset: 0.55 }, { transform: at(1.14, 22, 120), opacity: 0 }];
+      e.animate(f, { delay: a / speed, duration: d / speed, easing: n === 3 ? 'ease-in' : 'ease-out' });
+    }
+    for (let i = 0; i < 64; i++) { const a = R(-0.15, 1.75), v = R(300, 1080); drops.push({ x, y, vx: Math.cos(a) * v * dir, vy: -Math.sin(a) * v, r: R(2.2, 6.5) * (i % 8 ? 1 : 1.8), at: R(0, i < 24 ? 0.05 : 0.4) }); }
+    let t = 0, was = T0, on = true;
+    const pace = (u) => (u < 90 ? 1.2 : u < 640 ? 0.5 : 1.05), G = 1750;
+    const blob = (d, w, color) => { const v = Math.hypot(d.vx, d.vy), l = 1 + Math.min(1.8, v / 460); g.fillStyle = color; g.beginPath(); g.ellipse(d.x, d.y, d.r * l + w, d.r * 0.72 + w, Math.atan2(d.vy, d.vx), 0, 7); g.fill(); };
+    (function draw() {
+      if (!on || !c.isConnected) return; const now = performance.now(), dt = Math.min(0.04, ((now - was) / 1000) * speed * pace((now - T0) * speed)); was = now; t += dt;
+      drops.forEach((d) => { if (d.off || t < d.at) return; d.vy += G * dt; d.x += d.vx * dt; d.y += d.vy * dt; if (d.y > floor + 14) { d.off = true; pools.push({ x: d.x, y: floor + R(-14, 24), r: d.r * R(1.8, 3.4), k: 0 }); } });
+      g.clearRect(0, 0, W, 720); pools.forEach((o) => { o.k = Math.min(1, o.k + dt * 9); });
+      [[3, INKY], [0, RED]].forEach(([w, color]) => { g.fillStyle = color; pools.forEach((o) => { g.beginPath(); g.ellipse(o.x, o.y, o.r * 1.9 * o.k + w, o.r * 0.4 * o.k + w * 0.7, 0, 0, 7); g.fill(); }); });
+      [[2.4, INKY], [0, RED]].forEach(([w, color]) => drops.forEach((d) => { if (!d.off && t >= d.at) blob(d, w, color); }));
+      requestAnimationFrame(draw);
+    })();
+    return () => { c.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 620 / speed, fill: 'forwards' }).onfinish = () => { on = false; c.remove(); art.forEach((e) => e.remove()); }; };
+  }
+  // 한순간에 뜨는 그림이라 미리 풀어서 쥐고 있는다. 늦으면 바탕 없이 하얗게 번쩍인다
+  const held = ['gush1.webp', 'gush2.webp', 'gush3.webp', 'kill_paper.jpg'].map((n) => { const m = new Image(); m.src = 'assets/fx/' + n; return m; });
+  gush.ready = () => Promise.race([Promise.all(held.map((m) => m.decode().catch(() => {}))), new Promise((r) => setTimeout(r, 400))]);
+
+  window.INK = { heal, breath, spark, ooze, gush, wound, fume, dizzy };
 })();

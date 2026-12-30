@@ -116,7 +116,7 @@
       if (o.known.includes(skill)) why = '이미 안다';
       price = cost.learn(c);
     } else if (act === 'feast') {
-      if (c.did.feast) why = '오늘은 이미 벌였다';
+      if (c.did.feast) why = '잔치는 이미 벌였다';
       else if (!c.roster.some((o) => o.stress >= 1)) why = '지친 동료가 없다';
       price = cost.feast(c);
     } else if (act === 'bet') {
@@ -129,8 +129,8 @@
       price = cost.build(c, arg);
     } else if (act === 'train') { // arg: 'uid:기술'
       const [id, skill] = String(arg).split(':'), o = hero(c, id), n = o && ((o.train || {})[skill] || 0);
-      if (!Lab.on(c, 'train') || !o || !o.known.includes(skill)) return '아는 기술만 갈고닦는다';
-      if (!Lab.drillable(D.SKILLS[skill])) return '더 다듬을 것이 없는 기술이다';
+      if (!Lab.on(c, 'train') || !o || !o.known.includes(skill)) return '아는 기술만 갈고닦을 수 있다';
+      if (!Lab.drillable(D.SKILLS[skill])) return '더 다듬을 데가 없는 기술이다';
       if (n >= Lab.drillMax(c)) return n >= Lab.DRILL.length ? '더 갈고닦을 수 없다' : '허수아비 마당을 2단계로 넓혀야 한다';
       price = cost.train(c, o, skill);
     } else if (act === 'wagon') {
@@ -157,7 +157,7 @@
     if (act === 'crack') { h.cracks = []; h.stress = Math.min(h.stress, 60); text = `${josa(h.name, '이', '가')} 제정신을 되찾았다.`; }
     if (act === 'cure') { text = `${h.name}의 ${josa(Lab.ILLS[h.ill].name, '이', '가')} 나았다.${Lab.admit(c, h)}`; h.ill = null; }
     if (act === 'train') { const [id, skill] = arg.split(':'), o = hero(c, id); o.train = o.train || {}; o.train[skill] = (o.train[skill] || 0) + 1; text = `${o.name}: 「${D.SKILLS[skill].name}」 훈련 ${o.train[skill]}단계.`; }
-    if (act === 'wagon') { c.wagon = c.wagon.filter((w) => w.id !== arg); c.trinkets.push(arg); text = `${josa(Lab.TRINKETS[arg].name, '을', '를')} 샀다. 대장간에서 채운다.`; }
+    if (act === 'wagon') { c.wagon = c.wagon.filter((w) => w.id !== arg); c.trinkets.push(arg); text = `${josa(Lab.TRINKETS[arg].name, '을', '를')} 샀다. 대장간에서 찰 수 있다.`; }
     if (act === 'weapon') { h.weapon++; text = `${h.name}의 무기를 벼렸다.`; }
     if (act === 'mail') { h.mail++; h.maxHp += T.mailHp; h.hp += T.mailHp; text = `${h.name}의 갑주를 덧댔다.`; }
     if (act === 'hire') {
@@ -275,7 +275,7 @@
   }
   function departBlocked(c, id, depth) {
     if (c.over) return '끝난 이야기다';
-    if (!D.EXPEDITIONS[id]) return '갈 곳을 고르지 않았다';
+    if (!D.EXPEDITIONS[id]) return '갈 곳을 먼저 골라야 한다';
     if (id === 'well' && !wellOpen(c)) return '탐험지를 하나 돌파하면 열린다';
     if (expeditionLocked(c, id)) return expeditionLocked(c, id);
     if (Lab.gateWhy(c, id, depth)) return Lab.gateWhy(c, id, depth);
@@ -310,7 +310,7 @@
     const was = Object.keys(D.EXPEDITIONS).filter((k) => !expeditionLocked(c, k));
     if (run.end === 'lose') {
       c.items = { oil: 0, bandage: 0, tea: 0 };
-      lines.push({ bad: true, text: '들고 간 소모품과 모은 은화도 함께 사라졌다.' });
+      lines.push({ bad: true, text: '들고 간 소모품과 모은 은화도 함께 잃었다.' });
     } else {
       c.items = {};
       for (const k in run.items) c.items[k] = Math.min(itemMax(c, k), run.items[k]);
@@ -318,7 +318,7 @@
       const bonus = run.end === 'retreat' ? 0 : Math.round(ex.bonus * (Lab.lv(c, 'gate') >= 3 ? 1.25 : 1) * E.rate(run));
       const job = !run.well && c.job && D.JOBS[c.job];
       if (job && (job.count(run) || 0) >= job.n) { const pay = jobPay(c, c.job); c.silver += pay; c.job = null; lines.push({ text: `의뢰 「${job.name}」 완수: 은화 +${pay}` }); }
-      else if (job) lines.push({ text: `의뢰 「${job.name}」은 아직이다. 다음 탐험에서 다시 할 수 있다.` });
+      else if (job) lines.push({ text: `의뢰 「${job.name}」은 아직 못 끝냈다. 다음 탐험에서 다시 할 수 있다.` });
       const omen = Lab.pay(run, run.silver + relics + bonus), sum = run.silver + relics + bonus + omen;
       c.silver += sum;
       lines.push({ text: `은화 +${sum} (주운 은화 ${run.silver}, 유물 판매 ${relics}${run.well ? '' : `, 돌파 보수 ${bonus}`}${omen ? `, ${Lab.OMENS[run.omen].name} ${omen > 0 ? '+' : '−'}${Math.abs(omen)}` : ''})` });
@@ -360,7 +360,7 @@
     const news = Lab.dawn(c, away, roll(c));
     rollTale(c);
     if (!c.roster.length) return [{ text: `밤이 지났다. 남은 밤 ${nights(c) - c.night + 1}.` }];
-    return [{ text: `밤이 지났다. 남은 밤 ${nights(c) - c.night + 1}. 돌아온 동료는 ${Lab.lv(c, 'clinic') >= 2 ? '체력 전부를' : '잃은 체력의 절반을'}, 마을에 남은 동료는 체력 전부와 스트레스 ${Lab.lv(c, 'inn') >= 3 ? 40 : 30}을 회복했다.` }].concat(news);
+    return [{ text: `밤이 지났다. 남은 밤 ${nights(c) - c.night + 1}. 돌아온 동료는 ${Lab.lv(c, 'clinic') >= 2 ? '체력을 다 채웠고' : '잃은 체력을 절반 채웠고'}, 마을에 남은 동료는 체력을 다 채우고 스트레스도 ${Lab.lv(c, 'inn') >= 3 ? 40 : 30}만큼 풀었다.` }].concat(news);
   }
 
   // --- 저장 ---

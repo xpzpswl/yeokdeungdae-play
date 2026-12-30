@@ -13,14 +13,14 @@
   });
   const foe = (name, hp, prot, r, tip, more) => Object.assign({ name, blow: 'blunt', hp, speed: 4, dodge: 0, prot, skills: ['g_kick'], res: r, tip }, more);
   const FOES = {
-    g_titan: foe('먼저 깬 것', 190, 0.05, res(200, 50, 50, 200), '사슬 감긴 팔이 붙어 있으면 방어 +25%. 눈이 떠 있으면 스트레스를 주고 회복한다. 체력이 줄 때마다 행동이 바뀐다. 힘을 모을 때 피해 34를 주면 끊긴다.', { boss: true, big: true, size: 2 }),
-    g_arm: foe('사슬 감긴 팔', 64, 0.15, res(200, 60, 25, 200), '부수면 몸의 방어가 내려가고 내려치기를 못 한다. 봉인의 사슬을 더 얻는다.', { still: true, big: true, skills: [] }),
-    g_eye: foe('하늘 눈', 46, 0, res(200, 40, 60, 200), '부수면 바라보지도 회복하지도 못한다. 감긴 하늘 눈을 더 얻는다.', { still: true, big: true, skills: [] }),
+    g_titan: foe('먼저 깬 것', 190, 0.05, res(200, 50, 50, 200), '사슬 감긴 팔이 붙어 있으면 방어 +25%. 눈을 뜨고 있으면 스트레스를 주고 체력을 채운다. 체력이 줄 때마다 행동이 달라진다. 힘을 모을 때 피해 34를 주면 끊긴다.', { boss: true, big: true, size: 2 }),
+    g_arm: foe('사슬 감긴 팔', 64, 0.15, res(200, 60, 25, 200), '부수면 몸의 방어가 떨어지고 내려치기를 못 쓴다. 봉인의 사슬을 더 얻는다.', { still: true, big: true, skills: [] }),
+    g_eye: foe('하늘 눈', 46, 0, res(200, 40, 60, 200), '부수면 바라보기를 못 쓰고 체력도 못 채운다. 감긴 하늘 눈을 더 얻는다.', { still: true, big: true, skills: [] }),
   };
   for (const k in FOES) Object.defineProperty(D.FOES, k, { enumerable: false, value: FOES[k] });
   Object.defineProperty(D.ENCOUNTERS, 'g_raid', { enumerable: false, value: { name: '먼저 깬 것', silver: 150, foes: ['g_arm', 'g_titan', 'g_eye'], boss: true, fatigue: 18, raid: true } });
   Object.defineProperty(D.EXPEDITIONS, 'raid', { enumerable: false, value: { name: '금 간 봉인', depth: '레이드', power: 1.6, bonus: 0, need: null, info: '쉼터 하나 · 레이드 보스', goal: '「먼저 깬 것」을 쓰러뜨린다',
-    desc: '가장 아래. 함께 잠든 두 수장의 꿈이 뒤엉켜, 주인보다 먼저 눈을 떴다.', hall: { battle: 0, event: 0 }, pools: { battle: ['first'], goal: ['g_raid'], hallBattle: ['drip'], event: ['spring'] },
+    desc: '맨 아래. 함께 잠든 두 수장의 꿈이 뒤엉키더니, 주인보다 먼저 눈을 떴다.', hall: { battle: 0, event: 0 }, pools: { battle: ['first'], goal: ['g_raid'], hallBattle: ['drip'], event: ['spring'] },
     maps: [{ rooms: ['S 0 1 start', 'A 1 1 rest', 'G 2 1 goal=g_raid'], halls: 'S-A A-G' }] } });
 
   const base = { mutate: Lab.mutate, foePlan: Lab.foePlan, foeStat: Lab.foeStat, shatter: Lab.shatter, round: Lab.round, signs: Lab.signs, foeTip: Lab.foeTip };
@@ -53,7 +53,7 @@
     const t = b.foes.find((f) => f.key === 'g_titan');
     if (t) {
       const now = phase(t), { emit, log } = C();
-      if ((t.g_phase || 1) !== now) { t.g_phase = now; emit(b, 'status', t, { text: now === 2 ? '봉인이 흔들린다' : '봉인이 갈라진다' }); log(b, now === 2 ? '발밑의 봉인이 흔들린다. 이제 두 힘을 모으기 시작한다. 끊어라!' : '사슬 사이로 심장이 보인다. 더 세게 날뛴다!', 'bad'); }
+      if ((t.g_phase || 1) !== now) { t.g_phase = now; emit(b, 'status', t, { text: now === 2 ? '봉인이 흔들린다' : '봉인이 갈라진다' }); log(b, now === 2 ? '발밑의 봉인이 흔들린다. 이제부터 두 힘을 모은다. 그 전에 끊어라!' : '사슬 사이로 심장이 보인다. 더 세게 날뛴다!', 'bad'); }
       if (part(b, t, 'g_eye') && b.round > 1 && t.hp < t.maxHp) { const n = Math.min(t.maxHp - t.hp, Math.round(t.maxHp * 0.015)); t.hp += n; emit(b, 'heal', t, { n }); }
     }
     base.round(b);
@@ -64,7 +64,7 @@
     if (!t) return;
     b.run.broke = Object.assign({}, b.run.broke, { [f.key]: 1 });
     C().emit(b, 'status', t, { text: f.key === 'g_arm' ? '사슬이 끊겼다' : '눈이 감겼다' });
-    C().log(b, `${josa(f.name, '을', '를')} 부쉈다! ${f.key === 'g_arm' ? '몸의 방어가 내려가고 내려치지 못한다.' : '더는 바라보지도, 회복하지도 못한다.'} 전설 재료를 더 얻는다.`, 'good');
+    C().log(b, `${josa(f.name, '을', '를')} 부쉈다! ${f.key === 'g_arm' ? '몸의 방어가 떨어졌다. 이제 내려치기도 못 쓴다.' : '이제 바라보지도, 체력을 채우지도 못한다.'} 전설 재료를 더 얻는다.`, 'good');
     b.heroes.slice().forEach((h) => C().addStress(b, h, -6));
   };
   Lab.signs = (b, u) => { const t = base.signs(b, u); if (u.key === 'g_titan') t.push([`${phase(u)}단계`, 'crack']); return t; };

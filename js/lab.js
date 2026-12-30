@@ -4,13 +4,13 @@
   const YD = (root.YD = root.YD || {}), D = YD.data;
 
   const LIST = {
-    bond: { name: '인연', icon: 'mend', desc: '함께 두 번 살아 돌아온 둘은 단짝이나 앙숙이 된다. 단짝은 공격을 돕고, 앙숙은 경쟁하느라 더 세게 때리고 더 지친다.', where: '전투, 여관' },
-    rank: { name: '승급', icon: 'oath', desc: '탐험을 2번, 5번, 9번 마친 동료는 두 가지 가운데 하나를 익힌다.', where: '마을로 돌아왔을 때' },
-    trinket: { name: '장신구', icon: 'key', desc: '강적과 보스가 떨어뜨린다. 한 사람이 하나씩 차고, 탐험이 끝나도 남는다.', where: '대장간' },
-    mutant: { name: '별난 적', icon: 'sunder', desc: '가끔 색이 다른 적이 섞여 있다. 까다롭지만 쓰러뜨리면 은화 10을 더 준다.', where: '전투' },
-    omen: { name: '오늘의 조짐', icon: 'night', desc: '밤마다 날씨와 별이 바뀌어 그날의 탐험에 영향을 준다.', where: '봉인의 틈' },
-    dealer: { name: '지하 상인과 저주 상자', icon: 'pilfer', desc: '던전에서 주운 은화로 물건을 사고, 강하지만 해로운 유물을 집을지 고른다.', where: '던전의 사건' },
-    well: { name: '밑 빠진 우물', icon: 'anchor', desc: '갈수록 강해지는 싸움을 어디까지 버티나 겨룬다. 쉬는 곳에서 언제든 올라올 수 있다.', where: '봉인의 틈' },
+    bond: { name: '인연', icon: 'mend', desc: '함께 두 번 살아 돌아온 두 사람은 단짝이나 앙숙이 된다. 단짝은 서로 공격을 거들고, 앙숙은 경쟁하느라 더 세게 때리지만 더 지친다.', where: '전투, 여관' },
+    rank: { name: '승급', icon: 'oath', desc: '탐험을 2번, 5번, 9번 마치면 두 가지 가운데 하나를 골라 익힌다.', where: '마을로 돌아왔을 때' },
+    trinket: { name: '장신구', icon: 'key', desc: '강적과 보스가 떨어뜨린다. 한 사람이 하나씩 차고, 탐험이 끝나도 사라지지 않는다.', where: '대장간' },
+    mutant: { name: '별난 적', icon: 'sunder', desc: '가끔 색이 다른 적이 섞여 나온다. 까다롭지만 쓰러뜨리면 은화 10을 더 준다.', where: '전투' },
+    omen: { name: '오늘의 조짐', icon: 'night', desc: '밤마다 날씨와 별이 바뀌어 그날 탐험이 달라진다.', where: '봉인의 틈' },
+    dealer: { name: '지하 상인과 저주 상자', icon: 'pilfer', desc: '던전에서 주운 은화로 물건을 산다. 강하지만 탈도 나는 유물을 집을지 말지도 고른다.', where: '던전의 사건' },
+    well: { name: '밑 빠진 우물', icon: 'anchor', desc: '갈수록 거세지는 싸움을 어디까지 버티는지 겨룬다. 쉬는 곳에서는 언제든 올라올 수 있다.', where: '봉인의 틈' },
     grave: { name: '묘비에 한 잔', icon: 'beer', desc: '잃은 동료의 묘비에 술을 올리면 다음 탐험 한 번을 지켜 준다.', where: '이름 없는 부두' },
   };
   // 켠 만큼 적도 강해진다: 얕은 층과 우물을 뺀 탐험지의 적 체력과 피해에 더한다
@@ -46,10 +46,10 @@
   const RANKS = [2, 5, 9]; // 승급하는 탐험 횟수
   // 별난 적: hp 배수, 능력치, burst 죽을 때 이웃한 적이 받는 피해, stress 때릴 때 더하는 스트레스
   const MUTANTS = {
-    stone: { name: '돌가죽', desc: '단단하고 느리다. 출혈과 부식은 그대로 통한다.', hp: 1.15, prot: 0.15, speed: -2 },
-    hungry: { name: '굶주린', desc: '세게 때리지만 야위었다. 먼저 쓰러뜨려라.', hp: 0.85, dmg: 0.25 },
-    quick: { name: '잽싼', desc: '빠르고 잘 피한다. 기절이나 표식으로 묶어라.', hp: 1, speed: 4, dodge: 9 },
-    blaze: { name: '불붙은', desc: '쓰러지면 터져서 옆의 적까지 다친다.', hp: 1, dmg: 0.1, burst: 9 },
+    stone: { name: '돌가죽', desc: '단단하지만 느리다. 출혈과 부식은 그대로 통한다.', hp: 1.15, prot: 0.15, speed: -2 },
+    hungry: { name: '굶주린', desc: '세게 때리지만 비쩍 말랐다. 먼저 쓰러뜨려라.', hp: 0.85, dmg: 0.25 },
+    quick: { name: '잽싼', desc: '빠르고 잘 피한다. 기절시키거나 표식을 찍어라.', hp: 1, speed: 4, dodge: 9 },
+    blaze: { name: '불붙은', desc: '쓰러지면 터져서 옆에 있는 적까지 다친다.', hp: 1, dmg: 0.1, burst: 9 },
     weeping: { name: '흐느끼는', desc: '때릴 때마다 스트레스를 더 준다.', hp: 1, stress: 5 },
   };
   // 조짐: hero 아군 전체, foe 적 전체, pay 가져온 은화 배율
@@ -59,7 +59,7 @@
     red: { name: '붉은 달', icon: 'slash', desc: '모두의 피해 +15%', hero: { dmg: 0.15 }, foe: { dmg: 0.15 } },
     star: { name: '푸른 별', icon: 'shine', desc: '아군 치명타 +6', hero: { crit: 6 }, foe: {} },
     drum: { name: '먼 북소리', icon: 'knock', desc: '적 속도 +2, 가져온 은화 +30%', hero: {}, foe: { speed: 2 }, pay: 0.3 },
-    wind: { name: '젖은 바람', icon: 'wisp', desc: '이동으로 닳는 등불 +40%, 가져온 은화 +25%', hero: { lightCost: 0.4 }, foe: {}, pay: 0.25 },
+    wind: { name: '젖은 바람', icon: 'wisp', desc: '이동할 때 닳는 등불 +40%, 가져온 은화 +25%', hero: { lightCost: 0.4 }, foe: {}, pay: 0.25 },
     hush: { name: '깊은 고요', icon: 'plug', desc: '받는 스트레스 −20%, 가져온 은화 −15%', hero: { stressTaken: -0.2 }, foe: {}, pay: -0.15 },
     tide: { name: '검은 밀물', icon: 'acid', desc: '적 방어 +8%, 가져온 은화 +35%', hero: {}, foe: { prot: 0.08 }, pay: 0.35 },
   };
@@ -74,18 +74,18 @@
   CURSED.c_wax.icon = 'wick';
   for (const k in CURSED) D.RELICS[k] = Object.assign({ cursed: true }, CURSED[k]);
   D.EVENTS.lab_dealer = { title: '반쯤 묻힌 가게', prop: 'booth', lab: true,
-    text: '흙더미에서 상체만 나온 상인이 좌판을 폈다. 하체는 언제 오느냐고 묻자 다음 장날이라고 한다.',
+    text: '상인이 흙더미에서 윗몸만 내놓고 좌판을 폈다. 다리는 언제 나오느냐고 물었더니 다음 장날이란다.',
     choices: [
-      { label: '보자기 속 유물을 산다', hint: '주운 은화 −30 · 유물 1개', fx: { silver: -30, relic: 1 }, result: '상인이 덤으로 흙을 한 줌 얹어 주었다.' },
-      { label: '소모품 꾸러미를 산다', hint: '주운 은화 −20 · 등유, 붕대, 검은 차 +1', fx: { silver: -20, item: { oil: 1, bandage: 1, tea: 1 } }, result: '매듭이 단단하다. 상인은 손만큼은 멀쩡했다.' },
-      { label: '흙을 털어 주고 간다', hint: '전원 스트레스 −3', fx: { stressAll: -3 }, result: '상인이 어깨를 으쓱했다. 흙이 도로 쌓였다.' },
+      { label: '보자기 속 유물을 산다', hint: '주운 은화 −30 · 유물 1개', fx: { silver: -30, relic: 1 }, result: '상인이 덤이라며 흙을 한 줌 얹어 줬다.' },
+      { label: '소모품 꾸러미를 산다', hint: '주운 은화 −20 · 등유, 붕대, 검은 차 +1', fx: { silver: -20, item: { oil: 1, bandage: 1, tea: 1 } }, result: '매듭이 야무지다. 상인이 손 하나는 멀쩡한 모양이다.' },
+      { label: '흙을 털어 주고 간다', hint: '전원 스트레스 −3', fx: { stressAll: -3 }, result: '상인이 어깨를 으쓱했다. 그 바람에 흙이 도로 쌓였다.' },
     ] };
   D.EVENTS.lab_curse = { title: '웃는 자물쇠', prop: 'chest', lab: true,
-    text: '상자의 자물쇠가 입꼬리를 올리고 있다. 열쇠는 꽂힌 채다. 누가 봐도 열라는 뜻이고, 누가 봐도 함정이다.',
+    text: '상자에 달린 자물쇠가 입꼬리를 씩 올리고 있다. 열쇠도 꽂혀 있다. 누가 봐도 열라는 건데, 누가 봐도 함정이다.',
     choices: [
-      { label: '열쇠를 돌린다', hint: '저주받은 유물 1개: 아주 강하지만 해롭다. 이번 탐험 동안 버릴 수 없다', fx: { curse: 1 }, result: '자물쇠가 크게 웃고는 툭 떨어졌다.' },
-      { label: '자물쇠만 떼어 판다', hint: '은화 +12 · 한 사람 스트레스 +8', fx: { silver: 12, one: { stress: 8 } }, result: '{name}의 주머니에서 한동안 웃음소리가 났다.' },
-      { label: '같이 웃어 주고 간다', hint: '아무 일도 없다', fx: {}, result: '자물쇠가 조금 서운한 얼굴을 했다.' },
+      { label: '열쇠를 돌린다', hint: '저주받은 유물 1개: 아주 강하지만 탈도 난다. 이번 탐험 동안 버릴 수 없다', fx: { curse: 1 }, result: '자물쇠가 껄껄 웃더니 툭 떨어졌다.' },
+      { label: '자물쇠만 떼어다 판다', hint: '은화 +12 · 한 사람 스트레스 +8', fx: { silver: 12, one: { stress: 8 } }, result: '{name}의 주머니에서 한동안 킥킥 웃는 소리가 났다.' },
+      { label: '같이 웃어 주고 간다', hint: '아무 일도 없다', fx: {}, result: '자물쇠가 조금 서운한 표정을 지었다.' },
     ] };
 
   // 우물은 목록(Object.keys)에 나오지 않는 탐험지다. 층마다 이어 붙이며 끝없이 내려간다
@@ -96,7 +96,7 @@
     boss: ['foreman', 'lung', 'gardener', 'conductor', 'captain'],
     step: ['battle', 'battle', 'rest', 'battle', 'elite'], // 다섯 칸마다 되풀이
   };
-  Object.defineProperty(D.EXPEDITIONS, 'well', { enumerable: false, value: { name: '밑 빠진 우물', depth: '끝없음', power: 1, bonus: 0, need: null, goal: '버틸 수 있는 데까지 내려간다', info: '다섯 칸마다 쉼터 하나 · 갈수록 강해진다 · 은화는 절반 · 언제든 귀환', desc: '두레박줄을 이어도 이어도 바닥이 닿지 않는다.', hall: { battle: 0, event: 0, trap: 0 }, pools: {}, maps: [] } });
+  Object.defineProperty(D.EXPEDITIONS, 'well', { enumerable: false, value: { name: '밑 빠진 우물', depth: '끝없음', power: 1, bonus: 0, need: null, goal: '버틸 수 있는 데까지 내려간다', info: '다섯 칸마다 쉼터 하나 · 갈수록 거세진다 · 은화는 절반 · 언제든 귀환', desc: '두레박줄을 잇고 또 이어도 바닥에 닿지 않는다.', hall: { battle: 0, event: 0, trap: 0 }, pools: {}, maps: [] } });
   // 지금 칸부터 세 칸 앞까지 보여 주는 지도
   function wellMap(run) {
     const rng = run.rng, w = run.well, turn = (n) => Math.floor(n / WELL.step.length);
@@ -133,8 +133,8 @@
     if (on(c, 'omen')) run.omen = c.omen;
     if (on(c, 'grave') && c.bless) { run.bless = c.bless; c.bless = null; }
     if (on(c, 'dealer') && !run.well) {
-      const spots = run.map.rooms.concat(run.map.halls).filter((s) => s.kind === 'event');
-      for (const id of ['lab_dealer', 'lab_curse']) if (spots.length) spots.splice(run.rng.int(0, spots.length - 1), 1)[0].id = id;
+      const spots = run.rope ? YD.rope.spare(run) : run.map.rooms.concat(run.map.halls).filter((s) => s.kind === 'event');
+      for (const id of ['lab_dealer', 'lab_curse']) if (spots.length) spots.splice(run.rng.int(0, spots.length - 1), 1).forEach((s) => Object.assign(s, { kind: 'event', id }));
     }
   }
   const pairKey = (a, b) => [a.uid, b.uid].sort().join('|');
@@ -195,7 +195,7 @@
   function settle(c, run, back, dead, rng) {
     const lines = [], { josa } = YD.util;
     if (run.well && run.end !== 'lose') {
-      lines.push({ text: `우물에서 ${run.well.fights}번을 이겼다.${run.well.fights > c.wellBest ? ' 새 기록이다!' : ` 지금까지 최고 기록은 ${c.wellBest}번.`}` });
+      lines.push({ text: `우물에서 ${run.well.fights}번 이겼다.${run.well.fights > c.wellBest ? ' 새 기록이다!' : ` 지금까지 최고 기록은 ${c.wellBest}번.`}` });
       c.wellBest = Math.max(c.wellBest, run.well.fights);
     }
     if (run.found && run.found.length && back.length) {
@@ -209,7 +209,7 @@
         const taken = (h) => Object.keys(c.bonds).some((x) => c.bonds[x].kind && x.split('|').includes(h.uid));
         if (++o.n >= 2 && !o.kind && !taken(a) && !taken(b)) {
           o.kind = rng.chance(68) ? 'friend' : 'rival';
-          lines.push({ text: `${josa(a.name, '과', '와')} ${josa(b.name, '은', '는')} ${o.kind === 'friend' ? '단짝이 되었다. 가끔 서로의 공격을 돕는다.' : '앙숙이 되었다. 함께 가면 피해 +10%, 받는 스트레스 +10%.'}` });
+          lines.push({ text: `${josa(a.name, '과', '와')} ${josa(b.name, '은', '는')} ${o.kind === 'friend' ? '단짝이 되었다. 가끔 서로 공격을 거든다.' : '앙숙이 되었다. 함께 가면 피해 +10%, 받는 스트레스 +10%.'}` });
         }
       }));
     }
@@ -245,7 +245,7 @@
     return true;
   }
   // 묘비: 직업마다 남기는 것이 다르다
-  const BLESS = { gate: ['방어 +8%', { prot: 0.08 }], knight: ['방어 +8%', { prot: 0.08 }], brawler: ['피해 +8%', { dmg: 0.08 }], hook: ['피해 +8%', { dmg: 0.08 }], rogue: ['회피 +7', { dodge: 7 }], archer: ['명중 +8', { acc: 8 }], lamp: ['이동으로 닳는 등불 −30%', { lightCost: -0.3 }], tuner: ['속도 +2', { speed: 2 }], sew: ['전투 중 치유량 +25%', { heal: 0.25 }], priest: ['받는 스트레스 −15%', { stressTaken: -0.15 }] };
+  const BLESS = { gate: ['방어 +8%', { prot: 0.08 }], knight: ['방어 +8%', { prot: 0.08 }], brawler: ['피해 +8%', { dmg: 0.08 }], hook: ['피해 +8%', { dmg: 0.08 }], rogue: ['회피 +7', { dodge: 7 }], archer: ['명중 +8', { acc: 8 }], lamp: ['이동할 때 닳는 등불 −30%', { lightCost: -0.3 }], tuner: ['속도 +2', { speed: 2 }], sew: ['전투 중 치유량 +25%', { heal: 0.25 }], priest: ['받는 스트레스 −15%', { stressTaken: -0.15 }] };
   const TOAST = 12;
   const blessing = (g) => BLESS[g.key] || BLESS.gate;
   function toastGrave(c, i) {
@@ -265,7 +265,7 @@
     if (on(x, 'rank')) (h.perks || []).forEach((p) => out.push([PERKS[p].name, `승급: ${PERKS[p].desc}`]));
     if (on(x, 'bond')) (x.roster || x.party).forEach((o) => {
       const v = o !== h && (x.bonds || {})[pairKey(o, h)], kind = v && (v.kind || v);
-      if (kind === 'friend') out.push([`단짝 ${o.name}`, '함께 가면 가끔 서로의 공격을 돕는다']);
+      if (kind === 'friend') out.push([`단짝 ${o.name}`, '함께 가면 가끔 서로 공격을 거든다']);
       if (kind === 'rival') out.push([`앙숙 ${o.name}`, '함께 가면 피해 +10%, 받는 스트레스 +10%']);
     });
     return out;

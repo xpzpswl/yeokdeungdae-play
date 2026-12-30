@@ -8,9 +8,9 @@
   // 말 묶음: [말하는 이, 말]. cap은 단장
   const TALK = {
     start: [['cap', '좋아. 오늘부터 우리는 「{G}」이다.'], ['cap', '저 위에 벌어진 틈이 보이나? 저기에 누군가의 무기들이 잠들어 있다는 전설이 내려오고 있다더군… 어쩌면 이 검이 거기에서 왔을지도 모르고…']],
-    dock: [['dock', '처음 보는 얼굴이네. 설마 혼자서 틈에 내려가려고?'], ['cap', '「{G}」의 단장이다. 함께 내려갈 사람을 찾고 있다.'], ['dock', '여기 규칙부터 알려 줄게. 틈에는 넷이 함께 내려가. 그래야 서로 지켜 줄 수 있거든.'], ['dock', '그래서 우리는 네 명이 모일 때까지는 품삯을 받지 않아. 마침 셋이 기다리고 있어. 만나 봐.']],
+    dock: [['dock', '처음 보는 얼굴이네. 설마 혼자서 틈에 내려가려고?'], ['cap', '「{G}」의 단장이다. 함께 내려갈 사람을 찾고 있다.'], ['dock', '여기 규칙부터 알려 줄게. 틈에는 넷이 함께 내려가. 그래야 서로 지켜 줄 수 있거든.'], ['dock', '그래서 넷이 모일 때까지는 품삯을 안 받아. 마침 셋이 기다리고 있으니까 만나 봐.']],
     hired: [['dock', '이제 넷이네. 그 얼굴들, 오래 봤으면 좋겠어.'], ['dock', '용병이 더 필요하면 언제든 여기로 와. 넷이 찬 다음부터는 한 사람에 은화 25야. 자리가 비면 넷이 될 때까지는 또 공짜고.']],
-    gate: [['cap', '날도 갈아 뒀고, 붕대도 챙겼고… 빠뜨린 건 없는 것 같군.'], ['cap', '우리의 첫 던전 탐사다. 모두가 무사히 돌아올 수 있도록 하자!']],
+    gate: [['cap', '날도 갈아 뒀고, 붕대도 챙겼고… 빠뜨린 건 없는 것 같군.'], ['cap', '우리의 첫 던전 탐사다. 다들 무사히 돌아오자!']],
   };
   let page = 0, hired = '';
   const cap = (c) => c.roster[0];
@@ -32,7 +32,7 @@
     const goods = K.tutGoods(c);
     if (goods) {
       if (room() !== 'shop') return way('shop', 'cap', '이대로 빈손으로 내려가는 건 위험할 것 같군… 먼저 「난파 잡화점」에 들러서 필요한 것 좀 챙기자.');
-      return goods === 'item' ? { sel: YD.marketUI.S.at ? '.at-shop [data-ms="pack"]' : '.ms-good[data-v="bandage"]', who: 'shop', text: '첫 출발이라고? 그럼 붕대는 꼭 챙겨야지. 가장 많이 다친 사람의 상처를 아물게 해 줘.' }
+      return goods === 'item' ? { sel: YD.marketUI.S.at ? '.at-shop [data-ms="pack"]' : '.ms-good[data-v="bandage"]', who: 'shop', text: '첫 출발이라고? 그럼 붕대는 꼭 챙겨야지. 제일 많이 다친 사람한테 감아 주면 상처가 아물 거야.' }
         : { sel: YD.marketUI.S.at ? '.at-shop [data-a="gear"]' : '.ms-gear[data-v="0"]', who: 'shop', text: '이건 오늘 떠내려온 낫이야. 녹만 벗기면 쓸 만해. 날랜 손에 딱 맞을걸.' };
     }
     const hook = K.tutHook(c);
@@ -40,7 +40,7 @@
       if (room() !== 'forge') return way('forge', 'cap', `좋은 무기를 샀으니 ${hook.name}한테 쥐여 줘야겠군. 「대장간」으로 가 보자.`);
       const row = `.fg-face[data-v="${hook.uid}"]`, F = YD.forgeUI.S;
       if (F.view === 'main' && $(`${row}.on`)) return { sel: '.fg-slot.s-w', who: 'smith', text: '무기 칸을 눌러 봐라. 네가 사 온 낫을 꺼내 주지.' };
-      return F.view === 'pick' ? { sel: '.at-forge [data-t="on"]', who: 'smith', text: '쓰는 기술은 사람이 아니라 장비에서 나온다. 무기를 바꾸면 싸우는 법도 바뀌지. 장착해 봐라.' }
+      return F.view === 'pick' ? { sel: '.at-forge [data-t="on"]', who: 'smith', text: '기술은 사람이 아니라 장비에서 나온다. 무기를 바꾸면 싸우는 법도 바뀌지. 장착해 봐라.' }
         : { sel: row, who: 'smith', text: `그 낫, 근접 무기군. ${josa(hook.name, '을', '를')} 골라라.` };
     }
     if (room() !== 'gate') return way('gate', 'cap', '이 정도면 준비는 된 것 같군. 이제 「봉인의 틈」으로 가 보자.');
@@ -61,7 +61,7 @@
     const c = camp();
     if (s.name) {
       const [n, pic] = face('cap');
-      return `<div class="tu-say tu-name"><div class="tu-pic">${pic}</div><div class="tu-in"><b class="tu-who">${n}<small>${cap(c).role}</small></b><p>마을에는 이 검을 아는 사람이 없었다. 이 검에 대한 정보를 얻으려면 더 깊이 내려가야만 할 것 같군… 우리만으로는 역부족이니… 우린 오늘 용병단을 만든다. 이름은….</p>
+      return `<div class="tu-say tu-name"><div class="tu-pic">${pic}</div><div class="tu-in"><b class="tu-who">${n}<small>${cap(c).role}</small></b><p>마을에는 이 검을 아는 사람이 없었다. 이 검이 뭔지 알아내려면 더 깊이 내려가야만 할 것 같군… 우리만으로는 역부족이니… 우린 오늘 용병단을 만든다. 이름은….</p>
         <div class="tu-form"><input id="guildName" maxlength="10" autocomplete="off" aria-label="용병단 이름 (열 글자까지)" placeholder="용병단 이름"><button type="button" class="main" data-tu="name">창설한다</button></div><div class="tu-ideas"><small>떠오르는 이름</small>${NAMES.map((x) => `<button type="button" data-tu="idea" data-v="${x}">${x}</button>`).join('')}</div><p class="tu-why" role="alert"></p></div></div>`;
     }
     const [who, text] = s.talk ? TALK[s.talk][Math.min(page, TALK[s.talk].length - 1)] : [s.who, s.text], [n, pic, tag] = face(who);

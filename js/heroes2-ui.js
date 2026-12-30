@@ -33,18 +33,18 @@
   const habitLines = (c, h) => order(h).map((k) => `<span class="${Q[k].kind === 'good' ? 'up' : 'down'}">「${Q[k].name}」</span> ${Q[k].desc}<br>`).join('');
   const habitText = (run, u) => (u.side !== 'hero' ? '' : Lab.habits(run, u).map((k) => ` 버릇 「${(Q[k] || D.TRAITS[k]).name}」: ${(Q[k] || D.TRAITS[k]).desc}`).join(''));
   const clinic = (c, h, deal) => (order(h).length ? `<div class="habits">${order(h).map((k) => (Q[k].kind === 'good' && h.firm && h.quirks.includes(h.firm) ? `<p class="${h.firm === k ? 'firm' : 'keep'}"><b class="good">${h.firm === k ? '◆ ' : ''}${Q[k].name}</b><small>${h.firm === k ? '굳힌 버릇 · ' : ''}${Q[k].desc}</small></p>`
-    : deal(Q[k].kind === 'bad' ? 'purge' : 'firm', `${h.uid}:${k}`, `<b class="${Q[k].kind}">${Q[k].kind === 'bad' ? '지우기' : '굳히기'}</b> ${Q[k].name}<i>${Q[k].desc}</i>`))).join('')}</div>` : '<p class="note">아직 아무 버릇이 없다.</p>');
+    : deal(Q[k].kind === 'bad' ? 'purge' : 'firm', `${h.uid}:${k}`, `<b class="${Q[k].kind}">${Q[k].kind === 'bad' ? '지우기' : '굳히기'}</b> ${Q[k].name}<i>${Q[k].desc}</i>`))).join('')}</div>` : '<p class="note">아직 버릇이 하나도 없다.</p>');
 
   // ---------- 손이 먼저 나가는 버릇: 지도의 느낌표와 사건 창의 한 줄 ----------
   const names = (l) => [...new Set(l.map((i) => `${i.h.name}(${Q[i.k].name})`))].join(', ');
   function mark(run, spot, x, y) { // title 속성은 휴대폰에서 눌렀을 때 ui.js가 읽어 준다
     if (!spot.known || spot.done || spot.kind !== 'event') return '';
     const l = Lab.tempted(run, spot.id);
-    return l.length ? `<g class="itchspot" title="${esc(`손이 먼저 나갈 수 있다: ${names(l)}`)}"><title>${esc(`손이 먼저 나갈 수 있다: ${names(l)}`)}</title><circle cx="${x}" cy="${y}" r="8"/><text x="${x}" y="${y + 5}">!</text></g>` : '';
+    return l.length ? `<g class="itchspot" title="${esc(`멋대로 손댈 수 있다: ${names(l)}`)}"><title>${esc(`멋대로 손댈 수 있다: ${names(l)}`)}</title><circle cx="${x}" cy="${y}" r="8"/><text x="${x}" y="${y + 5}">!</text></g>` : '';
   }
   function warn(run) {
     const l = Lab.tempted(run, run.event.id).filter((i) => i.itch === 'silver');
-    return l.length ? `<p class="itch">${esc(names(l))}: 은화가 생기면 ${Lab.ITCH}%로 절반을 빼돌린다.</p>` : '';
+    return l.length ? `<p class="itch">${esc(names(l))}: 은화가 생기면 ${Lab.ITCH}% 확률로 절반을 빼돌린다.</p>` : '';
   }
 
   // ---------- 장신구 ----------
@@ -58,11 +58,11 @@
     };
     const p = Lab.pairOf(c, h), can = (k) => !Lab.wearable(c, h, k);
     const bag = c.trinkets.slice().sort((a, b) => can(b) - can(a) || (T[b].rare || 0) - (T[a].rare || 0));
-    return `<div class="trinkets worn">${slot(1)}${slot(2)}${p ? `<p class="pairs">짝이 맞았다. ${p.name}: ${p.desc}</p>` : ''}</div><div class="trinkets held">${bag.map((k) => `<button type="button" data-t="wear" data-v="${k}" aria-disabled="${!can(k)}" title="${T[k].name}: ${T[k].desc}">${YD.art.icon(k)}<span>${T[k].name}${grade(c, k)}<small>${T[k].desc}${pairNote(k)}</small></span></button>`).join('') || '<p>가진 장신구가 없다. 강적과 목표의 적이 떨어뜨린다.</p>'}</div>`;
+    return `<div class="trinkets worn">${slot(1)}${slot(2)}${p ? `<p class="pairs">짝이 맞았다. ${p.name}: ${p.desc}</p>` : ''}</div><div class="trinkets held">${bag.map((k) => `<button type="button" data-t="wear" data-v="${k}" aria-disabled="${!can(k)}" title="${T[k].name}: ${T[k].desc}">${YD.art.icon(k)}<span>${T[k].name}${grade(c, k)}<small>${T[k].desc}${pairNote(k)}</small></span></button>`).join('') || '<p>가진 장신구가 없다. 강적이나 목표인 적을 쓰러뜨리면 나온다.</p>'}</div>`;
   }
   function wear(c, h, d) {
     if (!d.v) return Lab.wear(c, h.uid, '', +d.a);
-    const why = Lab.wearable(c, h, d.v) || (h.trinket && h.trinket2 ? '두 칸이 다 찼다. 먼저 하나를 눌러서 뺀다' : '');
+    const why = Lab.wearable(c, h, d.v) || (h.trinket && h.trinket2 ? '두 칸이 다 찼다. 먼저 하나를 눌러서 빼야 한다' : '');
     if (why) YD.ui.toast(why); else Lab.wear(c, h.uid, d.v, h.trinket ? 2 : 1);
   }
 
@@ -73,7 +73,7 @@
   const yard = (c, h) => `<div class="more">${Lab.on(c, 'campset') ? `<button type="button" data-t="camps">야영 기술<small>${Lab.campsOf(h).length} / ${Lab.CAMP_CARRY}</small></button>` : ''}${Lab.on(c, 'newbie') ? '<button type="button" data-t="dress">옷 색</button>' : ''}</div>`;
   function showCamps(c, h) {
     const mine = Lab.campsOf(h);
-    YD.ui.modal(`<h2>${h.name}의 야영 기술 <small>${mine.length} / ${Lab.CAMP_CARRY}</small></h2><p>쉼터에서 할 수 있는 일 가운데 둘을 골라 간다. 하나에 여유 1을 쓴다.</p><div class="choices three">${Lab.CAMPS[h.key].map((j) => `<button type="button" class="${mine.includes(j.id) ? 'sel' : ''}" data-t="camp" data-v="${j.id}" aria-pressed="${mine.includes(j.id)}"><b>${j.label}</b><small>${j.hint}</small><i>${mine.includes(j.id) ? '들고 간다' : '두고 간다'}</i></button>`).join('')}</div><div class="row"><button type="button" class="main" data-t="taleEnd">닫기</button></div>`, 'wide');
+    YD.ui.modal(`<h2>${h.name}의 야영 기술 <small>${mine.length} / ${Lab.CAMP_CARRY}</small></h2><p>쉼터에서 할 일을 둘 골라 간다. 하나에 여유 1을 쓴다.</p><div class="choices three">${Lab.CAMPS[h.key].map((j) => `<button type="button" class="${mine.includes(j.id) ? 'sel' : ''}" data-t="camp" data-v="${j.id}" aria-pressed="${mine.includes(j.id)}"><b>${j.label}</b><small>${j.hint}</small><i>${mine.includes(j.id) ? '들고 간다' : '두고 간다'}</i></button>`).join('')}</div><div class="row"><button type="button" class="main" data-t="taleEnd">닫기</button></div>`, 'wide');
   }
   function showDress(c, h) {
     const cur = Lab.skinOf(c, h);

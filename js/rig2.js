@@ -33,7 +33,7 @@
     w_glass: {"grip":[257,392],"size":0.6},
   }/*END*/;
   for (const k in NEW) if (!HOLD[k]) HOLD[k] = Object.assign({ far: 0.6, raise: 1 }, NEW[k]);
-  const PAIR = ['w_twin', 'w_venom', 'w_sickle'], ART = new Set(Object.keys(OWN).concat(/*ART*/["w_bar","w_bell","w_censer","w_chain","w_club","w_fan","w_fist","w_flash","w_folding","w_fork","w_glass","w_great","w_hinge","w_horn","w_iron","w_lamp","w_lance","w_long","w_needle","w_shears","w_sickle","w_spin","w_twin","w_venom"]/*END*/)); // ART: 등급 무늬까지 그려 둔 무기
+  const PAIR = ['w_twin', 'w_venom', 'w_sickle'], ART = new Set(Object.keys(OWN).concat(/*ART*/["w_cross","w_bar","w_bell","w_censer","w_chain","w_club","w_fan","w_fist","w_flash","w_folding","w_fork","w_glass","w_great","w_hinge","w_horn","w_iron","w_lamp","w_lance","w_long","w_needle","w_shears","w_sickle","w_spin","w_twin","w_venom"]/*END*/)); // ART: 등급 무늬까지 그려 둔 무기
   const art = (wp, gr) => `${A}arms/${wp}${gr && ART.has(wp) ? '_' + gr : ''}.webp`;
   // 휘어진 날은 손마다 뒤집어 날이 바깥을 본다
   const turned = (a, wp, p, i) => { const f = p === 'attack' ? (i ? 2 : 0) : p === 'hurt' || p === 'kneel' ? (i ? 3 : 1) : i ? 0 : 1; return a.belly ? !f || f === 3 : f === 1 || f === 3; };
@@ -61,15 +61,17 @@
   const ACT = {
     knight: { cleave: ['raise', 'sweep', 'swing'], sunder: ['raise', 'attack', 'chop'], latch: ['raise', 'attack', 'chop'], slam: ['guard', 'shove', 'ram'], bash: ['guard', 'shove', 'ram'], pommel: ['guard', 'pommel', 'jab'], charge: ['dash', 'dash', 'run'], u_knight: ['raise', 'attack', 'chop'], oath: ['oath'], brace: ['oath'], knock: ['oath'], door: ['guard'], riposte: ['guard'] },
     rogue: { stab: ['raise', 'attack', 'stab'], backstab: ['raise', 'leap', 'leap'], slash: ['raise', 'cross', 'swing'], reap: ['raise', 'cross', 'swing'], hook: ['raise', 'cross', 'swing'], sweep: ['raise', 'cross', 'swing'], combo: ['raise', 'cross', 'swing'], whirl: ['raise', 'slide', 'slide'], upper: ['raise', 'slide', 'slide'], toss: ['raise', 'slide', 'slide'], venom: ['raise', 'slide', 'slide'], pilfer: ['raise', 'slide', 'slide'], knife: ['raise', 'throw', 'throw'], vanish: ['hide'], breathe: ['hide'], taunt: ['cross'] },
-    archer: { volley: ['raise', 'sky'], pin: ['raise', 'knee'], aim: ['raise', 'knee'], skirmish: ['raise', 'hop'], finisher: ['raise', 'last'], h_hunt: ['raise', 'last'], u_archer: ['raise', 'sky'] },
+    // 실비: 셋째 칸은 fight-ui.js의 SILBI에 있는 움직임 이름
+    archer: { shot: ['raise', 'attack', 'shot'], e_demon_f: ['raise', 'attack', 'shot'], e_divine_f: ['raise', 'attack', 'shot'], e_holy_f: ['raise', 'attack', 'shot'], e_dark_f: ['skydraw', 'sky', 'rain'], aim: ['kneedraw', 'knee', 'mark'], pin: ['kneedraw', 'knee', 'pin'], finisher: ['kneedraw', 'knee', 'last'], volley: ['skydraw', 'sky', 'rain'], u_archer: ['skydraw', 'sky', 'storm'], skirmish: ['hopdraw', 'hop', 'hop'], cover: ['kneedraw', 'knee', 'cover'], falcon: ['raise'] },
     priest: { brand: ['raise', 'point', 'cast'], jab: ['raise', 'point', 'cast'], acid: ['raise', 'point', 'cast'], snip: ['raise', 'point', 'cast'], mend: ['heal'], suture: ['care'], patch: ['care'], absolve: ['care'], hymn: ['hymn'], incense: ['hymn'], ward: ['ward'], u_priest: ['ward'] },
     musa: { m_cut: ['raise', 'attack', 'cut'], m_slip: ['dash', 'slip', 'pass'], m_high: ['raise'], u_musa: ['draw', 'sheathe', 'flash'], breathe: ['breathe'], vanish: ['hide'], taunt: ['dare'], pilfer: ['dash', 'snatch', 'filch'] },
   };
   const { rig, poses } = R;
   // 이 사람이 이 무기를 든 그림이 있는가
   R.ACT = ACT;
-  R.can = (who, wp) => (who === 'musa' ? wp === 'w_musa' : OWN[wp] === who || !!(HANDS[who] && KIT[who].includes(wp) && HOLD[wp]));
+  const BOWS = ['w_long', 'w_fan', 'w_cross'];
+  R.can = (who, wp) => (who === 'archer' ? BOWS.includes(wp) : who === 'musa' ? wp === 'w_musa' : OWN[wp] === who || !!(HANDS[who] && KIT[who].includes(wp) && HOLD[wp]));
   R.first = (who) => (KIT[who] || [])[0]; HOLD.w_musa = { grip: [256, 420], size: 0.8, far: 0.58, raise: 1 }; R.KIT = KIT; R.HANDS = HANDS; R.art = art; R.ART = ART;
-  R.rig = (wp, p, gr, who) => (who === 'musa' ? whole(p) : who && OWN[wp] !== who ? draw(who, wp, p, gr) : rig(wp, p, gr));
+  R.rig = (wp, p, gr, who) => (who === 'archer' ? R.silbi(wp, p, gr) : who === 'musa' ? whole(p) : who && OWN[wp] !== who ? draw(who, wp, p, gr) : rig(wp, p, gr));
   R.poses = (who, wp) => (who === 'musa' ? Object.keys(MUSA) : HANDS[who] ? Object.keys(HANDS[who]) : poses(who, wp));
 })();

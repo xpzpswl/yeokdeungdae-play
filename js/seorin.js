@@ -7,11 +7,11 @@
 
   // ---------- 사람과 기술 ----------
   Object.assign(D.SKILLS, {
-    m_cut: { name: '정면베기', from: [1, 2], side: 'foe', ranks: [1, 2], mod: 0.35, acc: 92, crit: 10, desc: '머리 위에서 곧게 내려 벤다. 이 기술로 적을 쓰러뜨리면 행동력 1을 돌려받는다.' },
-    m_slip: { name: '스쳐 베기', from: [1, 2, 3], side: 'foe', ranks: [1, 2], mod: -0.2, acc: 96, crit: 4, selfBuff: [['dodge', 10, 2]], desc: '스치듯 베고 물러선다. 2차례 동안 회피 +10.' },
-    m_high: { name: '상단 자세', from: [1, 2], side: 'self', ranks: [1, 2, 3, 4], high: true, mark: 2, desc: '칼을 머리 위로 들고 적을 끌어들인다. 다음 정면베기의 피해 +80%. 그때까지 받는 피해 +20%.' },
+    m_cut: { name: '정면베기', from: [1, 2], side: 'foe', ranks: [1, 2], mod: 0.35, acc: 92, crit: 10, desc: '곧게 내려 벤다. 적을 쓰러뜨리면 행동력 +1.' },
+    m_slip: { name: '스쳐 베기', from: [1, 2, 3], side: 'foe', ranks: [1, 2], mod: -0.2, acc: 96, crit: 4, selfBuff: [['dodge', 10, 2]], desc: '베고 물러선다. 2턴간 회피 +10.' },
+    m_high: { name: '상단 자세', from: [1, 2], side: 'self', ranks: [1, 2, 3, 4], high: true, mark: 2, desc: '적의 공격을 끌어온다. 다음 정면베기 피해 +80%. 그때까지 받는 피해 +20%.' },
   });
-  D.HEROES[KEY] = { name: NAME, blow: 'slash', role: '무인', tip: '동방에서 온 이름 높은 무인. 피하고, 피하면 반드시 되받아친다. 맞으면 크게 다친다.', hp: 36, dmg: [7, 12], speed: 7, dodge: 70, prot: 0, crit: 8, res: { stun: 35, bleed: 30, blight: 30, move: 45 }, pool: ['m_cut', 'm_slip', 'm_high', 'breathe'], core: ['m_cut'], skills: ['m_cut', 'm_slip', 'm_high', 'breathe'] };
+  D.HEROES[KEY] = { name: NAME, blow: 'slash', role: '무인', tip: '동방에서 온 이름난 무인. 피했다 하면 반드시 되받아친다. 대신 한 번 맞으면 크게 다친다.', hp: 36, dmg: [7, 12], speed: 7, dodge: 70, prot: 0, crit: 8, res: { stun: 35, bleed: 30, blight: 30, move: 45 }, pool: ['m_cut', 'm_slip', 'm_high', 'breathe'], core: ['m_cut'], skills: ['m_cut', 'm_slip', 'm_high', 'breathe'] };
   hide(D.RANK, KEY, 1.3);
   G.PASSIVE[KEY] = { name: '회피 반격', desc: '공격을 피하면 반드시 되받아친다. 기절하면 피하지 못하고, 받는 피해 +50%' };
   G.WORN[KEY] = ['m_cut', 'm_slip', 'breathe'];
@@ -19,7 +19,7 @@
   hide(G.NAMED, 'l_musa', { b: SWORD, r: 4, name: '백로', aka: '돌아가지 못한 칼', desc: '아직 다치지 않은 적에게 피해 +30%', vs: (b, h, f) => (f.hp >= f.maxHp ? RULE.fresh : 0) });
   Object.assign(D.VOICE, { [KEY]: {
     crit: ['…들어갔다.', '한 번이면 충분해.', '방금 건… 스승님도 웃으셨을 거야.'],
-    hurt: ['윽… 아직 칼은 놓지 않았어.', '…이 정도로 물러설 거였으면 배를 안 탔지.', '괜찮아. …조금만 떨어져 있어 줘.'],
+    hurt: ['윽… 아직 칼은 놓지 않았어.', '…이 정도로 물러설 거였으면 배도 안 탔지.', '괜찮아. …조금만 떨어져 있어 줘.'],
     kill: ['…편히 가.', '끝났어. 다음은 누구야?'],
     door: ['{name}…! 눈 떠. 아직 할 얘기 남았잖아.', '{name}! …또 늦은 건가, 나는.'],
     camp: ['여기 별은… 고향이랑 자리가 조금 다르네.', '칼 닦는 소리, 시끄러우면 말해 줘.'],
@@ -27,11 +27,11 @@
 
   // 야영, 옷, 비장의 한 수, 데려가면 좋은 점
   const camp = (id, label, hint, fx) => ({ id, label, hint, fx });
-  Lab.CAMPS[KEY] = [camp(KEY, '말없이 칼을 닦는다', '다음 두 전투 동안 전원 치명타 +5', { camp: { crit: 5 } }), camp('h_c_tea', '고향의 차를 끓인다', '전원 스트레스 −7', { stressAll: -7 }), camp('h_c_east', '동방의 이야기를 들려준다', '가장 지친 동료 스트레스 −18', { tired: { stress: -18 } })];
-  Lab.CAMP[KEY] = { label: '말없이 칼을 닦는다', hint: '다음 두 전투 동안 전원 치명타 +5', fx: { camp: { crit: 5 } } };
+  Lab.CAMPS[KEY] = [camp(KEY, '말없이 칼을 닦는다', '다음 두 전투 동안 모두의 치명타 +5', { camp: { crit: 5 } }), camp('h_c_tea', '고향의 차를 끓인다', '전원 스트레스 −7', { stressAll: -7 }), camp('h_c_east', '동방에서 있었던 이야기를 들려준다', '가장 지친 동료 스트레스 −18', { tired: { stress: -18 } })];
+  Lab.CAMP[KEY] = { label: '말없이 칼을 닦는다', hint: '다음 두 전투 동안 모두의 치명타 +5', fx: { camp: { crit: 5 } } };
   Lab.SKINS[KEY] = ['처음 옷'];
-  D.SKILLS.u_musa = { ult: true, from: [1, 2, 3, 4], aoe: false, name: '파도 가르기', side: 'foe', ranks: [1, 2, 3], mod: 1.6, acc: 110, crit: 25, desc: '숨을 멈추고 한 적을 단번에 가른다.' };
-  if (Lab.PERK) Lab.PERK[KEY] = '사건에서 겁먹지 않는다. 받는 스트레스 −20%';
+  D.SKILLS.u_musa = { ult: true, from: [1, 2, 3, 4], aoe: false, name: '파도 가르기', side: 'foe', ranks: [1, 2, 3], mod: 1.6, acc: 110, crit: 25, desc: '적 하나를 단칼에 가른다.' };
+  if (Lab.PERK) Lab.PERK[KEY] = '사건을 만나도 겁먹지 않는다. 받는 스트레스 −20%';
   Object.assign((D.ICON = D.ICON || {}), { m_cut: 'cleave', m_slip: 'slash', m_high: 'riposte', u_musa: 'u_knight' });
 
   // ---------- 전투 ----------

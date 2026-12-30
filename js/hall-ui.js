@@ -61,7 +61,7 @@
   function grow(c, X) {
     const n = U.nextHall(c);
     if (!n) { S.view = 'room'; return hall(c); }
-    return `${hall(c)}<div class="hl-ask"><div><b>본부를 넓힌다</b><p>용병 ${n.seats}명까지 함께할 수 있다. 파견과 공동 유산 자리도 하나씩 는다.</p><p><span class="${c.silver < n.silver ? 'down' : ''}">은화 ${c.silver}/${n.silver}</span>${X.need(n.mat)}</p></div><button type="button" data-hall="room">취소</button><button type="button" class="main" data-t="hall">진행</button></div>`;
+    return `${hall(c)}<div class="hl-ask"><div><b>본부를 넓힌다</b><p>용병 ${n.seats}명까지 함께할 수 있다. 파견과 공동 유산 자리도 하나씩 늘어난다.</p><p><span class="${c.silver < n.silver ? 'down' : ''}">은화 ${c.silver}/${n.silver}</span>${X.need(n.mat)}</p></div><button type="button" data-hall="room">취소</button><button type="button" class="main" data-t="hall">진행</button></div>`;
   }
   const SUB = { heir: '공동 유산', flag: '명성과 깃발', past: '지난 이야기' };
   function show(c, h, X) {

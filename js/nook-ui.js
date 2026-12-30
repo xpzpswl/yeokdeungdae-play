@@ -54,13 +54,13 @@
       const r = ready.find((x) => x.k === S.evo) || ready[0];
       if (r) { const n = K.need.wake(r.k); S.evo = r.k; body = `<p class="big">${ready.map((x) => `<button type="button" class="nk-evo evo-${x.k} ${x === r ? 'sel' : ''}" data-nk="evo" data-v="${x.k}" aria-pressed="${x === r}">${x.name} ${x.kind}</button>`).join('')}${r.effect.split(', ').map((t) => `<span class="${/−/.test(t) ? 'loss' : 'up'}">${t}</span>`).join('')}</p><p>${X.need(n)}</p>`; go = `<button type="button" class="main" data-nk="wake" aria-disabled="${!K.has(c, n)}">깨우기</button>`; } else body = '<p>비전서를 모으고 이력을 더 쌓으면 깨울 수 있다.</p>';
       go = `<button type="button" data-gear="${it.id}" data-tab="evo">진화 보기</button>${go}`;
-    } else if (!old) body = '<p>노인은 깨운 영웅·전설 장비만 벼린다.</p>';
-    else if (it.up < G.UP_MAX) body = `<p>대장간에서 +${G.UP_MAX}까지 강화하면 노인이 이어서 벼린다.</p>`;
-    else if (it.up >= max) body = '<p>끝까지 벼렸다.</p>';
+    } else if (!old) body = '<p>노인은 깨운 영웅·전설 장비만 벼려 준다.</p>';
+    else if (it.up < G.UP_MAX) body = `<p>대장간에서 +${G.UP_MAX}까지 강화하면 그다음은 노인이 벼려 준다.</p>`;
+    else if (it.up >= max) body = '<p>더 벼릴 수 없다.</p>';
     else { const n = K.need.up(it); body = `<p class="big">+${it.up} <u>▶</u> +${it.up + 1} <span>성공 ${K.CHANCE[it.up]}%</span></p><p>${X.need(n)}<span class="down">실패하면 재료만 잃는다</span></p>`; go = `<button type="button" class="main" data-t="up" aria-disabled="${!K.has(c, n)}">맡기기</button>`; }
     const act = (k, i, t, s, dim) => `<button type="button" class="${S.todo === k ? 'on' : ''} ${dim ? 'dim' : ''}" data-nk="todo" data-v="${k}" aria-pressed="${S.todo === k}">${YD.art.icon(i)}<b>${t}</b><small>${s}</small></button>`;
-    return wrap('v-man', `<div class="fg-pic ${cls(it)} ${it.log.evo ? 'evo-' + it.log.evo : ''}">${YD.forgeUI.big(it)}</div><div class="nk-in"><small>${YD.gearUI.named(it)}${G.RARE[it.r].name} ${o.line ? G.LINES[o.line].name.replace(/^방어$/, o.slot === 'a' ? '' : '방어') + ' ' : ''}${G.SLOT[o.slot]} · ${age(it)}${h ? ` · ${YD.util.josa(h.name, '이', '가')} 쓰는 중` : ''}</small><h3 class="${cls(it)}">${esc(G.nameOf(it))}</h3>
-      <div class="fg-acts">${act('name', 'c_quill', '이름 새기기', can ? (it.nick ? '다시 새기기' : '아직 없다') : '영웅부터', !can)}${act('wake', 'ember', '깨우기', ready.length ? '깨울 수 있다' : '아직 못 한다', !ready.length)}${act('up', 'w_iron', '강화 맡기기', !old ? '아직 못 한다' : it.up >= max ? '끝까지 했다' : `+${it.up}`, !old || it.up < G.UP_MAX || it.up >= max)}<button type="button" data-gear="${it.id}" data-tab="past">${YD.art.icon('blueprint')}<b>이력 보기</b><small>${it.log.who.length ? `${it.log.who.length}대째` : '없음'}</small></button></div>
+    return wrap('v-man', `<div class="fg-pic ${cls(it)} ${it.log.evo ? 'evo-' + it.log.evo : ''}">${YD.forgeUI.big(it)}</div><div class="nk-in"><small>${YD.gearUI.named(it)}${G.RARE[it.r].name} ${G.ofWho(o, 1)}${G.SLOT[o.slot]} · ${age(it)}${h ? ` · ${YD.util.josa(h.name, '이', '가')} 쓰는 중` : ''}</small><h3 class="${cls(it)}">${esc(G.nameOf(it))}</h3>
+      <div class="fg-acts">${act('name', 'c_quill', '이름 새기기', can ? (it.nick ? '다시 새기기' : '아직 없다') : '영웅부터', !can)}${act('wake', 'ember', '깨우기', ready.length ? '깨울 수 있다' : '아직 못 한다', !ready.length)}${act('up', 'w_iron', '강화 맡기기', !old ? '아직 못 한다' : it.up >= max ? '다 올렸다' : `+${it.up}`, !old || it.up < G.UP_MAX || it.up >= max)}<button type="button" data-gear="${it.id}" data-tab="past">${YD.art.icon('blueprint')}<b>이력 보기</b><small>${it.log.who.length ? `${it.log.who.length}대째` : '없음'}</small></button></div>
       <div class="fg-do">${body}</div></div>${foot('', `<button type="button" data-nk="main">취소</button>${go}`)}`);
   }
   // 비전서 네 권. 모은 쪽만큼 조건이 드러난다
@@ -69,7 +69,7 @@
     const v = (it) => G.reqs(it, at).slice(0, n).reduce((s, q) => s + q.n / q.max, 0), it = n ? K.all(c).filter((x) => x.log.who.length && !G.opened(x).includes(at)).sort((a, b) => v(b) - v(a))[0] : null;
     const rows = n ? G.reqs(it || { b: 'w_great', r: 0, up: 0, log: { who: [], kills: 0, back: 0 } }, at).slice(0, n) : [];
     const body = S.notes ? `<div class="nk-t">${Lo.TITLES.map((k) => (c.lore[k] ? `<p><b>${G.TITLE[k].name}</b> ${G.titleAsk(k)} ${G.titleMax(k)} · <span class="up">${G.sumText(G.TITLE[k].mod)}</span></p>` : '<p class="dim">? ? ?</p>')).join('')}</div>`
-      : !n ? '<p>아직 한 쪽도 찾지 못했다. 던전의 주인과 강적이 지니고 있다.</p>'
+      : !n ? '<p>아직 한 쪽도 못 찾았다. 던전의 주인과 강적이 갖고 있다.</p>'
         : `<p class="big"><b class="evo-${at}">「${G.EVO[at].name}」 장비로 깨운다</b>${n >= max ? `<span class="up">무기 ${G.sumText(G.EVO[at].w)}</span>` : ''}</p><p>${rows.map((q) => `<span class="${it && q.n >= q.max ? 'up' : 'wait'}">${it && q.n >= q.max ? '✔ ' : ''}${q.ask} ${it ? `${q.n} / ${q.max}` : q.max}</span>`).join('')}${n < max ? `<span class="nk-dim">? ? ? 못 찾은 쪽 ${max - n}</span>` : ''}</p>${it ? `<p><button type="button" class="nk-near" data-gear="${it.id}" data-tab="evo">가장 가까운 장비: ${esc(G.nameOf(it))}</button></p>` : ''}`;
     return wrap(`v-man v-lore ${S.notes ? 'v-notes' : ''}`, `<div class="nk-books">${ks.map((k) => { const m = c.lore[k] || 0; return `<button type="button" class="fg-card evo-${k} ${m ? '' : 'none'} ${k === at && !S.notes ? 'on' : ''}" data-nk="book" data-v="${k}" aria-pressed="${k === at && !S.notes}">${YD.art.icon('book')}<strong>${m ? Lo.BOOK[k] : '? ? ?'}</strong>${pips(m, Lo.max(k))}</button>`; }).join('')}</div><div class="fg-do">${body}</div>
       ${foot('', `<button type="button" data-nk="notes" aria-pressed="${S.notes}">칭호 쪽지 ${got.length} / ${Lo.TITLES.length}</button><button type="button" class="main" data-nk="main">돌아가기</button>`)}`);
@@ -77,10 +77,10 @@
 
   // ---------- 대장간의 「전설」 ----------
   function legend(X) {
-    const { c } = X, ks = Object.keys(G.LEGEND), kind = (x) => { const o = G.BASES[G.NAMED[x].b]; return `${G.LINES[o.line].name} ${G.SLOT[o.slot]}`; };
+    const { c } = X, ks = Object.keys(G.LEGEND), kind = (x) => { const o = G.BASES[G.NAMED[x].b]; return `${G.ofWho(o)}${G.SLOT[o.slot]}`; };
     if (S.leg) {
       const x = S.leg, n = K.need.legend(x), own = G.NAMED[x];
-      return `<div class="fg v-item v-make nk-leg"><div class="fg-pic r4">${YD.art.icon(x)}</div><div class="fg-it"><small>전설 · ${kind(x)} · ${G.LINES[G.BASES[own.b].line].jobs.map((k) => D.HEROES[k].role).join(', ')}</small><h3 class="r4">${own.name} <small>${own.aka}</small></h3><div class="fg-do"><p><b>고유 효과</b></p><p>${own.desc}</p></div><div class="nk-need">${X.need(n)}</div></div>
+      return `<div class="fg v-item v-make nk-leg"><div class="fg-pic r4">${YD.art.icon(x)}</div><div class="fg-it"><small>전설 · ${kind(x)} · ${G.jobsOf(G.BASES[own.b]).map((k) => D.HEROES[k].role).join(', ')}</small><h3 class="r4">${own.name} <small>${own.aka}</small></h3><div class="fg-do"><p><b>고유 효과</b></p><p>${own.desc}</p></div><div class="nk-need">${X.need(n)}</div></div>
         ${foot('', `<button type="button" data-nk="tale">사연 읽기</button><button type="button" data-nk="leg">취소</button><button type="button" class="main" data-t="legend" data-v="${x}" aria-disabled="${!K.has(c, n)}">만들기</button>`)}</div>`;
     }
     return `<div class="fg v-make v-plans nk-legs"><div class="fg-cards">${ks.map((x) => { const n = G.LEGEND[x], ok = K.has(c, K.need.legend(x)); return `<button type="button" class="fg-card r4 ${ok ? 'can' : ''}" data-nk="leg" data-v="${x}">${ok ? '<i class="fg-new">제작 가능</i>' : ''}${YD.art.icon(x)}<strong>${G.NAMED[x].name}</strong><span>${kind(x)}</span><em>${Object.keys(n).map((m) => `<span class="${(c.mat[m] || 0) < n[m] ? 'down' : ''}">${YD.art.icon(G.MAT[m].ico)}${n[m]}</span>`).join('')}</em></button>`; }).join('')}</div></div>`;

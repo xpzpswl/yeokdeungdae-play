@@ -9,6 +9,7 @@
     dark: 26, // 미만이면 어둠: 걸을 때도 스트레스를 받는다
     foeDamage: 1.12, // 난이도: 적 피해 배율
     foeStress: 1.2, // 난이도: 적이 주는 스트레스 배율
+    hitStress: 2, bigHit: 0.2, bigStress: 5, // 적에게 맞으면 오르는 스트레스. 한 번에 체력의 bigHit 이상을 잃으면 bigStress
     breakStress: 100, // 넘으면 붕괴 또는 각성
     maxStress: 200, // 닿으면 심장마비
     virtueChance: 25, // 각성 확률(%)
@@ -46,65 +47,65 @@
   const SKILLS = {
     // 문지기
     latch: { name: '빗장 내려치기', from: [1, 2], side: 'foe', ranks: [1, 2], mod: 0, acc: 90, crit: 3,
-      desc: '묵직한 빗장으로 내려친다.' },
+      desc: '세게 내려친다.' },
     bash: { name: '문짝 밀치기', from: [1, 2], side: 'foe', ranks: [1, 2], mod: -0.5, acc: 90, stun: 110, push: 1, move: 100,
-      desc: '기절시키고 한 열 뒤로 민다.' },
+      desc: '기절. 한 열 뒤로 민다.' },
     door: { name: '문이 되다', from: [1, 2, 3, 4], side: 'ally', ranks: [1, 2, 3, 4], notSelf: true, guard: 2, selfBuff: [['prot', 0.15, 2]],
-      desc: '2라운드 동안 동료 하나를 노린 공격을 대신 맞는다. 자신의 방어 +15%.' },
+      desc: '2턴 동안 동료 대신 맞는다. 2턴간 방어 +15%.' },
     knock: { name: '문고리 울리기', from: [1, 2, 3], side: 'self', ranks: [1, 2, 3, 4], mark: 2, buff: [['prot', 0.25, 2], ['dodge', 5, 2]], stress: -4,
-      desc: '자신에게 표식을 남겨 적을 끌어들인다. 2라운드 동안 방어 +25%, 회피 +5.' },
+      desc: '2턴간 적의 공격을 끌어온다. 방어 +25%, 회피 +5.' },
     // 갈고리꾼
     slash: { name: '소금날', from: [1, 2, 3], side: 'foe', ranks: [1, 2], mod: -0.15, acc: 95, crit: 4, bleed: [2, 3, 120],
-      desc: '베어서 출혈을 남긴다. 출혈은 방어를 무시하고 겹쳐 쌓인다.' },
+      desc: '출혈. 방어를 무시하고 쌓인다.' },
     reap: { name: '상처 찢기', from: [1, 2], side: 'foe', ranks: [1, 2, 3], mod: 0, acc: 90, crit: 6, vsMark: 1.6,
-      desc: '표식이 있는 적에게 60% 더 큰 피해를 준다.' },
+      desc: '표식이 있는 적에게 피해 +60%.' },
     hook: { name: '갈고리 당기기', from: [2, 3, 4], side: 'foe', ranks: [3, 4], mod: -0.35, acc: 95, push: -2, move: 125,
-      desc: '뒤에 숨은 적을 두 열 앞으로 끌어낸다.' },
+      desc: '뒤쪽 적을 두 열 앞으로 끌어온다.' },
     sweep: { name: '사슬 휩쓸기', from: [1, 2, 3], side: 'foe', ranks: [1, 2], aoe: true, mod: -0.4, acc: 85, crit: 0,
-      desc: '앞의 두 열을 한꺼번에 휩쓴다.' },
+      desc: '앞의 두 열을 때린다.' },
     // 등지기
     wick: { name: '심지 태우기', from: [2, 3, 4], side: 'foe', ranks: [1, 2, 3, 4], mod: 0.2, acc: 92, crit: 5, light: -5,
-      desc: '등불을 5 태워 어느 열이든 불길로 꿰뚫는다.' },
+      desc: '등불 −5. 어느 열이든 맞힌다.' },
     shine: { name: '비추기', from: [1, 2, 3, 4], side: 'foe', ranks: [1, 2, 3, 4], mod: -0.6, acc: 100, mark: 3, debuff: [['dodge', -12, 3], ['prot', -0.15, 3]],
-      desc: '적에게 표식을 남긴다. 3라운드 동안 회피 −12, 방어 −15%.' },
+      desc: '표식. 3턴간 회피 −12, 방어 −15%.' },
     flare: { name: '눈부신 섬광', from: [2, 3, 4], side: 'foe', ranks: [3, 4], aoe: true, mod: -0.8, acc: 95, stun: 100, light: -8, uses: 3,
-      desc: '등불을 8 태워 뒤쪽 두 열을 기절시킨다.' },
+      desc: '등불 −8. 뒤쪽 두 열 기절.' },
     ember: { name: '잔불 나누기', from: [1, 2, 3, 4], side: 'ally', ranks: [1, 2, 3, 4], stress: -12,
-      desc: '아군 한 명의 스트레스를 12 덜어 준다.' },
+      desc: '동료 스트레스 −12.' },
     // 봉합사
     suture: { name: '봉합', from: [2, 3, 4], side: 'ally', ranks: [1, 2, 3, 4], heal: [5, 8], cure: true,
-      desc: '체력을 회복하고 출혈과 부식을 없앤다. 사경을 벗어나게 한다.' },
+      desc: '체력 회복. 출혈·부식 제거. 사경에서 살린다.' },
     incense: { name: '약향', from: [3, 4], side: 'ally', ranks: [1, 2, 3, 4], aoe: true, heal: [2, 4],
-      desc: '아군 모두의 체력을 조금 회복한다.' },
+      desc: '모두 체력 회복.' },
     acid: { name: '부식 바늘', from: [2, 3, 4], side: 'foe', ranks: [1, 2, 3, 4], mod: -0.8, acc: 95, blight: [3, 3, 115],
-      desc: '부식을 남긴다. 단단한 적에게 특히 좋다.' },
+      desc: '부식. 방어를 무시하고 쌓인다.' },
     jab: { name: '바늘 찌르기', from: [1, 2, 3, 4], side: 'foe', ranks: [1, 2, 3], mod: 0, acc: 92, crit: 8,
-      desc: '급소를 노려 찌른다. 어느 자리에서든 쓸 수 있다.' },
+      desc: '어느 자리에서든 쓴다.' },
     // 조율공
     resonate: { name: '울림쇠', from: [1, 2, 3], side: 'foe', ranks: [1, 2, 3], mod: -0.1, acc: 95, crit: 4, debuff: [['speed', -3, 2]],
-      desc: '쇠막대로 관절을 울린다. 2차례 동안 적의 속도 −3.' },
+      desc: '2턴간 적 속도 −3.' },
     tempo: { name: '발맞춤', from: [2, 3, 4], side: 'ally', ranks: [1, 2, 3, 4], aoe: true, buff: [['acc', 8, 2], ['speed', 2, 2]], uses: 2,
-      desc: '2차례 동안 전원의 명중 +8, 속도 +2.' },
+      desc: '2턴간 모두 명중 +8, 속도 +2.' },
     rekindle: { name: '불씨 되감기', from: [2, 3, 4], side: 'self', ranks: [1, 2, 3, 4], light: 15, stress: 7, uses: 2,
-      desc: '꺼져 가는 불씨를 되감아 등불을 15 살린다. 자신의 스트레스 +7.' },
+      desc: '등불 +15. 내 스트레스 +7.' },
     discord: { name: '어긋난 박자', from: [2, 3, 4], side: 'foe', ranks: [1, 2, 3, 4], mod: -0.55, acc: 100, crit: 0, debuff: [['dmg', -0.25, 2], ['acc', -8, 2]], uses: 2,
-      desc: '적의 박자를 흐린다. 2차례 동안 적의 피해 −25%, 명중 −8.' },
+      desc: '2턴간 적 피해 −25%, 명중 −8.' },
     // 공용
     move: { name: '자리 교체', from: [1, 2, 3, 4], side: 'ally', ranks: [1, 2, 3, 4], swap: true, common: true,
-      desc: '바로 옆 동료와 자리를 바꾼다. 차례를 쓴다.' },
+      desc: '옆 동료와 자리를 바꾼다. 차례를 쓴다.' },
     pass: { name: '넘기기', from: [1, 2, 3, 4], side: 'self', ranks: [1, 2, 3, 4], common: true,
-      desc: '아무것도 하지 않고 차례를 넘긴다.' },
+      desc: '차례를 넘긴다.' },
   };
   const COMMON = ['move', 'pass'];
 
   // blow: 때릴 때 남는 자국 모양 (blunt·slash·fire, js/fx.js)
   // res: 저항(%) / dmg: 무기 피해 / prot: 방어(받는 피해 감소 비율)
   const HEROES = {
-    gate: { name: '오르한', blow: 'blunt', role: '문지기', tip: '문짝을 방패로 든 듬직한 문지기. 전열을 지킨다. 적을 기절시키고 동료를 대신해 맞는다.', hp: 34, dmg: [6, 11], speed: 2, dodge: 5, prot: 0.1, crit: 4, skills: ['latch', 'bash', 'door', 'knock'], res: { stun: 40, bleed: 35, blight: 35, move: 60 } },
-    hook: { name: '베카', blow: 'slash', role: '갈고리꾼', tip: '능청스러운 부두 싸움꾼. 출혈과 표식 공격. 후열의 적을 끌어낸다.', hp: 25, dmg: [5, 10], speed: 6, dodge: 12, prot: 0, crit: 6, skills: ['slash', 'reap', 'hook', 'sweep'], res: { stun: 30, bleed: 30, blight: 30, move: 40 } },
-    lamp: { name: '이스마', blow: 'fire', role: '등지기', tip: '며칠째 잠들지 못한 등지기. 표식과 기절, 등불을 태우는 원거리 공격, 스트레스 회복.', hp: 22, dmg: [4, 8], speed: 4, dodge: 10, prot: 0, crit: 5, skills: ['wick', 'shine', 'flare', 'ember'], res: { stun: 30, bleed: 30, blight: 40, move: 30 } },
-    sew: { name: '노엘', blow: 'slash', role: '봉합사', tip: '겁이 많아도 물러서지 않는 봉합사. 치료와 부식. 사경에 빠진 동료를 건져 낸다.', hp: 23, dmg: [4, 8], speed: 5, dodge: 10, prot: 0, crit: 5, skills: ['suture', 'incense', 'acid', 'jab'], res: { stun: 25, bleed: 40, blight: 50, move: 30 } },
-    tuner: { name: '미라엔', blow: 'blunt', role: '조율공', tip: '기계의 박자를 듣는다. 동료를 북돋고, 적을 약하게 하고, 등불을 되살린다.', hp: 24, dmg: [4, 7], speed: 6, dodge: 9, prot: 0.05, crit: 4, skills: ['resonate', 'tempo', 'rekindle', 'discord'], res: { stun: 35, bleed: 25, blight: 35, move: 40 } },
+    gate: { name: '오르한', blow: 'blunt', role: '문지기', tip: '문짝을 방패 삼아 든 듬직한 문지기. 앞에 서서 적을 기절시키고, 동료가 맞을 매를 대신 맞는다.', hp: 34, dmg: [6, 11], speed: 2, dodge: 5, prot: 0.1, crit: 4, skills: ['latch', 'bash', 'door', 'knock'], res: { stun: 40, bleed: 35, blight: 35, move: 60 } },
+    hook: { name: '베카', blow: 'slash', role: '갈고리꾼', tip: '능청맞은 부두 싸움꾼. 출혈과 표식으로 괴롭히고, 뒤에 숨은 적을 끌어낸다.', hp: 25, dmg: [5, 10], speed: 6, dodge: 12, prot: 0, crit: 6, skills: ['slash', 'reap', 'hook', 'sweep'], res: { stun: 30, bleed: 30, blight: 30, move: 40 } },
+    lamp: { name: '이스마', blow: 'fire', role: '등지기', tip: '며칠째 한숨도 못 잔 등지기. 표식과 기절을 걸고, 등불을 태워 멀리서 때린다. 동료의 스트레스도 줄인다.', hp: 22, dmg: [4, 8], speed: 4, dodge: 10, prot: 0, crit: 5, skills: ['wick', 'shine', 'flare', 'ember'], res: { stun: 30, bleed: 30, blight: 40, move: 30 } },
+    sew: { name: '노엘', blow: 'slash', role: '봉합사', tip: '겁은 많아도 물러서지는 않는 봉합사. 치료와 부식을 맡고, 사경에 빠진 동료를 살려 낸다.', hp: 23, dmg: [4, 8], speed: 5, dodge: 10, prot: 0, crit: 5, skills: ['suture', 'incense', 'acid', 'jab'], res: { stun: 25, bleed: 40, blight: 50, move: 30 } },
+    tuner: { name: '미라엔', blow: 'blunt', role: '조율공', tip: '기계 소리만 듣고도 박자를 안다. 동료를 북돋고 적을 약하게 만들며, 꺼져 가는 등불을 되살린다.', hp: 24, dmg: [4, 7], speed: 6, dodge: 9, prot: 0.05, crit: 4, skills: ['resonate', 'tempo', 'rekindle', 'discord'], res: { stun: 35, bleed: 25, blight: 35, move: 40 } },
   };
   const PARTY = ['gate', 'hook', 'lamp', 'sew']; // 처음부터 함께하는 넷
   const RANK = { gate: 1, hook: 2, tuner: 2.5, lamp: 3, sew: 4 }; // 출발조에 넣을 때 서는 순서. 여기 있는 직업은 모두 부두에 찾아온다
@@ -151,19 +152,19 @@
   };
 
   const FOES = {
-    wax: { name: '밀랍 망자', blow: 'blunt', hp: 17, speed: 2, dodge: 0, prot: 0.1, skills: ['punch', 'spew'], res: { stun: 25, bleed: 60, blight: 10, move: 25 }, tip: '앞의 두 열을 때린다. 피가 적어 출혈에 강하고 부식에 약하다.' },
-    moth: { name: '심지 나방', blow: 'fire', hp: 10, speed: 8, dodge: 16, prot: 0, skills: ['dust', 'lick'], res: { stun: 20, bleed: 20, blight: 20, move: 10 }, tip: '뒤에서 스트레스를 올리고 등불을 핥는다. 1열로 끌어내면 날갯짓을 못 한다.' },
-    hound: { name: '소금 사냥개', blow: 'slash', hp: 14, speed: 6, dodge: 10, prot: 0, skills: ['bite', 'leap'], res: { stun: 25, bleed: 10, blight: 40, move: 30 }, tip: '1~3열의 약한 동료를 물어 출혈시킨다.' },
-    bell: { name: '종치기', blow: 'blunt', hp: 17, speed: 4, dodge: 4, prot: 0, skills: ['raise', 'cane'], res: { stun: 30, bleed: 25, blight: 30, move: 30 }, tip: '종을 든 다음 차례에 전원의 스트레스를 올린다. 기절이나 이동으로 끊어라.' },
-    shell: { name: '껍데기 파수', blow: 'blunt', hp: 24, speed: 1, dodge: 0, prot: 0.4, skills: ['ram', 'shellup'], res: { stun: 45, bleed: 50, blight: 10, move: 60 }, tip: '방어가 높다. 방어를 무시하는 부식이 잘 통한다. 대열을 흩뜨린다.' },
-    scale: { name: '물비늘', blow: 'slash', hp: 15, speed: 7, dodge: 14, prot: 0, skills: ['jet', 'skitter'], res: { stun: 20, bleed: 25, blight: 45, move: 15 }, tip: '뒤쪽 3·4열에서 우리 후열을 앞으로 끌어낸다. 앞으로 당겨 놓으면 물살을 쓰지 못하고 뒤로 달아난다.' },
-    inspector: { name: '녹눈 검사관', blow: 'blunt', hp: 20, speed: 4, dodge: 6, prot: 0.1, skills: ['reject', 'measure'], res: { stun: 35, bleed: 15, blight: 35, move: 35 }, tip: '낙인을 찍어 명중과 피해를 떨어뜨린다. 1열로 끌어내면 낙인을 찍지 못한다. 출혈에 약하다.' },
-    weight: { name: '왕복추', blow: 'blunt', hp: 25, speed: 3, dodge: 2, prot: 0.2, skills: ['swingIn', 'swingOut'], res: { stun: 40, bleed: 65, blight: 15, move: 25 }, tip: '앞뒤를 오간다. 전열에 들어왔을 때 내려찍는 힘이 세다. 그 전에 기절시키거나 뒤로 밀어라. 부식에 약하다.' },
-    lungkeeper: { name: '숨통지기', blow: 'blunt', hp: 62, speed: 4, dodge: 4, prot: 0.1, big: true, skills: ['intake', 'vent', 'pipeHit'], res: { stun: 65, bleed: 35, blight: 40, move: 65 }, tip: '숨을 모은 다음 차례에 우리 후열로 압력을 내뿜는다. 그 전에 피해 12를 주거나 기절시키거나 자리를 옮기면 끊긴다.' },
+    wax: { name: '밀랍 망자', blow: 'blunt', hp: 17, speed: 2, dodge: 0, prot: 0.1, skills: ['punch', 'spew'], res: { stun: 25, bleed: 60, blight: 10, move: 25 }, tip: '앞의 두 열을 때린다. 피가 거의 없어 출혈은 잘 안 듣고, 부식에 약하다.' },
+    moth: { name: '심지 나방', blow: 'fire', hp: 10, speed: 8, dodge: 16, prot: 0, skills: ['dust', 'lick'], res: { stun: 20, bleed: 20, blight: 20, move: 10 }, tip: '뒤에서 스트레스를 올리고 등불을 핥는다. 1열로 끌어내면 재를 날리지 못한다.' },
+    hound: { name: '소금 사냥개', blow: 'slash', hp: 14, speed: 6, dodge: 10, prot: 0, skills: ['bite', 'leap'], res: { stun: 25, bleed: 10, blight: 40, move: 30 }, tip: '1~3열에서 약한 동료를 골라 물고, 피를 흘리게 한다.' },
+    bell: { name: '종치기', blow: 'blunt', hp: 17, speed: 4, dodge: 4, prot: 0, skills: ['raise', 'cane'], res: { stun: 30, bleed: 25, blight: 30, move: 30 }, tip: '종을 들면 다음 차례에 모두의 스트레스를 올린다. 그 전에 기절시키거나 자리를 옮겨서 끊어라.' },
+    shell: { name: '껍데기 파수', blow: 'blunt', hp: 24, speed: 1, dodge: 0, prot: 0.4, skills: ['ram', 'shellup'], res: { stun: 45, bleed: 50, blight: 10, move: 60 }, tip: '방어가 높다. 방어를 무시하는 부식이 잘 듣는다. 우리 대열을 흩뜨린다.' },
+    scale: { name: '물비늘', blow: 'slash', hp: 15, speed: 7, dodge: 14, prot: 0, skills: ['jet', 'skitter'], res: { stun: 20, bleed: 25, blight: 45, move: 15 }, tip: '뒤쪽 3·4열에서 우리 후열을 앞으로 끌어낸다. 이놈을 앞으로 당겨 놓으면 물줄기를 못 뿜고 뒤로 달아난다.' },
+    inspector: { name: '녹눈 검사관', blow: 'blunt', hp: 20, speed: 4, dodge: 6, prot: 0.1, skills: ['reject', 'measure'], res: { stun: 35, bleed: 15, blight: 35, move: 35 }, tip: '도장을 찍어 명중과 피해를 떨어뜨린다. 1열로 끌어내면 도장을 못 찍는다. 출혈에 약하다.' },
+    weight: { name: '왕복추', blow: 'blunt', hp: 25, speed: 3, dodge: 2, prot: 0.2, skills: ['swingIn', 'swingOut'], res: { stun: 40, bleed: 65, blight: 15, move: 25 }, tip: '앞뒤로 왔다 갔다 한다. 전열에 있을 때 내려찍으면 아프다. 그 전에 기절시키거나 뒤로 밀어라. 부식에 약하다.' },
+    lungkeeper: { name: '숨통지기', blow: 'blunt', hp: 62, speed: 4, dodge: 4, prot: 0.1, big: true, skills: ['intake', 'vent', 'pipeHit'], res: { stun: 65, bleed: 35, blight: 40, move: 65 }, tip: '숨을 모으면 다음 차례에 우리 후열로 증기를 뿜는다. 그 전에 피해 12를 주거나, 기절시키거나, 자리를 옮기면 끊긴다.' },
     boss: { name: '등을 삼킨 자', blow: 'slash', hp: 105, speed: 5, dodge: 5, prot: 0.15, boss: true, skills: ['claw', 'gaze', 'swallow'], res: { stun: 200, bleed: 45, blight: 45, move: 200 },
       // 라운드마다 [첫 행동, 마지막 행동]
       pattern: [['claw', 'gaze'], ['gather', 'blackout'], ['swallow', 'claw']],
-      tip: '한 라운드에 두 번 행동한다. 밀리거나 기절하지 않는다. 어둠을 들이마실 때 그 라운드 안에 피해 18을 주면 끊긴다.' },
+      tip: '한 턴에 두 번 움직인다. 밀리지도 기절하지도 않는다. 어둠을 들이마실 때 그 턴 안에 피해 18을 주면 끊긴다.' },
   };
 
   // silver = 이겼을 때 줍는 은화
@@ -206,151 +207,151 @@
 
   // mod 키: dmg, prot, acc, dodge, crit, speed, stressTaken, lightCost, heal
   const RELICS = {
-    glass: { name: '벼린 유리', desc: '아군이 주는 피해 +15%', mod: { dmg: 0.15 } },
-    lead: { name: '납 안감', desc: '아군 방어 +10%', mod: { prot: 0.1 } },
+    glass: { name: '벼린 유리', desc: '모두의 피해 +15%', mod: { dmg: 0.15 } },
+    lead: { name: '납 안감', desc: '모두의 방어 +10%', mod: { prot: 0.1 } },
     plug: { name: '밀랍 귀마개', desc: '받는 스트레스 −20%', mod: { stressTaken: -0.2 } },
-    wickr: { name: '느린 심지', desc: '이동으로 닳는 등불 −40%', mod: { lightCost: -0.4 } },
-    spring: { name: '태엽 심장', desc: '아군 속도 +3', mod: { speed: 3 } },
-    thread: { name: '은실 타래', desc: '전투 중 치유량 +30%', mod: { heal: 0.3 } },
+    wickr: { name: '느린 심지', desc: '걸을 때 닳는 등불 −40%', mod: { lightCost: -0.4 } },
+    spring: { name: '태엽 심장', desc: '모두의 속도 +3', mod: { speed: 3 } },
+    thread: { name: '은실 타래', desc: '전투 중 치료량 +30%', mod: { heal: 0.3 } },
     // 아래는 얻는 만큼 잃는다
-    eyelid: { name: '황동 눈꺼풀', desc: '아군 명중 +12, 회피 −6', mod: { acc: 12, dodge: -6 } },
-    cog: { name: '물먹은 톱니', desc: '아군 방어 +15%, 속도 −2', mod: { prot: 0.15, speed: -2 } },
-    needle: { name: '붉은 눈금바늘', desc: '아군 치명타 +8, 받는 스트레스 +15%', mod: { crit: 8, stressTaken: 0.15 } },
-    wisp: { name: '실오라기 불꽃', desc: '이동으로 닳는 등불 −50%, 아군 피해 −8%', mod: { lightCost: -0.5, dmg: -0.08 } },
-    bellows: { name: '숨을 나누는 관', desc: '전투 중 치유량 +45%, 아군 피해 −10%', mod: { heal: 0.45, dmg: -0.1 } },
-    wheel: { name: '헛도는 물레', desc: '아군 속도 +4, 명중 −7', mod: { speed: 4, acc: -7 } },
+    eyelid: { name: '황동 눈꺼풀', desc: '모두의 명중 +12, 회피 −6', mod: { acc: 12, dodge: -6 } },
+    cog: { name: '물먹은 톱니', desc: '모두의 방어 +15%, 속도 −2', mod: { prot: 0.15, speed: -2 } },
+    needle: { name: '붉은 눈금바늘', desc: '모두의 치명타 +8, 받는 스트레스 +15%', mod: { crit: 8, stressTaken: 0.15 } },
+    wisp: { name: '실오라기 불꽃', desc: '걸을 때 닳는 등불 −50%, 모두의 피해 −8%', mod: { lightCost: -0.5, dmg: -0.08 } },
+    bellows: { name: '숨을 나누는 관', desc: '전투 중 치료량 +45%, 모두의 피해 −10%', mod: { heal: 0.45, dmg: -0.1 } },
+    wheel: { name: '헛도는 물레', desc: '모두의 속도 +4, 명중 −7', mod: { speed: 4, acc: -7 } },
   };
 
   // 붕괴. act: hide=차례를 버리고 뒤로 / turn=차례를 버림 / scare=동료 스트레스 / rage=멋대로 공격
   const CRACKS = {
-    cower: { name: '웅크림', desc: '회피 +5, 피해 −20%. 가끔 뒤로 숨는다', act: 'hide', line: '못 해, 나는 안 봤어, 아무것도 안 봤어.', mod: { dodge: 5, dmg: -0.2 } },
-    turned: { name: '등돌림', desc: '명중 −8. 가끔 차례를 버린다', act: 'turn', line: '너희 목숨은 너희가 챙겨.', mod: { acc: -8 } },
-    echo: { name: '메아리', desc: '받는 스트레스 +20%. 가끔 동료를 불안하게 한다', act: 'scare', line: '들리지? 아래에서 우리 이름을 부르고 있잖아.', mod: { stressTaken: 0.2 } },
-    frenzy: { name: '날뜀', desc: '피해 +10%, 회피 −8. 가끔 멋대로 공격한다', act: 'rage', line: '다 부숴 버리면 조용해지겠지!', mod: { dmg: 0.1, dodge: -8 } },
+    cower: { name: '웅크림', desc: '회피 +5, 피해 −20%. 가끔 뒤로 숨는다', act: 'hide', line: '못 해, 난 못 봤어. 아무것도 못 봤다고.', mod: { dodge: 5, dmg: -0.2 } },
+    turned: { name: '등돌림', desc: '명중 −8. 가끔 차례를 버린다', act: 'turn', line: '너희 목숨은 너희가 알아서 챙겨.', mod: { acc: -8 } },
+    echo: { name: '메아리', desc: '받는 스트레스 +20%. 가끔 동료를 불안하게 한다', act: 'scare', line: '들리지? 저 아래서 우리 이름 부르잖아.', mod: { stressTaken: 0.2 } },
+    frenzy: { name: '날뜀', desc: '피해 +10%, 회피 −8. 가끔 멋대로 공격한다', act: 'rage', line: '다 때려 부수면 조용해지겠지!', mod: { dmg: 0.1, dodge: -8 } },
   };
   const VIRTUES = {
-    clear: { name: '맑은 눈', desc: '명중 +10, 치명타 +5', line: '보여. 저것도 결국 살아 있는 것뿐이야.', mod: { acc: 10, crit: 5 } },
-    firm: { name: '굳은 손', desc: '피해 +20%, 방어 +10%', line: '여기까지 왔으면, 끝까지 간다.', mod: { dmg: 0.2, prot: 0.1 } },
+    clear: { name: '맑은 눈', desc: '명중 +10, 치명타 +5', line: '이제 보여. 저것도 결국 살아 있는 것일 뿐이야.', mod: { acc: 10, crit: 5 } },
+    firm: { name: '굳은 손', desc: '피해 +20%, 방어 +10%', line: '여기까지 왔는데, 끝까지 가야지.', mod: { dmg: 0.2, prot: 0.1 } },
   };
 
   /* 사건 선택지: need = 필요한 아이템, chance = 성공 확률(%), 효과는 run.js의 applyEffects 참고 */
   const EVENTS = {
     confess: {
       title: '유리 고해소', prop: 'booth',
-      text: '금 간 유리 칸막이 너머에 아무도 없다. 그런데도 의자는 따뜻하고, 유리에는 안쪽에서 닦아 낸 손자국이 있다.',
+      text: '금 간 유리 너머를 들여다봤지만 아무도 없다. 그런데 의자에 온기가 남아 있다. 유리 안쪽에는 누가 손으로 문지른 자국도 있다.',
       choices: [
-        { label: '등불을 놓고 털어놓는다', hint: '등불 −8 · 전원 스트레스 −12', fx: { light: -8, stressAll: -12 }, result: '말은 유리에 김으로 맺혔다가 사라졌다. 조금 가벼워졌다.' },
+        { label: '등불을 놓고 속을 털어놓는다', hint: '등불 −8 · 전원 스트레스 −12', fx: { light: -8, stressAll: -12 }, result: '말할 때마다 유리에 김이 서렸다 사라졌다. 속이 조금 후련해졌다.' },
         { label: '유리를 깨고 안을 뒤진다', hint: '60%: 유물 1개 · 40%: 전원 스트레스 +10, 체력 −3', chance: 60, fx: { relic: 1 }, bad: { stressAll: 10, hpAll: -3 },
-          result: '파편 밑에서 쓸 만한 것을 찾았다.', badResult: '깨진 유리마다 다른 얼굴이 비쳤다. 우리 얼굴은 아니었다.' },
-        { label: '지나친다', hint: '아무 일도 없다', fx: {}, result: '뒤에서 의자가 삐걱였다. 아무도 돌아보지 않았다.' },
+          result: '유리 조각을 헤치니 쓸 만한 물건이 나왔다.', badResult: '깨진 조각마다 다른 얼굴이 비쳤다. 그런데 우리 얼굴은 하나도 없었다.' },
+        { label: '지나친다', hint: '아무 일도 없다', fx: {}, result: '뒤에서 의자가 삐걱거렸다. 다들 들었지만 돌아보지 않았다.' },
       ],
     },
     cellar: {
       title: '소금 창고', prop: 'sacks',
-      text: '터진 자루에서 소금이 모래시계처럼 흘러내린다. 자루 몇 개는 안에서 숨을 쉬는 것처럼 부풀었다 꺼진다.',
+      text: '터진 자루에서 소금이 모래시계처럼 줄줄 흘러내린다. 그런데 자루 몇 개는 숨이라도 쉬는 것처럼 부풀었다 꺼졌다 한다.',
       choices: [
-        { label: '자루를 가른다', hint: '70%: 은화 +35 · 30%: 전원 체력 −4', chance: 70, fx: { silver: 35 }, bad: { hpAll: -4 }, result: '소금 속에 묻어 둔 은화 주머니가 나왔다.', badResult: '자루가 터지며 소금 결정이 칼날처럼 튀었다.' },
-        { label: '선반의 붕대만 챙긴다', hint: '붕대 +1 · 등불 −5', fx: { item: { bandage: 1 }, light: -5 }, result: '짠내가 밴 붕대였지만 쓸 만했다.' },
-        { label: '지나친다', hint: '아무 일도 없다', fx: {}, result: '등 뒤에서 자루들이 일제히 숨을 내쉬었다.' },
+        { label: '자루를 가른다', hint: '70%: 은화 +35 · 30%: 전원 체력 −4', chance: 70, fx: { silver: 35 }, bad: { hpAll: -4 }, result: '소금을 헤치니 누가 묻어 둔 은화 주머니가 나왔다.', badResult: '자루가 터지면서 소금 알갱이가 칼날처럼 튀었다.' },
+        { label: '선반에서 붕대만 챙긴다', hint: '붕대 +1 · 등불 −5', fx: { item: { bandage: 1 }, light: -5 }, result: '짠내가 배긴 했지만 아직 쓸 만한 붕대다.' },
+        { label: '지나친다', hint: '아무 일도 없다', fx: {}, result: '돌아서자마자 뒤에서 자루들이 한꺼번에 숨을 내쉬었다.' },
       ],
     },
     letter: {
       title: '벽 속의 편지', prop: 'wall',
-      text: '벽돌 틈마다 편지가 꽂혀 있다. 받는 이는 모두 소금목 주민이고, 보낸 이의 이름은 물에 번져 읽을 수 없다.',
+      text: '벽돌 틈마다 편지가 꽂혀 있다. 받는 사람은 모두 소금목 주민인데, 보낸 사람 이름은 물에 번져 읽을 수가 없다.',
       choices: [
-        { label: '모아서 마을에 전하기로 한다', hint: '은화 +20 · 전원 스트레스 +5', fx: { silver: 20, stressAll: 5 }, result: '편지 뭉치는 보기보다 무거웠다. 누군가는 값을 치를 것이다.' },
-        { label: '한 통을 소리 내어 읽는다', hint: '전원 스트레스 −10 · 등불 −6', fx: { stressAll: -10, light: -6 }, result: '별일 없는 안부였다. 그래서 다들 조금 웃었다.' },
-        { label: '지나친다', hint: '아무 일도 없다', fx: {}, result: '종이 스치는 소리가 오래 따라왔다.' },
+        { label: '모아서 마을에 전해 주기로 한다', hint: '은화 +20 · 전원 스트레스 +5', fx: { silver: 20, stressAll: 5 }, result: '편지 뭉치가 보기보다 묵직하다. 마을에 가져가면 값을 쳐줄 사람이 있을 것이다.' },
+        { label: '한 통을 소리 내어 읽는다', hint: '전원 스트레스 −10 · 등불 −6', fx: { stressAll: -10, light: -6 }, result: '별일 없이 잘 지낸다는 편지였다. 그 말에 다들 조금 웃었다.' },
+        { label: '지나친다', hint: '아무 일도 없다', fx: {}, result: '한참을 걸었는데도 종이 스치는 소리가 따라왔다.' },
       ],
     },
     spring: {
       title: '거꾸로 떨어지는 샘', prop: 'spring',
-      text: '물방울이 바닥에서 천장으로 떨어진다. 고인 물은 맑고, 밑바닥에 무언가 반짝인다.',
+      text: '물방울이 바닥에서 천장으로 떨어진다. 고인 물은 맑은데, 밑바닥에서 뭔가 반짝인다.',
       choices: [
-        { label: '물로 상처를 씻는다', hint: '전원 체력 +7 · 스트레스 +4', fx: { hpAll: 7, stressAll: 4 }, result: '상처는 닫혔지만 물맛이 오래 남았다. 누군가의 기억 같은 맛이었다.' },
-        { label: '등유를 부어 물을 가른다', hint: '등유 −1 · 유물 1개', need: 'oil', fx: { item: { oil: -1 }, relic: 1 }, result: '기름을 피해 물이 갈라졌다. 바닥의 것을 건져 올렸다.' },
-        { label: '지나친다', hint: '아무 일도 없다', fx: {}, result: '물소리가 한참 동안 머리 위를 따라왔다.' },
+        { label: '그 물로 상처를 씻는다', hint: '전원 체력 +7 · 스트레스 +4', fx: { hpAll: 7, stressAll: 4 }, result: '상처는 아물었는데 입안에 물맛이 남았다. 어디선가 먹어 본 맛인데, 도무지 떠오르지 않는다.' },
+        { label: '등유를 부어 물을 가른다', hint: '등유 −1 · 유물 1개', need: 'oil', fx: { item: { oil: -1 }, relic: 1 }, result: '기름을 피해 물이 양쪽으로 갈라졌다. 얼른 바닥의 물건을 건졌다.' },
+        { label: '지나친다', hint: '아무 일도 없다', fx: {}, result: '한참을 가도록 머리 위에서 물소리가 따라왔다.' },
       ],
     },
     valve: {
       title: '마지막 황동 손잡이', prop: 'valve',
-      text: '벽을 따라 늘어선 밸브 가운데 하나만 반짝인다. 손잡이에는 아직 누군가의 체온이 남아 있다.',
+      text: '벽을 따라 밸브가 죽 늘어서 있는데, 그중 하나만 반짝인다. 잡아 보니 손잡이가 따뜻하다. 방금까지 누가 쥐고 있었나?',
       choices: [
-        { label: '끝까지 돌린다', hint: '등불 +25 · 전원 스트레스 +7', fx: { light: 25, stressAll: 7 }, result: '관 안쪽에서 길고 가느다란 비명이 새어 나왔다. 불꽃은 곧게 섰다.' },
-        { label: '손잡이를 떼어 낸다', hint: '은화 +32 · 전원 체력 −3', fx: { silver: 32, hpAll: -3 }, result: '손바닥에 쇳가루가 박혔다. 이 정도 황동이면 제값을 받을 것이다.' },
-        { label: '그대로 둔다', hint: '아무 일도 없다', fx: {}, result: '손잡이가 아주 조금, 저절로 돌아갔다.' },
+        { label: '끝까지 돌린다', hint: '등불 +25 · 전원 스트레스 +7', fx: { light: 25, stressAll: 7 }, result: '관 안쪽에서 가늘고 긴 비명이 새어 나왔다. 그러더니 등불이 다시 살아났다.' },
+        { label: '손잡이를 떼어 낸다', hint: '은화 +32 · 전원 체력 −3', fx: { silver: 32, hpAll: -3 }, result: '손바닥에 쇳가루가 박혔다. 그래도 이만한 황동이면 제값은 받겠다.' },
+        { label: '그대로 둔다', hint: '아무 일도 없다', fx: {}, result: '손도 안 댔는데 손잡이가 아주 조금 돌아갔다.' },
       ],
     },
     coat: {
       title: '주인 없는 작업복', prop: 'sacks',
-      text: '젖은 작업복 네 벌이 자루 위에 개켜져 있다. 소매 끝에서는 아직도 물이 똑똑 떨어진다.',
+      text: '젖은 작업복 네 벌이 자루 위에 곱게 개켜져 있다. 언제 벗어 둔 건지, 소매 끝에서 아직도 물이 똑똑 떨어진다.',
       choices: [
-        { label: '안감을 뜯어 챙긴다', hint: '붕대 +2 · 전원 스트레스 +6', fx: { item: { bandage: 2 }, stressAll: 6 }, result: '안감마다 이름이 수놓여 있었다. 읽지 않으려고 애썼다.' },
-        { label: '남은 온기에 몸을 기댄다', hint: '전원 체력 +5 · 등불 −10', fx: { hpAll: 5, light: -10 }, result: '옷은 사람보다 따뜻했다. 등불이 움츠러들었다.' },
-        { label: '옷깃을 여며 준다', hint: '아무 일도 없다', fx: {}, result: '물방울 떨어지는 소리가 잠시 멎었다.' },
+        { label: '안감을 뜯어 챙긴다', hint: '붕대 +2 · 전원 스트레스 +6', fx: { item: { bandage: 2 }, stressAll: 6 }, result: '안감마다 이름이 수놓여 있었다. 되도록 읽지 않으려고 했다.' },
+        { label: '온기가 남은 옷에 몸을 기댄다', hint: '전원 체력 +5 · 등불 −10', fx: { hpAll: 5, light: -10 }, result: '옷이 사람 품보다 따뜻했다. 그런데 등불이 조금 줄어들었다.' },
+        { label: '옷깃을 여며 준다', hint: '아무 일도 없다', fx: {}, result: '물방울 떨어지던 소리가 잠깐 그쳤다.' },
       ],
     },
     cistern: {
       title: '맑은 침전조', prop: 'spring',
-      text: '바닥이 훤히 보이는 물이다. 거울처럼 깨끗한 수면에 비친 우리만 눈을 감고 있다.',
+      text: '바닥이 훤히 보일 만큼 맑은 물이다. 거울 같은 물 위에 우리가 비치는데, 물속의 우리만 눈을 감고 있다.',
       choices: [
-        { label: '얼굴을 씻는다', hint: '전원 스트레스 −18 · 체력 −2', fx: { stressAll: -18, hpAll: -2 }, result: '정신이 맑아졌다. 뺨에는 가는 금 같은 상처가 남았다.' },
-        { label: '등유를 흘려 바닥을 살핀다', hint: '등유 −1 · 은화 +38', need: 'oil', fx: { item: { oil: -1 }, silver: 38 }, result: '기름막이 퍼지자 바닥에 박힌 은화가 모습을 드러냈다.' },
-        { label: '물에서 멀어진다', hint: '아무 일도 없다', fx: {}, result: '물속의 우리가 한발 늦게 돌아섰다.' },
+        { label: '얼굴을 씻는다', hint: '전원 스트레스 −18 · 체력 −2', fx: { stressAll: -18, hpAll: -2 }, result: '정신이 번쩍 들었다. 그런데 뺨에 실금 같은 상처가 생겼다.' },
+        { label: '등유를 흘려 바닥을 살핀다', hint: '등유 −1 · 은화 +38', need: 'oil', fx: { item: { oil: -1 }, silver: 38 }, result: '기름이 퍼지자 바닥에 박혀 있던 은화가 보였다.' },
+        { label: '물에서 물러난다', hint: '아무 일도 없다', fx: {}, result: '우리가 돌아서자, 물속의 우리도 한발 늦게 돌아섰다.' },
       ],
     },
     ledger: {
       title: '끝나지 않은 근무표', prop: 'wall',
-      text: '마지막 줄에 오늘 날짜가 적혀 있다. 서명란 네 칸은 비어 있다.',
+      text: '마지막 줄에 오늘 날짜가 적혀 있다. 그 옆의 서명란 네 칸은 비어 있다.',
       choices: [
-        { label: '이름을 적고 품삯을 받는다', hint: '은화 +45 · 전원 스트레스 +12', fx: { silver: 45, stressAll: 12 }, result: '벽 너머에서 도장 찍는 소리가 네 번 났다.' },
-        { label: '근무표를 태운다', hint: '전원 스트레스 −16 · 등불 −12', fx: { stressAll: -16, light: -12 }, result: '종이가 재가 되자 복도 끝의 발소리도 사라졌다.' },
-        { label: '읽지 않은 척한다', hint: '아무 일도 없다', fx: {}, result: '빈칸 하나에 잉크가 번지기 시작했다.' },
+        { label: '이름을 적고 품삯을 받는다', hint: '은화 +45 · 전원 스트레스 +12', fx: { silver: 45, stressAll: 12 }, result: '벽 너머에서 도장 찍는 소리가 쾅쾅, 딱 네 번 났다.' },
+        { label: '근무표를 태워 버린다', hint: '전원 스트레스 −16 · 등불 −12', fx: { stressAll: -16, light: -12 }, result: '종이가 다 타자 복도 끝에서 들리던 발소리도 뚝 그쳤다.' },
+        { label: '못 본 척한다', hint: '아무 일도 없다', fx: {}, result: '돌아서는데 빈칸 하나에 잉크가 번지기 시작했다.' },
       ],
     },
     breath: {
-      title: '관 속의 들숨', prop: 'valve',
-      text: '작은 구멍으로 공기가 빨려 들어간다. 귀를 대면 잠든 사람처럼 고르게 숨 쉬는 소리가 난다.',
+      title: '숨 쉬는 관', prop: 'valve',
+      text: '작은 구멍으로 공기가 빨려 들어간다. 귀를 대 보니 누가 깊이 잠든 것처럼 고르게 숨을 쉰다.',
       choices: [
-        { label: '붕대로 구멍을 막는다', hint: '붕대 −1 · 전원 스트레스 −20', need: 'bandage', fx: { item: { bandage: -1 }, stressAll: -20 }, result: '천이 천천히 부풀어 올랐다. 이제는 아무 소리도 들리지 않는다.' },
-        { label: '같은 박자로 숨을 쉰다', hint: '65%: 등불 +20, 전원 스트레스 −10 · 35%: 전원 체력 −4, 스트레스 +8', chance: 65, fx: { light: 20, stressAll: -10 }, bad: { hpAll: -4, stressAll: 8 }, result: '불빛이 호흡에 맞춰 살아났다.', badResult: '네 사람이 동시에 검은 물을 토했다.' },
-        { label: '발걸음을 재촉한다', hint: '아무 일도 없다', fx: {}, result: '뒤에서 한 번 더 깊은 숨을 들이마셨다.' },
+        { label: '붕대로 구멍을 막는다', hint: '붕대 −1 · 전원 스트레스 −20', need: 'bandage', fx: { item: { bandage: -1 }, stressAll: -20 }, result: '막아 둔 천이 천천히 부풀어 올랐다. 그러고는 아무 소리도 나지 않았다.' },
+        { label: '박자를 맞춰 숨을 쉰다', hint: '65%: 등불 +20, 전원 스트레스 −10 · 35%: 전원 체력 −4, 스트레스 +8', chance: 65, fx: { light: 20, stressAll: -10 }, bad: { hpAll: -4, stressAll: 8 }, result: '숨을 맞춰 쉬자 등불도 따라서 살아났다.', badResult: '넷이 한꺼번에 검은 물을 토했다.' },
+        { label: '걸음을 서두른다', hint: '아무 일도 없다', fx: {}, result: '뒤에서 숨을 한 번 더 깊이 들이마시는 소리가 났다.' },
       ],
     },
     locker: {
-      title: '밀봉된 공구 자루', prop: 'sacks',
-      text: '꼬리표의 경고문은 거의 지워졌다. 마지막 두 글자만 남아 있다. ‘반납’.',
+      title: '꽁꽁 묶인 공구 자루', prop: 'sacks',
+      text: '꼬리표에 경고문이 있는데 거의 다 지워졌다. 읽을 수 있는 건 마지막 두 글자뿐이다. ‘반납’.',
       choices: [
-        { label: '녹슨 잠금쇠를 비튼다', hint: '60%: 유물 1개 · 40%: 전원 체력 −5, 등불 −8', chance: 60, fx: { relic: 1 }, bad: { hpAll: -5, light: -8 }, result: '안에는 아직 작동하는 물건이 있었다.', badResult: '잠금쇠가 산산이 부서지며 튀었다.' },
-        { label: '뜨거운 차로 자물쇠를 녹인다', hint: '검은 차 −1 · 등유 +1 · 은화 +12', need: 'tea', fx: { item: { tea: -1, oil: 1 }, silver: 12 }, result: '차 향이 빠져나간 자리에 기름 냄새가 들어찼다.' },
-        { label: '그대로 묶어 둔다', hint: '아무 일도 없다', fx: {}, result: '안쪽에서 두 번 두드리는 소리가 났다.' },
+        { label: '녹슨 잠금쇠를 비튼다', hint: '60%: 유물 1개 · 40%: 전원 체력 −5, 등불 −8', chance: 60, fx: { relic: 1 }, bad: { hpAll: -5, light: -8 }, result: '안에 아직 쓸 수 있는 물건이 있었다.', badResult: '잠금쇠가 깨지면서 조각이 사방으로 튀었다.' },
+        { label: '뜨거운 차로 자물쇠를 녹인다', hint: '검은 차 −1 · 등유 +1 · 은화 +12', need: 'tea', fx: { item: { tea: -1, oil: 1 }, silver: 12 }, result: '차 향기가 날아가고 나니 기름 냄새가 진동한다.' },
+        { label: '묶인 채로 둔다', hint: '아무 일도 없다', fx: {}, result: '돌아서는데 자루 안에서 누가 똑똑 두드렸다.' },
       ],
     },
     shelf: {
-      title: '대답하는 책장', prop: 'wall',
-      text: '벽 틈에 꽂힌 책 한 권의 등이 따뜻하다. 펼치면 방금 우리가 나눈 말이 적혀 있다.',
+      title: '받아 적는 책', prop: 'wall',
+      text: '벽 틈에 꽂힌 책을 만져 보니 책등이 따뜻하다. 펼쳤더니 방금 우리가 한 말이 그대로 적혀 있다.',
       choices: [
-        { label: '다음 장을 읽는다', hint: '50%: 전원 스트레스 −22 · 50%: 전원 스트레스 +10', chance: 50, fx: { stressAll: -22 }, bad: { stressAll: 10 }, result: '다음 장에는 무사히 돌아간 이야기가 적혀 있었다.', badResult: '다음 장에는 세 사람의 이름만 있었다.' },
-        { label: '책장을 뜯어 불쏘시개로 쓴다', hint: '등불 +18 · 전원 스트레스 +5', fx: { light: 18, stressAll: 5 }, result: '글자들이 먼저 타고 종이는 나중에 탔다.' },
-        { label: '덮어 둔다', hint: '아무 일도 없다', fx: {}, result: '책장 안쪽에서 펜 긁는 소리가 이어졌다.' },
+        { label: '다음 장을 읽는다', hint: '50%: 전원 스트레스 −22 · 50%: 전원 스트레스 +10', chance: 50, fx: { stressAll: -22 }, bad: { stressAll: 10 }, result: '다음 장에는 우리가 무사히 돌아간 이야기가 적혀 있었다.', badResult: '다음 장에는 이름이 셋밖에 없었다. 우리는 넷인데.' },
+        { label: '책장을 뜯어 불쏘시개로 쓴다', hint: '등불 +18 · 전원 스트레스 +5', fx: { light: 18, stressAll: 5 }, result: '이상하게도 글자가 먼저 타고 종이는 나중에 탔다.' },
+        { label: '덮어 둔다', hint: '아무 일도 없다', fx: {}, result: '덮어 둔 책 안에서 펜 긁는 소리가 계속 났다.' },
       ],
     },
     lens: {
       title: '금 간 등렌즈', prop: 'booth',
-      text: '사람 키만 한 렌즈가 어둠을 한 점에 모으고 있다. 그 점만은 아무리 비춰도 밝아지지 않는다.',
+      text: '사람 키만 한 렌즈가 어둠을 한 점에 모으고 있다. 불을 아무리 갖다 대도 그 점만은 밝아지지 않는다.',
       choices: [
-        { label: '렌즈를 등불 쪽으로 돌린다', hint: '등불 +30 · 전원 체력 −4', fx: { light: 30, hpAll: -4 }, result: '빛이 돌아왔다. 살갗이 그슬릴 만큼 한꺼번에.' },
-        { label: '등불을 바치고 조각을 떼어 낸다', hint: '등불 −20 · 유물 1개', fx: { light: -20, relic: 1 }, result: '불꽃이 유리 속으로 빨려 들어가고, 조각 하나가 손에 남았다.' },
-        { label: '눈을 돌린다', hint: '아무 일도 없다', fx: {}, result: '눈을 감아도 그 점은 한동안 보였다.' },
+        { label: '렌즈를 등불 쪽으로 돌린다', hint: '등불 +30 · 전원 체력 −4', fx: { light: 30, hpAll: -4 }, result: '빛이 한꺼번에 쏟아져 살갗이 그슬렸다. 그래도 앞은 훤해졌다.' },
+        { label: '등불을 내주고 조각을 떼어 낸다', hint: '등불 −20 · 유물 1개', fx: { light: -20, relic: 1 }, result: '불꽃이 유리 속으로 빨려 들어갔다. 대신 조각 하나가 손에 남았다.' },
+        { label: '눈을 돌린다', hint: '아무 일도 없다', fx: {}, result: '눈을 감아도 그 점이 한동안 어른거렸다.' },
       ],
     },
     rest: {
       title: '마지막 층계참', prop: 'camp',
-      text: '아래에서 빛이 아니라 어둠이 새어 나온다. 숨을 고를 시간은 한 번뿐이다.',
+      text: '아래쪽에서 빛은커녕 어둠이 새어 나온다. 내려가기 전에 숨 돌릴 틈은 이번 한 번뿐이다.',
       choices: [
-        { label: '상처를 돌본다', hint: '전원 최대 체력의 45% 회복', fx: { hpPct: 0.45 }, result: '실과 술과 욕설. 그것으로 충분했다.' },
-        { label: '서로의 이름을 부른다', hint: '전원 스트레스 −45', fx: { stressAll: -45 }, result: '이름을 부르면 대답이 돌아왔다. 넷 다, 아직은.' },
-        { label: '등불을 손질한다', hint: '등불 +35 · 유물 「벼린 유리」가 없으면 획득', fx: { light: 35, relicId: 'glass' }, result: '그을음을 닦고 렌즈를 갈았다. 남은 유리로는 날을 세웠다.' },
+        { label: '상처를 돌본다', hint: '전원 최대 체력의 45% 회복', fx: { hpPct: 0.45 }, result: '실로 꿰매고, 술 붓고, 욕도 했다. 그거면 됐다.' },
+        { label: '서로 이름을 불러 본다', hint: '전원 스트레스 −45', fx: { stressAll: -45 }, result: '이름을 부르면 대답이 돌아왔다. 아직은 넷 다.' },
+        { label: '등불을 손질한다', hint: '등불 +35 · 유물 「벼린 유리」가 없으면 얻는다', fx: { light: 35, relicId: 'glass' }, result: '그을음을 닦고 렌즈를 갈아 끼웠다. 남은 유리는 날을 세워 두었다.' },
       ],
     },
   };
@@ -365,8 +366,8 @@
   // 봉인의 틈에서 얼마나 깊은 곳인가. 던전 이름 앞에 붙는다
   const FLOOR = { shallow: '입구', salt: '지하 1층', archive: '지하 1층', garden: '지하 2층', pump: '지하 2층', chapel: '지하 3층', ship: '지하 3층', deep: '가장 깊은 곳' };
   const EXPEDITIONS = {
-    shallow: { name: '젖은 층계', depth: '얕은 층', power: 1, bonus: 40, need: null, info: '방 10개 안팎 · 쉼터', goal: '붉은 방의 무리를 쓰러뜨린다',
-      desc: '물이 차오르다 만 위쪽 계단. 얕다고 얕보고 내려간 이들의 신발이 층계참마다 놓여 있다.',
+    shallow: { name: '젖은 층계', depth: '얕은 층', power: 1, bonus: 40, need: null, info: '밧줄로 세 층 · 쉼터 · 길목', goal: '맨 아래 길목을 막은 무리를 쓰러뜨린다',
+      desc: '물이 차오르다 만 위쪽 계단. 얕다고 얕보고 내려간 사람들의 신발이 층계참마다 놓여 있다.',
       hall: { battle: 12, event: 15 },
       pools: { battle: ['first', 'pack', 'brine', 'steps'], goal: ['tide', 'knell'], hallBattle: ['drip', 'fang', 'husk'], event: ['confess', 'cellar', 'letter', 'spring', 'coat'] },
       maps: [ // 어느 길로 가도 목표까지 전투 셋을 지난다
@@ -375,8 +376,8 @@
         { rooms: ['S 0 0 start', 'A 1 0 event', 'B 1 1 battle', 'C 0 1 empty', 'D 2 1 event', 'E 2 0 battle', 'F 3 0 rest', 'H 1 2 event', 'I 2 2 battle', 'K 3 2 event', 'L 3 1 battle', 'G 4 1 goal'],
           halls: 'S-A S-C A-B C-B B-D B-H D-E E-F F-L D-I H-I I-K K-L L-G' },
       ] },
-    archive: { name: '가라앉은 서고', depth: '중간 층', power: 1.15, bonus: 70, need: 'shallow', info: '방 14개 안팎 · 쉼터 · 강적', goal: '붉은 방의 무리를 쓰러뜨린다',
-      desc: '칠천 년 전쟁의 기록이 물에 잠긴 곳. 더 아래로 가는 승강기가 이 안에 있다.',
+    archive: { name: '가라앉은 서고', depth: '중간 층', power: 1.15, bonus: 70, need: 'shallow', info: '밧줄로 세 층 · 쉼터 · 강적', goal: '붉은 방의 무리를 쓰러뜨린다',
+      desc: '칠천 년 전쟁의 기록이 물에 잠긴 곳. 더 아래로 내려가는 승강기가 여기 있다.',
       hall: { battle: 12, event: 14 },
       pools: { battle: ['kennel', 'mourners', 'stacks', 'choir', 'vigil'], goal: ['curator'], hallBattle: ['drip', 'fang', 'husk'], event: ['confess', 'letter', 'ledger', 'locker', 'shelf', 'spring'] },
       maps: [ // 가운데를 강적이 막고 있고, 그 뒤에 쉼터가 있다
@@ -385,8 +386,8 @@
         { rooms: ['S 0 0 start', 'A 1 0 battle', 'B 1 1 event', 'C 2 0 event', 'I 3 0 battle', 'D 2 1 battle', 'F 1 2 event', 'E 2 2 empty', 'H 3 1 elite=hard', 'K 4 1 rest', 'L 4 2 event', 'M 5 2 event', 'N 5 1 battle', 'G 6 1 goal'],
           halls: 'S-A A-B A-C C-I I-H B-D D-H B-F F-E E-D H-K K-L L-M M-N K-N N-G' },
       ] },
-    pump: { name: '숨골 양수장', depth: '기계 층', power: 1.35, bonus: 85, need: 'archive', info: '방 12개 안팎 · 쉼터 · 중간 보스', goal: '「숨통지기」를 쓰러뜨린다',
-      desc: '아래층에 고인 물을 퍼 올리던 기계들이 아직 움직인다. 물이 빠진 관마다 숨소리가 남았다. 심부로 가는 문을 숨통지기가 막고 있다.',
+    pump: { name: '숨골 양수장', depth: '기계 층', power: 1.35, bonus: 85, need: 'archive', info: '밧줄로 세 층 · 쉼터 · 강적 · 중간 보스', goal: '「숨통지기」를 쓰러뜨린다',
+      desc: '아래층에 고인 물을 퍼 올리던 기계들이 아직도 돌아간다. 물이 빠진 관에서는 숨소리가 난다. 심부로 가는 문은 숨통지기가 막고 있다.',
       hall: { battle: 14, event: 20 },
       pools: { battle: ['nightshift', 'chainworks', 'drain', 'brood'], hallBattle: ['filter', 'gauge'], event: ['valve', 'coat', 'cistern', 'ledger', 'breath', 'locker'] },
       maps: [ // 가운데는 강적이 지키는 지름길, 위는 쉼터가 있는 돌아가는 길, 아래는 얻을 것이 있는 곁길
@@ -395,8 +396,8 @@
         { rooms: ['S 0 1 start', 'A 1 1 event', 'B 1 0 battle', 'C 2 0 empty', 'D 3 0 rest', 'E 4 0 battle', 'F 2 1 elite=pressure', 'H 3 1 event', 'I 4 1 battle', 'J 1 2 event', 'K 2 2 battle', 'G 5 1 goal=lung'],
           halls: 'S-A A-B B-C C-D D-E E-I A-F F-H H-I A-J J-K K-F I-G' },
       ] },
-    deep: { name: '봉인의 문턱', depth: '심부', power: 1.4, bonus: 0, need: 'pump', info: '방 12개 안팎 · 쉼터 · 보스', goal: '「등을 삼킨 자」를 쓰러뜨린다',
-      desc: '봉인에서 새는 빛을 받아먹고 자란 「등을 삼킨 자」가 지킨다. 그 뒤로 금이 간 문이 하나 보인다.',
+    deep: { name: '봉인의 문턱', depth: '심부', power: 1.4, bonus: 0, need: 'pump', info: '밧줄로 세 층 · 쉼터 · 강적 · 보스', goal: '「등을 삼킨 자」를 쓰러뜨린다',
+      desc: '봉인에서 새어 나온 빛을 받아먹고 자란 「등을 삼킨 자」가 지키고 있다. 그 뒤로 금이 간 문이 하나 보인다.',
       hall: { battle: 8, event: 14 },
       pools: { battle: ['kennel', 'stacks', 'easy', 'vault', 'chainworks'], hallBattle: ['drip', 'husk', 'filter', 'gauge'], event: ['confess', 'letter', 'spring', 'breath', 'cistern', 'shelf', 'lens'] },
       maps: [
@@ -413,12 +414,12 @@
     cost: { rest: 14, heal: 10, crack: 30, hire: 25, cure: 22, gear: [35, 55, 80, 110], items: { oil: 14, bandage: 12, tea: 12 } },
     names: ['마렌', '도겐', '실비오', '우르', '페트라', '한스크', '일로', '카린', '토마르', '베스나', '루카', '오딜', '겔다', '니콜로', '아스트', '므네', '로웬', '타샤', '빌모스', '요나'],
     buildings: {
-      gate: { name: '봉인의 틈', desc: '땅에 뚫린 아가리. 함께 갈 넷과 갈 곳을 정해 내려간다.' },
-      inn: { name: '마른 이불 여관', desc: '창문이 전부 육지 쪽으로 나 있는 여관. 스트레스를 덜어 낸다.', cost: 60, up: '한 번에 줄이는 스트레스 50 → 85' },
-      clinic: { name: '치료소', desc: '몸과 마음의 터진 곳을 꿰맨다. 체력과 붕괴한 마음을 치료한다.', cost: 60, up: '모든 치료비 절반' },
-      forge: { name: '대장간', desc: '소금에 삭은 쇠를 다시 벼린다. 장비 강화는 그 영웅에게 영구히 남는다.', cost: 70, up: '장비를 3단계까지 강화' },
-      shop: { name: '난파 잡화점', desc: '바다가 돌려준 물건을 판다. 소모품은 한 종류에 4개까지 들 수 있다.', cost: 45, up: '모든 물건값 −4' },
-      board: { name: '이름 없는 부두', desc: '갈 곳 없는 떠돌이들이 배를 기다린다. 새 동료를 맞는다. 네 명이 안 되면 품삯을 받지 않는다.', cost: 50, up: '찾아오는 떠돌이 +1, 무기 1단계를 지닌 채 온다' },
+      gate: { name: '봉인의 틈', desc: '땅에 쩍 벌어진 구멍. 함께 갈 넷과 갈 곳을 정해 내려간다.' },
+      inn: { name: '마른 이불 여관', desc: '창문이 죄다 육지 쪽으로 난 여관. 푹 쉬면서 스트레스를 푼다.', cost: 60, up: '한 번에 풀리는 스트레스 50 → 85' },
+      clinic: { name: '치료소', desc: '몸이든 마음이든 터진 곳을 꿰맨다. 체력을 채우고 무너진 마음을 고친다.', cost: 60, up: '치료비가 모두 절반' },
+      forge: { name: '대장간', desc: '소금에 삭은 쇠를 다시 벼린다. 한 번 강화한 장비는 그 영웅에게 계속 남는다.', cost: 70, up: '장비를 3단계까지 강화' },
+      shop: { name: '난파 잡화점', desc: '바다에서 떠밀려 온 물건을 판다. 소모품은 한 종류에 4개까지 들 수 있다.', cost: 45, up: '물건값이 모두 −4' },
+      board: { name: '이름 없는 부두', desc: '갈 곳 없는 떠돌이들이 배를 기다린다. 여기서 새 동료를 들인다. 우리가 네 명이 안 되면 품삯도 안 받고 따라나선다.', cost: 50, up: '찾아오는 떠돌이 +1, 1단계 무기를 들고 온다' },
     },
   };
 

@@ -28,3 +28,10 @@
 .picking .un.me:not(.can) { opacity: 1; }
 /* 100을 넘긴 만큼은 보라색 위에 분홍색으로 다시 찬다 */
 .un .st.hot { background: #9a63dd; }
+/* 기술이 세 장: 글자리를 넓힌다 */
+#pick[data-n="3"] .sk { gap: 8px; padding: 4px 11px; } #pick[data-n="3"] .sk > img { width: 54px; height: 54px; } #pick[data-n="3"] .sk .tx b { font-size: 22px; line-height: 1.15; } #pick[data-n="3"] .sk .tx small { font-size: 18px; line-height: 1.15; } #pick[data-n="3"] .gi { width: 100px; } #pick[data-n="3"] .gi span { display: none; }
+#pick[data-n="3"] .sk .co .go, #pick[data-n="4"] .sk .co .go { width: 3.2em; font-size: 16px; line-height: 1.1; white-space: normal; word-break: keep-all; }
+#pick[data-n="4"] .sk .tx small { font-size: 17px; line-height: 1.08; } #pick[data-n="4"] .sk { padding-top: 2px; padding-bottom: 2px; }
+#pick[data-n="2"] .sk .tx small { font-size: 18px; line-height: 1.12; } #pick[data-n="2"] .sk .co .go { font-size: 17px; } #pick[data-n="3"] .sk .tx small { font-size: 17px; line-height: 1.08; } #pick[data-n="3"] .sk { padding-top: 2px; padding-bottom: 2px; }
+
+/* 사냥개 보리: 발이 닿는 자리를 기준으로 선다 */

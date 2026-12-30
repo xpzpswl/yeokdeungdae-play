@@ -13,10 +13,10 @@
   function where(id) {
     const n = G.NAMED[id], from = G.BASES[n ? n.b : id].from, open = !YD.town.expeditionLocked(camp(), from);
     if (n) return n.r === 4 ? '레이드 보스의 재료로 만드는 전설 장비다.' : `${G.RARE[n.r].name} 등급의 이름 있는 장비다. 던전에서 줍거나, 대장간에서 같은 종류를 만들 때 가끔 나온다.`;
-    return open ? `「${D.EXPEDITIONS[from].name}」의 재료로 대장간에서 만들거나, 던전에서 줍는다.` : '아직 가 보지 못한 곳의 재료로 만든다. 던전에서 줍기도 한다.';
+    return open ? `「${D.EXPEDITIONS[from].name}」의 재료로 대장간에서 만들거나 던전에서 줍는다.` : '아직 가 보지 못한 곳의 재료로 만든다. 던전에서 줍기도 한다.';
   }
   function info(id) {
-    const e = seen(id), n = G.NAMED[id], o = G.BASES[n ? n.b : id], lore = camp().lore, line = o.line ? `${G.LINES[o.line].name} ` : '';
+    const e = seen(id), n = G.NAMED[id], o = G.BASES[n ? n.b : id], lore = camp().lore, line = G.ofWho(o);
     if (!e) return `<div class="dx-in"><h3 class="dim"><span class="g-i">${YD.art.icon(picOf(id))}</span><span>? ? ?<small>${line}${G.SLOT[o.slot]}</small></span></h3><p>${where(id)}</p></div>`;
     const skills = o.sk.map((k) => D.SKILLS[k].name).join(', ');
     return `<div class="dx-in"><h3 class="${G.RARE[e.r].cls}"><span class="g-i ${G.RARE[e.r].cls}">${YD.art.icon(picOf(id))}</span><span>${nameOf(id)}<small>${n ? `${n.aka} · ` : ''}${YD.gearUI.kin(n ? { x: id } : { b: id })}${line}${G.SLOT[o.slot]} · 가장 좋은 것: ${G.RARE[e.r].name}</small></span></h3>${n ? `<p class="g-own"><b>고유 효과</b> ${n.desc}</p>${YD.gearUI.tale({ x: id })}` : YD.gearUI.tale({ b: id })}${skills ? `<p>기술: <b>${skills}</b></p>` : ''}
@@ -35,7 +35,7 @@
   const giftText = (g) => (g.silver ? `은화 ${g.silver}` : g.page ? '비전서 한 쪽' : G.matText(g));
   function gifts() {
     const row = (p) => { const ok = !p.got && p.n >= p.at; return `<div class="dx-gift ${p.got ? 'got' : ok ? 'ok' : ''}"><span><b>${p.kind === 'found' ? `장비 ${p.at}종 발견` : `장비 ${p.at}번 깨우기`}</b><small>${giftText(p.gift)}</small></span>${p.got ? '<em>받았다</em>' : ok ? `<button type="button" class="main" data-dex="claim" data-v="${p.id}">받기</button>` : `<em>${p.n} / ${p.at}</em>`}</div>`; };
-    const l = K.prizes(camp()); return `<div class="dx-gifts"><div>${l.filter((p) => p.kind === 'found').map(row).join('')}</div><div>${l.filter((p) => p.kind === 'awake').map(row).join('')}<p class="note">같은 장비라도 요검, 마검, 성검, 신검으로 깨울 때마다 하나씩 센다. 장비를 잃어도 도감은 남는다.</p></div></div>`;
+    const l = K.prizes(camp()); return `<div class="dx-gifts"><div>${l.filter((p) => p.kind === 'found').map(row).join('')}</div><div>${l.filter((p) => p.kind === 'awake').map(row).join('')}<p class="note">같은 장비라도 요검, 마검, 성검, 신검으로 깨울 때마다 따로 센다. 장비를 잃어도 도감에는 남는다.</p></div></div>`;
   }
   function draw() {
     const c = camp(), t = K.tally(c), gift = K.prizes(c).filter((p) => !p.got && p.n >= p.at).length, l = !TABS[tab][1] ? [] : list(tab), was = document.querySelector('.dx-grid'), top = was && was.dataset.tab === tab ? was.scrollTop : 0;

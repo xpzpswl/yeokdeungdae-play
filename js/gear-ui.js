@@ -32,8 +32,7 @@
     };
     const base = `<button type="button" class="gw-node base open ${plain ? 'on' : ''}" data-gw="evo" data-v="" aria-pressed="${plain}"><b>처음 모습</b><em>${plain ? '지금 모습' : town ? '눌러서 바꾸기' : ''}</em></button>`;
     const t = G.titles(it, known).sort((x, y) => y.got - x.got || y.read - x.read || y.n / y.max - x.n / x.max), dark = t.filter((x) => !x.read).length;
-    return `${G.hums(it, known) ? '<p class="gw-hum">장비가 떨린다. 무언가를 이룬 모양인데, 그것을 적은 비전서를 아직 찾지 못했다.</p>' : ''}<section><h3>접두사 <small>${Object.keys(known).length ? '비전서를 읽은 만큼 조건이 드러난다' : '조건은 던전 어딘가의 비전서에 적혀 있다'}</small></h3><div class="gw-tree"><div>${base}</div><div>${node(by('famed'))}</div><div>${['demon', 'dark', 'holy', 'divine'].map((k) => node(by(k))).join('')}</div></div></section>
-      <section><h3>칭호 <small>얻은 칭호의 효과는 모두 함께 걸린다. 앞세울 이름만 고른다</small></h3><div class="gw-titles">${t.filter((x) => x.read).map((x) => (x.got ? `<button type="button" class="gw-node open ${x.on ? 'on' : ''}" data-gw="title" data-v="${x.k}" aria-pressed="${x.on}"><b>${x.name}</b><em>${x.on ? '앞세운 칭호' : town ? '앞세우기' : '얻음'}</em><small class="gw-eff">${x.effect}</small></button>` : `<div class="gw-node shut"><b>${x.name}</b><small>${x.ask}</small>${meter(x.n, x.max)}<small class="gw-eff">${x.effect}</small></div>`)).join('')}${dark ? `<div class="gw-node shut veil"><b>? ? ?</b><small>아직 모르는 칭호 ${dark}개</small></div>` : ''}</div></section>`;
+    return `${G.hums(it, known) ? '<p class="gw-hum">장비가 떨린다. 뭔가 이룬 모양인데, 그걸 적어 둔 비전서를 아직 못 찾았다.</p>' : ''}<section><h3>접두사 <small>${Object.keys(known).length ? '비전서를 찾은 만큼 조건이 드러난다' : '조건은 던전 어딘가의 비전서에 적혀 있다'}</small></h3><div class="gw-tree"><div>${base}</div><div>${node(by('famed'))}</div><div>${['demon', 'dark', 'holy', 'divine'].map((k) => node(by(k))).join('')}</div></div></section><section><h3>칭호 <small>얻은 칭호의 효과는 모두 받는다. 앞에 붙일 이름만 고른다</small></h3><div class="gw-titles">${t.filter((x) => x.read).map((x) => (x.got ? `<button type="button" class="gw-node open ${x.on ? 'on' : ''}" data-gw="title" data-v="${x.k}" aria-pressed="${x.on}"><b>${x.name}</b><em>${x.on ? '앞에 붙인 칭호' : town ? '앞에 붙이기' : '얻음'}</em><small class="gw-eff">${x.effect}</small></button>` : `<div class="gw-node shut"><b>${x.name}</b><small>${x.ask}</small>${meter(x.n, x.max)}<small class="gw-eff">${x.effect}</small></div>`)).join('')}${dark ? `<div class="gw-node shut veil"><b>? ? ?</b><small>아직 모르는 칭호 ${dark}개</small></div>` : ''}</div></section>`;
   }
   // 노인의 손에서 깨어나는 순간
   function woke(r) {
@@ -56,27 +55,27 @@
     const key = M.jobOf(e), full = M.held(it).length >= M.MAX ? M.held(it)[0] : null, left = waiting().length, id = `data-id="${it.id}" data-u="${e.uid}"`;
     const card = (k, over) => { const m = M.MEM[k]; return `<button type="button" class="gm-card" data-mem="pick" data-v="${k}" ${id}>${YD.art.icon('mem_' + k)}<span><small>${over}</small><b>${m.name}</b><q>${m.say}</q><em>${m.desc}</em></span></button>`; };
     YD.sound.play('deed');
-    YD.ui.modal(`<div class="gm ${tone(it)}"><figure>${YD.art.portrait(key)}<figcaption><b>${esc(e.name)}</b><small>${place(it, e)}대 사용자 · ${e.role}</small><small>「${e.end}」에서 쓰러짐</small></figcaption></figure>
+    YD.ui.modal(`<div class="gm ${tone(it)}"><figure>${YD.art.portrait(key)}<figcaption><b>${esc(e.name)}</b><small>${place(it, e)}대 주인 · ${e.role}</small><small>「${e.end}」에서 쓰러짐</small></figcaption></figure>
       <div><p class="over">전 주인의 마지막 기억${left > 1 ? ` · 남은 기억 ${left}` : ''}</p><h2>${big(it)}<span>${esc(G.nameOf(it))}</span></h2><p>${esc(e.name)}의 기억이 남아 있다. <b>하나만</b> 새길 수 있다.</p>
       <div class="gm-two">${card(e.mem.opts[0], '어떻게 쓰러졌나')}${card(e.mem.opts[1], '어떻게 싸웠나')}</div>
       ${e.will && !L.isDone(e) ? `<p class="wl-say">${YD.art.icon('will')}<span><b>유언</b> “${L.say(e)}”<small>${L.ask(e)}</small></span></p>` : ''}
-      ${full ? `<p class="gm-full">기억은 ${M.MAX}개까지 또렷하다. 새로 새기면 ${esc(full.name)}의 「${M.MEM[full.mem.got].name}」${YD.util.josa(M.MEM[full.mem.got].name, '이', '가').slice(M.MEM[full.mem.got].name.length)} 흐려진다.</p>` : ''}
+      ${full ? `<p class="gm-full">기억은 ${M.MAX}개까지 또렷하게 남는다. 새로 새기면 ${esc(full.name)}의 「${M.MEM[full.mem.got].name}」${YD.util.josa(M.MEM[full.mem.got].name, '이', '가').slice(M.MEM[full.mem.got].name.length)} 흐려진다.</p>` : ''}
       <div class="row"><button type="button" data-mem="later" ${id}>나중에 정한다</button>${full ? `<button type="button" data-mem="pass" ${id}>새기지 않고 보내 준다</button>` : ''}</div></div></div>`, 'wide gmbox');
   }
   function engraved(r) {
     const m = M.MEM[r.e.mem.got];
     YD.sound.play('perk');
-    YD.ui.modal(`<div class="gm done ${tone(r.it)}"><div class="gm-seal">${big(r.it)}${YD.art.icon('mem_' + r.e.mem.got)}</div><div><p class="over">기억을 새겼다</p><h2>${m.name}</h2><p class="gm-say">“${m.say}”</p><p class="g-own mem"><b>${esc(r.e.name)}의 기억</b> ${m.desc}</p><p class="note">이 장비를 지닌 이가 효과를 받는다. 전투에서 가끔 ${esc(r.e.name)}의 목소리가 들린다.</p>${r.e.will ? L.isDone(r.e) ? '' : will(r.it, r.e) : ''}<div class="row"><button type="button" class="main" data-guild="next">간직한다</button></div></div></div>`, 'wide gmbox');
+    YD.ui.modal(`<div class="gm done ${tone(r.it)}"><div class="gm-seal">${big(r.it)}${YD.art.icon('mem_' + r.e.mem.got)}</div><div><p class="over">기억을 새겼다</p><h2>${m.name}</h2><p class="gm-say">“${m.say}”</p><p class="g-own mem"><b>${esc(r.e.name)}의 기억</b> ${m.desc}</p><p class="note">이 장비를 지닌 사람이 효과를 받는다. 싸우다 보면 가끔 ${esc(r.e.name)}의 목소리가 들린다.</p>${r.e.will ? L.isDone(r.e) ? '' : will(r.it, r.e) : ''}<div class="row"><button type="button" class="main" data-guild="next">간직한다</button></div></div></div>`, 'wide gmbox');
   }
   // ---------- 전 주인의 유언 ----------
   const L = YD.will;
-  const will = (it, e) => { const w = e.will, ok = L.isDone(e); return `<p class="g-own wl ${ok ? 'ok' : ''} ${L.faded(it, e) ? 'faded' : ''}">${YD.art.icon('will')}<span><b>${esc(e.name)}의 유언${ok ? ` 「${L.name(e)}」` : ''}</b> ${ok ? `${L.gift(e)}<small>${esc(w.by || '용병단')}이(가) 이루었다${L.faded(it, e) ? `. 효과는 최근 ${L.MAX}개까지만 남는다` : ''}</small>` : `${L.ask(e)}<small>“${L.say(e)}” 이루면 ${L.gift(e)}</small>`}</span>${ok ? '' : `<em class="wl-n">${w.n} / ${w.max}</em>`}</p>`.replace(`${esc(w.by || '용병단')}이(가)`, esc(YD.util.josa(w.by || '용병단', '이', '가'))); };
+  const will = (it, e) => { const w = e.will, ok = L.isDone(e); return `<p class="g-own wl ${ok ? 'ok' : ''} ${L.faded(it, e) ? 'faded' : ''}">${YD.art.icon('will')}<span><b>${esc(e.name)}의 유언${ok ? ` 「${L.name(e)}」` : ''}</b> ${ok ? `${L.gift(e)}<small>${esc(w.by || '용병단')}이(가) 이뤄 줬다${L.faded(it, e) ? `. 효과는 최근 ${L.MAX}개까지만 남는다` : ''}</small>` : `${L.ask(e)}<small>“${L.say(e)}” 이뤄 주면 ${L.gift(e)}</small>`}</span>${ok ? '' : `<em class="wl-n">${w.n} / ${w.max}</em>`}</p>`.replace(`${esc(w.by || '용병단')}이(가)`, esc(YD.util.josa(w.by || '용병단', '이', '가'))); };
   const wills = (it) => L.open(it).concat(L.kept(it).reverse()).map((e) => will(it, e)).join('');
   // 용병단에 남은 유언 모두. 지니고 있는 것부터
   const owed = (c) => K.all(c).flatMap((it) => L.open(it).map((e) => ({ it, e, h: K.holder(c, it.id) }))).sort((a, b) => !!b.h - !!a.h || b.e.will.n / b.e.will.max - a.e.will.n / a.e.will.max);
   function owedList() {
     const c = camp(), l = owed(c), gone = YD.thief.field(c).reduce((n, it) => n + L.open(it).length, 0);
-    YD.ui.modal(`<h2>남은 유언 ${l.length}</h2><p class="note">떠난 이가 장비에 남긴 부탁이다. 그 장비를 지니고 이뤄 주면 장비에 힘이 남고, 은화 ${L.PAY.silver}, 남은 불씨 ${L.PAY.spark}, 명성 ${L.PAY.fame}을 얻는다.${gone ? ` 던전에 두고 온 장비에도 ${gone}개가 남아 있다.` : ''}</p><div class="wl-list">${l.map(({ it, e, h }) => `<button type="button" data-gear="${it.id}" data-tab="stat">${U().gi(it)}<span><b>${esc(e.name)}의 유언</b><em>${L.ask(e)}</em><small>${h ? `${h.name}이 지니고 있다${c.party.includes(h.uid) ? ' · 출발조' : ''}`.replace(`${h.name}이 `, YD.util.josa(h.name, '이', '가') + ' ') : '창고에 있다'} · 이루면 ${L.gift(e)}</small></span><i>${e.will.n} / ${e.will.max}</i></button>`).join('') || '<p class="empty">남은 유언이 없다.</p>'}</div><div class="row"><button type="button" class="main" data-t="shutModal">닫기</button></div>`, 'wide');
+    YD.ui.modal(`<h2>남은 유언 ${l.length}</h2><p class="note">떠난 사람이 장비에 남긴 부탁이다. 그 장비를 지니고 이뤄 주면 장비에 힘이 깃들고, 은화 ${L.PAY.silver}, 남은 불씨 ${L.PAY.spark}, 명성 ${L.PAY.fame}을 얻는다.${gone ? ` 던전에 두고 온 장비에도 ${gone}개가 남아 있다.` : ''}</p><div class="wl-list">${l.map(({ it, e, h }) => `<button type="button" data-gear="${it.id}" data-tab="stat">${U().gi(it)}<span><b>${esc(e.name)}의 유언</b><em>${L.ask(e)}</em><small>${h ? `${h.name}이 지니고 있다${c.party.includes(h.uid) ? ' · 출발조' : ''}`.replace(`${h.name}이 `, YD.util.josa(h.name, '이', '가') + ' ') : '창고에 있다'} · 이뤄 주면 ${L.gift(e)}</small></span><i>${e.will.n} / ${e.will.max}</i></button>`).join('') || '<p class="empty">남은 유언이 없다.</p>'}</div><div class="row"><button type="button" class="main" data-t="shutModal">닫기</button></div>`, 'wide');
   }
   document.addEventListener('click', (ev) => { if (ev.target.closest('[data-will]') && camp()) { YD.sound.play('click'); owedList(); } });
 
@@ -91,14 +90,14 @@
     if (h) return heart(h, it);
     if (!inTown() || !c || away(it)) return '';
     const by = (k) => c.roster.filter((x) => G.fits(x, it) && (HR.feel(x, it) || {}).k === k).map((x) => esc(x.name)).join(', '), love = by('love'), shun = by('shun');
-    return love || shun ? `<p class="hr-who">${love ? `<span class="love"><b>아끼는 이</b> ${love}</span>` : ''}${shun ? `<span class="shun"><b>꺼리는 이</b> ${shun}</span>` : ''}</p>` : '';
+    return love || shun ? `<p class="hr-who">${love ? `<span class="love"><b>아끼는 사람</b> ${love}</span>` : ''}${shun ? `<span class="shun"><b>꺼리는 사람</b> ${shun}</span>` : ''}</p>` : '';
   }
 
   // ---------- 네임드 ----------
   const named = (it) => (it && it.x ? `<u class="nm-tag">네임드</u> ${G.NAMED[it.x].aka} · ` : '');
   // 어느 종족의 것인지
   const kin = (it) => { const k = YD.tale.kinOf(it); return `<u class="kin-tag ${k}">${k === 'none' ? '주인 모름' : k === 'both' ? '천족 · 악마족' : YD.tale.KIN[k]}</u> `; };
-  const story = (it) => { const a = YD.tale.born(it), b = YD.tale.kinOf(it); return `<div class="nm-tale plain ${b}"><b>${YD.tale.KIN[a]}의 본${a === b ? '' : ` · 깨어나 ${YD.tale.KIN[b]}의 것이 되었다`}</b><span>${YD.tale.storyOf(it)}</span></div>`; };
+  const story = (it) => { const a = YD.tale.born(it), b = YD.tale.kinOf(it); return `<div class="nm-tale plain ${b}"><b>${YD.tale.KIN[a]}의 장비${a === b ? '' : ` · 깨어나 ${YD.tale.KIN[b]}의 것이 됐다`}</b><span>${YD.tale.storyOf(it)}</span></div>`; };
   const tale = (it) => { const t = YD.tale.taleOf(it); return !it.x ? story(it) : t ? `<div class="nm-tale"><b>${t[0]} · ${t[1]}</b><span>${t[2]}</span></div>` : ''; };
   // ---------- 승급 ----------
   const RI = YD.rise, gr = (r) => G.RARE[r].name;
@@ -107,7 +106,7 @@
     const r = RI.road(it), bar = (t, n, m) => `<span class="${n >= m ? 'ok' : ''}">${t} ${n}&nbsp;/&nbsp;${m}<i><u style="width:${(n / m) * 100}%"></u></i></span>`;
     if (r) return `<div class="rs r${r.to}"><b>${gr(it.r)} 태생</b> <small>${gr(r.to)} 등급으로 한 번 승급 · +${RI.TOP}까지 강화</small><div class="rs-go">${bar('강화', r.up, r.upMax)}${bar('세월', r.years, r.yearsMax)}</div></div>`;
     if (RI.risen(it)) return `<div class="rs r${it.r}"><b>${gr(RI.born(it))} 태생, ${YD.util.josa(gr(it.r), '으로', '로')} 승급</b> <small>+${RI.TOP}까지 강화할 수 있다</small></div>`;
-    if (it.r === 3) return `<div class="rs r3"><b>영웅 태생</b> <small>${it.sk ? '타고난 기술이 하나 더 있다. ' : ''}${RI.top(it, true) > G.UP_MAX ? `이름 새기는 집의 노인이 +${RI.BORN}까지 벼릴 수 있다` : `${G.peak(it) >= 2 ? '' : '상위 접두사가 깨어나고 '}세월 ${RI.DEEP}을 채우면 이름 새기는 집의 노인이 +${RI.BORN}까지 벼린다`}</small><div class="rs-go">${bar('세월', Math.min(RI.DEEP, YD.legacy.years(it)), RI.DEEP)}</div></div>`;
+    if (it.r === 3) return `<div class="rs r3"><b>영웅 태생</b> <small>${it.sk ? '타고난 기술이 하나 더 있다. ' : ''}${RI.top(it, true) > G.UP_MAX ? `이름 새기는 집의 노인이 +${RI.BORN}까지 벼릴 수 있다` : `${G.peak(it) >= 2 ? '' : '상위 접두사가 깨어나고 '}세월 ${RI.DEEP}을 채우면 이름 새기는 집의 노인이 +${RI.BORN}까지 벼려 준다`}</small><div class="rs-go">${bar('세월', Math.min(RI.DEEP, YD.legacy.years(it)), RI.DEEP)}</div></div>`;
     return '';
   }
   const riseSay = (it) => (RI.risen(it) ? `<p class="rs-say">${esc(it.log.rise.say)}</p>` : '');
@@ -120,7 +119,7 @@
   const minds = (it) => M.held(it).map((e) => `<p class="g-own mem">${YD.art.icon('mem_' + e.mem.got)}<span><b>${esc(e.name)}의 기억 「${M.MEM[e.mem.got].name}」</b> ${M.MEM[e.mem.got].desc}</span></p>`).join('') + (inTown() && !away(it) ? M.wait(it).map((e) => `<button type="button" class="gm-wait" data-mem="open" data-id="${it.id}" data-u="${e.uid}">${esc(e.name)}의 마지막 기억이 남아 있다. 눌러서 새기기</button>`).join('') : '');
   // 이력의 그 사람 아래에 적는 한 줄
   const trace = (it, e) => mind1(it, e) + (e.will ? `<small class="gm-line wl-line ${L.isDone(e) ? 'ok' : ''}">유언: ${L.ask(e)} ${L.isDone(e) ? `<b>이룸</b> · ${esc(e.will.by || '용병단')}` : `<b>${e.will.n}&nbsp;/&nbsp;${e.will.max}</b>`}</small>` : '');
-  const mind1 = (it, e) => { const m = e.mem && e.mem.got && M.MEM[e.mem.got]; return m ? `<small class="gm-line ${e.mem.faded ? 'faded' : ''}">“${m.say}”<br>기억 「${m.name}」 ${e.mem.faded ? '흐려졌다' : m.desc}</small>` : e.mem && !e.mem.skip ? '<small class="gm-line">마지막 기억이 새겨지기를 기다린다</small>' : ''; };
+  const mind1 = (it, e) => { const m = e.mem && e.mem.got && M.MEM[e.mem.got]; return m ? `<small class="gm-line ${e.mem.faded ? 'faded' : ''}">“${m.say}”<br>기억 「${m.name}」 ${e.mem.faded ? '흐려졌다' : m.desc}</small>` : e.mem && !e.mem.skip ? '<small class="gm-line">마지막 기억을 아직 새기지 않았다</small>' : ''; };
   document.addEventListener('click', (ev) => {
     const t = ev.target.closest('[data-mem]');
     if (!t) return;
@@ -138,10 +137,10 @@
   const pair = (a, b, cls) => `<span class="ti-pair ${cls || ''}">${U().gi(a)}<i></i>${b ? U().gi(b) : '<span class="g-i none"></span>'}</span>`;
   // 짝이 지금 어디 있나
   function whereIs(it, m) {
-    if (!inTown()) { const h = YD.ui.run.party.find((x) => tied(x, it)); return h ? [1, `${h.name}에게서 깨어 있다`] : [0, '함께 장착하면 깨어난다']; }
+    if (!inTown()) { const h = YD.ui.run.party.find((x) => tied(x, it)); return h ? [1, `${h.name}의 손에서 깨어났다`] : [0, '함께 장착하면 깨어난다']; }
     const c = camp(), h = K.holder(c, it.id), o = K.holder(c, m.id), p = c.piles.find((x) => x.thief && x.thief.it.id === m.id);
-    if (h && tied(h, it)) return [1, `${h.name}에게서 깨어 있다`];
-    return [0, p ? `짝은 ${YD.thief.nameOf(p.thief)}의 손에 있다. 이 장비를 지니고 가면 괴물에게 피해 +${Math.round(TI.CALL * 100)}%` : YD.thief.field(c).some((x) => x.id === m.id) ? '짝이 아직 던전에 있다' : o ? `짝은 ${o.name}에게 있다. 한 사람이 함께 장착하면 깨어난다` : '짝은 창고에 있다. 함께 장착하면 깨어난다'];
+    if (h && tied(h, it)) return [1, `${h.name}의 손에서 깨어났다`];
+    return [0, p ? `짝은 ${YD.thief.nameOf(p.thief)}의 손에 있다. 이 장비를 지니고 가면 그 괴물에게 피해 +${Math.round(TI.CALL * 100)}%` : YD.thief.field(c).some((x) => x.id === m.id) ? '짝이 아직 던전에 있다' : o ? `짝은 ${o.name}에게 있다. 한 사람이 함께 장착하면 깨어난다` : '짝은 창고에 있다. 함께 장착하면 깨어난다'];
   }
   function ties(it) {
     const l = it.log, m = l.mate;
@@ -159,7 +158,7 @@
     const it = find(cur);
     if (!it) return;
     const o = G.BASES[it.b], h = K.holder(camp(), it.id), ready = G.ready(it, lore()).length || G.opened(it).length > 1, was = document.querySelector('.gw-body'), top = was && was.dataset.tab === tab ? was.scrollTop : 0;
-    YD.ui.over(`<div class="gw ${tone(it)}"><header>${big(it)}<div><p>${named(it)}${kin(it)}${G.RARE[it.r].name} ${o.line ? G.LINES[o.line].name + ' ' : ''}${G.SLOT[o.slot]}${G.kindName(it) ? ` · ${G.kindName(it)}` : ''}${h ? ` · ${h.name} 착용 중` : ''}</p><h2>${esc(G.nameOf(it))}</h2>${G.lastTitle(it) ? `<p class="gw-title">${G.lastTitle(it)}</p>` : ''}${it.log.who.length ? `<p class="gw-sum">${it.log.who.length}대째 · 처치 ${it.log.kills}${it.log.who.some((e) => e.end) ? ` · 떠나보낸 주인 ${it.log.who.filter((e) => e.end).length}명` : ''}</p>` : ''}</div></header>
+    YD.ui.over(`<div class="gw ${tone(it)}"><header>${big(it)}<div><p>${named(it)}${kin(it)}${G.RARE[it.r].name} ${G.ofWho(o)}${G.SLOT[o.slot]}${G.kindName(it) ? ` · ${G.kindName(it)}` : ''}${h ? ` · ${h.name} 착용 중` : ''}</p><h2>${esc(G.nameOf(it))}</h2>${G.lastTitle(it) ? `<p class="gw-title">${G.lastTitle(it)}</p>` : ''}${it.log.who.length ? `<p class="gw-sum">${it.log.who.length}대째 · 처치 ${it.log.kills}${it.log.who.some((e) => e.end) ? ` · 떠나보낸 주인 ${it.log.who.filter((e) => e.end).length}명` : ''}</p>` : ''}</div></header>
       <nav class="gw-tabs">${Object.keys(TABS).map((k) => `<button type="button" class="${k === tab ? 'sel' : ''}" data-gw="tab" data-v="${k}" aria-pressed="${k === tab}">${TABS[k][0]}${k === 'evo' && ready ? ' ●' : k === 'past' && it.log.who.length ? ` ${it.log.who.length}대` : ''}</button>`).join('')}<button type="button" class="main" data-do="closeHelp">닫기</button></nav>
       <div class="gw-body" data-tab="${tab}">${TABS[tab][1](it)}</div></div>`, 'wide gwbox');
     document.querySelector('.gw-body').scrollTop = top;
@@ -190,8 +189,8 @@
     const s = G.BASES[it.b].slot, own = it.x && G.NAMED[it.x], fit = run.party.filter((h) => G.fits(h, it)), names = (l) => l.map((k) => D.SKILLS[k].name).join(', ');
     const all = G.lines(it), change = (h) => { const l = diff(h, it).filter((x) => !top || h.gear[s] || !all.includes(x[0])); return top && !l.length ? '' : chips(l); }; // 빈 칸이면 위에 적은 능력이 그대로 늘어난다
     if (!quiet) YD.sound.play(it.r >= 3 ? 'perk' : 'reward');
-    YD.ui.modal(`${top ? `<div class="sp">${top}<h3>새 장비를 찾았다</h3>` : ''}<div class="gr ${tone(it)}">${burst(it)}<div class="gr-in"><p class="over">${named(it)}${G.RARE[it.r].name} ${G.SLOT[s]}${G.BASES[it.b].line ? ` · ${G.LINES[G.BASES[it.b].line].name} 계열` : ''}</p><h2>${esc(G.nameOf(it))}</h2><p class="g-stat">${G.lines(it).filter((t) => !own || t !== own.desc).map((t) => `<b>${t}</b>`).join('')}</p>${own ? `<p class="g-own"><b>고유 효과</b> ${own.desc}</p>${top ? '' : tale(it)}` : ''}${s === 'c' ? '' : `<p class="gr-sk">기술: <b>${names(G.skillsOf(it))}</b></p>`}</div>
-      <div class="gr-fit">${fit.map((h) => `<div><span class="mini">${YD.art.head(h)}</span><p><b>${h.name}</b> <small>${h.gear[s] ? esc(G.nameOf(h.gear[s])) : s === 'c' ? '빈 장신구 칸' : `낡은 ${G.SLOT[s]}`}${s === 'c' ? '' : ` (${names(skillsNow(h, s))})`}</small><span class="gr-diff">${change(h)}</span></p><button type="button" class="${top ? 'main' : ''}" data-gw="wear" data-v="${h.uid}" data-id="${it.id}">지금 장착하기</button></div>`).join('') || '<p class="note">지금 일행 가운데 쓸 수 있는 사람이 없다. 마을에서 임자를 찾아 주자.</p>'}</div>
+    YD.ui.modal(`${top ? `<div class="sp">${top}<h3>새 장비를 찾았다</h3>` : ''}<div class="gr ${tone(it)}">${burst(it)}<div class="gr-in"><p class="over">${named(it)}${G.RARE[it.r].name} ${G.SLOT[s]}${G.BASES[it.b].line ? ` · ${G.BASES[it.b].only ? G.ofWho(G.BASES[it.b]).trim() : G.LINES[G.BASES[it.b].line].name + ' 계열'}` : ''}</p><h2>${esc(G.nameOf(it))}</h2><p class="g-stat">${G.lines(it).filter((t) => !own || t !== own.desc).map((t) => `<b>${t}</b>`).join('')}</p>${own ? `<p class="g-own"><b>고유 효과</b> ${own.desc}</p>${top ? '' : tale(it)}` : ''}${s === 'c' ? '' : `<p class="gr-sk">기술: <b>${names(G.skillsOf(it))}</b></p>`}</div>
+      <div class="gr-fit">${fit.map((h) => `<div><span class="mini">${YD.art.head(h)}</span><p><b>${h.name}</b> <small>${h.gear[s] ? esc(G.nameOf(h.gear[s])) : s === 'c' ? '빈 장신구 칸' : `낡은 ${G.SLOT[s]}`}${s === 'c' ? '' : ` (${names(skillsNow(h, s))})`}</small><span class="gr-diff">${change(h)}</span></p><button type="button" class="${top ? 'main' : ''}" data-gw="wear" data-v="${h.uid}" data-id="${it.id}">지금 장착하기</button></div>`).join('') || '<p class="note">지금 일행 중에는 쓸 사람이 없다. 마을에서 임자를 찾아 주자.</p>'}</div>
       <div class="row"><button type="button" class="${top ? '' : 'main'}" data-gw="pack">가방에 넣기</button></div></div>${top ? '</div>' : ''}`, top ? `full spoils ${YD.fight.on ? '' : 'alone'}` : 'wide');
     return true;
   }
@@ -228,7 +227,7 @@
     units.querySelectorAll('.g-grave').forEach((e) => e.remove());
     dead.forEach((h, i) => {
       const it = h.gear.w || G.items(h)[0], el = document.createElement('div');
-      el.className = `g-grave ${tone(it)}`; el.style.left = xOf(run.party.length + i + 1) + '%'; el.title = `${h.name}의 ${G.tagOf(it)}. 이기면 거둘 수 있다`;
+      el.className = `g-grave ${tone(it)}`; el.style.left = xOf(run.party.length + i + 1) + '%'; el.title = `${h.name}의 ${G.tagOf(it)}. 이기면 되찾을 수 있다`;
       el.innerHTML = `<span>${YD.art.icon(G.iconOf(it))}</span><small>${h.name}</small>`;
       units.appendChild(el);
     });

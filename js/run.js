@@ -82,7 +82,7 @@
   const fights = (kind) => kind === 'battle' || kind === 'elite' || kind === 'goal';
   const room = (run) => run.map.rooms[run.at];
   // 지금 서 있는 곳의 내용: 통로면 통로, 아니면 방
-  const spot = (run) => (run.hall ? run.map.halls[run.hall.i] : room(run));
+  const spot = (run) => (run.hall ? run.map.halls[run.hall.i] : run.rope ? YD.rope.spot(run) : room(run));
   // 지금 방에서 나갈 수 있는 곳들
   function exits(run) {
     return run.map.halls.map((h, i) => ({ i, h })).filter(({ h }) => h.a === run.at || h.b === run.at).map(({ i, h }) => {
@@ -183,7 +183,8 @@
   }
 
   // 만난 것을 끝내고 가던 길로 돌아온다
-  function leaveSpot(run) {
+  function leaveSpot(run) { leaveIt(run); if (run.rope) YD.rope.leave(run); }
+  function leaveIt(run) {
     if (run.event && run.event.id === 'x_meal') { run.event = null; run.phase = 'room'; return; } // 식사는 이미 볼일이 끝난 방에서 한다
     const s = spot(run);
     if (run.rover) { // 떠돌이 보스는 방의 것이 아니다: 물리치면 그 방에 막 들어선 때로 돌아간다
@@ -293,6 +294,7 @@
     const slipped = Lab.slip(run, b);
     Lab.afterFight(run, b.over);
     Lab.cool(run);
+    if (run.rope && b.over !== 'lose') YD.rope.fought(run, b.over);
     if (b.over === 'fled') { // 앞 방으로 물러나고, 다시 가면 전투를 처음부터 치른다
       run.party.forEach((h) => { settle(h); stressOut(h, Lab.fleeStress(run)); });
       if (run.hall) run.hall = null; // 통로에서는 떠나온 방으로, 방에서는 직전 방으로 물러난다
@@ -368,11 +370,11 @@
     if (id === 'bandage') {
       const h = run.party.slice().sort((a, b) => a.hp / a.maxHp - b.hp / b.maxHp)[0];
       h.hp = Math.min(h.maxHp, h.hp + 12);
-      return { ok: true, text: `${h.name}의 상처를 감았다. 체력 +12` };
+      return { ok: true, text: `${h.name}의 상처에 붕대를 감았다. 체력 +12` };
     }
     const h = run.party.slice().sort((a, b) => b.stress - a.stress)[0];
     stressOut(h, -35);
-    return { ok: true, text: `${josa(h.name, '이', '가')} 차를 비웠다. 스트레스 −35` };
+    return { ok: true, text: `${josa(h.name, '이', '가')} 차를 마셨다. 스트레스 −35` };
   }
 
   // 이동 중 대열 변경: i번과 i+1번을 바꾼다
@@ -392,5 +394,5 @@
     return true;
   }
 
-  YD.run = { named, makeHero, rollHero, giveMind, spotChance, retreat, newRun, exits, go, walk, spot, room, free, fights, chooseEvent, continueEvent, choiceBlocked, finishBattle, pickReward, itemBlocked, useItem, swapParty, applyEffects };
+  YD.run = { enter, named, makeHero, rollHero, giveMind, spotChance, retreat, newRun, exits, go, walk, spot, room, free, fights, chooseEvent, continueEvent, choiceBlocked, finishBattle, pickReward, itemBlocked, useItem, swapParty, applyEffects };
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -6,15 +6,15 @@
   const AT = [5, 12], DEEP = 1.6, CALL = 0.15, KEEP = 5;
   const KIND = {
     // 무엇을 함께 겪었나
-    edge: { name: '나란한 칼자국', why: '함께 많은 적을 쓰러뜨렸다', mod: { dmg: 0.07 } },
-    door: { name: '함께 넘은 문턱', why: '던전의 주인을 거듭 함께 이겼다', mod: { dmg: 0.1, prot: 0.05 }, cond: '강적이나 던전의 주인과 싸울 때', when: (b) => M.big(b.run) },
+    edge: { name: '나란한 칼자국', why: '많은 적을 함께 쓰러뜨렸다', mod: { dmg: 0.07 } },
+    door: { name: '함께 넘은 문턱', why: '던전의 주인을 여러 번 함께 쓰러뜨렸다', mod: { dmg: 0.1, prot: 0.05 }, cond: '강적이나 던전의 주인과 싸울 때', when: (b) => M.big(b.run) },
     dark: { name: '어둠 속의 신호', why: '어두운 곳에서 함께 싸웠다', mod: { acc: 6, crit: 4 }, cond: `등불이 ${G.DARK}보다 어두우면`, when: (b) => b.run.light < G.DARK },
     road: { name: '돌아오는 길동무', why: '아무도 잃지 않고 함께 돌아왔다', mod: { stressTaken: -0.12 } },
-    hands: { name: '같은 손을 잃은 사이', why: '같은 주인의 마지막을 함께 보았다', mod: { prot: 0.03 }, grit: 5 },
+    hands: { name: '같은 손을 잃은 사이', why: '같은 주인이 떠나는 것을 함께 보았다', mod: { prot: 0.03 }, grit: 5 },
     // 특별한 일이 없었으면 놓인 자리대로
-    wa: { name: '등을 맡긴 사이', why: '한 사람의 앞과 뒤를 오래 지켰다', mod: { dmg: 0.03, prot: 0.05 } },
-    wc: { name: '손에 익은 버릇', why: '늘 같은 손끝에서 움직였다', mod: { crit: 3, acc: 4 } },
-    ac: { name: '몸에 붙은 부적', why: '늘 같은 몸에 붙어 다녔다', mod: { dodge: 5, speed: 1 } },
+    wa: { name: '등을 맡긴 사이', why: '한 주인의 앞뒤를 오래 지켰다', mod: { dmg: 0.03, prot: 0.05 } },
+    wc: { name: '손에 익은 버릇', why: '늘 같은 사람 손에서 움직였다', mod: { crit: 3, acc: 4 } },
+    ac: { name: '몸에 붙은 부적', why: '늘 같은 사람 몸에 붙어 다녔다', mod: { dodge: 5, speed: 1 } },
   };
   const rate = (m) => (m.lv > 1 ? DEEP : 1), scale = (mod, f) => { const o = {}; for (const k in mod) o[k] = Math.abs(mod[k]) < 1 ? Math.round(mod[k] * f * 100) / 100 : Math.round(mod[k] * f); return o; };
   const text = (m) => { const k = KIND[m.kind], g = k.grit ? `, 사경에서 버틸 확률 +${Math.round(k.grit * rate(m))}%` : ''; return `${k.cond ? k.cond + ' ' : ''}${G.sumText(scale(k.mod, rate(m)))}${g}`; };

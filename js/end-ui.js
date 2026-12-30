@@ -21,7 +21,7 @@
   // 순위
   function board(run, k) {
     const by = run.stats.by || {}, ids = run.party.concat(run.fallen).map((h) => h.uid), l = ids.map((id) => [id, by[id] ? by[id][k] : 0]).sort((a, b) => b[1] - a[1]), top = Math.max(1, l[0] ? l[0][1] : 0);
-    if (!l.some((x) => x[1])) return `<p class="en-none">${{ dmg: '싸우지 않았다.', heal: '회복한 사람이 없다.', block: '막은 사람이 없다.' }[k]}</p>`;
+    if (!l.some((x) => x[1])) return `<p class="en-none">${{ dmg: '싸우지 않았다.', heal: '아무도 치료하지 않았다.', block: '아무도 막지 않았다.' }[k]}</p>`;
     return l.map(([id, n], i) => {
       const dead = run.fallen.find((h) => h.uid === id), h = dead || run.party.find((x) => x.uid === id), w = (by[id] || {}).w;
       return `<div class="en-row ${i || !n ? '' : 'on'} ${dead ? 'dead' : ''}"><i>${i + 1}</i>${YD.art.face(h)}<span class="n">${esc(h.name)}${dead ? '<small>전사</small>' : ''}</span>${w ? YD.art.icon(G.iconOf(w)) : '<img class="icon" alt="">'}<span class="en-bar ${k}"><u style="width:${(n / top) * 100}%"></u></span><b>${n}</b></div>`;

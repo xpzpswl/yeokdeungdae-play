@@ -15,7 +15,7 @@
   }
   const big = (it) => (root.RIG && root.RIG.ART.has(it.b) && !it.x ? `<img src="assets/arms/${it.b}${it.r ? '_' + it.r : ''}.webp" alt="">` : YD.art.icon(G.iconOf(it)));
   const old = (h, s) => (s === 'c' ? '빈 칸' : `낡은 ${NAME[s]}`);
-  const bare = (h, s) => YD.art.icon(s === 'w' ? { guard: 'w_great', blade: 'w_sickle' }[G.lineOf(h.key)] || (Object.keys(G.BASES).find((b) => G.BASES[b].slot === 'w' && G.BASES[b].line === G.lineOf(h.key))) : s === 'a' ? (Object.keys(G.BASES).find((b) => G.BASES[b].slot === 'a' && G.BASES[b].line === G.lineOf(h.key))) : 'c_coin');
+  const bare = (h, s) => YD.art.icon(s === 'w' ? { guard: 'w_great', blade: 'w_sickle' }[G.lineOf(h.key)] || G.forJob(h.key, 'w')[0] : s === 'a' ? G.forJob(h.key, 'a')[0] : 'c_coin');
   const dmg = (h) => `피해 ${YD.lab.armDmg(h).map((v) => Math.round(v)).join('–')}`;
   const line = (h, s) => { const it = h.gear[s]; return s === 'w' && !(it && it.broken) ? dmg(h) : it ? G.lines(it)[0] || '' : s === 'c' ? '눌러서 고르기' : '능력 없음'; };
 
@@ -32,7 +32,7 @@
   }
 
   // ---------- 칸 하나를 카드로 ----------
-  const options = (c, h, s) => c.bag.filter((it) => slotOf(it) === s && (s === 'c' || G.BASES[it.b].line === G.lineOf(h.key))).sort((a, b) => (a.broken ? 1 : 0) - (b.broken ? 1 : 0) || K.liking(h, b) - K.liking(h, a));
+  const options = (c, h, s) => c.bag.filter((it) => slotOf(it) === s && G.usable(h.key, it.b)).sort((a, b) => (a.broken ? 1 : 0) - (b.broken ? 1 : 0) || K.liking(h, b) - K.liking(h, a));
   function pick(X) {
     const { c, h } = X, s = S.slot, now = h.gear[s], l = options(c, h, s), at = l.find((it) => it.id === X.cur) || null, top = K.better(c, h.uid, s);
     const card = (it) => {
@@ -56,8 +56,8 @@
     if (it.broken) l.push(['fix', 'w_iron', '수리하기', '다시 쓸 수 있다', '']);
     else if (!shut && it.up >= K.upMax(it) && R.ready(it)) l.push(['rise', 'w_iron', '승급하기', `${G.RARE[it.r].name} → ${G.RARE[it.r + 1].name}`, '']);
     else {
-      const full = it.up >= K.upMax(it), why = shut || (full ? (K.upMax(it, true) > it.up ? `대장장이: “이 ${G.kindName(it)}은…! 나는 이걸 더 강화할 수 없네. 내 능력 밖이야. 이름 새기는 집의 노인을 찾아가 보게.”` : R.road(it) ? '끝까지 강화했다. 함께 더 싸워 세월을 채우면 승급할 수 있다.' : it.r === 3 && !R.risen(it) && it.up < 7 ? '대장간에서는 끝까지 강화했다. 오래 쓰면 더 갈 길이 있다.' : '끝까지 강화했다.') : '');
-      l.push(['up', 'w_iron', '강화하기', shut ? '아직 못 한다' : full ? '끝까지 했다' : `성공 ${K.CHANCE[it.up]}%`, why]);
+      const full = it.up >= K.upMax(it), why = shut || (full ? (K.upMax(it, true) > it.up ? `대장장이: “이 ${G.kindName(it)}은…! 이건 내 솜씨로는 더 강화할 수 없네. 이름 새기는 집의 노인을 찾아가 보게.”` : R.road(it) ? '끝까지 강화했다. 함께 더 싸워서 세월을 채우면 승급할 수 있다.' : it.r === 3 && !R.risen(it) && it.up < 7 ? '대장간에서는 여기까지다. 오래 쓰다 보면 더 강화할 길이 열린다.' : '끝까지 강화했다.') : '');
+      l.push(['up', 'w_iron', '강화하기', shut ? '아직 못 한다' : full ? '다 올렸다' : `성공 ${K.CHANCE[it.up]}%`, why]);
     }
     if (it.aff.length && !it.broken) l.push(['roll', 'm_spark', '옵션 바꾸기', `옵션 ${it.aff.length}개`, shut]);
     if (!(it.r === 4 || it.nick)) l.push(['scrap', 'm_scrap', '분해하기', worn ? '쓰는 중' : '재료를 얻는다', worn ? '먼저 해제해야 분해할 수 있다.' : '']);
@@ -81,7 +81,7 @@
         scrap: () => `<p class="big">장비를 없애고 재료를 얻는다</p><p><span class="up">${G.matText(K.yieldOf(it))}</span>${n ? '<span class="down">이력도 함께 사라진다</span>' : ''}</p>` }[at[0]]();
     }
     const wear = !by && h && G.fits(h, it), full = G.lines(it);
-    return `<div class="fg-pic ${cls(it)} ${it.log.evo ? 'evo-' + it.log.evo : ''}">${big(it)}</div><div class="fg-it"><small>${YD.gearUI.named(it)}${YD.gearUI.kin(it)}${G.RARE[it.r].name} ${G.BASES[it.b].line ? G.LINES[G.BASES[it.b].line].name.replace(/^방어$/, slotOf(it) === 'a' ? '' : '방어') + ' ' : ''}${NAME[slotOf(it)]}${by ? ` · ${josa(by.name, '이', '가')} 쓰는 중` : ''}</small><h3 class="${cls(it)}">${title(it)}</h3><p class="fg-st">${full.slice(0, 4).map((t) => `<b>${t}</b>`).join('')}${full.length > 4 ? `<small>외 ${full.length - 4}개</small>` : ''}</p>
+    return `<div class="fg-pic ${cls(it)} ${it.log.evo ? 'evo-' + it.log.evo : ''}">${big(it)}</div><div class="fg-it"><small>${YD.gearUI.named(it)}${YD.gearUI.kin(it)}${G.RARE[it.r].name} ${G.ofWho(G.BASES[it.b], 1)}${NAME[slotOf(it)]}${by ? ` · ${josa(by.name, '이', '가')} 쓰는 중` : ''}</small><h3 class="${cls(it)}">${title(it)}</h3><p class="fg-st">${full.slice(0, 4).map((t) => `<b>${t}</b>`).join('')}${full.length > 4 ? `<small>외 ${full.length - 4}개</small>` : ''}</p>
       <div class="fg-acts">${l.map(([k, i, t, s, no]) => `<button type="button" class="${S.todo === k ? 'on' : ''} ${no ? 'dim' : ''}" data-t="todo" data-v="${k}" aria-pressed="${S.todo === k}">${ico(i)}<b>${t}</b><small>${s}</small></button>`).join('')}<button type="button" data-gear="${it.id}" data-tab="stat">${ico('blueprint')}<b>기술·이력</b><small>${n ? `${n}대째` : '새것'}</small></button></div>
       ${at ? `<div class="fg-do">${body}</div>` : ''}</div><div class="fg-foot"><p></p><button type="button" data-t="back">취소</button>${wear ? `<button type="button" data-t="on">${h.name}에게 장착하기</button>` : ''}${at && !at[4] ? `<button type="button" class="main" data-t="go" aria-disabled="${!can}">진행</button>` : ''}</div>`;
   }
@@ -91,7 +91,7 @@
     const { c } = X, l = c.bag.filter((it) => S.kind === 'all' || slotOf(it) === S.kind).sort((a, b) => 'wac'.indexOf(slotOf(a)) - 'wac'.indexOf(slotOf(b)) || G.worth(b) - G.worth(a));
     return `<div class="fg-bar"><h3>창고 ${c.bag.length} / ${K.BAG}</h3>${[['all', '전체']].concat(Object.entries(NAME)).map(([k, t]) => `<button type="button" class="${S.kind === k ? 'sel' : ''}" data-t="kind" data-v="${k}" aria-pressed="${S.kind === k}">${t}</button>`).join('')}</div>
       <div class="fg-grid">${l.map((it) => `<button type="button" class="${cls(it)}" data-t="look" data-v="${it.id}"><span class="fg-i">${YD.art.icon(G.iconOf(it))}</span><span><b>${title(it)}</b><em>${G.BASES[it.b].line ? G.LINES[G.BASES[it.b].line].name : '누구나'} · ${it.broken ? '부서졌다' : G.lines(it)[0]}</em></span></button>`).join('') || '<p class="empty">비어 있다. 던전에서 찾거나 만들자.</p>'}</div>
-      <div class="fg-foot">${S.tidy ? `<p>이력이나 이름이 있는 장비는 남긴다</p><button type="button" data-t="junk" data-v="0">${X.once('junk0', '일반만 분해')}</button><button type="button" data-t="junk" data-v="1">${X.once('junk1', '고급까지 분해')}</button><button type="button" data-t="tidy">그만두기</button>` : `<p></p>${c.trips >= K.WORK.craft && c.bag.length ? '<button type="button" data-t="tidy">한꺼번에 분해</button>' : ''}<button type="button" class="main" data-t="back">돌아가기</button>`}</div>`;
+      <div class="fg-foot">${S.tidy ? `<p>이력이나 이름이 있는 장비는 빼고 분해한다</p><button type="button" data-t="junk" data-v="0">${X.once('junk0', '일반만 분해')}</button><button type="button" data-t="junk" data-v="1">${X.once('junk1', '고급까지 분해')}</button><button type="button" data-t="tidy">그만두기</button>` : `<p></p>${c.trips >= K.WORK.craft && c.bag.length ? '<button type="button" data-t="tidy">한꺼번에 분해</button>' : ''}<button type="button" class="main" data-t="back">돌아가기</button>`}</div>`;
   }
 
   // ---------- 만들기: 도면을 카드로 고르고, 고른 것 하나를 만든다 ----------
@@ -100,7 +100,7 @@
     const { c, l } = X, o = X.base && G.BASES[X.base], ok = (b, p) => K.has(c, K.need.craft(b, p));
     if (S.mk && o) {
       const way = (p, name, odds) => `<button type="button" class="${S.plus === p ? 'on' : ''}" data-t="plus" data-v="${p ? 1 : ''}" aria-pressed="${S.plus === p}"><b>${name}</b><span class="fg-odds">${odds.map(([r, n]) => `<i class="r${r}">${G.RARE[r].name} ${n}%</i>`).join('')}</span>${X.need(K.need.craft(X.base, p))}</button>`;
-      return `<div class="fg v-item v-make"><div class="fg-pic r0">${big({ b: X.base, r: 0 })}</div><div class="fg-it"><small>${o.line ? `${G.LINES[o.line].name.replace(/^방어$/, o.slot === 'a' ? '' : '방어')} ` : ''}${NAME[o.slot]} · ${o.line ? G.LINES[o.line].jobs.map((k) => D.HEROES[k].role).join(', ') : '누구나'}</small><h3 class="r0">${o.name}</h3><p class="fg-st">${statsOf(o).map((t) => `<b>${t}</b>`).join('')}${(o.sk || []).length ? `<small>기술: ${o.sk.map((k) => D.SKILLS[k].name).join(', ')}</small>` : ''}</p>
+      return `<div class="fg v-item v-make"><div class="fg-pic r0">${big({ b: X.base, r: 0 })}</div><div class="fg-it"><small>${G.ofWho(o, 1)}${NAME[o.slot]} · ${o.line ? G.jobsOf(o).map((k) => D.HEROES[k].role).join(', ') : '누구나'}</small><h3 class="r0">${o.name}</h3><p class="fg-st">${statsOf(o).map((t) => `<b>${t}</b>`).join('')}${(o.sk || []).length ? `<small>기술: ${o.sk.map((k) => D.SKILLS[k].name).join(', ')}</small>` : ''}</p>
         <div class="fg-ways">${way(false, '그냥 만들기', [[1, 66], [2, 29], [3, 5]])}${way(true, '불씨 더하기', [[2, 68], [3, 32]])}</div></div>
         <div class="fg-foot"><p></p><button type="button" data-t="base" data-v="">취소</button><button type="button" class="main" data-t="craft" data-v="${S.plus ? 1 : ''}" aria-disabled="${!ok(X.base, S.plus)}">만들기</button></div></div>`;
     }

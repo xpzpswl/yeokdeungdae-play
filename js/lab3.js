@@ -4,10 +4,10 @@
   const { josa } = { josa: (...a) => YD.util.josa(...a) }; // util은 battle.js에서 뒤늦게 생긴다
 
   Object.assign(Lab.LIST, {
-    train: { name: '기술 훈련', icon: 'dummy', desc: '아는 기술을 은화로 갈고닦아 단계마다 피해·회복과 명중을 올린다.', where: '허수아비 마당' },
-    camp: { name: '야영', icon: 'campfire', desc: '쉼터에서 여유 3을 나눠 쓴다. 치료하거나, 함께 간 직업마다 다른 일을 맡긴다.', where: '던전의 쉼터' },
-    ill: { name: '병', icon: 'sick', desc: '깊은 곳에서 병을 얻어 온다. 다친 채 돌아올수록 잘 걸리고, 치료소에서 고친다.', where: '마을로 돌아왔을 때, 치료소' },
-    wagon: { name: '외바퀴 행상', icon: 'cart', desc: '사흘에 한 번 행상이 들러 장신구를 판다.', where: '난파 잡화점' },
+    train: { name: '기술 훈련', icon: 'dummy', desc: '은화를 내고 아는 기술을 갈고닦는다. 단계마다 피해·회복과 명중이 오른다.', where: '허수아비 마당' },
+    camp: { name: '야영', icon: 'campfire', desc: '쉼터에서 여유 3을 나눠 쓴다. 상처를 치료하거나, 함께 간 동료에게 직업에 맞는 일을 맡긴다.', where: '던전의 쉼터' },
+    ill: { name: '병', icon: 'sick', desc: '깊은 곳에서 병을 얻어 온다. 많이 다쳐서 돌아올수록 잘 걸리고, 치료소에서 고친다.', where: '마을로 돌아왔을 때, 치료소' },
+    wagon: { name: '외바퀴 행상', icon: 'cart', desc: '행상이 사흘에 한 번 들러 장신구를 판다.', where: '난파 잡화점' },
   });
   Object.assign(Lab.WEIGHT, { train: 0.01, camp: 0.03, wagon: 0.005 });
 
@@ -15,21 +15,21 @@
   const MATS = { wood: { name: '널판', icon: 'planks' }, iron: { name: '쇠붙이', icon: 'scrap' }, plan: { name: '도면', icon: 'blueprint' } };
   // 단계마다 [은화, 널판, 쇠붙이, 도면, 효과]
   const BUILD = {
-    gate: [[40, 4, 0, 0, '쉼터와 강적의 자리를 알고 떠난다'], [50, 5, 4, 0, '떠날 때 등불 80 → 100'], [75, 6, 6, 3, '돌파 보수 +25%']],
-    inn: [[60, 4, 0, 0, '한 번에 줄이는 스트레스 50 → 85'], [50, 5, 4, 0, '재우는 값 14 → 9'], [75, 6, 6, 3, '밤마다 모두 스트레스 10 더 회복']],
-    clinic: [[60, 4, 0, 0, '모든 치료비 절반'], [50, 5, 4, 0, '돌아온 동료도 밤사이 체력을 모두 회복'], [75, 6, 6, 3, '밤마다 붕괴나 병 하나를 거저 고친다']],
+    gate: [[40, 4, 0, 0, '쉼터와 강적이 어디 있는지 알고 떠난다'], [50, 5, 4, 0, '떠날 때 등불 80 → 100'], [75, 6, 6, 3, '돌파 보수 +25%']],
+    inn: [[60, 4, 0, 0, '한 번에 줄이는 스트레스 50 → 85'], [50, 5, 4, 0, '재우는 값 14 → 9'], [75, 6, 6, 3, '밤마다 모두의 스트레스가 10 더 풀린다']],
+    clinic: [[60, 4, 0, 0, '치료비가 모두 절반'], [50, 5, 4, 0, '방금 돌아온 동료도 밤사이 체력이 다 찬다'], [75, 6, 6, 3, '밤마다 붕괴나 병 하나를 공짜로 고친다']],
     forge: [[70, 4, 0, 0, '장비를 3단계까지 강화'], [50, 5, 4, 0, '강화 값 −25%'], [75, 6, 6, 3, '장비를 4단계까지 강화']],
-    shop: [[45, 4, 0, 0, '모든 물건값 −4'], [50, 5, 4, 0, '소모품을 6개까지 든다'], [75, 6, 6, 3, '떠날 때마다 등유와 붕대 하나씩 덤']],
-    board: [[50, 4, 0, 0, '떠돌이 +1, 무기 1단계를 지닌 채 온다'], [50, 5, 4, 0, '명단 10 → 12명, 떠돌이 +1'], [75, 6, 6, 3, '떠돌이가 갑주 1단계에 기술 하나를 더 안다']],
-    tavern: [[45, 4, 0, 0, '술값 절반, 의뢰 하나 더'], [50, 5, 4, 0, '의뢰 삯 +25%, 주사위 5판까지'], [75, 6, 6, 3, '잔치의 스트레스 회복 18 → 32']],
-    yard: [[55, 4, 0, 0, '배우는 값 절반'], [50, 5, 4, 0, '훈련을 3단계까지, 훈련 값 −25%'], [75, 6, 6, 3, '마을에 남은 동료도 밤마다 탐험 한 번만큼 자란다']],
+    shop: [[45, 4, 0, 0, '모든 물건값 −4'], [50, 5, 4, 0, '소모품을 6개까지 들고 간다'], [75, 6, 6, 3, '떠날 때마다 등유와 붕대를 하나씩 덤으로 준다']],
+    board: [[50, 4, 0, 0, '떠돌이 +1, 1단계 무기를 들고 온다'], [50, 5, 4, 0, '명단 10 → 12명, 떠돌이 +1'], [75, 6, 6, 3, '떠돌이가 1단계 갑주를 입고 기술도 하나 더 안다']],
+    tavern: [[45, 4, 0, 0, '술값 절반, 의뢰 하나 더'], [50, 5, 4, 0, '의뢰 삯 +25%, 주사위 5판까지'], [75, 6, 6, 3, '잔치에서 풀리는 스트레스 18 → 32']],
+    yard: [[55, 4, 0, 0, '배우는 값 절반'], [50, 5, 4, 0, '훈련을 3단계까지, 훈련 값 −25%'], [75, 6, 6, 3, '마을에 남은 동료도 밤마다 탐험을 한 번 다녀온 만큼 자란다']],
   };
   const TOP = 3, TOWN_WEIGHT = 1.01; // 마을이 커지는 만큼 얕은 층과 우물을 뺀 곳의 적도 조금 세다
   const lv = (c, id) => +(c.built[id] || 0); // 예전 저장의 true는 1단계
   const nextUp = (c, id) => BUILD[id] && BUILD[id][lv(c, id)];
   function lacking(c, id) {
     const n = nextUp(c, id);
-    if (!n) return '더 넓힐 곳이 없다';
+    if (!n) return '더 넓힐 데가 없다';
     const miss = Object.keys(MATS).map((k, i) => [k, n[i + 1] - c.mats[k]]).filter(([, x]) => x > 0);
     return miss.length ? `${miss.map(([k, x]) => `${MATS[k].name} ${x}`).join(', ')} 모자람` : '';
   }
@@ -76,12 +76,12 @@
   const CAMP = {
     gate: { label: '불침번을 선다', hint: '다음 두 전투 동안 전원 방어 +10%', fx: { camp: { prot: 0.1 } } },
     knight: { label: '무용담을 늘어놓는다', hint: '다음 두 전투 동안 전원 피해 +12%', fx: { camp: { dmg: 0.12 } } },
-    brawler: { label: '뭉친 어깨를 푼다', hint: '가장 다친 동료 체력 +12', fx: { low: { hp: 12 } } },
+    brawler: { label: '뭉친 어깨를 풀어 준다', hint: '가장 많이 다친 동료 체력 +12', fx: { low: { hp: 12 } } },
     hook: { label: '뱃노래를 부른다', hint: '전원 스트레스 −8', fx: { stressAll: -8 } },
-    rogue: { label: '발소리를 지운다', hint: '다음 두 전투 동안 전원 회피 +8', fx: { camp: { dodge: 8 } } },
-    archer: { label: '앞길을 살핀다', hint: '남은 방과 통로에 무엇이 있는지 모두 안다', fx: { map: 1 } },
+    rogue: { label: '발소리를 죽인다', hint: '다음 두 전투 동안 전원 회피 +8', fx: { camp: { dodge: 8 } } },
+    archer: { label: '앞길을 살피고 온다', hint: '남은 방과 통로에 무엇이 있는지 모두 안다', fx: { map: 1 } },
     lamp: { label: '심지를 다듬는다', hint: '등불 +25', fx: { light: 25 } },
-    sew: { label: '상처를 덧꿰맨다', hint: '전원 체력 +5', fx: { hpAll: 5 } },
+    sew: { label: '상처를 덧대어 꿰맨다', hint: '전원 체력 +5', fx: { hpAll: 5 } },
     priest: { label: '고해를 듣는다', hint: '가장 지친 동료 스트레스 −25', fx: { tired: { stress: -25 } } },
     tuner: { label: '박자를 맞춘다', hint: '다음 두 전투 동안 전원 치명타 +5, 속도 +2', fx: { camp: { crit: 5, speed: 2 } } },
   };
@@ -94,7 +94,7 @@
     const t = tent(run), ev = D.EVENTS.rest, choice = (id, cost, c) => Object.assign({}, c, { id, cost, hint: `여유 ${cost} · ${c.hint}`, why: t.used.includes(id) ? '이미 했다' : t.left < cost ? '여유가 모자라다' : '' });
     const jobs = [...new Set(run.party.map((h) => h.key))].filter((k) => CAMP[k]);
     return Object.assign({}, ev, { title: '모닥불', camp: t, text: t.used.length ? t.notes.join(' · ') : ev.text, choices: ev.choices.map((c, i) => choice('g' + i, GENERAL, c))
-      .concat(jobs.map((k) => choice(k, 1, Object.assign({ role: k }, CAMP[k]))), { id: 'end', label: '불을 끄고 일어선다', hint: t.left ? `남은 여유 ${t.left}은 버려진다` : '푹 쉬었다', fx: {} }) });
+      .concat(jobs.map((k) => choice(k, 1, Object.assign({ role: k }, CAMP[k]))), { id: 'end', label: '불을 끄고 일어난다', hint: t.left ? `남은 여유 ${t.left}은 사라진다` : '푹 쉬었다', fx: {} }) });
   };
   // 되풀이하는 사건의 한 걸음. 끝나면 결과를, 이어지면 null을 돌려준다
   function step(run, i, choice, apply) {
@@ -103,7 +103,7 @@
       return d && { text: d.text, notes: apply(d.fx).notes, good: d.good };
     }
     const t = tent(run);
-    if (choice.id === 'end') return { text: t.used.length ? '재를 덮고 일어섰다. 아무도 불씨를 돌아보지 않는 척했다.' : '앉지도 않고 지나쳤다. 모닥불이 조금 서운해 보였다.', notes: t.notes, good: true, rested: true };
+    if (choice.id === 'end') return { text: t.used.length ? '재를 덮고 일어섰다. 다들 아쉬우면서 안 그런 척, 불씨를 돌아보지 않았다.' : '앉지도 않고 지나쳤다. 모닥불이 조금 서운했을 것 같다.', notes: t.notes, good: true, rested: true };
     t.used.push(choice.id); t.left -= choice.cost;
     t.notes.push(...apply(choice.fx, choice.role).notes);
     return null;
@@ -176,12 +176,12 @@
     if (lv(c, 'clinic') >= 3) {
       const h = c.roster.find((o) => o.cracks.length) || (on(c, 'ill') && c.roster.find((o) => o.ill));
       if (h) {
-        if (h.cracks.length) { h.cracks = []; h.stress = Math.min(h.stress, 60); lines.push({ text: `치료소가 밤새 ${josa(h.name, '을', '를')} 돌봤다. 제정신을 되찾았다.` }); }
+        if (h.cracks.length) { h.cracks = []; h.stress = Math.min(h.stress, 60); lines.push({ text: `치료소가 밤새 ${josa(h.name, '을', '를')} 돌봤다. 이제 제정신이 돌아왔다.` }); }
         else { h.ill = null; lines.push({ text: `치료소가 밤새 ${h.name}의 병을 고쳤다.` }); }
       }
     }
     if (lv(c, 'yard') >= 3) c.roster.forEach((h) => { if (!away.includes(h.uid)) { h.trips++; if (on(c, 'rank')) Lab.offer(h, rng); } });
-    if (stock(c, rng)) lines.push({ text: '외바퀴 행상이 잡화점 앞에 수레를 세웠다. 오늘 하루만 장신구를 판다.' });
+    if (stock(c, rng)) lines.push({ text: '외바퀴 행상이 잡화점 앞에 수레를 세웠다. 장신구는 오늘 하루만 판다.' });
     return lines;
   }
 

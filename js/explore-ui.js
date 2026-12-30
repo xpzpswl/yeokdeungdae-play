@@ -14,7 +14,7 @@
     return run.phase === 'battle' ? (Lab.on(run, 'tools') ? '<button type="button" data-x="bag">배낭</button>' : '')
       : `<button type="button" data-x="bag" class="bagbtn ${n >= max ? 'full' : ''}" aria-label="배낭 ${room(n, max)}">${ic('x_bag')}<b>배낭</b><small>${room(n, max)}</small></button>`;
   }
-  const descOf = (s, fight) => (s.kind === 'item' ? (fight && D.ITEMS[s.id].fight) || D.ITEMS[s.id].desc : s.kind === 'mat' ? '마을 증축에 쓴다' : s.kind === 'loot' ? `${E.LOOT[s.id].desc}. 마을에 돌아가면 하나에 은화 ${E.LOOT[s.id].price}` : '맡은 임무에 필요하다. 버릴 수 없다');
+  const descOf = (s, fight) => (s.kind === 'item' ? (fight && D.ITEMS[s.id].fight) || D.ITEMS[s.id].desc : s.kind === 'mat' ? '마을을 증축할 때 쓴다' : s.kind === 'loot' ? `${E.LOOT[s.id].desc}. 마을에 돌아가면 하나에 은화 ${E.LOOT[s.id].price}` : '맡은 임무에 필요해서 버릴 수 없다');
   function showBag() {
     const run = UI.run, all = E.slots(run), max = E.packSize(run), fight = run.phase === 'battle', full = E.over(run) && !fight, s = all[sel];
     const cells = Array.from({ length: Math.max(all.length, max < 99 ? max : 12) }, (_, i) => {
@@ -23,7 +23,7 @@
     }).join('');
     const why = s && s.kind === 'item' ? R.itemBlocked(run, s.id) : '';
     const act = s ? `<div><b>${E.nameOf(s)} ${s.n}</b><p>${descOf(s, fight)}</p>${why && !full ? `<small>${why}</small>` : ''}</div>${s.kind === 'item' && !full ? `<button type="button" data-x="use" ${why ? 'disabled' : ''}>쓴다</button>` : ''}${fight || s.kind === 'shard' || s.kind === 'ember' ? '' : `<button type="button" class="toss" data-x="drop">${s.n}개 버린다</button>`}`
-      : `<p>${full ? '버리면 되찾을 수 없다. 버릴 칸을 고르자.' : fight ? '한 차례에 하나를 쓸 수 있다. 차례는 넘어가지 않는다.' : '칸을 누르면 쓰거나 버릴 수 있다. 소모품은 한 칸에 3개, 자재는 6개, 귀중품은 2개까지 든다.'}</p>`;
+      : `<p>${full ? '한번 버리면 되찾을 수 없다. 버릴 칸을 고르자.' : fight ? '한 차례에 하나씩 쓸 수 있다. 써도 차례는 넘어가지 않는다.' : '칸을 누르면 쓰거나 버릴 수 있다. 한 칸에 소모품은 3개, 자재는 6개, 귀중품은 2개까지 들어간다.'}</p>`;
     UI.modal(`<h2>${full ? '무엇을 버릴까' : '배낭'} <small class="${full ? 'badtext' : ''}">${room(all.length, max)}</small></h2><div class="bag">${cells}</div><div class="bagact">${act}</div>
       <div class="row"><button type="button" class="main" data-x="shut" ${full ? 'disabled' : ''}>${full ? `${all.length - max}칸 넘쳤다` : '닫기'}</button></div>`, 'wide bagbox');
   }
@@ -46,7 +46,7 @@
     const p = E.target(run), kit = E.kit(run);
     if (!p) return '';
     const t = E.TOOLS[p], know = kit.some((k) => k.note === 'ok') || ((run.x && run.x.know) || {})[p]?.ok;
-    return `<div class="kit"><p><b>${t.name}</b>에 도구 쓰기 <small>${know ? `${D.ITEMS[t.tool].name}: ${t.gain}` : '맞으면 나쁜 일 없이 더 얻고, 틀리면 도구만 사라진다'}</small></p><div>${kit.map((k) => `<button type="button" class="${k.note}" data-x="tool" data-v="${k.id}" title="${D.ITEMS[k.id].name}${{ ok: ': 듣는다', no: ': 듣지 않는다' }[k.note] || ''}">${ic(k.id)}<b>${D.ITEMS[k.id].name}</b><em>${k.n}</em></button>`).join('') || '<small>가진 도구가 없다</small>'}</div></div>`;
+    return `<div class="kit"><p><b>${t.name}</b>에 도구 쓰기 <small>${know ? `${D.ITEMS[t.tool].name}: ${t.gain}` : '맞으면 탈 없이 더 얻고, 틀리면 도구만 날린다'}</small></p><div>${kit.map((k) => `<button type="button" class="${k.note}" data-x="tool" data-v="${k.id}" title="${D.ITEMS[k.id].name}${{ ok: ': 듣는다', no: ': 듣지 않는다' }[k.note] || ''}">${ic(k.id)}<b>${D.ITEMS[k.id].name}</b><em>${k.n}</em></button>`).join('') || '<small>가진 도구가 없다</small>'}</div></div>`;
   }
 
   // ---------- 마을 ----------
@@ -74,7 +74,7 @@
   function dex(c) {
     if (!Lab.on(c, 'tools')) return '';
     const keys = Object.keys(E.TOOLS), ok = keys.filter((p) => (c.xKnow[p] || {}).ok);
-    return `<h2 class="second">물건과 도구 <small>${ok.length} / ${keys.length}</small></h2><div class="dex props">${keys.map((p) => { const k = c.xKnow[p] || {}, t = E.TOOLS[p]; return `<div class="${k.ok ? '' : 'none'}"><img src="assets/scene/prop_${p}.webp" alt=""><span><b>${t.name} ${k.ok ? ic(k.ok) + D.ITEMS[k.ok].name : '?'}</b><small>${k.ok ? t.gain : k.no && k.no.length ? `듣지 않은 것: ${k.no.map((x) => D.ITEMS[x].name).join(', ')}` : '아직 써 보지 않았다'}</small></span></div>`; }).join('')}</div>`;
+    return `<h2 class="second">물건과 도구 <small>${ok.length} / ${keys.length}</small></h2><div class="dex props">${keys.map((p) => { const k = c.xKnow[p] || {}, t = E.TOOLS[p]; return `<div class="${k.ok ? '' : 'none'}"><img src="assets/scene/prop_${p}.webp" alt=""><span><b>${t.name} ${k.ok ? ic(k.ok) + D.ITEMS[k.ok].name : '?'}</b><small>${k.ok ? t.gain : k.no && k.no.length ? `듣지 않은 것: ${k.no.map((x) => D.ITEMS[x].name).join(', ')}` : '아직 안 써 봤다'}</small></span></div>`; }).join('')}</div>`;
   }
 
   // ---------- 입력 ----------
