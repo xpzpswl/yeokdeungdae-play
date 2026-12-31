@@ -1,8 +1,9 @@
 // 타이틀: 새 게임, 불러오기, 옵션, 끝내기. ui.js보다 먼저 읽고, 부를 때 YD.ui를 쓴다.
 (function (root) {
+  root.YD.VERSION = '0.60'; // 올릴 때마다 바꾼다. 타이틀과 전투 메뉴에 보인다
   const YD = root.YD, K = YD.camp, D = YD.data, A = YD.audio;
   let mode = 'normal', drop = 0, from = '', over = 0;
-  const page = (html, cls) => YD.ui.modal(`<div class="t-in ${cls || ''}">${html}</div>`, 'titlepage');
+  const page = (html, cls) => YD.ui.modal(`<div class="t-in ${cls || ''}">${html}</div><p class="t-ver">버전 ${YD.VERSION}${YD.glass && YD.glass.soft ? 'b' : ''}</p>`, 'titlepage');
   const btn = (act, label, note, cls, v) => `<button type="button" class="${cls || ''}" data-m="${act}" data-v="${v === undefined ? '' : v}">${label}${note ? `<small>${note}</small>` : ''}</button>`;
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const about = (c) => `${c.guild ? `${esc(K.guildOf(c))} · ` : ''}${K.MODES[c.mode].name} · 탐험 ${c.trips}번 · 용병 ${c.roster.length}명${c.raids ? ` · 레이드 ${c.raids}승` : ''}${c.run ? ' · 탐험 중' : ''}`;

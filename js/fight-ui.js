@@ -88,7 +88,7 @@
     const sc = sceneOf(run);
     app.className = ''; app.dataset.scene = 'main';
     app.innerHTML = `${GLOW}<div id="cam"><div id="bg"><b class="wall" style="background-image:url(${A}scene/bg_${sc}.jpg)"></b><b class="floor" style="background-image:url(${A}scene/bg_${sc}.jpg)"></b><i class="lamp"></i><i class="shade"></i><div class="motes">${Array.from({ length: 10 }, (_, i) => `<i style="left:${(i * 37 + 9) % 97}%;top:${30 + ((i * 29) % 60)}%;--s:${3 + (i % 4)}px;animation-duration:${7 + (i % 5) * 1.6}s;animation-delay:${-i * 1.7}s"></i>`).join('')}</div></div><div id="dim"></div><div id="stage"></div></div>
-      <div id="top"><span id="lt"></span><span id="rd"></span><button id="flee"></button><button id="bag">배낭</button><button id="menu" aria-expanded="false">메뉴</button><div id="more" hidden><button data-m="speed"></button><button data-m="sound">소리</button><button data-m="log">기록</button><button data-m="help">도움말</button></div></div>
+      <div id="top"><span id="lt"></span><span id="rd"></span><button id="flee"></button><button id="bag">배낭</button><button id="menu" aria-expanded="false">메뉴</button><div id="more" hidden><button data-m="speed"></button><button data-m="sound">소리</button><button data-m="log">기록</button><button data-m="help">도움말</button><span>${YD.VERSION}</span></div></div>
       <button id="pow"></button><button id="end">턴 종료</button><div id="hand"></div><div id="pick"></div><div id="ban"></div><div id="sign" role="status"></div><div id="cap" role="status"></div><div id="plates"></div>
       <div id="roll"><h2>버틸 확률 <b id="pc"></b></h2><div id="lns"></div><div id="bar"></div></div><div id="log"></div>`;
     els = {}; shown = {};

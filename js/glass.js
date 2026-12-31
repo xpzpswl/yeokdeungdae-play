@@ -46,9 +46,9 @@
     let w = s[0] === 'auto' || /[a-z]{4}/.test(s[0]) ? 0 : num(s[0], W), h = !s[1] || s[1] === 'auto' ? 0 : num(s[1], H); if (/contain|cover/.test(s[0])) [, , w, h] = fitTo(i.naturalWidth, i.naturalHeight, W, H, s[0]); if (!w && !h) { w = i.naturalWidth; h = i.naturalHeight; } w = w || (h * i.naturalWidth) / i.naturalHeight; h = h || (w * i.naturalHeight) / i.naturalWidth;
     g.save(); g.setTransform(m); g.beginPath(); const q = /^inset\(([^)]+)\)/.exec(cs.clipPath), t = q ? q[1].split(' ') : ['0'], v = [t[0], t[1] || t[0], t[2] || t[0], t[3] || t[1] || t[0]]; const T = num(v[0], H), R_ = num(v[1], W), B = num(v[2], H), L = num(v[3], W); g.rect(L, T, W - L - R_, H - T - B); g.clip(); g.drawImage(i, num(p[0], W - w), num(p[1], H - h), w, h); g.restore();
   }
-  function html(g, e, m, a) {
+  function html(g, e, m, a, bare) { // bare: 거르개는 부른 쪽이 따로 입힌다
     if (e instanceof SVGElement) { const cs = getComputedStyle(e), box = e.parentNode, r = [parseFloat(cs.left) || 0, parseFloat(cs.top) || 0]; if (cs.visibility === 'hidden' || !box) return; return svg(g, e, own(e, cs, m, r[0], r[1]), a); }
-    const cs = getComputedStyle(e); if (cs.display === 'none') return; a *= +cs.opacity; if (a < 0.01) return; m = own(e, cs, m, e.offsetLeft, e.offsetTop); g.save(); g.globalAlpha = a; if (cs.filter !== 'none' && !e.classList.contains('b')) g.filter = cs.filter;
+    const cs = getComputedStyle(e); if (cs.display === 'none') return; a *= +cs.opacity; if (a < 0.01) return; m = own(e, cs, m, e.offsetLeft, e.offsetTop); g.save(); g.globalAlpha = a; if (cs.filter !== 'none' && !bare) g.filter = cs.filter;
     if (cs.visibility !== 'hidden') { if (cs.backgroundImage !== 'none') back(g, e, cs, m); const w = e.naturalWidth || e.width; if ((e.tagName === 'IMG' || e.tagName === 'CANVAS') && w) { const h = e.naturalHeight || e.height; g.setTransform(m); g.drawImage(e, ...fitTo(w, h, e.offsetWidth, e.offsetHeight, cs.objectFit)); } }
     [...e.children].forEach((c) => html(g, c, m, a)); g.restore();
   }
@@ -75,9 +75,12 @@
       if (b) top.push([+getComputedStyle(b).zIndex || 0, () => { // 먹 그림자: 번짐 필터는 느려서, 같은 모양을 사방으로 조금씩 밀어 찍어 테두리를 만든다
         const p0 = n.transformPoint(new DOMPoint(0, 0)), uw = u.offsetWidth * n.a, uh = u.offsetHeight * n.a, X = Math.max(0, Math.floor(p0.x - uw * 1.1)), Y = Math.max(0, Math.floor(p0.y - uh)), w = Math.min(W, Math.ceil(p0.x + uw * 2.1)) - X, h = Math.min(H, Math.ceil(p0.y + uh * 1.7)) - Y; if (w < 1 || h < 1) return;
         const one = OFF(), two = OFF(); one.width = two.width = w; one.height = two.height = h; const a = one.getContext('2d'), c2 = two.getContext('2d'), k = zoom, dye = (color) => { a.setTransform(1, 0, 0, 1, 0, 0); a.globalAlpha = 1; a.globalCompositeOperation = 'source-in'; a.fillStyle = color; a.fillRect(0, 0, w, h); }, ring = (q, r) => { for (let i = 0; i < 12; i++) q.drawImage(one, Math.cos(i * Math.PI / 6) * r, Math.sin(i * Math.PI / 6) * r); };
-        html(a, b, new DOMMatrix().translate(-X, -Y).multiply(n), 1); dye('#000'); ring(c2, 1.7 * k); c2.drawImage(one, 0, 0); // 검은 몸
+        html(a, b, new DOMMatrix().translate(-X, -Y).multiply(n), 1, true); dye('#000'); ring(c2, 1.7 * k); c2.drawImage(one, 0, 0); // 검은 몸
         a.clearRect(0, 0, w, h); a.globalCompositeOperation = 'source-over'; a.drawImage(two, 0, 0); dye('#c6a679'); g.setTransform(1, 0, 0, 1, X, Y); g.filter = 'none'; g.globalAlpha = 0.07; ring(g, 2.6 * k); g.globalAlpha = 0.17; ring(g, 1.2 * k); g.globalAlpha = 1; g.drawImage(two, 0, 0); one.width = two.width = 0; }]); }
-    for (const [root_, n] of [[stage, sm], [cam, m]]) for (const e of root_.children) if (![bg, light, stage].includes(e) && !e.matches('.un, #dim, #sign, .no, .lk, .pet, .sayb, #cap, #plates')) top.push([+getComputedStyle(e).zIndex || 0, () => { g.filter = 'none'; html(g, e, n, 1); }]);
+    for (const [root_, n] of [[stage, sm], [cam, m]]) for (const e of root_.children) if (![bg, light, stage].includes(e) && !e.matches('.un, #dim, #sign, .no, .lk, .pet, .sayb, #cap, #plates')) top.push([+getComputedStyle(e).zIndex || 0, () => { g.filter = 'none'; if (!e.classList.contains('ghost')) return html(g, e, n, 1);
+      const cs = getComputedStyle(e), pic = e.querySelector('.pic'), al = +cs.opacity; if (al < 0.01 || !pic) return; clear(); svg(t, pic, own(pic, getComputedStyle(pic), own(e, cs, n, e.offsetLeft, e.offsetTop), 0, 0), 1); // 잔상: 여러 조각을 한 몸으로 모은 다음 한 번에 흐리게 얹는다
+      const o = OFF(), q = o.getContext('2d'); o.width = W; o.height = H; q.filter = cs.filter.replace(/([\d.]+)px/g, (_, v) => `${v * zoom}px`); q.drawImage(tmp, 0, 0); // 거르개를 먼저 입히고 흐리게 한다. 거꾸로 하면 빛이 몸을 뚫고 비친다
+      g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = al; g.drawImage(o, 0, 0); g.globalAlpha = 1; o.width = 0; }]);
     top.sort((a, b) => a[0] - b[0]).forEach((x) => x[1]()); return [c, g];
   }
   // 보여 주는 판은 WebGL이다. 보통 화면과 캔버스는 폰의 그림 메모리가 모자라면 조각이 빠지는데, 이것은 제 자리를 따로 갖는다
@@ -115,7 +118,7 @@
       if (!s.skip) YD.sound.play(last ? 'slam2' : 'slam');
       const turn = R(0, 360), hit = last ? 1.5 : 1;
       all.push(s.run(let_, [{ opacity: 1, transform: at(0.94, tilt) }, { opacity: 1, transform: at(1.05, tilt) }, { opacity: 1, transform: at(1, tilt) }], 130), s.run(blot, [{ opacity: 1, transform: `rotate(${turn}deg) scale(.55)` }, { opacity: 1, transform: `rotate(${turn}deg) scale(1.06)`, offset: 0.4 }, { opacity: 1, transform: `rotate(${turn}deg) scale(1)` }], 190),
-        s.run(face, [0, -13, 9, -5, 2, 0].map((x) => ({ translate: `${x * hit}px ${-x * hit * 0.8}px` })), 190, { fill: 'none' }), s.run(word, [0, 7, -5, 2, 0].map((y) => ({ transform: `translateY(${y * hit * k}px)` })), 170, { fill: 'none' }));
+        s.run(face, [0, -13, 9, -5, 2, 0].map((x) => ({ translate: `${x * hit * k}px ${-x * hit * k * 0.8}px` })), 190, { fill: 'none' }), s.run(word, [0, 7, -5, 2, 0].map((y) => ({ transform: `translateY(${y * hit * k}px)` })), 170, { fill: 'none' }));
       veil.style.opacity = 0.1 * (i + 1); await s.w(last ? 480 : 95); // 마지막 글자의 뜸은 닦기가 이어서 들인다
     }
     await Promise.all(all);
@@ -168,5 +171,5 @@
     } finally { off(); await new Promise((r) => setTimeout(r, 220)); s.close(); /* 연달아 누르던 손가락이 드러난 보상을 고르지 않게 */ }
   }
   function off() { const a = YD.fight.root && YD.fight.root.querySelector('#app'); if (a) a.classList.remove('hushed'); host.hidden = true; pane.innerHTML = ''; if (sheet) sheet.width = 0; sheet = pen = face = null; }
-  YD.glass = { take, slam, wipe, off, get on() { return !host.hidden; } };
+  YD.glass = { take, slam, wipe, off, get soft() { return dead; }, get on() { return !host.hidden; } };
 })(window);
