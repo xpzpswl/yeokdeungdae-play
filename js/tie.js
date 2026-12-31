@@ -70,7 +70,7 @@
       a.log.mate = { id: b.id, kind, lv, name: short(b) }; b.log.mate = { id: a.id, kind, lv, name: short(a) };
     }
     const m = a.log.mate;
-    news.push({ evo: 1, id: a.id, big: true, tie: b.id, text: `${josa(short(a), '과', '와')} ${josa(short(b), '이', '가')} ${same ? '깊은 인연이 되었다' : '짝이 되었다'}. 「${KIND[m.kind].name}」 ${text(m)}` });
+    news.push({ evo: 1, id: a.id, big: true, tie: b.id, up: { tag: nameOf(m), gain: text(m), deep: m.lv > 1 }, text: `${josa(short(a), '과', '와')} ${josa(short(b), '이', '가')} ${same ? '깊은 인연이 되었다' : '짝이 되었다'}. 「${KIND[m.kind].name}」 ${text(m)}` });
   }
   // 영영 사라진 짝을 정리하고, 오래된 기록을 덜어 낸다
   function tend(live, lines) {

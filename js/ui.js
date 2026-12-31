@@ -484,7 +484,7 @@
     }[run.end];
     const where = D.EXPEDITIONS[run.expedition], name = !raid && where && run.end !== 'lose' && !run.nail && !run.well ? where.name : title, g = grew(c);
     const more = (raid && run.end === 'win' ? '<img class="endpic" src="assets/scene/pro5.jpg" alt="">' : '') + (g && !(held && held.w && g.includes(`data-gear="${held.w.id}"`)) ? g : '');
-    modal(YD.endUI.html(run, held, { over, name, text }, lines, more, report), 'ending');
+    modal(YD.endUI.html(run, held, { over, name, text }, lines, more, report) + YD.endUI.pop(YD.endUI.risen(lines, YD.camp.all(c))), 'ending'); YD.endUI.show();
     $('modal').style.setProperty('--en-bg', `url(assets/scene/bg_${YD.fight.sceneOf(run)}.jpg)`);
   }
   // 달아난 뒤: 죽은 동료의 장비 가운데 무엇을 챙길지

@@ -81,7 +81,7 @@
       const h = c.roster.find((o) => o.gear && G.items(o).includes(it));
       e.will.paid = 1; c.silver += PAY.silver; c.mat.m_spark = (c.mat.m_spark || 0) + PAY.spark; c.known.m_spark = 1;
       if (h) h.stress = Math.max(0, h.stress - PAY.calm);
-      news.push({ evo: 1, id: it.id, big: true, will: 1, text: `${josa(e.will.by || '용병단', '이', '가')} ${e.name}의 유언을 이루었다. ${G.tagOf(it)}에 「${name(e)}」 ${gift(e)}. 은화 +${PAY.silver}, ${G.MAT.m_spark.name} +${PAY.spark}, ${praise(PAY.fame).join('. ')}${h ? `, ${h.name} 스트레스 −${PAY.calm}` : ''}` });
+      news.push({ evo: 1, id: it.id, big: true, will: 1, up: { tag: `${e.name}의 유언 「${name(e)}」`, gain: gift(e) }, text: `${josa(e.will.by || '용병단', '이', '가')} ${e.name}의 유언을 이루었다. ${G.tagOf(it)}에 「${name(e)}」 ${gift(e)}. 은화 +${PAY.silver}, ${G.MAT.m_spark.name} +${PAY.spark}, ${praise(PAY.fame).join('. ')}${h ? `, ${h.name} 스트레스 −${PAY.calm}` : ''}` });
     }));
   }
 

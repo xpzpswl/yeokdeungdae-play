@@ -17,8 +17,9 @@
     s.close = () => { if (playing === s) playing = null; };
     playing = s; return s;
   }
+  // lock: 눌러도 넘어가지 않는 장면(전투 승리와 닦기). 누름은 삼키기만 한다
   const EARLY = 500; // 걷거나 때리려고 누르던 손가락에 연출이 넘어가지 않게, 처음 잠깐은 누름을 흘려보낸다
-  const eat = (e) => { if (!playing || !document.getElementById('modal').hidden || (e.type === 'keydown' && !/^(Enter| |Escape|Spacebar)$/.test(e.key))) return; e.stopPropagation(); e.preventDefault(); if (e.type !== 'click' && performance.now() - playing.t0 > EARLY) playing.jump(); };
+  const eat = (e) => { if (!playing || !document.getElementById('modal').hidden || (e.type === 'keydown' && !/^(Enter| |Escape|Spacebar)$/.test(e.key))) return; e.stopPropagation(); e.preventDefault(); if (!playing.lock && e.type !== 'click' && performance.now() - playing.t0 > EARLY) playing.jump(); };
   ['pointerdown', 'click', 'keydown'].forEach((t) => document.addEventListener(t, eat, true));
 
   const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches;

@@ -32,6 +32,26 @@
     const l = run.kept.map((x) => it(x, '챙겨 온 장비')).concat(run.loot.map((x) => it(x, '얻은 장비'))), M = Object.keys(G.MAT).filter((k) => run.gm[k]).sort((a, b) => (b === 'm_scroll') - (a === 'm_scroll'));
     return `<div class="en-grid">${l.join('')}${coin ? mat('silver', '은화', `+${coin}`) : ''}${M.map((k) => mat(G.MAT[k].ico, G.MAT[k].name, run.gm[k], k === 'm_scroll' ? 'gold' : '')).join('')}</div>${l.length || coin || M.length ? '' : '<p class="en-none">가져온 것이 없다.</p>'}`;
   }
+  // 이번 탐험으로 강해진 장비: 한 점에 한 장씩. 짝이 된 것은 둘을 나란히 따로 보인다. 잃어버린 장비는 빼고, 처치 수 같은 기록은 소식에만 둔다
+  function risen(lines, home) {
+    const l = [];
+    lines.filter((x) => x.up).forEach((x) => {
+      const it = home.find((o) => o.id === x.id), b = x.tie && home.find((o) => o.id === x.tie); if (!it || (x.tie && !b)) return;
+      const same = !x.tie && l.find((o) => o.it === it && !o.b); if (same) same.up.push(x.up); else l.push({ it, b, up: [x.up] });
+    });
+    return l;
+  }
+  function pop(l) {
+    if (!l.length) return '';
+    return `<div class="en-pop" role="dialog" aria-label="강해진 장비">${l.map(({ it, b, up }, i) => {
+      const old = up.map((u) => u.old).find(Boolean), why = up.map((u) => u.why).find(Boolean);
+      return `<div class="en-up ${G.RARE[it.r].cls}" ${i ? 'hidden' : ''}>${YD.gearUI.burst(it, b)}<div class="en-ut"><p class="en-uh">${b ? (up[0].deep ? '두 장비가 깊은 인연이 되었다' : '두 장비가 짝이 되었다') : '장비가 강해졌다'}</p>
+        <h3>${old && !it.nick ? `<s>${esc(old)}</s>` : ''}<b>${esc(G.nameOf(it))}</b>${b ? `<b class="${G.RARE[b.r].cls} two">${esc(G.nameOf(b))}</b>` : ''}</h3>${why ? `<p class="en-uy">${why}</p>` : ''}
+        <ul>${up.map((u) => `<li><span>${esc(u.tag)}</span><b>${esc(u.gain)}</b></li>`).join('')}</ul><div class="en-ub">${l.length > 2 && i < l.length - 1 ? '<button type="button" class="en-all" data-up="all">모두 넘기기</button>' : ''}<button type="button" class="main" data-up>확인${l.length > 1 ? ` <small>${i + 1} / ${l.length}</small>` : ''}</button></div></div></div>`;
+    }).join('')}</div>`;
+  }
+  // 결과 화면을 띄운 뒤에 부른다. 창은 이미 덮여 있고, 소리와 초점만 맞춘다
+  function show() { const p = document.querySelector('.en-pop'); if (!p) return; p.querySelector('.main').focus({ preventScroll: true }); setTimeout(() => { if (p.isConnected) YD.sound.play('perk'); }, 700); }
   // t: { over, name, text }, lines: 정산 결과, more: 소식 맨 위에 둘 것, report: 줄글을 그리는 함수
   function html(run, was, t, lines, more, report) {
     const lose = run.end === 'lose', money = lines.filter((l) => !l.evo && !l.bad && !l.items && /^(은화 \+|귀중품을 팔았다)/.test(l.text)), coin = money.reduce((n, l) => n + coinOf(l.text), 0);
@@ -45,9 +65,15 @@
       <div class="en-f"><p>${tabs.map((k) => `<span data-p="${k}">${foot[k] || (long ? '' : t.text || '')}</span>`).join('')}</p><button type="button" class="main" data-do="home">마을로</button></div></div></div>`;
   }
   document.addEventListener('click', (e) => {
+    const u = e.target.closest('[data-up]');
+    if (u) {
+      const c = u.closest('.en-up'), n = u.dataset.up ? null : c.nextElementSibling;
+      if (n) { c.hidden = true; n.hidden = false; YD.sound.play('perk'); n.querySelector('.main').focus({ preventScroll: true }); } else { c.parentNode.remove(); YD.sound.play('click'); const m = document.querySelector('.en-f .main'); if (m) m.focus({ preventScroll: true }); }
+      return;
+    }
     const t = e.target.closest('[data-end]'); if (!t) return;
     const box = t.closest('.en'); box.dataset.at = t.dataset.end; YD.sound.play('click');
     box.querySelectorAll('[data-end]').forEach((x) => x.setAttribute('aria-selected', x === t));
   });
-  YD.endUI = { html, before };
+  YD.endUI = { html, before, risen, pop, show };
 })(window);

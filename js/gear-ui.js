@@ -181,7 +181,7 @@
   }
   const chips = (l) => (l.length ? l.map(([t, ok]) => `<b class="${ok ? 'up' : 'down'}">${t}</b>`).join(' ') : '<b>달라지는 것이 없다</b>');
   function skillsNow(h, s) { return s === 'c' ? [] : h.gear[s] ? G.skillsOf(h.gear[s]) : s === 'w' ? G.WORN[h.key].slice(0, 2) : G.WORN[h.key].slice(2); }
-  const burst = (it) => `<div class="gr-burst ${tone(it)}"><img src="assets/fx/crit_gold.webp" alt="">${big(it)}</div>`;
+  const burst = (it, two) => `<div class="gr-burst ${tone(it)}"><img src="assets/fx/crit_gold.webp" alt="">${big(it)}${two ? `<i class="gr-tie"></i>${big(two)}` : ''}</div>`;
   // 던전에서 얻은 장비
   let held = '';
   function found(id, top, quiet, late) { // late: 자리만 잡아 두고 reveal()이 꺼낸다

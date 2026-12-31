@@ -418,7 +418,9 @@
       const tail = (s, a, b) => josa(s, a, b).slice(s.length);
 G.grow(it, c.lore).forEach((g) => {
         const now = G.tagOf(it), nm = g.title && G.TITLE[g.title].name;
-        news.push({ evo: 1, id: it.id, big: !!(g.evo || g.ready), text: g.evo ? `${was}${tail(was, '이', '가')} 변했다! ${G.EVO[g.evo].why}. 이제 ${now}, ${G.kindName(it)}이다. ${G.evoText(it)}`
+        // up: 능력치가 실제로 붙은 것만. 결과 화면이 이것을 팝업으로 보여 준다
+        const up = g.evo ? { tag: `「${G.EVO[g.evo].name}」`, gain: G.evoText(it), old: g.old, why: G.EVO[g.evo].why } : g.title ? { tag: `칭호 「${nm}」`, gain: G.sumText(G.TITLE[g.title].mod) } : null;
+        news.push({ evo: 1, id: it.id, up, big: !!(g.evo || g.ready), text: g.evo ? `${was}${tail(was, '이', '가')} 변했다! ${G.EVO[g.evo].why}. 이제 ${now}, ${G.kindName(it)}이다. ${G.evoText(it)}`
           : g.open ? `${now}에 「${G.EVO[g.open].name}」 길이 열렸다. 장비 창에서 고를 수 있다` : g.ready ? `${now}${tail(now, '이', '가')} 비전서에 적힌 일을 모두 해냈다. 「이름 새기는 집」의 노인이 「${G.EVO[g.ready].name}」 것으로 깨울 수 있다`
             : g.hum ? `${now}${tail(now, '이', '가')} 떨린다. 뭔가 이룬 모양인데, 우리는 아직 그 뜻을 읽지 못한다` : `${now}${tail(now, '이', '가')} 칭호 「${nm}」${tail(nm, '을', '를')} 얻었다. ${G.sumText(G.TITLE[g.title].mod)}` });
       });
@@ -437,7 +439,7 @@ G.grow(it, c.lore).forEach((g) => {
     else { gain(c, run.gm); if (Object.keys(run.gm).length) lines.push({ text: `재료: ${G.matText(run.gm)}` }); }
     if (run.pile && run.pile.got) c.piles.forEach((x) => { if (x.exp === run.expedition) { x.items = []; x.pages = []; } });
     TH.after(c, run, lose, dead);
-    if (run.thief && run.thief.got && !lose) news.push({ evo: 1, id: run.thief.it.id, big: true, text: `${josa(G.tagOf(run.thief.it), '을', '를')} ${TH.nameOf(run.thief)}에게서 되찾았다. ${TH.kinText(TH.KIN[run.thief.key])}` });
+    if (run.thief && run.thief.got && !lose) news.push({ evo: 1, id: run.thief.it.id, up: { tag: '되찾은 장비', gain: TH.kinText(TH.KIN[run.thief.key]) }, big: true, text: `${josa(G.tagOf(run.thief.it), '을', '를')} ${TH.nameOf(run.thief)}에게서 되찾았다. ${TH.kinText(TH.KIN[run.thief.key])}` });
     if (run.pile && run.pile.none) lines.push({ bad: true, text: `두고 온 유품은 벌써 다 사라졌다: ${run.pile.gone.join(', ')}` });
     c.piles.forEach((p) => p.age++);
     c.piles = c.piles.filter((p) => { const l = p.items.filter((x) => x.luck >= lostRate(c, p)); if (!l.length && p.thief) { if (p.items.length) p.pages = []; p.items = []; return true; } if (!l.length && p.items.length) lines.push({ bad: true, text: `「${D.EXPEDITIONS[p.exp].name}」에 두고 온 장비가 모두 사라졌다.` }); return l.length; });

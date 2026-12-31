@@ -810,19 +810,20 @@
   async function slow(id) {
     const l = sh.getAnimations().filter((a) => a.playState === 'running'), [x, y, h] = at(id), plain = calmView(); l.forEach((a) => { a.playbackRate = plain ? 0.15 : a.effect.target && a.effect.target.classList.contains('slash') ? 0.55 : 0.05; });
     if (plain) { $('cam').style.transform = `translateX(${Math.max(-60, 560 - x)}px) scale(1.18)`; await w(720); l.forEach((a) => { a.playbackRate = 1; }); return; }
-    const my = token, hy = y - h * 0.5, dir = dirOf(id), glow = await ink(x, hy, dir); if (my !== token) return; shake(2); await w(110); // 까만 채로 한 박자
-    S.play('gush'); const stop = INK.gush($('cam'), x, hy, y - 4, dir, W, h, FX.speed);
-    $('cam').style.transition = `transform ${ms(1150)}ms cubic-bezier(.1,.7,.3,1)`; $('cam').style.transform = `translateX(${Math.max(-90, Math.min(40, 560 - x))}px) scale(1.12)`;
-    if (!lost.length) { await w(960); if (my !== token) return; await freeze(glow); $('cam').style.transition = ''; $('cam').style.transform = ''; l.forEach((a) => { a.playbackRate = 1; }); return; }
-    await w(1230); app.classList.add('thaw'); app.classList.remove('final'); $('cam').style.transition = ''; glow.animate([{ opacity: 1 }, { opacity: 0 }], { duration: ms(360), fill: 'forwards' }).onfinish = () => glow.remove(); stop(); l.forEach((a) => { a.playbackRate = 1; }); setTimeout(() => app.classList.remove('thaw'), ms(420));
+    const real = (t) => new Promise((r) => setTimeout(r, t)); // 이 순간은 배속을 켜도 늘 같은 빠르기다
+    const my = token, hy = y - h * 0.5, dir = dirOf(id), glow = await ink(x, hy, dir); if (my !== token) return; shake(2); await real(110); // 까만 채로 한 박자
+    S.play('gush'); const stop = INK.gush($('cam'), x, hy, y - 4, dir, W, h, 1);
+    $('cam').style.transition = `transform 1150ms cubic-bezier(.1,.7,.3,1)`; $('cam').style.transform = `translateX(${Math.max(-90, Math.min(40, 560 - x))}px) scale(1.12)`;
+    if (!lost.length) { await real(960); if (my !== token) return; await freeze(glow); $('cam').style.transition = ''; $('cam').style.transform = ''; l.forEach((a) => { a.playbackRate = 1; }); return; }
+    await real(1230); app.classList.add('thaw'); app.classList.remove('final'); $('cam').style.transition = ''; glow.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 360, fill: 'forwards' }).onfinish = () => glow.remove(); stop(); l.forEach((a) => { a.playbackRate = 1; }); setTimeout(() => app.classList.remove('thaw'), 420);
   }
   // 싸움이 끝난 뒤. 먹이 덮인 채로 끝나고, 걷는 것은 ui.js가 지도를 다시 그린 다음에 한다. got: 얻은 것(그림 섞인 글)
   async function outro(over, got, stay) { // stay: 그 자리에서 보상을 고른다. 먹으로 덮지 않는다
     if (!b) return false; const my = token, s = YD.cut.scene(), us = crew(true), boss = !!b.enc.boss, sad = lost.length > 0; busy = true; hint(''); $('cam').style.transform = ''; app.classList.add('entering');
     try {
       if (over === 'win' && !sad && !calmView()) { // 「전투 승리」를 찍고, 닦아 내면 얻은 것이 보인다
-        if (!YD.glass.on) { S.play('cue'); shake(2); const glow = await ink(W * 0.5, 330, 1); if (my !== token) return false; await s.w(260); if (my !== token) return false; await freeze(glow); } // 출혈처럼 때리지 않고 끝난 싸움
-        under = false; S.play('win'); await YD.glass.slam(s); if (my !== token) return false;
+        if (!YD.glass.on) { s.lock = true; S.play('cue'); shake(2); const glow = await ink(W * 0.5, 330, 1); if (my !== token) return false; await s.w(260); if (my !== token) return false; await freeze(glow); } // 출혈처럼 때리지 않고 끝난 싸움
+        s.lock = true; under = false; S.play('win'); await YD.glass.slam(s); s.lock = false; if (my !== token) return false;
         const ace = best(), up = us.filter((u) => !els[u.uid].classList.contains('door')); us.forEach((u) => pose(u.uid, up.includes(u) ? 'idle' : 'kneel')); app.classList.add('after'); YD.fight.memo = { sad, best: star(true) || null };
         if (stay) return true; // 닦는 것은 보상을 펼친 다음 ui.js가 한다
         if (ace && up.includes(ace)) { pose(ace.uid, 'raise'); els[ace.uid].classList.add('ace'); }
