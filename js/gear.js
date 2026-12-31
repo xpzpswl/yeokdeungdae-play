@@ -448,13 +448,15 @@
 
   // 퇴각 주사위 2개: 10 이상 크게 성공, 7 이상 성공
   const diceBonus = (b) => (b.heroes.some((h) => h.key === 'rogue') ? 1 : 0) + (b.run.light >= 60 ? 1 : 0) + (b.smoke || 0);
+  const fleeWhy = (b) => [b.heroes.some((h) => h.key === 'rogue') && '도적이 길을 안다', b.run.light >= 60 && '등불이 밝다', b.smoke && '연기에 숨는다'].filter(Boolean);
+  Lab.fleePlus = diceBonus;
   const dicePct = (n) => { let k = 0; for (let x = 1; x <= 6; x++) for (let y = 1; y <= 6; y++) if (x + y + n >= 7) k++; return Math.round((k / 36) * 100); };
   Lab.fleeOdds = (b) => (on(b) ? (b.enc.flee === 100 ? 100 : dicePct(diceBonus(b))) : null);
   Lab.fleeDice = (b) => {
     if (!on(b)) return null;
     const d = [b.run.rng.int(1, 6), b.run.rng.int(1, 6)], plus = diceBonus(b), sum = d[0] + d[1] + plus, ok = sum >= 7 || b.enc.flee === 100;
     b.run.g_great = sum >= 10;
-    return { d, plus, sum, ok, great: sum >= 10 };
+    return { d, plus, need: 7, sum, ok, great: sum >= 10, sure: b.enc.flee === 100, why: fleeWhy(b) };
   };
 
   // 전멸한 자리: 유품 더미

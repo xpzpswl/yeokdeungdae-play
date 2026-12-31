@@ -121,7 +121,7 @@
       q('.nm').textContent = u.corpse ? '시체' : u.title || u.name;
       q('.nm').classList.toggle('long', u.side === 'foe' && q('.nm').textContent.length > 6);
       q('.hp i').style.width = (u.hp / u.maxHp) * 100 + '%';
-      q('.hp span').textContent = u.door && b ? `버팀 ${B.grit(b, u)}%` : `${u.hp}/${u.maxHp}`;
+      q('.hp span').textContent = u.door && b ? `주사위 ${((v) => v.need - v.plus)(B.save(b, u))}+` : `${u.hp}/${u.maxHp}`;
       if (u.side === 'hero') {
         q('.pipbar').outerHTML = stressPips(u.stress);
       }
@@ -335,6 +335,8 @@
   function toast(text) {
     const el = $('toast');
     el.textContent = text;
+    const say = document.querySelector('#tutor .tu-say'); // 안내 말풍선이 위에 있으면 아래에 띄운다
+    el.style.cssText = say && say.getBoundingClientRect().top < innerHeight * 0.4 ? 'top:auto;bottom:22%;left:50%' : '';
     el.className = 'show';
     clearTimeout(toast.t);
     toast.t = setTimeout(() => (el.className = ''), 2200);
@@ -401,15 +403,15 @@
       ${part('아끼는 장비, 꺼리는 장비', `용병마다 성격이 달라서 같은 장비도 좋아하거나 싫어합니다. 아끼는 장비를 지니면 스트레스를 덜 받고 명중이 오릅니다. 꺼리는 장비를 지니면 스트레스를 더 받고 명중이 떨어집니다. 꺼리는 장비라도 지니고 ${YD.heart.TAME}번 돌파하면 손에 익어서 피해가 오릅니다. ${YD.heart.MATE}번 이상 함께 다닌 동료가 남기고 떠난 장비는 성격과 상관없이 아낍니다. 주인을 넷 이상 떠나보낸 장비는 웬만한 용병이 다 꺼립니다. 성격은 부두와 대장간에서 볼 수 있습니다.`)}
       ${part('전 주인의 유언', `용병이 죽으면 가장 아끼던 장비에 부탁 하나가 남습니다. 다음 주인이 그 장비를 지니고 이뤄 주면 장비에 작은 힘이 깃들고, 은화 ${YD.will.PAY.silver}, 남은 불씨 ${YD.will.PAY.spark}, 명성 ${YD.will.PAY.fame}을 얻습니다. 장비를 지닌 용병의 스트레스도 ${YD.will.PAY.calm} 줄어듭니다. 주인이 또 바뀌어도 이룬 만큼은 그대로입니다. 이룬 유언의 힘은 장비 하나에 최근 ${YD.will.MAX}개까지 남습니다.`)}
       ${part('장비끼리의 인연', `한 사람이 두 장비를 함께 지니고 탐험을 다녀오면 둘이 가까워집니다. 돌파하면 더 빨리 가까워지고, 친밀도가 ${YD.tie.AT[0]}가 되면 짝이 됩니다. 무엇을 함께 겪었는지에 따라 인연의 종류가 달라집니다. 친밀도가 ${YD.tie.AT[1]}가 되면 깊은 인연이 되어 효과가 커집니다. 한 사람이 짝을 함께 장착해야 깨어나고, 주인이 바뀌어도 인연은 남습니다. 짝을 빼앗겼다면 남은 장비를 지니고 가세요. 그 괴물에게 주는 피해가 ${Math.round(YD.tie.CALL * 100)}% 늘어납니다.`)}
-      ${part('도망 주사위', '주사위 둘을 굴려 7 이상이면 달아납니다. 도적이 살아 있으면 +1, 등불이 60 이상이면 +1입니다. 달아날 때 죽은 동료 한 사람마다 장비를 1점씩 챙기고, 10 이상이면 2점씩 챙깁니다. 실패하면 차례를 날립니다. 싸워서 이기면 모두 챙깁니다.')}
+      ${part('도망 주사위', '주사위 둘을 굴려 7 이상이면 달아납니다. 도적이 살아 있으면 +1, 등불이 60 이상이면 +1입니다. 달아날 때 죽은 동료 한 사람마다 장비를 1점씩 챙기고, 10 이상이면 2점씩 챙깁니다. 실패하면 차례를 날리고 스트레스가 오릅니다. 싸워서 이기면 모두 챙깁니다.')}
       ${part('전멸', Object.values(YD.camp.MODES).map((m) => `<b>${m.name}</b> ${m.desc}`).join('<br>'))}
-      ${part('밧줄로 내려가기', '던전은 밧줄을 타고 한 층씩 내려갑니다. 새로운 층으로 갈 때마다 밧줄을 하나 쓰고, 밧줄은 방에서 찾습니다. 어두운 방에서는 비출 곳을 누르면 등불을 씁니다. 비출수록 어둠이 다가오고, 가까워질수록 모두의 스트레스가 더 오르고 다음에 비출 때 습격당하기도 쉽습니다. 방을 나가도 그대로 따라오고, 싸워 이겨야 잠잠해집니다. 잠든 무리를 먼저 치면 기습입니다. 맨 아래에 있는 적을 쓰러뜨리면 돌파입니다.')}
-      ${part('지도로 다니는 곳', '레이드에서는 지도에서 옆방을 누르거나 방향키로 갈 길을 고릅니다. 통로에서는 일행 앞쪽을 꾹 누르면 앞으로, 일행 쪽을 꾹 누르면 뒤로 걷고, 손을 떼면 섭니다. 함정이 빛나도 저절로 멈추지는 않습니다. 손을 떼고 함정을 누르면 풀 수 있고, 못 보고 계속 걸으면 밟습니다. 장비는 6점까지 들고 다닐 수 있고, 넘치면 가장 못한 것이 쇳조각이 됩니다.')}
+      ${part('밧줄로 내려가기', '던전은 밧줄을 타고 한 층씩 내려갑니다. 새로운 층으로 갈 때마다 밧줄을 하나 쓰고, 밧줄은 방에서 찾습니다. 어두운 방에서는 비출 곳을 누르면 등불을 씁니다. 비출수록 어둠이 다가오고, 가까워질수록 모두의 스트레스가 더 오르고 다음에 비출 때 습격당하기도 쉽습니다. 방을 나가도 그대로 따라오고, 싸워 이기면 조금 물러납니다. 잠든 무리를 찾으면 먼저 치거나 그냥 둘 수 있습니다. 먼저 치면 기습이지만, 어둠이 가까울수록 다가가다 들키기 쉽습니다. 맨 아래에 있는 적을 쓰러뜨리면 돌파입니다.')}
+      ${part('레이드와 짐', `레이드는 들어가면 바로 보스와 싸웁니다. 도망치면 마을로 돌아오고, 들어갈 때 쓴 보스의 흔적 ${YD.camp.TRACE}개는 돌려받지 못합니다. 장비는 6점까지 들고 다닐 수 있고, 넘치면 가장 못한 것이 쇳조각이 됩니다.`)}
       <section class="jobhelp"><h3>직업의 손길</h3><p>빈 통로에 놓인 물건은 누르면 쓰고, 그냥 걸으면 지나칩니다. 맞는 직업은 반드시 성공하고, 다른 사람은 45%쯤입니다.</p><ul>${Object.values(Lab.JOBS).map((o) => `<li><b>${D.HEROES[o.job].role}</b> ${o.title}: ${o.gain}<br><small>데려가면 ${Lab.PERK[o.job]}</small></li>`).join('')}${Object.values(Lab.DUOS).map((o) => `<li><b>${o.pair.map((k) => D.HEROES[k].role).join(' + ')}</b> ${o.verb}: ${o.gain}</li>`).join('')}</ul></section>
       ${part('전투', how)}
       ${part('적의 예고', foe)}
       ${part('열과 시체', '1열이 맨 앞이고, 기술마다 쓸 수 있는 열과 닿는 열이 다릅니다. 죽은 적은 시체로 남아 열을 막습니다. 다음 턴부터 악취를 풍겨 우리 쪽 1·2열의 스트레스를 올리고, 3턴 뒤에는 터져서 양옆의 적과 우리 쪽 1·2열을 부식시킵니다. 그 전에 부수면 터지지 않습니다. 치명타나 출혈, 부식으로 죽이면 시체가 남지 않습니다.')}
-      ${part('사경', `체력이 0이 되면 사경에 빠집니다. 움직일 수는 있지만 피해 −${-D.RULES.doorMod.dmg * 100}%, 명중 ${D.RULES.doorMod.acc}, 속도 ${D.RULES.doorMod.speed}이고, 피해를 입을 때마다 죽을 수 있습니다. 버틸 확률은 한 전투에서 첫 번째 사경 ${D.RULES.deathResist[0]}%, 두 번째 ${D.RULES.deathResist[1]}%, 세 번째부터 ${D.RULES.deathResist[2]}%입니다. 조금이라도 치료하면 벗어나지만, 사경에 빠진 횟수는 전투가 끝날 때까지 남습니다.`)}
+      ${part('사경', `체력이 0이 되면 사경에 빠집니다. 움직일 수는 있지만 피해 −${-D.RULES.doorMod.dmg * 100}%, 명중 ${D.RULES.doorMod.acc}, 속도 ${D.RULES.doorMod.speed}이고, 피해를 입을 때마다 죽을 수 있습니다. 다칠 때마다 주사위 2개를 던지고, 합이 첫 번째 사경은 ${D.RULES.doorNeed[0]}, 두 번째는 ${D.RULES.doorNeed[1]}, 세 번째부터는 ${D.RULES.doorNeed[2]} 이상이면 버팁니다. 장비와 단장이 주는 「버틸 확률」은 모두 합쳐 10%마다 주사위에 +1이 됩니다. 조금이라도 치료하면 벗어나지만, 사경에 빠진 횟수는 전투가 끝날 때까지 남습니다.`)}
       ${part('죽음의 그림자', `사경에 빠질 때마다 1씩, 한 탐험에 많아야 ${YD.guild.SHADE.trip}까지 쌓이고 마을로 돌아와도 그대로입니다. 1마다 버틸 확률이 ${YD.guild.SHADE.step}%씩 떨어집니다. 던전에서 드물게 나오는 「저주 해제 주문서」를 치료소에 가져가면 1 옅어집니다. 쉬움에서는 탐험을 한 번 쉬어도 1 옅어집니다. ${YD.guild.SHADE.ask}가 되면 더는 지울 수 없고 단장이 이제 졸업하라고 권합니다. 남겠다고 하면 버틸 확률 −${YD.guild.SHADE.deep}%, 피해 +${YD.guild.SHADE.dmg * 100}%이고, ${YD.guild.SHADE.max}이 되면 사경에 빠지는 순간 죽습니다.`)}
       ${part('단장', `함께 내려간 단장은 살아 있는 동안 모두에게 도움을 줍니다. ${Object.keys(YD.guild.LEAD).map((k) => `<b>${YD.gear.LINES[k].name}</b> ${YD.guild.LEAD[k].text.replace('함께 간 모두 ', '')}`).join(', ')}.`)}
       ${part('용병단', `탐험을 돌파하면 명성이 오르고, 이름이 알려질수록 부두에 좋은 용병이 찾아옵니다. 본부에서 쉬는 용병을 파견 보내면 다음 탐험이 끝날 때 돌아옵니다. 맞는 계열이면 ${YD.guild.ODDS[1]}%, 아니면 ${YD.guild.ODDS[0]}% 확률로 성공합니다. 졸업한 용병은 가끔 찾아와 신입 한 명을 가르쳐 줍니다.`)}
@@ -480,7 +482,7 @@
       win,
       clear: run.nail ? (run.nail.k === 'deep' ? ['봉인의 문턱', '나팔이 울린다', '양쪽에서 몰려오는 발소리를 뒤로하고 밧줄을 잡았다. 용병단은 서로 등을 밀어 주며 틈을 빠져나왔다.'] : ['못 박기', '숨소리가 가라앉았다', `「${D.EXPEDITIONS[run.expedition].name}」에 봉인의 못을 박고 돌아왔다.`]) : run.well ? ['밑 빠진 우물', '줄을 당겨 올라왔다', `우물에서 ${run.well.fights}번 이기고 돌아왔다.`] : ['탐험 성공', '돌아가는 길을 찾았다', run.quest ? `「${D.EXPEDITIONS[run.expedition].name}」의 임무 ${josa(`「${E.MISSIONS[run.quest.kind].name}`, '」을', '」를')} 마쳤다.` : `${YD.util.josa(`「${D.EXPEDITIONS[run.expedition].name}`, '」을', '」를')} 끝까지 돌파했다.`],
       retreat: ['귀환', '여기까지', ''],
-      lose: ['전멸', '아무도 올라오지 않았다', '새벽에 끌어 올린 밧줄에는 아무도 없었다. 그런데 부두에는 벌써 다음 용병들이 기다린다.'],
+      lose: raid ? ['전멸', '사슬 끝이 조용해졌다', '봉인 앞에서 아무도 돌아오지 않았다. 쓰러진 자리의 장비는 「봉인의 문턱」까지 끌려가 있었다. 부두에는 벌써 다음 용병들이 기다린다.'] : ['전멸', '아무도 올라오지 않았다', '새벽에 끌어 올린 밧줄에는 아무도 없었다. 그런데 부두에는 벌써 다음 용병들이 기다린다.'],
     }[run.end];
     const where = D.EXPEDITIONS[run.expedition], name = !raid && where && run.end !== 'lose' && !run.nail && !run.well ? where.name : title, g = grew(c);
     const more = (raid && run.end === 'win' ? '<img class="endpic" src="assets/scene/pro5.jpg" alt="">' : '') + (g && !(held && held.w && g.includes(`data-gear="${held.w.id}"`)) ? g : '');

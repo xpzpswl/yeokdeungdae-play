@@ -64,7 +64,7 @@
   function ask(uid) {
     const c = camp(), h = K.hero(c, uid), cap = U.cap(c), own = cap === h, by = own ? c.roster.filter((o) => o !== h).sort((a, b) => b.trips - a.trips)[0] : cap;
     const n = U.shade(h), said = LINE[own ? 'mate' : 'cap'][n].replace('{N}', esc(h.name)), gear = G.items(h), gift = U.gift(h);
-    const risk = U.doomed(h) ? '사경에 빠지면 그 자리에서 죽는다. 돌아오지 못할 수도 있다' : `싸우다 죽을 위험이 크다. 첫 사경에서 버틸 확률 ${YD.data.RULES.deathResist[0] - U.SHADE.deep}%, 대신 피해 +${U.SHADE.dmg * 100}%`;
+    const risk = U.doomed(h) ? '사경에 빠지면 그 자리에서 죽는다. 돌아오지 못할 수도 있다' : `싸우다 죽을 위험이 크다. 사경의 주사위 −${Math.round(U.SHADE.deep / 10)}, 대신 피해 +${U.SHADE.dmg * 100}%`;
     YD.ui.modal(`<div class="gu-ask"><p class="over">죽음의 그림자 ${n}</p><div class="gu-duo"><figure class="who">${YD.art.portrait(h)}<figcaption>${esc(h.name)}<small>${h.role} · 탐험 ${h.trips}번</small>${pips(h)}</figcaption></figure>
       <div class="gu-say">${by ? `<span class="mini">${YD.art.head(by)}</span>` : '<span class="mini"><img src="assets/scene/npc_dock.webp" alt=""></span>'}<p><b>${by ? esc(by.name) : '부두 중개인'}<small>${by && by === cap ? '단장' : ''}</small></b>“${said}”</p>
       <div class="choices"><button type="button" class="main" data-guild="grad" data-v="${uid}">졸업시킨다<small>${gear.length ? `장비 ${gear.length}점을 반납하고 ` : ''}살아서 떠난다. 작별 선물: 은화 ${gift.silver}${gift.page ? ', 비전서 한 쪽' : ''}</small></button><button type="button" data-guild="stay" data-v="${uid}">그래도 들어가겠다<small>${risk}</small></button></div></div></div></div>`, 'wide');

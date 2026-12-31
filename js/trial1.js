@@ -1,6 +1,6 @@
 // 체험판 1 (?testType1): 장비를 골라 싸우는 전투의 규칙. 화면은 trial1-ui.js. 본 게임과 저장을 건드리지 않는다.
 (function (root) {
-  const POWER = 4, DOOR = [67, 50, 33], CAP = 15, CRIT = 10;
+  const POWER = 4, DOOR = [67, 50, 33], NEED = [6, 7, 9], CAP = 15, CRIT = 10;
   // 조절값(ai.cjs로 재어 정했다). wall 막았을 때 남는 피해, back 받아치면 돌려받는 힘, gain 소리를 받아쳤을 때 더 얻는 힘, tired 휘청일 때 잃는 힘,
   // arrow 되쏘는 화살, smash 한 방을 되받는 피해, floor 아무리 쓰러져도 남는 힘, rage 이 차례부터 적이 점점 거칠어진다
   const K = { wall: 0.3, back: 1, gain: 1, tired: 1, arrow: [14, 18], smash: [12, 16], floor: 2, rage: 8, fury: 0.15, habit: 0.75, amb: 0.6, grip: false, keep: true }; // habit 버릇대로 노릴 확률, amb 기습 피해, grip 기습에도 물고 늘어지는가, keep 기습한 뒤 적의 순서를 처음부터
@@ -179,14 +179,15 @@
     if (/stance|guard|choir/.test(s.fx)) h.still = true; // 몸을 지키면 그 사람의 차례는 끝난다. 때린 뒤에 막는 것은 된다
     return ev;
   }
-  // 버틸 확률과 그 까닭. 장비 덕은 다 합쳐 CAP까지만
+  // 주사위 2개의 합이 얼마 이상이면 버티는지와 그 까닭. 장비 덕은 다 합쳐 CAP까지만, 10마다 주사위에 +1
   function odds(S, h) {
     const k = Math.min(h.held, 2), parts = [{ t: ['첫 고비', '두 번째 고비', '세 번째 고비'][k], d: '고비를 넘길수록 낮아진다', n: DOOR[k], c: 0 }];
     let left = CAP;
     HERO[h.id].grit.forEach((x) => { const n = x.n > 0 ? Math.min(left, x.n) : x.n; if (x.n > 0) left -= n; if (n) parts.push(Object.assign({}, x, { n })); });
     if (h.stance) parts.push({ t: '갑옷으로 막는다', d: GEAR[HERO[h.id].gear[1]].name, n: 10, c: 2, img: HERO[h.id].gear[1], say: `${GEAR[HERO[h.id].gear[1]].name}${(GEAR[HERO[h.id].gear[1]].name.slice(-1).charCodeAt(0) - 44032) % 28 ? '이' : '가'} 마지막 한 방을 막아 줬다` });
     if (h.watch) parts.push({ t: '아네사가 곁을 지킨다', d: '사일런트 벨', n: h.watch, c: 4, img: 'c_bell', say: `아네사가 ${h.id === 'priest' ? '마음을 다잡았다' : `${h.name}의 손을 놓지 않았다`}` });
-    return { parts, sum: Math.max(5, Math.min(95, parts.reduce((a, x) => a + x.n, 0))) };
+    const x = parts.slice(1).reduce((a, p) => a + p.n, 0), need = NEED[k], plus = need - Math.max(3, Math.min(12, need - Math.sign(x) * Math.round(Math.abs(x) / 10)));
+    return { parts, need, plus };
   }
   function hurtHero(S, ev, h, n, f, main) { // main: 정면으로 맞는다
     let hit = h, d = n; const a = f.act;
@@ -206,11 +207,10 @@
     if (!d) { ev.push({ t: 'blocked', to: hit.id }); return; }
     const bad = main && !wall && a.bad;
     if (hit.door) {
-      const o = odds(S, hit), at = S.rnd() * (S.safe ? o.sum : 100), // safe: 배우는 전투에서는 아무도 죽지 않는다
-         live = at < o.sum; S.rolls++;
-      let why2 = null, x = o.parts[0].n + o.parts.filter((p) => p.n < 0).reduce((a, p) => a + p.n, 0);
-      if (live && at >= x) for (const p of o.parts.slice(1)) if (p.n > 0) { x += p.n; if (at < x) { why2 = p; break; } }
-      ev.push({ t: 'roll', to: hit.id, parts: o.parts, sum: o.sum, at, live, why: why2, n: d });
+      const o = odds(S, hit), one = () => 1 + Math.floor(S.rnd() * 6); let d2 = [one(), one()]; while (S.safe && d2[0] + d2[1] + o.plus < o.need) d2 = [one(), one()]; // safe: 배우는 전투에서는 아무도 죽지 않는다
+      const sum = d2[0] + d2[1] + o.plus, live = sum >= o.need; S.rolls++;
+      const why2 = (live && sum - o.plus < o.need && o.parts.slice(1).filter((p) => p.n > 0).sort((a, p) => p.n - a.n)[0]) || null; // 보너스가 없었으면 쓰러졌다
+      ev.push({ t: 'roll', to: hit.id, parts: o.parts, d: d2, plus: o.plus, need: o.need, sum, live, why: why2, n: d });
       if (live) { hit.held++; S.saved++; if (bad) suffer(S, ev, hit, f, bad); } else { hit.dead = true; hit.door = false; ev.push({ t: 'die', to: hit.id }); if (!living(S.heroes).length) S.over = 'lose'; }
       return;
     }

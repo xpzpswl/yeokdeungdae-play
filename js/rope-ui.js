@@ -183,7 +183,7 @@
     run.party.slice().reverse().forEach((h, j) => { const e = el(`<span class="rp-h" data-h="${h.uid}">${figure(h)}</span>`); e.home = home(j); e.at = e.home.slice(); stand(e, ...e.at); });
     size(el('<canvas aria-hidden="true"></canvas>'));
     me.L.push({ x: CX, y: CY, r: 60, t: () => (118 + run.light * 1.55) * (1 - me.show * 0.055), a: 0.95, main: true });
-    r.cells.forEach((c, k) => { if (c.roam) return; if (c.lit) { me.L.push({ x: at[k][0], y: at[k][1], r: at[k][2] + 40, t: () => (at[k][2] + 48) * (1 - me.show * 0.05), a: 1 }); label(k, true); } else el(`<button type="button" class="rp-spot ${c.kind === 'battle' ? 'breath' : ''}" data-rp="shine" data-v="${k}" style="left:${at[k][0]}px;top:${at[k][1]}px">${c.known ? nameOf(run, k) : c.kind === 'battle' ? '숨소리' : P.place(run, i).cells[k][1]}<small>비춘다</small></button>`); });
+    r.cells.forEach((c, k) => { if (c.roam) return; if (c.lit) { me.L.push({ x: at[k][0], y: at[k][1], r: at[k][2] + 40, t: () => (at[k][2] + 48) * (1 - me.show * 0.05), a: 1 }); label(k, true); } else el(`<button type="button" class="rp-spot ${c.known && c.kind === 'battle' ? 'breath' : ''}" data-rp="shine" data-v="${k}" style="left:${at[k][0]}px;top:${at[k][1]}px">${c.known ? nameOf(run, k) : P.place(run, i).cells[k][1]}<small>비춘다</small></button>`); });
     // 눈빛: 먼 자리에서 시작해 일행 곁으로 다가온다
     [[90, 250], [1190, 265], [330, 205], [960, 175], [640, 215], [60, 520], [1225, 540], [250, 560], [1040, 590]].forEach(([x, y], n) => { const a = Math.atan2(y - CY, x - CX), d = 300 + (n % 3) * 34; me.eyes.push({ fx: x, fy: y, nx: CX + Math.cos(a) * d * 1.18, ny: Math.max(330, CY + Math.sin(a) * d * 0.72), x, y, s: 0.55, o: 0, b: n * 1.3 }); });
     const shades = troop(r.cells[s].id, run).concat(troop('drip')); // 가까이 온 것의 윤곽
@@ -191,24 +191,28 @@
     hud(); requestAnimationFrame(() => draw(me));
   }
   const nameOf = (run, k) => { const c = P.inside(run).cells[k]; return c.kind === 'rope' ? '밧줄' : c.kind === 'goods' ? P.GOODS[c.id].name : c.kind === 'battle' ? (c.thief ? '유품을 가진 괴물' : '잠든 무리') : c.kind === 'trap' ? '함정' : D.EVENTS[c.id].title; };
+  // 얼마나 깊이 자나: 어둠이 다가올수록 잠이 얕아져, 먼저 치러 가다 들키기 쉽다
+  const DOZE = ['깊이 잠들었다', '깊이 잠들었다', '뒤척인다', '<span class="r">잠이 얕다</span>', '<span class="r">곧 깰 것 같다</span>'], doze = (run) => DOZE[run.rope.near];
   function label(k, old, notes) {
     const run = RUN(), c = scene.r.cells[k], [x, , , , , y] = scene.at[k], thing = P.place(run, scene.i).cells[k][0], X0 = Math.max(130, Math.min(1150, x)); let h = '';
-    if (c.kind === 'battle') h = c.done ? `<b>${thing}</b><small>조용하다</small>` : `<b class="r">${nameOf(run, k)}</b><small>${c.rope ? '<span class="g">밧줄</span>을 깔고 있다' : '아직 안 깼다'}</small><button type="button" class="rp-m" data-rp="touch" data-v="${k}">먼저 친다</button>`;
+    if (c.kind === 'battle') h = c.done ? `<b>${thing}</b><small>조용하다</small>` : `<b class="r">${nameOf(run, k)}</b><small class="doze">${doze(run)}</small>${c.rope ? '<small><span class="g">밧줄</span>을 깔고 있다</small>' : ''}<button type="button" class="rp-m" data-rp="touch" data-v="${k}">먼저 친다</button>`;
     else if (c.kind === 'event' || c.kind === 'trap') h = c.done ? `<b>${D.EVENTS[c.id].title}</b><small>살펴봤다</small>` : `<b class="g">${D.EVENTS[c.id].title}</b><button type="button" class="rp-m" data-rp="touch" data-v="${k}">살펴본다</button>`;
     else h = `<b>${thing}</b><small class="g">${old ? '' : (notes || []).join(' · ')}</small>${old ? '<small>살펴봤다</small>' : ''}`;
     return el(`<div class="rp-s rp-label ${c.done && old ? 'dim' : ''} ${old ? '' : 'pop'}" style="left:${X0}px;top:${y - (c.done || c.kind === 'rope' || c.kind === 'goods' ? 0 : 24)}px">${h}</div>`);
   }
-  // 사람을 (x, y)까지 걸린다. 손에 든 작은 불이 함께 간다
+  // 그림은 모두 오른쪽을 본다. 왼쪽을 볼 때는 뒤집는다
+  const face = (e, x) => { const d = x - e.at[0]; if (Math.abs(d) > 6) e.classList.toggle('l', d < 0); };
+  // 사람을 (x, y)까지 걸린다. 가는 쪽을 보고, 손에 든 작은 불이 함께 간다
   function walk(me, e, x, y, time, lamp) {
-    const [x0, y0] = e.at, t0 = performance.now(), T = ms(time);
-    return new Promise((done) => { const f = () => { if (scene !== me) return done(); const p = Math.min(1, (performance.now() - t0) / T), q = p * p * (3 - 2 * p), nx = x0 + (x - x0) * q, ny = y0 + (y - y0) * q; e.at = [nx, ny]; stand(e, nx, ny - Math.abs(Math.sin(p * Math.PI * 4)) * 5); if (lamp) { lamp.x = nx + 26; lamp.y = ny - 96; } if (p < 1) requestAnimationFrame(f); else done(); }; f(); });
+    const [x0, y0] = e.at, t0 = performance.now(), T = ms(time); face(e, x); const hand = e.classList.contains('l') ? -26 : 26;
+    return new Promise((done) => { const f = () => { if (scene !== me) return done(); const p = Math.min(1, (performance.now() - t0) / T), q = p * p * (3 - 2 * p), nx = x0 + (x - x0) * q, ny = y0 + (y - y0) * q; e.at = [nx, ny]; stand(e, nx, ny - Math.abs(Math.sin(p * Math.PI * 4)) * 5); if (lamp) { lamp.x = nx + hand; lamp.y = ny - 96; } if (p < 1) requestAnimationFrame(f); else done(); }; f(); });
   }
   async function shine(k) {
     const run = RUN(), me = scene, c = me.r.cells[k], a = me.at[k], was = run.rope.near, res = P.shine(run, k); if (!res) return;
     const my = ++tok, gone = () => my !== tok || scene !== me; busy = true; UI.keep(); UI.refresh(); // 등불 눈금이 바로 준다. 결과는 이미 정해져 저장됐다. 아래는 보여 주는 일
     all('.rp-spot, .rp-tr, .rp-label button').forEach((e) => { e.style.visibility = 'hidden'; }); const sp = $(`.rp-spot[data-v="${k}"]`); if (sp) sp.remove();
     const e = $(`[data-h="${res.who.uid}"]`), lamp = { x: e.at[0], y: e.at[1] - 96, r: 40, t: () => 104, a: 0.85 }; me.L.push(lamp); S.play('steps');
-    await walk(me, e, a[3], a[4], 780, lamp); if (gone()) return;
+    all('.rp-h').forEach((o) => { if (o !== e) face(o, a[0]); }); await walk(me, e, a[3], a[4], 780, lamp); if (gone()) return; face(e, a[0]); // 다 와서는 비출 물건을 본다. 남은 사람들도 그쪽을 본다
     const L = { x: a[0], y: a[1], r: 0, t: () => 92, a: 0.7 }; me.L.push(L); S.play('light'); await w(260); if (gone()) return; // 불을 대 본다. 아직 잘 보이지 않는다
     const scare = res.woke || was >= 2 || (was === 1 && Math.random() < 0.6);
     if (scare) { // 불이 꺼질 듯 줄고, 그 사이 눈빛이 한 걸음 다가온다
@@ -219,10 +223,10 @@
     if (c.kind === 'battle') all('.sleep').forEach((x) => { x.style.visibility = ''; });
     L.t = () => (a[2] + 48) * (1 - me.show * 0.05); L.a = 1; S.play(c.kind === 'battle' ? 'hide' : c.kind === 'event' ? 'event' : c.kind === 'rope' ? 'secret' : 'loot');
     await w(380); if (gone()) return;
-    label(k, false, res.notes); if (res.trap) { busy = false; me.show = me.near; hud(); return UI.enter(); } lamp.t = () => 70; me.show = me.near; if (c.kind === 'rope') run.rope.gift = true; hud();
+    label(k, false, res.notes); if (res.trap) { busy = false; me.show = me.near; hud(); return UI.enter(); } lamp.t = () => 70; me.show = me.near; all('.doze').forEach((x) => { x.innerHTML = doze(run); }); if (c.kind === 'rope') run.rope.gift = true; hud();
     const n = run.rope.near, line = c.kind === 'rope' ? 'rope' : c.kind === 'battle' ? 'foe' : n > was && n >= 2 ? (scare && was >= 3 ? 'luck' : 'n' + n) : c.kind === 'event' ? 'event' : Math.random() < 0.55 ? 'goods' : ''; if (line) say(line, res.who);
     all('.rp-spot, .rp-tr, .rp-label button').forEach((x) => { x.style.visibility = ''; }); busy = false; key = keyOf(run);
-    if (e.at[1] > 0) walk(me, e, ...e.home, 700, lamp).then(() => { const x = me.L.indexOf(lamp); if (x >= 0) me.L.splice(x, 1); });
+    if (e.at[1] > 0) walk(me, e, ...e.home, 700, lamp).then(() => { if (!busy) all('.rp-h').forEach((o) => o.classList.remove('l')); const x = me.L.indexOf(lamp); if (x >= 0) me.L.splice(x, 1); });
     YD.exploreUI.guard();
   }
 
@@ -301,7 +305,11 @@
   const DO = {
     go(v) { const run = RUN(), r = run.map.rooms[v], was = r.seen; far = ask = false; if (!P.enter(run, +v)) return; S.play(r.kind === 'dark' ? 'enter' : 'click'); UI.keep(); if (run.phase === 'room') { sync(); X0(run); if (!was || run.rope.near >= 2) say(run.rope.near >= 2 ? 'n' + run.rope.near : 'dark'); return; } sync(); UI.enter(); },
     move(v) { move(+v); }, shine(v) { shine(+v); },
-    touch(v) { const run = RUN(); if (!P.touch(run, +v)) return; S.play('click'); UI.keep(); UI.enter(); },
+    async touch(v) {
+      const run = RUN(), me = scene, c = P.inside(run).cells[v]; if (!P.touch(run, +v)) return; S.play('click'); UI.keep(); if (c.kind !== 'battle' || run.battle.surprise === 'foe') return UI.enter();
+      const my = ++tok; busy = true; all('.rp-spot, .rp-tr, .rp-label button').forEach((e) => { e.style.visibility = 'hidden'; }); all('.doze').forEach((e) => { e.innerHTML = '<b class="r">들켰다!</b>'; }); { const q = document.getElementById('rptalk'); if (q) q.remove(); } S.play('light_lost'); thump(); me.want = 0.45; if (!still) st.classList.add('jolt'); // 다가가다 들켰다: 기습 없이 싸운다
+      await w(900); st.classList.remove('jolt'); if (my !== tok || scene !== me) return; busy = false; UI.enter();
+    },
     out() { const run = RUN(); if (!P.out(run)) return; S.play('steps'); UI.keep(); sync(); },
     far() { far = !far; S.play('click'); cam(); hud(); },
     home() { const run = RUN(); if (!ask && !run.goal) { ask = true; S.play('click'); return hud(); } ask = false; UI.goHome(); },

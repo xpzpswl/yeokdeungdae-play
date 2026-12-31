@@ -31,7 +31,7 @@
   function build() {
     app.classList.remove('acting'); app.innerHTML = `${GLOW}<div id="cam"><div id="bg"><i class="lamp"></i><i class="shade"></i><div class="motes">${Array.from({ length: 12 }, (_, i) => `<i style="left:${(i * 37 + 9) % 97}%;top:${30 + ((i * 29) % 60)}%;--s:${3 + (i % 4)}px;animation-duration:${7 + (i % 5) * 1.6}s;animation-delay:${-i * 1.7}s"></i>`).join('')}</div></div><div id="dim"></div><div id="stage"></div></div>
       <div id="top"><span id="rd"></span><button id="snd">소리 켬</button><a href="index.html">나가기</a></div><div id="pow"></div><button id="end">턴 종료</button>
-      <div id="hand"></div><div id="pick"></div><div id="ban"></div><div id="cap"></div><div id="roll"><h2>버틸 확률 <b id="pc"></b></h2><div id="lns"></div><div id="bar"></div></div><div id="log"></div>`;
+      <div id="hand"></div><div id="pick"></div><div id="ban"></div><div id="cap"></div><div id="log"></div>`;
     els = {};
     app.onclick = (v) => { const on = (q) => v.composedPath().some((x) => x.matches && x.matches(q)); if (open && !on('.foe')) { open = null; if (!busy) draw(); } if (sel && !busy && !on('.un, #pick .rd, #pick .tl, #hand, #top, #talk')) back(); };
     S.heroes.concat(S.foes).forEach((u) => {
@@ -194,7 +194,8 @@
   const at = (id) => els[id].pos;
   const life = (e) => bar(els[e.to], e.hp, `${e.v}/${T.find(S, e.to).max}`);
   function num(id, t, c, up) { const [x, y, h] = at(id), e = document.createElement('div'), n = document.querySelectorAll(`.no[data-id=${id}]`).length; e.className = 'no ' + (c || ''); e.dataset.id = id; e.textContent = t; $('cam').append(e); e.style.left = Math.max(12, x - e.offsetWidth / 2) + 'px'; e.style.top = y - h * (up || 0.72) - n * 42 + 'px'; e.animate([{ transform: 'scale(.5)' }, { transform: 'scale(1.15)', offset: 0.15 }, { transform: 'translateY(-10px)', opacity: 1, offset: 0.7 }, { transform: 'translateY(-40px)', opacity: 0 }], { duration: 1250 / speed, fill: 'forwards' }).onfinish = () => e.remove(); }
-  const shake = (k) => $('stage').animate([0, -9, 8, -5, 3, 0].map((x) => ({ transform: `translate(${x * (k || 1)}px, ${(x * (k || 1)) / 2}px)` })), 260 / speed);
+  const STILL = new URLSearchParams(location.search).has('still'); // 설정에서 흔들림을 껐다
+  const shake = (k) => !STILL && $('stage').animate([0, -9, 8, -5, 3, 0].map((x) => ({ transform: `translate(${x * (k || 1)}px, ${(x * (k || 1)) / 2}px)` })), 260 / speed);
   function fx(id, kind, p) { const [x, y] = p || [at(id)[0], at(id)[1] - at(id)[2] * 0.55], e = new Image(); e.className = 'slash' + (kind === 'pierce' ? ' big' : ''); e.src = `${A}fx/hit_${kind || 'slash'}.webp`; e.style.left = x - 110 + 'px'; e.style.top = y - 110 + 'px'; $('cam').append(e); e.animate([{ transform: 'scale(.5)', opacity: 1 }, { transform: 'scale(1.1)', opacity: 1, offset: 0.3 }, { transform: 'scale(1.25)', opacity: 0 }], { duration: 480 / speed, fill: 'forwards' }).onfinish = () => e.remove(); }
   // 물기: 위아래 이빨이 벌어졌다가 맞부딪치고, 문 채로 잠깐 버티다 사라진다
   function bite(id) {
@@ -394,20 +395,9 @@
   }
   // 버티는 순간. 처음 한 번은 까닭을 하나씩 보여 주고, 다음부터는 짧게
   async function roll(e) {
-    const long = rolled++ === 0, q = long ? 1 : 0.42; cam(e.to, 1); snd('sfx_breath_in', 0.7);
-    document.querySelectorAll('.own').forEach((o) => (o.style.opacity = o.dataset.own === e.to ? 1 : 0.15));
-    $('roll').style.display = 'block'; $('lns').innerHTML = $('bar').innerHTML = ''; let sum = 0;
-    const neg = e.parts.filter((p) => p.n < 0).reduce((a, p) => a + p.n, 0);
-    for (const [i, p] of e.parts.entries()) {
-      const l = document.createElement('div'); l.className = 'ln'; l.innerHTML = `${p.img ? icon(p.img) : `<s>${i ? '▼' : '☠'}</s>`}<span>${p.t}<small>${p.d}</small></span><b style="color:${p.n < 0 ? '#ff7a5e' : '#fff'}">${p.n > 0 ? (i ? '+' : '') : '−'}${Math.abs(p.n)}%</b>`;
-      $('lns').append(l); await w(20); l.classList.add('in'); sum += p.n; $('pc').textContent = sum + '%'; await w((i ? 400 : 480) * q);
-    }
-    e.parts.forEach((p, i) => { if (p.n > 0) { const b = document.createElement('i'); b.className = 'c' + p.c; $('bar').append(b); b.offsetWidth; b.style.width = p.n + (i ? 0 : neg) + '%'; } });
-    $('pc').textContent = e.sum + '%'; await w(260);
-    const n = document.createElement('p'), L = $('bar').clientWidth / 100; $('bar').append(n); snd('sfx_dice', 0.6);
-    const stops = long ? [0, 97, 8, 86, 20, e.at] : [0, 92, 12, e.at], off = long ? [0, 0.2, 0.4, 0.6, 0.78, 1] : [0, 0.3, 0.6, 1];
-    await n.animate(stops.map((x, i) => ({ left: x * L + 'px', offset: off[i], easing: 'ease-in-out' })), { duration: (long ? 2600 : 1250) / speed, fill: 'forwards' }).finished; await w(long ? 480 : 300);
-    $('roll').style.display = 'none'; shake(1.2);
+    const long = rolled++ === 0, my = token; cam(e.to, 1); snd('sfx_breath_in', 0.7);
+    document.querySelectorAll('.own').forEach((o) => (o.style.opacity = o.dataset.own === e.to ? 1 : 0.15)); await w(long ? 620 : 320);
+    await DICE.toss(e, { box: app, title: `${who(e.to)}, {N} 이상이면 버틴다`, why: e.parts.slice(1).filter((p) => p.n * e.plus > 0).slice(0, 3).map((p) => p.t).join(' · '), speed, long, live: () => my === token, snd: (n) => { if (n === 'throw') snd('sfx_dice', 0.7); else if (n === 'land') snd('sfx_hit_blunt', 0.25); } }); shake(1.2);
     if (e.live) {
       const g = e.why && e.why.img && GEAR[e.why.img] && document.querySelector(`.own[data-own=${GEAR[e.why.img].own}]`); if (g) g.classList.add('save');
       snd('sfx_virtue', 0.8); hint(e.why ? e.why.say : `${ga(who(e.to))} 이를 악물고 버텼다`); await banner('버텼다', '#ffd25e', long ? 1900 : 1300); hint(''); if (g) g.classList.remove('save');

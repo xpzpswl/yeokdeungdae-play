@@ -217,7 +217,15 @@
 
   // 사경에서 피해를 받고도 버틸 확률. 한 전투에서 사경을 거듭할수록 낮아진다. 멀쩡하면 다음에 들 사경의 확률
   const grit = (b, h) => clamp(R.deathResist[Math.min(R.deathResist.length, Math.max(1, (h.doors || 0) + (h.door ? 0 : 1))) - 1] + Lab.grip(b.run) + (YD.guild ? YD.guild.grip(h) + YD.guild.lead(b, 'grit') : 0) + (h.gear && h.gear.w && h.gear.w.first ? 8 : 0) + (YD.memory ? YD.memory.grit(h) + YD.tie.grit(h) + YD.legacy.grit(b) : 0), YD.guild && YD.guild.doomed(h) ? 0 : 5, YD.guild && YD.guild.doomed(h) ? 0 : 95);
-  // 그 확률의 까닭들: 화면이 하나씩 보여 준다
+  // 사경의 주사위: 합 + plus가 need 이상이면 버틴다. 두 개 다 1이면 언제나 쓰러지고 두 개 다 6이면 언제나 버틴다(저주로 이미 정해진 사람은 빼고)
+  function save(b, h) {
+    const n = Math.min(R.deathResist.length, Math.max(1, (h.doors || 0) + (h.door ? 0 : 1))) - 1, need = R.doorNeed[n], x = gritParts(b, h).slice(1).reduce((a, p) => a + p.n, 0);
+    if (YD.guild && YD.guild.doomed(h)) return { need: 13, plus: 0, pct: 0 };
+    const plus = need - clamp(need - Math.sign(x) * Math.round(Math.abs(x) / 10), 3, 12);
+    return { need, plus, pct: twoDice(need - plus) };
+  }
+  const twoDice = (t) => { let k = 0; for (let x = 1; x <= 6; x++) for (let y = 1; y <= 6; y++) if (x + y >= t) k++; return Math.round((k / 36) * 100); };
+  // 그 힘의 까닭들: 화면이 보여 준다
   function gritParts(b, h) {
     const l = [], n = Math.min(R.deathResist.length, Math.max(1, (h.doors || 0) + (h.door ? 0 : 1))), add = (t, d, v, c, img) => { if (v) l.push({ t, d, n: v, c, img }); }, U = YD.guild, M = YD.memory;
     add(['첫 번째 사경', '두 번째 사경', '거듭된 사경'][n - 1], '한 전투에서 여러 번 빠질수록 낮아진다', R.deathResist[n - 1], 0);
@@ -237,7 +245,7 @@
     rush(b, h, 'door');
     emit(b, 'door', h);
     if (YD.guild && YD.guild.doomed(h)) { log(b, `죽음의 그림자가 ${josa(h.name, '을', '를')} 놓아주지 않았다.`, 'bad'); die(b, h); return; }
-    log(b, `${josa(h.name, '이', '가')} ${h.doors > 1 ? `${h.doors}번째 ` : ''}사경에 빠졌다! 앞으로 다칠 때마다 버틸 확률은 ${grit(b, h)}%다.`, 'bad');
+    log(b, `${josa(h.name, '이', '가')} ${h.doors > 1 ? `${h.doors}번째 ` : ''}사경에 빠졌다! 앞으로 다칠 때마다 주사위 합이 ${((v) => `${v.need} 이상${v.plus ? `(보너스 ${v.plus > 0 ? '+' : '−'}${Math.abs(v.plus)})` : ''}`)(save(b, h))}이어야 버틴다.`, 'bad');
     { const l = b.heroes.filter((o) => o !== h && !o.door && D.VOICE[o.key]); if (l.length) speak(b, b.run.rng.pick(l), 'door', 35, h); }
     addStress(b, h, 10);
     partyStress(b, 6, h);
@@ -278,8 +286,8 @@
       }
       if (Lab.ache) Lab.ache(b, u, n);
     } else if (atDoor) {
-      const sum = grit(b, u), live = b.run.rng.chance(sum);
-      emit(b, 'roll', u, { sum, live, parts: gritParts(b, u) });
+      const v = save(b, u), d = [b.run.rng.int(1, 6), b.run.rng.int(1, 6)], sum = d[0] + d[1] + v.plus, live = sum >= v.need;
+      emit(b, 'roll', u, { d, plus: v.plus, need: v.need, sum, live, parts: gritParts(b, u) });
       if (live) { emit(b, 'status', u, { text: '버텨 냈다!' }); log(b, `${josa(u.name, '이', '가')} 죽을 고비를 넘겼다.`, 'good'); }
       else die(b, u);
     } else if (u.hp <= 0) enterDoor(b, u);
@@ -983,5 +991,5 @@
 
   YD.util = { makeRng, clamp, josa };
   // 보스 규칙(js/bosses.js)이 쓰는 안쪽 함수
-  YD.battle = { fierce, aside, grit, core: { emit, log, hurt, addStress, partyStress, changeLight, makeFoe, checkOver, interrupt, heal, addMods }, sizeOf, ranksOf, createBattle, options, preview, damageRange, next, skillsOf, heroAct, foeAct, flee, activeUnit, endSquad, pick, costOf, partOf, defends, intent, able, rankOf, find, living, stat, dotOf, resist, attacks, lightOf, lightTier, relicMod };
+  YD.battle = { fierce, aside, grit, save, core: { emit, log, hurt, addStress, partyStress, changeLight, makeFoe, checkOver, interrupt, heal, addMods }, sizeOf, ranksOf, createBattle, options, preview, damageRange, next, skillsOf, heroAct, foeAct, flee, activeUnit, endSquad, pick, costOf, partOf, defends, intent, able, rankOf, find, living, stat, dotOf, resist, attacks, lightOf, lightTier, relicMod };
 })(typeof window !== 'undefined' ? window : globalThis);

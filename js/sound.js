@@ -56,6 +56,7 @@
   // ---------- 화면이 부르는 이름 → [찾아볼 파일들, 대신할 합성음] ----------
   const CUE = {
     beep: [[], 'beep'], hit: [['sfx_hit_blunt'], 'hit'], trap: [['sfx_trap'], 'hit'], gush: [['sfx_bleed'], 'hit'], slam: [['sfx_hit_blunt'], 'hit'], slam2: [['sfx_crit', 'sfx_hit_blunt'], 'crit'], wipe: [[], 'wipe'], wipe2: [[], 'wipe2'], down: [['sfx_door'], 'down'],
+    dice: [['sfx_dice'], 'beep'], land: [['sfx_click'], 'click'],
     win: [['sfx_goal'], 'win'], reward: [['sfx_loot'], 'win'], ult: [['sfx_ult'], 'win'], deed: [['sfx_deed', 'sfx_rankup'], 'win'], perk: [['sfx_rankup'], 'heal'],
     pack: [['sfx_pack'], 'click'], secret: [['sfx_secret'], 'heal'], shard: [['sfx_shard'], 'heal'], ember: [['sfx_ember', 'sfx_light'], 'heal'], rescue: [['sfx_rescue'], 'heal'],
     // 소모품과 도구

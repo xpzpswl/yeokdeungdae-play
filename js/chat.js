@@ -177,6 +177,7 @@
   const ids = Object.keys(CHAT).flatMap((k) => CHAT[k].map((x, i) => k + i)), kindOf = (id) => id.replace(/\d+$/, ''), of = (id) => (CHAT[kindOf(id)] || [])[+id.match(/\d+$/)] || null;
   const ready = (c) => (c.chat = c.chat || { seen: [], log: [], now: null, been: Object.fromEntries(Object.keys(c.cleared).filter((k) => c.cleared[k]).map((k) => [k, 1])) }); // been: 던전마다 다녀온 횟수
   const says = (id, who) => of(id).l.some((l) => l[0] === who);
+  const FOOT = 'flee7'; // '길은 다 외웠어요': 걸은 길이 없는 레이드에서는 고르지 않는다
   const LOSS = 20; // 퇴각 잡담(flee)에서 여기부터는 사람을 잃고 돌아온 날의 것
   // 돌아온 날 하나를 고른다. 퇴각한 날에는 퇴각 잡담에서만, 전멸한 날에는 고르지 않는다. 방금 다녀온 던전의 것이 먼저다. 다 보기 전에는 되풀이하지 않는다
   function pick(c, run, back, dead) {
@@ -185,7 +186,7 @@
     s.now = null;
     if (run.end === 'lose' || CH.due(c) || (run.nail && run.nail.k === 'deep' && run.end === 'clear')) return null; // 큰 이야기가 나올 차례다
     const sad = dead.length > 0, all = CH.order.every((k) => CH.seen(c, k));
-    const can = ids.filter((id) => { const k = kindOf(id); return (k === 'flee') === flee && (!flee || (+id.slice(4) >= LOSS) === sad) && (k !== 'after' || all) && (!sad || flee || KEEP[k]) && (!says(id, 'mem') || mem) && (!says(id, 'cap') || cap) && (k !== 'back' || (again && of(id).at === run.expedition)) && (!WHEN[id] || WHEN[id](c, run, back)); });
+    const can = ids.filter((id) => { const k = kindOf(id); return (k === 'flee') === flee && (!flee || (+id.slice(4) >= LOSS) === sad) && (k !== 'after' || all) && (!sad || flee || KEEP[k]) && (!says(id, 'mem') || mem) && (!says(id, 'cap') || cap) && !(run.direct && id === FOOT) && (k !== 'back' || (again && of(id).at === run.expedition)) && (!WHEN[id] || WHEN[id](c, run, back)); });
     const near = (id) => kindOf(id) === 'back', left = () => can.filter((id) => !s.seen.includes(id));
     if (!left().length) { if (sad && !flee) return null; s.seen = s.seen.filter((id) => !can.includes(id)); }
     const now = left(), here = now.filter(near), from = here.length ? here : now;

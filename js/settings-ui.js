@@ -15,7 +15,7 @@
   const PAGE = {
     view: () => (canFull ? row('전체 화면', two('full', document.fullscreenElement ? 1 : 0, [[1, '켜기'], [0, '끄기']])) : '') + row('화면 흔들림', two('shake', +opt.shake, [[1, '켜기'], [0, '끄기']])) + row('배경 먼지', two('dust', +opt.dust, [[1, '켜기'], [0, '끄기']])),
     sound: () => bar('all', '전체') + bar('music', '배경음') + bar('sfx', '효과음'),
-    play: () => row('전투 속도', two('speed', YD.ui.speed, [[1, '1배'], [2, '2배']])) + (document.querySelector('.titlepage') ? row('프롤로그', btn('intro', '', '다시 보기')) + (YD.tutor.seen() ? row('튜토리얼', btn('tutor', '', '다시 보기')) : '') : '') + row('조작과 규칙', btn('help', '', '보기')),
+    play: () => row('전투 속도', two('speed', YD.ui.speed, [[1, '1배'], [2, '2배']])) + (document.querySelector('.titlepage') ? row('프롤로그', btn('intro', '', '다시 보기')) + (YD.tutor.seen() ? row('튜토리얼', btn('tutor', '', '다음 새 게임에서 보기')) : '') : '') + row('조작과 규칙', btn('help', '', '보기')),
   };
   const DO = {
     tab(v) { tab = v; }, close,
@@ -34,7 +34,7 @@
     box.addEventListener('input', (e) => { const k = e.target.dataset.k, n = +e.target.value; if (!k) return; A().set(k, n / 10); if (n && A().muted(k)) DO.mute(k); const r = e.target.closest('.st-row'); r.classList.remove('off'); r.querySelector('.st-bar').style.setProperty('--p', n / 100); r.querySelector('em').textContent = n; r.querySelector('button').classList.toggle('on', A().muted(k)); });
     box.addEventListener('change', (e) => { if (e.target.dataset.k) YD.sound.play('click'); });
     // 창이 떠 있는 동안 뒤의 화면은 자판을 듣지 않는다
-    addEventListener('keydown', (e) => { if (box.hidden) return; e.stopImmediatePropagation(); if (e.key === 'Escape') { e.preventDefault(); done ? end(false) : close(); } }, true);
+    addEventListener('keydown', (e) => { if (box.hidden) return; e.stopImmediatePropagation(); if (e.key === 'Escape') { e.preventDefault(); done ? end(false) : close(); } if (e.key === 'Tab') { const l = [...box.querySelectorAll('button:not([disabled]), input')], i = l.indexOf(document.activeElement); if (l.length) { e.preventDefault(); l[(i + (e.shiftKey ? (i < 0 ? 0 : -1) : 1) + l.length) % l.length].focus(); } } }, true);
   }
   function draw() {
     if (!box || box.hidden || done) return;
@@ -44,6 +44,6 @@
   function close() { if (box) { box.hidden = true; box.innerHTML = ''; } }
   function end(v) { const f = done; done = null; close(); if (f) f(v); }
   // 예 / 아니오. 바깥을 누르거나 Esc는 아니오
-  function ask(title, text) { make(); return new Promise((ok) => { done = ok; box.hidden = false; box.innerHTML = `<div class="st-in st-ask" role="alertdialog" aria-modal="true"><h2>${title}</h2><p>${text || ''}</p><div>${btn('yes', '', '예', 'main')}${btn('no', '', '아니오')}</div></div>`; }); }
+  function ask(title, text) { make(); return new Promise((ok) => { done = ok; box.hidden = false; box.innerHTML = `<div class="st-in st-ask" role="alertdialog" aria-modal="true"><h2>${title}</h2><p>${text || ''}</p><div>${btn('yes', '', '예', 'main')}${btn('no', '', '아니오')}</div></div>`; box.querySelector('[data-s="no"]').focus({ preventScroll: true }); }); }
   YD.settings = { open, close, ask, opt, apply, get on() { return !!box && !box.hidden; } };
 })(window);

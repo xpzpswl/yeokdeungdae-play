@@ -18,7 +18,7 @@
     const l = [];
     Object.keys(D.EXPEDITIONS).forEach((id) => { const n = D.FLOOR[id]; if (!n) return; const f = l.find((x) => x.name === n); if (f) f.ids.push(id); else l.push({ name: n, ids: [id] }); });
     if (YD.part2.place(c)) l.push({ name: NAIL, ids: ['nail'], cls: 'gt-sp', note: `${YD.part2.done(c) + 1}/${YD.part2.ORDER.length}` });
-    if (c.known.m_trace || c.raids) l.push({ name: RAID, ids: ['raid'], cls: 'gt-sp', note: `${c.mat.m_trace || 0}/${K.TRACE}` });
+    if (c.known.m_trace || c.raids) l.push({ name: RAID, ids: ['raid'], cls: 'gt-sp', note: K.canRaid(c) ? `흔적 ${c.mat.m_trace}` : `${c.mat.m_trace || 0}/${K.TRACE}` });
     return l.map((f) => { const open = f.ids.filter((id) => !lock(c, id)); return Object.assign(f, { open: open.length > 0, pile: f.ids.some((id) => id !== 'nail' && pileOf(c, id)), fresh: !f.cls && open.some((id) => !c.cleared[id]), done: !f.cls && f.ids.every((id) => c.cleared[id]) }); });
   }
   // 처음 보일 층: 두고 온 유품 → 아직 안 깬 길 → 지난번에 고른 곳

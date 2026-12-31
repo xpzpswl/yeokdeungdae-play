@@ -99,7 +99,7 @@
     app.innerHTML = `${GLOW}<div id="cam"><div id="bg"><b class="wall" style="background-image:url(${A}scene/bg_${sc}.jpg)"></b><b class="floor" style="background-image:url(${A}scene/bg_${sc}.jpg)"></b><i class="lamp"></i><i class="shade"></i><div class="motes">${Array.from({ length: 10 }, (_, i) => `<i style="left:${(i * 37 + 9) % 97}%;top:${30 + ((i * 29) % 60)}%;--s:${3 + (i % 4)}px;animation-duration:${7 + (i % 5) * 1.6}s;animation-delay:${-i * 1.7}s"></i>`).join('')}</div></div><div id="dim"></div><div id="stage"></div></div>
       <div id="top"><button id="menu" aria-label="메뉴" aria-expanded="false"><i></i><i></i><i></i></button><span id="lt"></span><span id="rd"></span><div id="more" hidden><button data-m="set">설정</button><button data-m="log">기록</button><button data-m="help">도움말</button><span>${YD.VERSION}</span></div></div>
       <button id="pow"></button><button id="end">턴 종료</button><div id="hand"><div class="fs"></div><button id="bag" aria-label="배낭">${icon('x_bag')}<b></b></button><button id="flee" aria-label="도망">${icon('x_flee')}<b>도망</b></button></div><div id="pick"></div><div id="ban"></div><div id="sign" role="status"></div><div id="cap" role="status"></div><div id="plates"></div>
-      <div id="roll"><h2>버틸 확률 <b id="pc"></b></h2><div id="lns"></div><div id="bar"></div></div><div id="log"></div>`;
+      <div id="log"></div>`;
     els = {}; shown = {}; app.dataset.phase = ''; if (BIG.on()) BIG.open();
     app.onclick = (v) => { const on = (q) => v.composedPath().some((x) => x.matches && x.matches(q)); if (open && !on('.un')) { open = null; if (!busy) draw(); } if (!on('#menu, #more')) menu(false); if (!busy && (sel || bag) && !on('.un, #pick .rd, #pick .tl, #hand, #top')) back(); };
     $('hand').onclick = (v) => { const e = v.target.closest('.own'); if (e) choose(e.dataset.own); };
@@ -153,7 +153,7 @@
   function more(u) {
     const row = (k, t) => (t ? `<p>${k ? `<em>${k}</em>` : ''}${t}</p>` : '');
     const tags = YD.ui.tags(u).map(([t]) => t).join(' · ');
-    if (hero(u)) return `<div>${esc(u.name)}, ${esc(u.role)}</div>` + row('스트레스', Math.round(u.stress) + ' / 200') + row('사경', `버틸 확률 ${B.grit(b, u)}%`) + row('', `속도 ${B.stat(b, u, 'speed')} · 회피 ${B.stat(b, u, 'dodge')} · 방어 ${Math.round(B.stat(b, u, 'prot') * 100)}%`) + row('상태', tags);
+    if (hero(u)) return `<div>${esc(u.name)}, ${esc(u.role)}</div>` + row('스트레스', Math.round(u.stress) + ' / 200') + row('사경', ((v) => (v.pct ? `주사위 ${v.need} 이상이면 버틴다${v.plus ? ` (${v.plus > 0 ? '+' : '−'}${Math.abs(v.plus)})` : ''}` : '빠지는 순간 죽는다'))(B.save(b, u))) + row('', `속도 ${B.stat(b, u, 'speed')} · 회피 ${B.stat(b, u, 'dodge')} · 방어 ${Math.round(B.stat(b, u, 'prot') * 100)}%`) + row('상태', tags);
     if (u.corpse) return row('', u.corpse > 2 ? '길막음' : u.corpse > 1 ? '전열에 악취' : '다음 턴에 폭발');
     const I = B.intent(b, u), s = I && I.s, n = Lab.notice(b, u), does = [];
     if (s) { if (s.stun) does.push('기절'); if (s.bleed) does.push('출혈'); if (s.blight) does.push('부식'); if (s.stress >= 8) does.push('스트레스 대폭 증가'); if (s.push) does.push(s.push > 0 ? '밀기' : '당기기'); if (s.charge) does.push('다음 턴에 강력한 공격'); }
@@ -256,7 +256,9 @@
   async function flee() {
     if (busy) return; if (b.sq && b.sq.fled) { S.play('deny'); return brief('이번 턴에는 이미 도망을 시도했어요'); }
     S.play('click'); const was = b, n = Lab.fleeOdds(b) || b.enc.flee || D.RULES.fleeChance;
-    if (await YD.settings.ask('정말 도망갈까요?', `성공 확률 ${n}%${n < 100 ? `<br>실패하면 ${squad() ? '행동력 1과 ' : ''}한 명의 턴을 잃어요` : ''}`) && b === was && !busy) answer(() => B.flee(b));
+    const odds = n >= 100 ? '지금은 반드시 성공해요' : Lab.fleeOdds(b) ? `주사위 2개의 합이 7 이상이면 성공해요${Lab.fleePlus(b) ? ` (보너스 +${Lab.fleePlus(b)})` : ''}` : `성공 확률 ${n}%`, cost = n < 100 ? `<br>실패하면 ${squad() ? '행동력 1과 ' : ''}한 명의 턴을 잃고, 그 사람의 스트레스가 올라요` : '';
+    const lost = run.direct ? `<br><b class="badtext">도망치면 보스의 흔적 ${YD.camp.TRACE}개를 잃어요</b>` : '';
+    if (await YD.settings.ask('정말 도망갈까요?', odds + cost + lost) && b === was && !busy) answer(() => B.flee(b));
   }
   // 아래 판. 없으면 치운다
   function panel(o, go) { const old = sh.querySelector('#pick .tl'); if (old) old.remove(); if (!o) return; $('pick').insertAdjacentHTML('beforeend', FAN.plate(o)); const e = sh.querySelector('#pick .tl'); e.querySelector('.back').onclick = back; if (o.go) e.querySelector('.go').onclick = go; }
@@ -667,14 +669,11 @@
     await w(850);
   }
   // 버티는 순간
+  // 주사위를 던지는 창. 말이 끝나기 전에 전투가 바뀌면 그냥 닫힌다
+  const throwIt = (e, title, why, long) => { const my = token; return root.DICE.toss(e, { box: app, title, why: why.join(' · '), speed: FX.speed, long, still: calmView(), live: () => my === token && YD.fight.on, snd: (n) => { if (n === 'throw') S.play('dice'); else if (n === 'land') S.play('land'); } }); };
   async function roll(e) {
-    const long = rolls++ === 0, q = long ? 1 : 0.42, u = unit(e.uid); cam(e.uid, 1); all('.own').forEach((o) => { o.style.opacity = o.dataset.own === e.uid ? 1 : 0.15; });
-    $('roll').style.display = 'block'; $('lns').innerHTML = $('bar').innerHTML = ''; let sum = 0; const neg = e.parts.filter((p) => p.n < 0).reduce((a, p) => a + p.n, 0);
-    for (const [i, p] of e.parts.entries()) { const l = document.createElement('div'); l.className = 'ln'; l.innerHTML = `${p.img ? icon(p.img) : `<s>${i ? (p.n < 0 ? '▼' : '▲') : '☠'}</s>`}<span>${p.t}<small>${p.d}</small></span><b style="color:${p.n < 0 ? '#ff7a5e' : '#fff'}">${p.n > 0 ? (i ? '+' : '') : '−'}${Math.abs(p.n)}%</b>`; $('lns').append(l); await w(20); l.classList.add('in'); sum += p.n; $('pc').textContent = sum + '%'; await w((i ? 400 : 480) * q); }
-    e.parts.forEach((p, i) => { if (p.n > 0) { const c = document.createElement('i'); c.className = 'c' + p.c; $('bar').append(c); c.offsetWidth; c.style.width = p.n + (i ? 0 : neg) + '%'; } }); $('pc').textContent = e.sum + '%'; await w(260);
-    const n = document.createElement('p'), L = $('bar').clientWidth / 100, to = e.live ? e.sum * (0.25 + Math.random() * 0.65) : e.sum + (100 - e.sum) * (0.12 + Math.random() * 0.6); $('bar').append(n); S.play('beep');
-    const stops = long ? [0, 97, 8, 86, 20, to] : [0, 92, 12, to], off = long ? [0, 0.2, 0.4, 0.6, 0.78, 1] : [0, 0.3, 0.6, 1];
-    await n.animate(stops.map((x, i) => ({ left: x * L + 'px', offset: off[i], easing: 'ease-in-out' })), { duration: ms(long ? 2600 : 1250), fill: 'forwards' }).finished; await w(long ? 480 : 300); $('roll').style.display = 'none'; shake(1.2);
+    const long = rolls++ === 0, u = unit(e.uid); cam(e.uid, 1); all('.own').forEach((o) => { o.style.opacity = o.dataset.own === e.uid ? 1 : 0.15; }); await w(long ? 620 : 320);
+    await throwIt(e, `${esc(u.name)}, {N} 이상이면 버틴다`, e.parts.slice(1).filter((p) => p.n * e.plus > 0).sort((a, c) => Math.abs(c.n) - Math.abs(a.n)).slice(0, 3).map((p) => p.t), long); shake(1.2);
     if (e.live) { S.play('perk'); hint(`${josa(u.name, '이', '가')} 이를 악물고 버텼다`); await banner('버텼다', '#ffd25e', long ? 1700 : 1200); hint(''); }
     all('.own').forEach((o) => { o.style.opacity = ''; }); cam();
   }
@@ -684,7 +683,7 @@
     const s = document.createElement('div'); s.className = 'stuck'; s.style.cssText = `left:${x - 75}px;top:${y - 155}px;z-index:${Math.round(y) - 1}`; s.innerHTML = icon(ic); s.firstChild.style.transform = 'rotate(155deg)'; $('stage').append(s); s.animate([{ transform: 'translateY(-240px)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: ms(240), easing: 'ease-in' }); await w(240); shake();
     if (it) { const nth = Math.max(1, it.log.who.length); $('log').innerHTML = `${icon(ic)}<h3>${esc(it.nick || G.nameOf(it))}</h3><b>${nth}대 ${esc(u.name)}</b> · 탐험 ${u.trips || 0}번<br><em>${esc(b.enc.name)}에서 쓰러졌다</em>`; $('log').style.display = 'block'; hint('사람은 떠나고, 장비는 남았다'); await w(2300); $('log').style.display = 'none'; hint(''); }
   }
-  async function dice(e) { hint(`주사위 ${e.d[0]} + ${e.d[1]}${e.plus ? ` + ${e.plus}` : ''} = ${e.sum}`); S.play(e.ok ? 'mark' : 'miss'); await banner(e.great ? '크게 성공' : e.ok ? '도망 성공' : '도망 실패', e.ok ? '#ffd25e' : '#ff8a4a', 1600); hint(''); }
+  async function dice(e) { if (!e.sure) await throwIt(e, '{N} 이상이면 도망 성공', e.why || [], true); S.play(e.ok ? 'mark' : 'miss'); await banner(e.great ? '크게 성공' : e.ok ? '도망 성공' : '도망 실패', e.ok ? '#ffd25e' : '#ff8a4a', 1400); hint(''); }
 
   // 기습: 당한 쪽 위로 붓질이 지나가고, 놀란 사람들의 자리가 뒤바뀐다. 우리가 기습했으면 절반이 기절한다
   async function raid(e) {

@@ -4,7 +4,8 @@
 //   어두운 방은 kind 'dark'이고 자리(cells) 넷을 가진다. 자리의 kind는 rope | goods | event | battle | trap(비추면 바로 겪는다)
 (function (root) {
   const YD = root.YD, D = YD.data, Lab = YD.lab;
-  const RISK = [0, 25, 45, 70, 90], COST = 14, CALM = 26, FLED = 2; // 깰 확률 %, 한 번 비추는 등불, 이 밑이면 비출 때마다 지친다, 달아난 뒤의 어둠
+  const RISK = [0, 10, 25, 45, 70], COST = 14, CALM = 26, FLED = 2, EASE = 2; // 깰 확률 %, 한 번 비추는 등불, 이 밑이면 비출 때마다 지친다, 달아난 뒤의 어둠
+  const SNEAK = [0, 10, 25, 45, 65], QUIET = 0.5, PREY = 3; // 잠든 것에게 다가가다 들킬 확률 %, 그 방의 것을 쓰러뜨린 뒤의 깰 확률은 이만큼만, 어둠이 이만큼 다가와 있을 때 깨우면 습격당한다(그 전이면 맞붙는다)
   const DREAD = [0, 1, 2, 3, 4], WOKE = 5; // 모두가 받는 스트레스: 비추기 전에 어둠이 다가와 있던 만큼, 깨웠을 때 더
   // 자리: [이름, 어둠 속의 기척, 어울리는 사람들, 사건으로 못 박을 것]
   const PLACES = {
@@ -112,8 +113,9 @@
   const bottom = (run) => PLACES[run.expedition].floors + 1;
   const left = (r) => (r.cells || []).filter((c) => !c.roam && !c.done).length;
   const cost = (run) => COST * Lab.lightRate(run) * Math.max(0.1, 1 + YD.battle.relicMod(run, 'lightCost'));
-  const risk = (run) => (run.light < 1 ? Math.max(RISK[3], RISK[run.rope.near]) : RISK[run.rope.near]);
   const sleeper = (r) => r.cells.findIndex((c) => c.kind === 'battle' && !c.roam && !c.done);
+  const risk = (run) => { const r = inside(run), p = run.light < 1 ? Math.max(RISK[3], RISK[run.rope.near]) : RISK[run.rope.near]; return r && r.cells && sleeper(r) < 0 ? Math.round(p * QUIET) : p; };
+  const sneak = (run) => SNEAK[run.rope.near];
   // 그 자리에 갈 사람: 어울리는 사람이 있으면 그 사람, 없으면 자리마다 정해진 순서로 하나
   function hand(run, k) {
     const want = place(run, run.rope.room).cells[k][2];
@@ -161,7 +163,7 @@
   function shine(run, k) {
     const o = run.rope, r = o && inside(run), c = r && r.cells && r.cells[k];
     if (run.phase !== 'room' || !c || c.roam || c.lit) return null;
-    const p = risk(run), who = hand(run, k), out = { woke: false, who, notes: [], risk: p };
+    const p = risk(run), was = o.near, who = hand(run, k), out = { woke: false, who, notes: [], risk: p };
     run.light = Math.max(0, run.light - cost(run));
     const dread = DREAD[o.near] + (run.light < CALM ? 3 : 0); if (dread) YD.run.applyEffects(run, { stressAll: dread });
     c.lit = c.known = true;
@@ -174,22 +176,22 @@
       let i = sleeper(r);
       if (i < 0) i = r.cells.push({ kind: 'battle', id: run.rng.pick(D.EXPEDITIONS[run.expedition].pools.hallBattle), roam: true, lit: true, done: false }) - 1; // 이 방의 것은 이미 쓰러졌다: 다른 데서 왔다
       r.cells[i].lit = true;
-      fight(run, i, 'hero');
+      fight(run, i, was >= PREY ? 'hero' : null);
     } else if (c.kind === 'trap') { out.trap = true; o.cell = k; c.known = !!r.scouted; YD.run.enter(run, c); } // 비추러 간 사람이 밟는다. 미리 알던 것이면 피할 길을 고른다
     return out;
   }
-  function fight(run, k, first) { // first: 'hero'면 기습당했고 'foe'면 우리가 먼저 친다
+  function fight(run, k, first) { // first: 'hero'면 기습당했고 'foe'면 우리가 먼저 치고, null이면 들켰다
     const r = inside(run), c = r.cells[k];
     run.rope.cell = k;
     run.phase = 'battle';
     run.battle = YD.battle.createBattle(run, c.id, c);
     if (!run.battle.enc.boss) run.battle.surprise = first;
   }
-  // 비춘 자리의 것을 건드린다: 잠든 것이면 먼저 치고, 사건이면 연다
+  // 비춘 자리의 것을 건드린다: 잠든 것이면 살금살금 다가가 먼저 친다(어둠이 다가와 있을수록 들키기 쉽고, 들키면 기습 없이 싸운다). 사건이면 연다
   function touch(run, k) {
     const r = run.rope && inside(run), c = r && r.cells && r.cells[k];
     if (run.phase !== 'room' || !c || !c.lit || c.done) return false;
-    if (c.kind === 'battle') { fight(run, k, 'foe'); return true; }
+    if (c.kind === 'battle') { fight(run, k, run.rng.chance(sneak(run)) ? null : 'foe'); return true; }
     if (c.kind !== 'event' && c.kind !== 'trap') return false;
     run.rope.cell = k;
     YD.run.enter(run, c);
@@ -201,7 +203,7 @@
   function fought(run, over) {
     const o = run.rope, s = spot(run), r = run.map.rooms[run.at];
     if (over === 'fled') { if (r.cells) r.cells = r.cells.filter((c) => !c.roam); o.near = Math.max(o.near, FLED); o.room = o.cell = -1; return; }
-    o.near = 0;
+    o.near = r.cells ? Math.min(o.near, Math.max(1, o.near - EASE)) : 0; // 어두운 방에서 싸운 소리는 남는다. 불 켜진 방에서 이기면 가신다
     if (s.rope || ((r.kind === 'battle' || r.kind === 'elite') && !run.rover && r.x < bottom(run))) { o.n++; o.found++; s.rope = false; o.gift = true; }
   }
   // 겪던 것을 마쳤다. 어두운 방이면 그 자리에 남고, 다른 방이면 밧줄로 돌아온다
@@ -211,5 +213,5 @@
     if (r.cells) { o.cell = -1; r.cells = r.cells.filter((c) => !c.roam); if (!left(r)) r.done = true; } else if (r.done) { o.room = -1; run.at = run.prev = 0; }
   }
 
-  YD.rope = { PLACES, GOODS, RISK, COST, DREAD, WOKE, dig, sleepers, spare, place, inside, spot, cells, bottom, left, cost, risk, sleeper, hand, moveBlocked, move, here, enter, out, shine, touch, fought, leave: left0 };
+  YD.rope = { PLACES, GOODS, RISK, COST, SNEAK, EASE, DREAD, WOKE, dig, sleepers, spare, place, inside, spot, cells, bottom, left, cost, risk, sneak, sleeper, hand, moveBlocked, move, here, enter, out, shine, touch, fought, leave: left0 };
 })(typeof window !== 'undefined' ? window : globalThis);

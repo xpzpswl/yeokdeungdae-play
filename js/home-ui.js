@@ -10,9 +10,10 @@
   const KEY = 'jeonseol.save.', LAST = 'jeonseol.last';
   let canSave = true;
   const get = (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } };
-  function save(run) { try { localStorage.setItem(KEY + slot, T.serialize(c, run)); localStorage.setItem(LAST, slot); canSave = true; } catch (e) { canSave = false; } }
+  function save(run) { try { localStorage.setItem(KEY + slot, T.serialize(c, run)); localStorage.setItem(LAST, slot); canSave = true; } catch (e) { if (canSave) YD.ui.toast('저장 공간이 모자라 저장하지 못했어요'); canSave = false; } }
   function load(n) { try { return K.load(get(KEY + n) || ''); } catch (e) { return null; } }
   const slots = () => [1, 2, 3].map(load);
+  const broken = (n) => !!get(KEY + n) && !load(n); // 글은 있는데 읽지 못하는 칸. 빈칸으로 여기면 새 게임이 덮어쓴다
   const last = () => { const n = +get(LAST), l = slots(); return l[n - 1] ? n : l.findIndex(Boolean) + 1; };
 
   const name = (id) => K.HOUSE[id][0];
@@ -132,7 +133,7 @@
     up() { told(K.upgrade(c, cur, at === 'yard')); }, fix() { told(K.fix(c, cur)); },
     junk(d) { if (sure('junk' + d.v)) told(K.scrapAll(c, +d.v), 'buy/mail'); },
     craft(d) { reveal(K.craft(c, base, !!d.v)); }, legend(d) { reveal(K.legend(c, d.v)); },
-    name() { const v = $('gName').value, why = K.rename(c, cur, v); YD.ui.toast(why || (v.trim() ? `「${v.trim()}」 이라 새겼다` : '새긴 이름을 지웠다')); if (!why) YD.sound.play('perk'); },
+    name() { const v = $('gName').value, why = K.rename(c, cur, v); YD.ui.toast(why || (v.trim() ? `「${v.trim()}」(이)라고 새겼다` : '새긴 이름을 지웠다')); if (!why) YD.sound.play('perk'); },
   };
   function onAct(e) {
     const t = e.target.closest('[data-t]');
@@ -159,7 +160,7 @@
   // 첫 장을 아직 못 마친 이야기면 마을보다 먼저 보여 준다
   function tale() { if (!c || !c.tut || !c.tut.tale || c.tut.known) return; const now = c; YD.first.play(() => { if (c !== now) return; delete c.tut.tale; save(); show(); }); }
   YD.townUI = {
-    SAVE_KEY: KEY, slots, last,
+    SAVE_KEY: KEY, slots, last, broken,
     drop(n) { try { localStorage.removeItem(KEY + n); } catch (e) { /* 저장 불가 */ } },
     fresh(seed, mode, n) {
       slot = n; c = K.create(seed, mode, true); if (YD.tutor.seen()) c.tut.known = 1; exp = 'shallow'; save(); show();
