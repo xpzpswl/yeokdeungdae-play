@@ -30,8 +30,24 @@
   }
   function pick(c, exp) {
     const l = floors(c), f = l.find((x) => x.name === S.floor && x.open) || l.find((x) => x.name === first(c, exp)); S.floor = f.name;
-    return `<nav class="gt-fl">${l.map((x) => `<button type="button" class="${x === f ? 'on' : ''} ${x.cls || ''} ${x.open ? '' : 'lock'}" data-gate="floor" data-v="${x.name}" aria-pressed="${x === f}">${x.name}<i class="${x.pile ? 'bad' : x.fresh ? 'new' : ''}">${x.note || (!x.open ? '' : x.pile ? '유품' : x.fresh ? '새 길' : x.done ? '✓' : '')}</i></button>`).join('')}</nav>
+    return `<nav class="gt-fl">${l.map((x) => `<button type="button" class="${x === f ? 'on' : ''} ${x.cls || ''} ${x.open ? '' : 'lock'}" ${x.name === RAID ? 'data-t="exp" data-v="raid"' : `data-gate="floor" data-v="${x.name}"`} aria-pressed="${x === f}">${x.name}<i class="${x.pile ? 'bad' : x.fresh ? 'new' : ''}">${x.note || (!x.open ? '' : x.pile ? '유품' : x.fresh ? '새 길' : x.done ? '✓' : '')}</i></button>`).join('')}</nav>
       <p class="gt-ask">어디로 내려갈까?</p><div class="gt-cards n${f.ids.length}">${f.ids.map((id) => card(c, id, exp)).join('')}</div>`;
+  }
+
+  // ---------- 레이드 입장: 화면 가득한 보스 앞에서 얼굴만 눌러 넷을 고르고 바로 싸우러 간다 ----------
+  function raid(c) {
+    const can = K.canRaid(c), why = can ? K.departBlocked(c, 'raid') : `보스의 흔적 ${c.mat.m_trace || 0} / ${K.TRACE}`, l = c.party.map((u) => K.hero(c, u)).filter(Boolean), n = (f) => l.filter(f).length, rest = c.roster.filter((h) => !c.party.includes(h.uid)), sel = K.hero(c, S.sel);
+    if (!sel) S.sel = null;
+    const hurt = n((h) => h.hp < h.maxHp * 0.6), tired = n((h) => h.stress >= 50), warn = [hurt ? ['clinic', `다친 사람 ${hurt}`] : null, tired ? ['inn', `지친 사람 ${tired}`] : null].filter((w) => w && K.isOpen(c, w[0]));
+    const face = (h, at) => `<button type="button" class="rd-f ${h === sel ? 'on' : ''} ${h.away ? 'off' : ''}" data-gate="man" data-v="${h.uid}" aria-label="${at ? `${at}번 자리 ` : ''}${esc(h.name)}, ${h.role}${h.away ? ', 파견 중' : ''}"><span>${YD.art.head(h)}${bars(h)}${at ? `<i>${at}</i>` : ''}</span><b>${esc(h.name)}</b></button>`;
+    const four = [3, 2, 1, 0].map((k) => (l[k] ? face(l[k], k + 1) : `<div class="rd-f none"><span><i>${k + 1}</i></span><b>빈 자리</b></div>`)).join(''), swap = can && (sel || l.length < D.TOWN.partySize);
+    const facts = `<p class="rd-l">추천 장비: <em class="${fitCls(5)}">${FIT[5]}</em></p><p class="rd-l rd-m">전설 재료 ${['r_shell', 'r_eye', 'r_heart'].map((k) => `<span title="${G.MAT[k].name}">${YD.art.icon(G.MAT[k].ico)}</span>`).join('')}</p>`;
+    const who = `<div class="rd-who">${sel ? `<p><b>${esc(sel.name)}</b> <small>${sel.role}</small> 체력 ${sel.hp}/${sel.maxHp} · 스트레스 ${Math.round(sel.stress)}</p>` : '<p><b>함께 갈 사람</b></p>'}<div class="rd-r rd-b">${rest.map((h) => face(h)).join('') || '<p>쉬는 사람이 없다</p>'}</div></div>`;
+    return `<div class="rd-im"></div><div class="rd-sh"></div>
+      <div class="rd ${swap ? 'rd-sw' : ''}"><p class="rd-k">레이드${c.raids ? ` · ${c.raids}승` : ''}</p><h2>${D.ENCOUNTERS.g_raid.name}</h2>
+        ${swap ? who : facts}
+        ${can ? `${swap ? '' : `<div class="rd-w">${warn.map(([id, t]) => `<button type="button" class="gt-chip" data-t="open" data-v="${id}">${t}<em>${K.HOUSE[id][0].split(' ').pop()} ▶</em></button>`).join('')}</div>`}<div class="rd-r rd-p">${four}</div>` : '<p class="rd-l">보스의 흔적: 던전 돌파마다 1개</p>'}
+        ${sel ? `<div class="rd-d"><button type="button" data-t="dress" data-v="${sel.uid}">장비 바꾸기</button><button type="button" data-gate="sel">취소</button></div>` : `<button type="button" class="main rd-go" ${can ? 'data-t="depart"' : 'data-gate="no"'} aria-disabled="${!!why}">레이드 입장${why ? `<small>${why}</small>` : ''}</button>`}</div>`;
   }
 
   // ---------- 함께 갈 사람 ----------
@@ -57,8 +73,8 @@
       <div class="gt-side">${sel ? info(c, sel, X) : `<div class="gt-chips">${chips}</div><button type="button" class="main" id="departBtn" data-t="depart" aria-disabled="${!!why}">내려가기 ▼${why ? `<small>${why}</small>` : ''}</button>`}</div>
       ${rest.length ? `<div class="fg-faces gt-faces">${rest.map((h) => `<button type="button" class="fg-face ${h === sel ? 'on' : ''} ${h.away ? 'off' : ''}" data-gate="man" data-v="${h.uid}" aria-label="${esc(h.name)}, ${h.role}${h.away ? ', 파견 중' : ''}">${YD.art.head(h)}${bars(h)}</button>`).join('')}${sel && rest.some((h) => !h.away) && c.party.includes(sel.uid) ? `<span class="gt-tip">◀ 누르면 ${esc(sel.name)} 대신 들어온다</span>` : ''}</div>` : ''}`;
   }
-  const show = (c, exp, X) => `<div class="fg gt v-${S.view}">${S.view === 'team' ? team(c, exp, X) : pick(c, exp)}</div>`;
-  const head = (c, exp) => (S.view === 'team' ? `<button type="button" class="fold" data-gate="back">◀ 다른 길</button><h2>${exp === 'nail' ? '봉인의 못 박기' : exp === 'raid' ? RAID : D.FLOOR[exp]}</h2>` : '');
+  const show = (c, exp, X) => `<div class="fg gt v-${S.view}">${S.view === 'raid' ? raid(c) : S.view === 'team' ? team(c, exp, X) : pick(c, exp)}</div>`;
+  const head = (c, exp) => (S.view === 'raid' ? '<button type="button" class="fold" data-gate="back">◀ 다른 길</button>' : S.view === 'team' ? `<button type="button" class="fold" data-gate="back">◀ 다른 길</button><h2>${exp === 'nail' ? '봉인의 못 박기' : D.FLOOR[exp]}</h2>` : '');
 
   document.addEventListener('click', (ev) => {
     const t = ev.target.closest('[data-gate]'), c = YD.townUI.campaign;
@@ -66,6 +82,7 @@
     const { gate: act, v } = t.dataset;
     YD.sound.play('click');
     if (act === 'back') reset();
+    if (act === 'no') { YD.ui.toast(lock(c, 'raid')); return; }
     if (act === 'floor') { const f = floors(c).find((x) => x.name === v); if (f.open || f.cls) S.floor = v; if (!f.open) YD.ui.toast(lock(c, f.ids[0])); }
     if (act === 'sel') S.sel = null;
     if (act === 'rest') { T.toggleParty(c, S.sel); S.sel = null; }

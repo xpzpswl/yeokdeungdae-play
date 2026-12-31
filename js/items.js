@@ -8,7 +8,7 @@
     i_pot: { name: '기름 단지', desc: '전투에서 던진다. 적 전열에 피해 4~12', use: 'fight' },
     i_bait: { name: '미끼 고기', desc: '전투에서 던진다. 적 하나가 다른 사람을 노리게 만든다', use: 'fight' },
     i_bell: { name: '녹슨 종', desc: '전투에서 울린다. 적 하나의 강력한 공격이 한 턴 늦어진다', use: 'fight' },
-    i_smoke: { name: '연막 주머니', desc: '전투에서 터뜨린다. 이번 전투에서 퇴각하기가 훨씬 쉬워진다', use: 'fight' },
+    i_smoke: { name: '연막 주머니', desc: '전투에서 터뜨린다. 이번 전투에서 도망치기가 훨씬 쉬워진다', use: 'fight' },
     i_brew: { name: '수상한 물약', desc: '마셔 봐야 안다. 약일 수도 있고 독일 수도 있다', use: 'both' },
   });
   // 전투 중의 회복은 이동 중보다 작다

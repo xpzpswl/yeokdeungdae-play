@@ -96,7 +96,7 @@
     }
 
     // 먼지
-    motes.forEach((m) => {
+    if (!YD.settings || YD.settings.opt.dust) motes.forEach((m) => {
       const x = (((m.x * W * 1.3 - cam * m.s * 0.7 + (calm ? 0 : t * 0.006 * m.s)) % (W * 1.1)) + W * 1.1) % (W * 1.1);
       const y = (m.y * H + (calm ? 0 : t * 0.008 * m.s)) % H;
       g.fillStyle = `rgba(240,214,160,${0.16 * m.s})`; g.fillRect(x, y, 2.5, 2.5);

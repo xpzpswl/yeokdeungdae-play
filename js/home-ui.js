@@ -110,7 +110,7 @@
     dress(d) { FG.reset(); who = d.v; cur = null; at = 'forge'; tab = 'gear'; wide = false; },
     pride(d) { YD.gearUI.open(d.v, 'past'); return true; },
     meet(d) { who = d.v; YD.hallUI.S.view = 'man'; }, who(d) { who = d.v; cur = null; F.about = false; },
-    exp(d) { const no = d.v === 'raid' ? (K.canRaid(c) ? '' : `보스의 흔적이 ${K.TRACE}개 있어야 한다. 던전의 주인을 쓰러뜨리면 하나씩 얻는다`) : d.v === 'nail' ? '' : T.expeditionLocked(c, d.v); if (no) YD.ui.toast(no); else { exp = d.v; YD.gateUI.S.view = 'team'; } },
+    exp(d) { if (d.v === 'raid') { if (K.canRaid(c)) exp = 'raid'; YD.gateUI.S.view = 'raid'; YD.sound.play('charge'); return; } const no = d.v === 'nail' ? '' : T.expeditionLocked(c, d.v); if (no) YD.ui.toast(no); else { exp = d.v; YD.gateUI.S.view = 'team'; } },
     depart() { const why = K.departBlocked(c, exp); if (why) { YD.ui.toast(why); return; } if (c.tut) YD.tutor.mark(true); YD.ui.startRun(K.depart(c, exp)); return true; },
     job(d) { c.job = c.job === d.v ? null : d.v; },
     buy(d) { told(K.buy(c, d.a, d.v), 'buy/' + d.a); K.look(c); },

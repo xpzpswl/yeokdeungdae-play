@@ -302,6 +302,7 @@
       run.pos = 0;
       run.battle = null;
       run.phase = 'room';
+      if (run.direct) retreat(run); // 레이드는 물러날 앞 방이 없다. 그대로 마을로 돌아간다
       return true;
     }
     if (b.over === 'lose') { run.phase = 'end'; run.end = 'lose'; return true; }

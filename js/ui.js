@@ -330,7 +330,7 @@
     el.innerHTML = logHtml(logLines.slice(-1)) + '<small>지난 기록 ▸</small>';
   }
 
-  function refresh() { if (YD.ropeUI) YD.ropeUI.sync(); if (inBattle() && !YD.fight.on && $('panel').childElementCount) return; /* 먹이 덮일 때까지 지도를 그대로 둔다 */ drawTop(); drawRelics(); syncUnits(); drawTurns(); drawPanel(); if (inBattle()) YD.fight.redraw(); }
+  function refresh() { if (YD.ropeUI) YD.ropeUI.sync(); if (inBattle() && !YD.fight.on) return; /* 먹이 덮일 때까지 지도를 그대로 둔다 */ drawTop(); drawRelics(); syncUnits(); drawTurns(); drawPanel(); if (inBattle()) YD.fight.redraw(); }
 
   function toast(text) {
     const el = $('toast');
@@ -385,7 +385,7 @@
   function showHelp() {
     if (!$('modal').hidden) modalKeep = $('modal').innerHTML;
     const keys = TOUCH ? '' : ' 키보드로는 <kbd>1</kbd>–<kbd>9</kbd>로 장비와 기술을 고르고, <kbd>Enter</kbd> 사용, <kbd>Esc</kbd> 취소, <kbd>E</kbd> 턴 종료입니다.';
-    const how = `아래 장비를 누르고 기술을 고른 뒤, 빛나는 대상을 누릅니다. 네 명이 <b>행동력</b>을 나눠 쓰고, 누가 먼저 움직일지는 마음대로 정합니다. 한 사람이 한 차례에 무기 한 번, 방어구 한 번을 쓸 수 있습니다. <b>막는 기술을 쓰면 그 사람의 차례는 끝납니다.</b> 공격하고 나서 행동력이 남으면 막아도 됩니다. 「턴 종료」를 누르면 적이 움직입니다.${keys}`;
+    const how = `사람을 누르면 양옆에 기술이 펼쳐집니다. 기술을 고른 뒤, 징표가 뜬 대상을 누릅니다. 네 명이 <b>행동력</b>을 나눠 쓰고, 누가 먼저 움직일지는 마음대로 정합니다. 한 사람이 한 차례에 무기 한 번, 방어구 한 번을 쓸 수 있습니다. <b>막는 기술을 쓰면 그 사람의 차례는 끝납니다.</b> 공격하고 나서 행동력이 남으면 막아도 됩니다. 「턴 종료」를 누르면 적이 움직입니다.${keys}`;
     const foe = '적의 머리 위에 다음에 할 행동과 피해가 보입니다. 누르면 자세한 설명이 나옵니다. 전열은 1·2열, 후열은 3·4열입니다. 몸에 붉은 테두리가 생긴 적은 센 공격을 준비하는 중입니다.';
     const G = YD.gear, part = (t, x) => `<section><h3>${t}</h3><p>${x}</p></section>`;
     modal(`<h2>조작과 규칙</h2><div class="help">
@@ -401,7 +401,7 @@
       ${part('아끼는 장비, 꺼리는 장비', `용병마다 성격이 달라서 같은 장비도 좋아하거나 싫어합니다. 아끼는 장비를 지니면 스트레스를 덜 받고 명중이 오릅니다. 꺼리는 장비를 지니면 스트레스를 더 받고 명중이 떨어집니다. 꺼리는 장비라도 지니고 ${YD.heart.TAME}번 돌파하면 손에 익어서 피해가 오릅니다. ${YD.heart.MATE}번 이상 함께 다닌 동료가 남기고 떠난 장비는 성격과 상관없이 아낍니다. 주인을 넷 이상 떠나보낸 장비는 웬만한 용병이 다 꺼립니다. 성격은 부두와 대장간에서 볼 수 있습니다.`)}
       ${part('전 주인의 유언', `용병이 죽으면 가장 아끼던 장비에 부탁 하나가 남습니다. 다음 주인이 그 장비를 지니고 이뤄 주면 장비에 작은 힘이 깃들고, 은화 ${YD.will.PAY.silver}, 남은 불씨 ${YD.will.PAY.spark}, 명성 ${YD.will.PAY.fame}을 얻습니다. 장비를 지닌 용병의 스트레스도 ${YD.will.PAY.calm} 줄어듭니다. 주인이 또 바뀌어도 이룬 만큼은 그대로입니다. 이룬 유언의 힘은 장비 하나에 최근 ${YD.will.MAX}개까지 남습니다.`)}
       ${part('장비끼리의 인연', `한 사람이 두 장비를 함께 지니고 탐험을 다녀오면 둘이 가까워집니다. 돌파하면 더 빨리 가까워지고, 친밀도가 ${YD.tie.AT[0]}가 되면 짝이 됩니다. 무엇을 함께 겪었는지에 따라 인연의 종류가 달라집니다. 친밀도가 ${YD.tie.AT[1]}가 되면 깊은 인연이 되어 효과가 커집니다. 한 사람이 짝을 함께 장착해야 깨어나고, 주인이 바뀌어도 인연은 남습니다. 짝을 빼앗겼다면 남은 장비를 지니고 가세요. 그 괴물에게 주는 피해가 ${Math.round(YD.tie.CALL * 100)}% 늘어납니다.`)}
-      ${part('퇴각 주사위', '주사위 둘을 굴려 7 이상이면 달아납니다. 도적이 살아 있으면 +1, 등불이 60 이상이면 +1입니다. 달아날 때 죽은 동료 한 사람마다 장비를 1점씩 챙기고, 10 이상이면 2점씩 챙깁니다. 실패하면 차례를 날립니다. 싸워서 이기면 모두 챙깁니다.')}
+      ${part('도망 주사위', '주사위 둘을 굴려 7 이상이면 달아납니다. 도적이 살아 있으면 +1, 등불이 60 이상이면 +1입니다. 달아날 때 죽은 동료 한 사람마다 장비를 1점씩 챙기고, 10 이상이면 2점씩 챙깁니다. 실패하면 차례를 날립니다. 싸워서 이기면 모두 챙깁니다.')}
       ${part('전멸', Object.values(YD.camp.MODES).map((m) => `<b>${m.name}</b> ${m.desc}`).join('<br>'))}
       ${part('밧줄로 내려가기', '던전은 밧줄을 타고 한 층씩 내려갑니다. 새로운 층으로 갈 때마다 밧줄을 하나 쓰고, 밧줄은 방에서 찾습니다. 어두운 방에서는 비출 곳을 누르면 등불을 씁니다. 비출수록 어둠이 다가오고, 가까워질수록 모두의 스트레스가 더 오르고 다음에 비출 때 습격당하기도 쉽습니다. 방을 나가도 그대로 따라오고, 싸워 이겨야 잠잠해집니다. 잠든 무리를 먼저 치면 기습입니다. 맨 아래에 있는 적을 쓰러뜨리면 돌파입니다.')}
       ${part('지도로 다니는 곳', '레이드에서는 지도에서 옆방을 누르거나 방향키로 갈 길을 고릅니다. 통로에서는 일행 앞쪽을 꾹 누르면 앞으로, 일행 쪽을 꾹 누르면 뒤로 걷고, 손을 떼면 섭니다. 함정이 빛나도 저절로 멈추지는 않습니다. 손을 떼고 함정을 누르면 풀 수 있고, 못 보고 계속 걸으면 밟습니다. 장비는 6점까지 들고 다닐 수 있고, 넘치면 가장 못한 것이 쇳조각이 됩니다.')}
@@ -492,7 +492,7 @@
   function showPick(fresh) {
     const G = YD.gear, p = run.pick;
     if (fresh) saves = G.best(run);
-    modal(`<p class="over">${p.n > 1 ? '크게 성공' : '퇴각 성공'}</p><h2>유품을 챙긴다</h2><p>죽은 동료 한 사람마다 <b>${p.n}점</b>까지. 나머지는 그 자리에 남지만, 다시 가서 이기면 되찾을 수 있다.</p><div class="g-pick">${p.who.map((h) => `<section><h3>${YD.art.face(h.key)} ${h.name}</h3>${h.items.map((it) => `<button type="button" class="g-row ${saves.includes(it.id) ? 'sel' : ''}" data-save="${esc(it.id)}" aria-pressed="${saves.includes(it.id)}">${YD.townUI.gi(it)}<span><b class="${G.RARE[it.r].cls}">${esc(G.nameOf(it))}</b><small>${G.RARE[it.r].name} · ${G.lines(it).slice(0, 2).join(' · ')}</small></span><em>${saves.includes(it.id) ? '챙긴다' : '두고 간다'}</em></button>`).join('')}</section>`).join('')}</div><div class="row"><button type="button" class="main" data-do="grab">이대로 달아난다</button></div>`, 'wide');
+    modal(`<p class="over">${p.n > 1 ? '크게 성공' : '도망 성공'}</p><h2>유품을 챙긴다</h2><p>죽은 동료 한 사람마다 <b>${p.n}점</b>까지. 나머지는 그 자리에 남지만, 다시 가서 이기면 되찾을 수 있다.</p><div class="g-pick">${p.who.map((h) => `<section><h3>${YD.art.face(h.key)} ${h.name}</h3>${h.items.map((it) => `<button type="button" class="g-row ${saves.includes(it.id) ? 'sel' : ''}" data-save="${esc(it.id)}" aria-pressed="${saves.includes(it.id)}">${YD.townUI.gi(it)}<span><b class="${G.RARE[it.r].cls}">${esc(G.nameOf(it))}</b><small>${G.RARE[it.r].name} · ${G.lines(it).slice(0, 2).join(' · ')}</small></span><em>${saves.includes(it.id) ? '챙긴다' : '두고 간다'}</em></button>`).join('')}</section>`).join('')}</div><div class="row"><button type="button" class="main" data-do="grab">이대로 달아난다</button></div>`, 'wide');
   }
   function toggleSave(id) {
     const h = run.pick.who.find((x) => x.items.some((it) => it.id === id));
@@ -513,7 +513,8 @@
   function startRun(next) {
     leaveRun();
     run = next;
-    document.body.dataset.mode = 'run'; YD.guildUI.plant();
+    const fresh = run.phase === 'battle' && run.battle && !run.battle.round && inTown(); // 레이드처럼 곧바로 싸우는 곳: 먹이 다 덮일 때까지 마을 화면을 그대로 둔다 (fight-ui.js가 바꾼다)
+    if (fresh) document.body.classList.add('cutin'); else document.body.dataset.mode = 'run'; YD.guildUI.plant();
     closeModal();
     keep();
     refresh();
@@ -662,13 +663,13 @@
   window.addEventListener('blur', () => (keyWalk = 0));
   window.addEventListener('pagehide', () => { if (run && R.free(run)) keep(); }); // 걷던 자리
   $('menuBtn').onclick = (e) => e.currentTarget.setAttribute('aria-expanded', e.currentTarget.parentNode.classList.toggle('open')); // 휴대폰에서만 보인다
-  document.addEventListener('click', (e) => { const n = $('menuBtn').parentNode; if (n.classList.contains('open') && (!n.contains(e.target) || e.target.closest('#helpBtn, #titleBtn, #fullBtn'))) { n.classList.remove('open'); $('menuBtn').setAttribute('aria-expanded', 'false'); } });
+  document.addEventListener('click', (e) => { const n = $('menuBtn').parentNode; if (n.classList.contains('open') && (!n.contains(e.target) || e.target.closest('#helpBtn, #titleBtn, #setBtn'))) { n.classList.remove('open'); $('menuBtn').setAttribute('aria-expanded', 'false'); } });
   $('helpBtn').onclick = () => { if (!$('modal').querySelector('[data-do=closeHelp]')) showHelp(); };
   if (YD.phone.full) { document.documentElement.classList.add('canfull'); $('fullBtn').onclick = YD.phone.full; }
   $('speedBtn').onclick = (e) => { setSpeed(speed === 1 ? 2 : 1); };
   function setSpeed(n) { FX.speed = speed = n; $('speedBtn').textContent = `속도 ${n}×`; try { localStorage.setItem('jeonseol.speed', n); } catch (e) { /* 저장 불가 */ } }
   try { if (localStorage.getItem('jeonseol.speed') === '2') setSpeed(2); } catch (e) { /* 저장 불가 */ }
-  $('soundBtn').onclick = S.panel;
+  $('setBtn').onclick = () => YD.settings.open(); YD.settings.apply();
 
   // 걷던 것을 멈춘다. 꾹 누르기가 쓴다
   function halt() { if (walking || keyWalk) { walking = false; keyWalk = 0; if (run) drawPanel(); } }

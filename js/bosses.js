@@ -58,8 +58,8 @@
     f_cart: { name: '짐수레 짐승', blow: 'blunt', hp: 38, speed: 2, dodge: 0, prot: 0.1, size: 2, skills: ['f_ram', 'f_spill', 'f_stomp'], res: res(55, 20, 40, 85), tip: '2칸 차지 · 전열 전체 공격 · 대열 교란\n공략: 후열로 밀면 「소금 쏟기」만 사용' },
     f_giant: { name: '물먹은 거인', blow: 'blunt', hp: 40, speed: 1, dodge: 0, prot: 0.05, size: 2, skills: ['f_fist', 'f_soak', 'f_gush'], res: res(50, 15, 70, 80), tip: '2칸 차지 · 기절 공격 · 체력 회복' },
     f_crab: { name: '닻게', blow: 'slash', hp: 34, speed: 3, dodge: 0, prot: 0.3, size: 2, skills: ['f_pinch', 'f_cast', 'f_barnacle'], res: res(50, 55, 15, 90), tip: '2칸 차지 · 후열 당기기 · 높은 방어' },
-    f_guest: { name: '불 없는 손님', blow: 'slash', hp: 62, speed: 7, dodge: 8, prot: 0, boss: true, big: true, skills: ['f_cold', 'f_seat', 'f_snuff'], res: res(200, 40, 40, 80), tip: '등불 25 이하에서 등장 · 한 턴에 2회 행동\n우선 대상: 스트레스가 가장 높은 동료\n퇴각: 항상 성공' },
-    f_collector: { name: '수금원', blow: 'blunt', hp: 66, speed: 3, dodge: 0, prot: 0.2, boss: true, big: true, size: 2, skills: ['f_levy', 'f_stamp', 'f_drag'], res: res(200, 80, 25, 110), tip: '짐이 무거우면 등장 · 한 턴에 2회 행동 · 은화 강탈\n퇴각: 항상 성공' },
+    f_guest: { name: '불 없는 손님', blow: 'slash', hp: 62, speed: 7, dodge: 8, prot: 0, boss: true, big: true, skills: ['f_cold', 'f_seat', 'f_snuff'], res: res(200, 40, 40, 80), tip: '등불 25 이하에서 등장 · 한 턴에 2회 행동\n우선 대상: 스트레스가 가장 높은 동료\n도망: 항상 성공' },
+    f_collector: { name: '수금원', blow: 'blunt', hp: 66, speed: 3, dodge: 0, prot: 0.2, boss: true, big: true, size: 2, skills: ['f_levy', 'f_stamp', 'f_drag'], res: res(200, 80, 25, 110), tip: '짐이 무거우면 등장 · 한 턴에 2회 행동 · 은화 강탈\n도망: 항상 성공' },
   });
   // still: 스스로 움직이지 않는 것(화분, 닻줄, 부위). 도감과 목록에는 나오지 않는다
   const still = (name, hp, prot, r, tip) => ({ name, blow: 'blunt', hp, speed: 0, dodge: 0, prot, still: true, big: true, skills: [], res: r, tip });

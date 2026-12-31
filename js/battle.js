@@ -276,6 +276,7 @@
         u.charging.taken += n;
         if (u.charging.taken >= u.charging.breakAt) interrupt(b, u, '때려서');
       }
+      if (Lab.ache) Lab.ache(b, u, n);
     } else if (atDoor) {
       const sum = grit(b, u), live = b.run.rng.chance(sum);
       emit(b, 'roll', u, { sum, live, parts: gritParts(b, u) });
@@ -327,6 +328,7 @@
     f.charging = { broken: true };
     emit(b, 'status', f, { text: '끊음!' });
     log(b, `${why} ${f.name}의 준비 동작을 끊었다!`, 'good');
+    if (Lab.toppled) Lab.toppled(b, f);
   }
 
   function shift(b, u, n) {
@@ -614,7 +616,7 @@
   }
   function squadNo(b, u, id) {
     const S = b.sq, name = u.name;
-    if (S.late.includes(u.uid)) return u.st.held ? `${josa(name, '이', '가')} 묶여 있다. 닻줄을 끊어야 풀린다` : `${josa(name, '이', '가')} 지휘봉에 끌려다닌다. 치유하거나 달래면 풀린다`;
+    if (S.late.includes(u.uid)) return u.st.held ? (Lab.grasped && Lab.grasped(b, u)) || `${josa(name, '이', '가')} 묶여 있다. 닻줄을 끊어야 풀린다` : `${josa(name, '이', '가')} 지휘봉에 끌려다닌다. 치유하거나 달래면 풀린다`;
     if (!S.left.includes(u.uid)) return (S.still || {})[u.uid] ? `${josa(name, '은', '는')} 방어 중이에요` : `${josa(name, '은', '는')} 이번 턴에 더 움직일 수 없어요`;
     const p = partOf(u, id);
     if (p !== 'p' && p !== 'f' && (S.used[u.uid] || {})[p]) return p === 'm' ? '이번 턴에 이미 움직였어요' : '이번 턴에 이미 썼어요';
@@ -902,17 +904,17 @@
       if (!b.sq.left.includes(u.uid)) return { error: '아직 움직일 수 있는 사람만 퇴로를 찾을 수 있다' };
       b.sq.fled = true; b.sq.left = b.sq.left.filter((x) => x !== u.uid); b.sq.pow = Math.max(0, b.sq.pow - 1); b.active = null;
     } else endTurn(b, u);
-    emit(b, 'act', u, { name: '퇴각' });
+    emit(b, 'act', u, { name: '도망' });
     const dice = Lab.fleeDice(b);
-    if (dice) { emit(b, 'dice', u, dice); log(b, `퇴각 주사위 ${dice.d.join(' + ')}${dice.plus ? ` + ${dice.plus}` : ''} = ${dice.sum}`); }
+    if (dice) { emit(b, 'dice', u, dice); log(b, `도망 주사위 ${dice.d.join(' + ')}${dice.plus ? ` + ${dice.plus}` : ''} = ${dice.sum}`); }
     if (dice ? dice.ok : b.run.rng.chance(b.enc.flee || R.fleeChance)) { log(b, '뒤도 안 돌아보고 달아났다.'); b.over = 'fled'; }
-    else { log(b, '퇴로가 막혔다! 퇴각에 실패했다.', 'bad'); emit(b, 'status', u, { text: '퇴각 실패' }); addStress(b, u, 6); }
+    else { log(b, '퇴로가 막혔다! 도망에 실패했다.', 'bad'); emit(b, 'status', u, { text: '도망 실패' }); addStress(b, u, 6); }
     return { events: flush(b) };
   }
 
   // --- 적의 판단: 쓸 수 있는 기술 중 비중대로, 대상은 표식과 성향에 끌린다 ---
   function chooseFoeSkill(b, f) {
-    if (f.charging) return f.charging.broken ? null : f.charging.next;
+    if (f.charging && (f.charging.broken || !f.charging.wait)) return f.charging.broken ? null : f.charging.next; // wait: 여러 턴에 걸쳐 모으는 기술. 그동안은 하던 대로 움직인다
     const def = D.FOES[f.key], plan = Lab.foePlan(b, f);
     if (plan !== undefined) return plan;
     if (def.pattern) {
@@ -948,7 +950,7 @@
       wear(); checkOver(b); return flush(b);
     }
     const id = a ? a.id : chooseFoeSkill(b, f);
-    f.charging = null;
+    if (!(f.charging && f.charging.wait && !broken && id !== f.charging.next)) f.charging = null;
     const wear = wearOff(f);
     b.active = null;
     foeUse(b, f, id, broken, a && a.to);
@@ -967,7 +969,7 @@
     const targets = !attacks(s) ? [] : to && s.pick !== 'all' ? to.map((x) => b.heroes.find((h) => h.uid === x)) : foeTargets(b, s);
     emit(b, 'act', f, { name: s.name, attack: attacks(s), targets: targets.map((h) => h.uid) });
     if (s.charge) {
-      f.charging = { next: s.charge, breakAt: s.breakAt || 0, taken: 0 };
+      f.charging = { next: s.charge, breakAt: s.breakAt || 0, taken: 0 }; if (s.wait) f.charging.wait = s.wait;
       log(b, `${josa(f.name, '이', '가')} 「${s.name}」… 다음에 큰 게 온다!`, 'bad');
     }
     if (s.light) { changeLight(b, s.light); log(b, `${josa(f.name, '이', '가')} 등불을 ${-s.light} 빼앗았다.`, 'bad'); }

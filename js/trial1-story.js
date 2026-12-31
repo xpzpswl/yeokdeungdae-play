@@ -8,20 +8,20 @@
   const LINES = {
     enter: [['rogue', '으, 신발 속까지 축축해. 이런 데 정말 검이 있어?'], ['knight', '말소리를 낮춰라. 여기에는 지금 우리만 있는 게 아닌 것 같다.'], ['archer', '…앞에 뭔가 있는 것 같아. 네발 달린 짐승인 것 같은데?']],
     hound: [['priest', '단장, 저 짐승이 우리를 본 것 같아요! 침착하게, 연습한 대로만 해요.'], ['knight', '자, 내가 먼저 공격하겠다. 내 방망이의 맛을 보여주지!']],
-    seen: [['rogue', '저것 봐, 적이 비틀거려! 이럴 때 공격하면 더 강력한 데미지를 줄 수 있을 것 같아!'], ['archer', '잠깐. 머리 위를 봐, 눈빛이 이번엔 핀을 노리는 것 같은데?', '.un[data-id=hound] .it'], ['priest', '핀! 그 가벼운 외투로 방어부터 해야 할 것 같아요.', '.ic[data-g=a_shade]'], ['rogue', '방어 말이지? 무슨 이야기인지 모르겠지만… 좋아… 일단 믿어볼게!']],
+    seen: [['rogue', '저것 봐, 적이 비틀거려! 이럴 때 공격하면 더 강력한 데미지를 줄 수 있을 것 같아!'], ['archer', '잠깐. 머리 위를 봐, 눈빛이 이번엔 핀을 노리는 것 같은데?', '.un[data-id=hound] .it'], ['priest', '핀! 그 가벼운 외투로 방어부터 해야 할 것 같아요.', '.own[data-own=rogue]'], ['rogue', '방어 말이지? 무슨 이야기인지 모르겠지만… 좋아… 일단 믿어볼게!']],
     parry: [['rogue', '하! 샥 피했지~? 그리고 이거나 먹어!'], ['knight', '적의 강력한 공격을 무력화시키면 우리의 행동력이 늘어난다. 오른쪽 위에 보이나?', '#pow'], ['rogue', '헤헤, 빈틈투성이잖아? 이번 건 좀 많이 아플 거다~!']],
     free: [['archer', '적을 눌러 봐. 무슨 짓을 하려는지 더 자세히 보일 거야.', '.un[data-id=hound] .it'], ['priest', '이제 마음 가는 대로 해 보세요. 행동력이 남아 있는 한 우린 계속 움직일 수 있어요.', '#hand'], ['knight', '할 일을 마쳤다면 차례를 넘겨야 한다.', '#end']],
     won: [['archer', '해… 해치웠…?'], ['rogue', '닥쳐, 그런 말 하지 말라구… 헌데 이상하네? 저만큼 다쳤다면 달아날 법도 한데 말야, 저 녀석 한 발자국도 물러나지 않았어.'], ['priest', '저기 봐요. 무너진 벽 뒤에서 빛이 새어 나와요.']],
     what: [['rogue', '어? 이게 뭐지?'], ['archer', '자, 잠깐! 함부로 만지지 마… 저거, 손도 안 댔는데 떨고 있는 것 같아…'], ['knight', '떠는 거라기보단, 꼭 누군가를 기다리고 있는 것 같군…']],
     worn: [['knight', '가벼워… 처음 잡았는데도, 마치 오랫동안 사용해온 것만 같아…'], ['priest', '날에 이름이 있었네요. 누가 일부러 긁어 지웠어요.'], ['rogue', '그럼 그 밑에 단장 이름을 적으면 되겠네! 이제 단장이 두 번째 주인이잖아?'], ['archer', '다들 조용히 해봐… 땅이… 아직도 흔들리는 것 같지 않아?']],
     giant: [['archer', '땅이 흔들리는 게 아냐… 저 녀석 때문인 것 같은데?'], ['rogue', '저, 저렇게 큰 녀석은 본 적이 없는데?!']],
-    fall: [['priest', '실비! …아직 숨이 남아 있어요. 사경을 헤매는 것 같아요!', '.un[data-id=archer] .hp'], ['knight', '아네사, 실비를 치료해줘. 저 상태에서 또 공격당한다면 버틸 수 없을지도 몰라!'], ['priest', '네, 단장. 지팡이에 깃든 힘으로 깨워보겠습니다.', '.ic[data-g=w_bell]']],
-    up: [['archer', '…고마워… 덕분에 살았어…!'], ['knight', '다들 집중해! 저 녀석의 몸이 붉게 달아오른 걸 보니, 강력한 공격을 준비하는 것 같아…! 이번에도 핀인 것 같아!', '.un[data-id=giant] .it'], ['knight', '핀, 내 뒤로 와라. 내 갑주로 받아치겠다.', '.ic[data-g=a_plate]']],
+    fall: [['priest', '실비! …아직 숨이 남아 있어요. 사경을 헤매는 것 같아요!', '.un[data-id=archer] .hp'], ['knight', '아네사, 실비를 치료해줘. 저 상태에서 또 공격당한다면 버틸 수 없을지도 몰라!'], ['priest', '네, 단장. 지팡이에 깃든 힘으로 깨워보겠습니다.', '.own[data-own=priest]']],
+    up: [['archer', '…고마워… 덕분에 살았어…!'], ['knight', '다들 집중해! 저 녀석의 몸이 붉게 달아오른 걸 보니, 강력한 공격을 준비하는 것 같아…! 이번에도 핀인 것 같아!', '.un[data-id=giant] .it'], ['knight', '핀, 내 뒤로 와라. 내 갑주로 받아치겠다.', '.own[data-own=knight]']],
     cut: [['archer', '…벤 자리마다 소금이 맺혔어.'], ['priest', '단장! 검이 떨림을 멈췄어요…! 한 번만 더요!']],
-    reel: [['rogue', '우와, 저 덩치가 비틀거려! 단장, 지금이야!!'], ['knight', '좋아! 이 검으로 베어버리겠어!!', '.ic[data-g=w_great]']],
-    charge: [['archer', '저 녀석 팔을 치켜들었어… 저걸 맞으면 우린 끝장이야…', '.un[data-id=giant] .it'], ['priest', '제가 저 녀석이 내려치지 못하도록 지팡이로 균형을 무너뜨려 볼게요.', '.ic[data-g=w_bell]']],
+    reel: [['rogue', '우와, 저 덩치가 비틀거려! 단장, 지금이야!!'], ['knight', '좋아! 이 검으로 베어버리겠어!!', '.own[data-own=knight]']],
+    charge: [['archer', '저 녀석 팔을 치켜들었어… 저걸 맞으면 우린 끝장이야…', '.un[data-id=giant] .it'], ['priest', '제가 저 녀석이 내려치지 못하도록 지팡이로 균형을 무너뜨려 볼게요.', '.own[data-own=priest]']],
     // 쓰러진 사람은 말하지 않는다
-    door: (h) => [h.id === 'archer' ? ['knight', `${h.name}! …아직 숨이 있다.`] : ['archer', `${h.name}! …아직 숨이 있어.`], h.id === 'priest' ? ['knight', '사경이다. 또 맞으면 정말 죽을 수도 있다. 아네사, 지팡이로 상처를 여며라.', '.ic[data-g=w_bell]'] : ['priest', '사경이에요. 또 맞으면 정말 죽을 수도 있어요. 지팡이로 상처를 여미면 일어설 수 있어요.', '.ic[data-g=w_bell]']],
+    door: (h) => [h.id === 'archer' ? ['knight', `${h.name}! …아직 숨이 있다.`] : ['archer', `${h.name}! …아직 숨이 있어.`], h.id === 'priest' ? ['knight', '사경이다. 또 맞으면 정말 죽을 수도 있다. 아네사, 지팡이로 상처를 여며라.', '.own[data-own=priest]'] : ['priest', '사경이에요. 또 맞으면 정말 죽을 수도 있어요. 지팡이로 상처를 여미면 일어설 수 있어요.', '.own[data-own=priest]']],
     end: [['rogue', '이겼… 이긴 거지? 정말로?'], ['archer', '저 거인… 뭔가 이상해… 쓰러지는 순간까지 우리를 쳐다보지 않았어…'], ['rogue', '그럼 뭘 봤는데?'], ['archer', '(로제트를 바라보며) 그… 검?'], ['knight', '…일단 돌아가자. 마을에 이 검을 아는 사람이 있을지도 몰라.']],
   };
   const PAGES = {
@@ -122,20 +122,20 @@
     // 1막: 사냥개 하나
     stage([OLD], ['hound'], (S) => { const f = S.foes[0]; if (S.round === 1) set(f, '물기', 'rogue'); }, 30); hide('hound', 1); await w(700);
     await talk('enter'); hide('hound', 0); snd('foe_beast', 0.8); await come('hound', 700); await w(200); await talk('hound');
-    await K.must({ g: OLD, i: 0, to: 'hound', say: '빛나는 방망이를 누르고, 사냥개를 누르세요' }); await talk('seen');
-    await K.must({ g: 'a_shade', i: 0, say: '핀의 외투를 누르고, 「막기」를 누르세요' });
+    await K.must({ g: OLD, i: 0, to: 'hound', say: '로제트를 누르고, 사냥개를 누르세요' }); await talk('seen');
+    await K.must({ g: 'a_shade', i: 0, say: '핀을 누르고, 「막기」를 고르세요' });
     await K.must({ end: 1, say: '「턴 종료」를 누르세요' }); await talk('parry');
-    await K.must({ g: 'w_twin', i: 0, to: 'hound', say: '핀의 트윈 대거로 사냥개를 찌르세요' });
+    await K.must({ g: 'w_twin', i: 0, to: 'hound', say: '핀을 누르고, 사냥개를 누르세요' });
     if (!over()) { await talk('free'); await fight(); }
     await w(500); await talk('won'); await pages('find'); await sword();
     // 2막: 거인. 검의 빛은 로제트에게만 있다
     K.grades({ knight: 3, rogue: 0, archer: 0, priest: 0 });
     stage([NEW], ['giant'], (S) => { if (S.round === 1) set(S.foes[0], '내려치기', 'rogue'); }, 56); hide('giant', 1); await w(400); await talk('worn');
     for (const k of [1, 1.6, 2.4]) { K.shake(k); snd('sfx_hit_blunt', 0.3 + k * 0.15); await w(420); } hide('giant', 0); snd('foe_giant', 0.9); await come('giant', 1100); K.shake(2); await talk('giant'); await rocks(); await talk('fall'); told.door = 1;
-    await K.must({ g: 'w_bell', i: 1, to: 'archer', say: '아네사의 지팡이를 누르고, 실비를 누르세요' }); await talk('up');
-    await K.must({ g: 'a_plate', i: 1, to: 'rogue', say: '갑주를 누르고, 핀을 누르세요' });
+    await K.must({ g: 'w_bell', i: 1, to: 'archer', say: '아네사를 누르고, 「상처 여미기」을 고르세요' }); await talk('up');
+    await K.must({ g: 'a_plate', i: 1, to: 'rogue', say: '로제트를 누르고, 「막아서기」를 고르세요' });
     await K.must({ end: 1, say: '「턴 종료」를 누르세요' });
-    if (!over()) { await talk('reel'); await K.must({ g: NEW, i: 0, to: 'giant', say: '최초의 브로드 소드로 거인을 베세요' }); if (!over()) await talk('cut'); }
+    if (!over()) { await talk('reel'); await K.must({ g: NEW, i: 0, to: 'giant', say: '로제트를 누르고, 거인을 누르세요' }); if (!over()) await talk('cut'); }
     await fight(); await w(400); await talk('end'); await pages('end'); finish();
   }
   function finish() {

@@ -373,9 +373,9 @@
     if (YD.rope) YD.rope.dig(run); // 밧줄로 내려가는 던전 (rope.js의 PLACES)
     Lab.pack(c, run); U.depart(c, run); if (nail) P2.lay(run, id, step);
     run.k0 = {}; party.forEach((h) => G.items(h).forEach((it) => { run.k0[it.id] = it.log.kills; })); // 귀환 보고에서 이번에 자란 만큼을 보여 준다
-    if (id === 'raid') run.map.halls.forEach((h) => { h.kind = 'empty'; h.id = null; h.job = null; }); // 보스에게 가는 길은 비어 있다
     TI.mark(run); LG.depart(c, run);
     lay(c, run);
+    if (id === 'raid') YD.raid.storm(run);
     return run;
   }
   // 전에 전멸한 곳이면 유품을 어느 방에 놓는다. 늦을수록 하나씩 사라졌다

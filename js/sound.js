@@ -27,7 +27,7 @@
     return buf;
   }
   function synth(name) {
-    if (dead || !A.opt.on || !A.opt.sfx || !A.tapped || document.hidden || !BANK[name]) return;
+    if (dead || !A.opt.on || !A.level('sfx') || !A.tapped || document.hidden || !BANK[name]) return;
     try {
       const ctx = A.context();
       if (ctx.state === 'suspended') ctx.resume();
@@ -73,7 +73,7 @@
   let hushed = false; // 못 하는 일을 눌러 이미 다른 소리를 냈다
   function play(name) {
     if (name === 'click' && hushed) return;
-    if (name === 'lose' && A.opt.music && A.has('bgm_lose')) return; // 곡이 대신한다
+    if (name === 'lose' && A.level('music') && A.has('bgm_lose')) return; // 곡이 대신한다
     const g = GROUP[name.split('/')[0]], [keys, other] = CUE[name] || [g || ['sfx_' + name]];
     if (!hear(keys)) synth(other || (g ? 'heal' : name));
   }
@@ -216,33 +216,5 @@
     }, true);
   }
 
-  // ---------- 음량 창 ----------
-  let pop = null;
-  function draw() {
-    const row = (k, name) => `<div><b>${name}</b><button type="button" data-k="${k}" data-n="-1" aria-label="${name} 작게">−</button><span role="img" aria-label="${A.opt[k]} / 10">${Array.from({ length: 10 }, (_, i) => `<i class="${i < A.opt[k] ? 'on' : ''}"></i>`).join('')}</span><button type="button" data-k="${k}" data-n="1" aria-label="${name} 크게">+</button></div>`;
-    pop.innerHTML = `${row('music', '배경음')}${row('sfx', '효과음')}<p>${A.music ? '' : '배경음 파일이 아직 없다.'}</p><button type="button" data-k="on" aria-pressed="${A.opt.on}">${A.opt.on ? '모두 끄기' : '소리 켜기'}</button>`;
-    document.getElementById('soundBtn').textContent = A.opt.on ? '소리 켬' : '소리 끔';
-  }
-  function panel() {
-    if (pop && !pop.hidden) { pop.hidden = true; return; }
-    if (!pop) {
-      pop = document.createElement('div');
-      pop.id = 'soundPop'; pop.setAttribute('role', 'dialog'); pop.setAttribute('aria-label', '소리 크기');
-      document.body.appendChild(pop);
-      pop.addEventListener('click', (e) => {
-        const d = (e.target.closest('button') || { dataset: {} }).dataset;
-        if (!d.k) return;
-        A.set(d.k, d.k === 'on' ? !A.opt.on : Math.max(0, Math.min(10, A.opt[d.k] + +d.n)));
-        const at = `[data-k="${d.k}"]${d.n ? `[data-n="${d.n}"]` : ''}`;
-        draw(); pop.querySelector(at).focus({ preventScroll: true }); play('click');
-      });
-      document.addEventListener('pointerdown', (e) => { if (!e.target.closest('#soundPop, #soundBtn')) pop.hidden = true; });
-      document.addEventListener('keydown', (e) => { if (e.key === 'Escape') pop.hidden = true; });
-    }
-    draw();
-    pop.hidden = false;
-  }
-  document.getElementById('soundBtn').textContent = A.opt.on ? '소리 켬' : '소리 끔';
-
-  YD.sound = { play, act(e, u) { act.last = u; act(e, u); }, batch, panel, get on() { return A.opt.on; }, set on(v) { A.set('on', !!v); } };
+  YD.sound = { play, act(e, u) { act.last = u; act(e, u); }, batch, get on() { return A.opt.on; }, set on(v) { A.set('on', !!v); } };
 })(window);

@@ -6,7 +6,7 @@
     play(f) {
       if (frame) return; then = f; frame = document.createElement('iframe'); frame.id = 'first'; frame.title = '첫 장'; frame.allow = 'autoplay';
       frame.style.cssText = 'position:fixed;inset:0;width:100vw;height:100vh;border:0;z-index:9999;background:#000';
-      frame.src = `trial1.html?story=1&speed=${YD.fx.speed || 1}${YD.sound.on ? '' : '&mute=1'}`;
+      frame.src = `trial1.html?story=1&speed=${YD.fx.speed || 1}${YD.sound.on ? '' : '&mute=1'}&m=${YD.audio.level('music') / 7}&s=${YD.audio.level('sfx') / 7}`;
       document.documentElement.append(frame); frame.focus();
     },
     end() { if (!frame) return; frame.remove(); frame = null; const f = then; then = null; if (f) f(); },

@@ -10,12 +10,13 @@
   const clamp = (v) => Math.max(0, Math.min(1, v));
   const isLoop = (key) => /^(bgm|amb)_/.test(key) || key === 'sfx_steps';
 
-  const opt = { on: true, music: STD, sfx: STD };
+  const opt = { on: true, all: 10, music: STD, sfx: STD, no_music: false, no_sfx: false };
   try { const o = JSON.parse(localStorage.getItem(KEEP)); for (const k in opt) if (o && typeof o[k] === typeof opt[k]) opt[k] = typeof opt[k] === 'number' ? Math.max(0, Math.min(10, o[k])) : o[k]; } catch (e) { /* 저장을 못 읽으면 처음 값 */ }
+  const muted = (k) => (k === 'all' ? !opt.on : opt['no_' + k]), level = (k) => (opt['no_' + k] ? 0 : (opt[k] * opt.all) / 10); // 실제로 나는 크기(0~10)
   function set(k, v) {
     opt[k] = v;
     try { localStorage.setItem(KEEP, JSON.stringify(opt)); } catch (e) { /* 이번만 쓴다 */ }
-    if (bus) bus.gain.value = opt.sfx / STD;
+    if (bus) bus.gain.value = level('sfx') / STD;
     tick();
   }
 
@@ -24,7 +25,7 @@
   function context() {
     if (ctx || !AC) return ctx;
     ctx = new AC();
-    bus = ctx.createGain(); bus.gain.value = opt.sfx / STD; 
+    bus = ctx.createGain(); bus.gain.value = level('sfx') / STD; 
     // 타격음이 여럿 겹쳐도 찢어지지 않게 꼭대기만 누른다
     const lid = ctx.createDynamicsCompressor();
     lid.threshold.value = -3; lid.knee.value = 0; lid.ratio.value = 20; lid.attack.value = 0.002; lid.release.value = 0.12;
@@ -69,7 +70,7 @@
   function play(key, vol, wait) {
     const list = ready(key);
     if (!list.length) return false;
-    if (!opt.on || !opt.sfx || document.hidden || !tapped) return true;
+    if (!opt.on || !level('sfx') || document.hidden || !tapped) return true;
     const now = performance.now() + (wait || 0);
     if (Math.abs(now - (last[key] || -1e9)) < 45) return true; // 한순간에 같은 소리를 두 번 내지 않는다
     last[key] = now;
@@ -81,7 +82,7 @@
       s.buffer = bufs[f]; g.gain.value = vol;
       s.connect(g).connect(bus); s.start(ctx.currentTime + (wait || 0) / 1000);
     } else {
-      const go = () => { const a = voice(f); if (!a || document.hidden || !opt.on) return; a.currentTime = 0; a.volume = clamp((vol * opt.sfx) / STD); quiet(a.play()); };
+      const go = () => { const a = voice(f); if (!a || document.hidden || !opt.on) return; a.currentTime = 0; a.volume = clamp((vol * level('sfx')) / STD); quiet(a.play()); };
       if (wait) setTimeout(go, wait); else go();
     }
     return true;
@@ -133,11 +134,11 @@
     const now = performance.now(), dt = Math.min(200, now - before); before = now;
     dip = now < till ? floor : Math.min(1, dip + dt / 900);
     for (const name in CH) {
-      const c = CH[name], level = name === 'steps' ? opt.sfx : opt.music, still = document.hidden || !opt.on || !level;
+      const c = CH[name], loud = level(name === 'steps' ? 'sfx' : 'music'), still = document.hidden || !opt.on || !loud;
       c.decks.forEach((d) => {
         if (!d.key) return;
         d.at = clamp(d.at + (d.to > d.at ? dt : -dt) / d.ms * (d.to === d.at ? 0 : 1));
-        const v = clamp((Math.sin((d.at * Math.PI) / 2) * d.vol * level * (name === 'steps' ? 1 : dip)) / STD);
+        const v = clamp((Math.sin((d.at * Math.PI) / 2) * d.vol * loud * (name === 'steps' ? 1 : dip)) / STD);
         if (d.gain) d.gain.gain.value = v; else d.el.volume = v;
         if (!d.at && !d.to) { d.el.pause(); d.key = d.file = null; return; }
         if (still) { if (!d.el.paused) d.el.pause(); } else if (d.el.paused && !d.el.ended && !d.el.error) quiet(d.el.play());
@@ -156,6 +157,6 @@
   });
   addEventListener('pagehide', () => { for (const c in CH) CH[c].decks.forEach((d) => d.el.pause()); });
 
-  YD.audio = { opt, set, has, play, loop, duck, get dip() { return dip; }, context, log, any: Object.keys(LIST).length > 0, music: Object.keys(LIST).some((k) => /^bgm_/.test(k)), get bus() { return bus; }, get tapped() { return tapped; },
+  YD.audio = { opt, set, muted, level, has, play, loop, duck, get dip() { return dip; }, context, log, any: Object.keys(LIST).length > 0, music: Object.keys(LIST).some((k) => /^bgm_/.test(k)), get bus() { return bus; }, get tapped() { return tapped; },
     get now() { const o = {}; for (const c in CH) o[c] = CH[c].decks.map((d) => ({ key: d.key, vol: d.gain ? d.gain.gain.value : d.el.volume, t: d.el.currentTime, paused: d.el.paused })); return o; } };
 })(window);
