@@ -28,7 +28,7 @@
       [0, '두레박이 오르내린다', [['소금 수염 우물', '두레박 소리', C, 'salt2'], ['걸린 작업복', '옷 스치는 소리', Q], ['갈라진 소금 기둥', '알갱이 떨어지는 소리', A], ['도시락 놓인 탁자', '양철 달그락대는 소리', H]]],
       [0, '누가 코를 곤다', [['소금으로 깎은 소', '따뜻한 콧김', A, 'salt3'], ['무너진 갱목', '흙 떨어지는 소리', H], ['식은 화로', '재 냄새', C], ['번호표 벽', '쇳조각 짤랑대는 소리', Q]]]] },
     archive: { elite: ['wall', 'hard'], rows: [
-      [0, '책장 넘기는 소리', [['책장', '속삭이는 소리', Q, 'shelf'], ['무너진 책 더미', '젖은 종이 냄새', A], ['읽다 만 책상', '촛농 냄새', C], ['편지가 꽂힌 벽', '종이 스치는 소리', H, 'letter']]],
+      [0, '책장 넘기는 소리', [['책장', '속삭이는 소리', Q, 'shelf'], ['무너진 책 더미', '젖은 종이 냄새', A], ['읽다 만 책상', '촛농 냄새', C], ['편지가 꽂힌 벽', '종이 스치는 소리', H]]],
       [0, '서랍이 여닫힌다', [['서랍장', '서랍 여닫는 소리', Q], ['유리 칸막이', '유리 닦는 소리', C, 'confess'], ['부러진 사다리', '나무 삐걱대는 소리', H], ['문서 궤짝', '쇠고리 소리', A]]],
       [1, '사슬이 흔들린다', [['근무표 걸린 벽', '펜 긁는 소리', C, 'ledger'], ['공구 자루', '쇠 부딪는 소리', A], ['책 나르는 승강기', '사슬 소리', Q], ['두루마리 선반', '마른 먼지 냄새', H]]]] },
     garden: { rows: [
@@ -61,8 +61,43 @@
   }
   const GOODS = {
     coin: { name: '은화', fx: { silver: 14 } }, herb: { name: '약초', fx: { hpPct: 0.12 } }, oil: { name: '등유', fx: { item: { oil: 1 } } },
-    cloth: { name: '붕대', fx: { item: { bandage: 1 } } }, tea: { name: '찻잎', fx: { item: { tea: 1 } } }, loot: { name: '귀중품', fx: { x: 'loot' } }, bag: { name: '버려진 짐', fx: { x: 'supply' } },
+    cloth: { name: '붕대', fx: { item: { bandage: 1 } } }, tea: { name: '찻잎', fx: { item: { tea: 1 } } }, loot: { name: '귀중품', fx: { x: 'loot' } }, bag: { name: '버려진 짐', fx: { x: 'supply' } }, page: { name: '찢긴 기록', fx: {} },
   };
+  // --- 던전마다의 규칙 ---
+  // run.duty = { k: 던전, n: 쌓인 것, used: [이 층에서 이미 쓴 것] }. 없으면(젖은 층계, 예전 저장) 규칙이 없다
+  //   name: 이름표, max: 다 찬 수, rule: 떠나기 전에 보이는 한 줄, act: 층마다 한 번 할 수 있는 일
+  const DUTY = {
+    salt: { name: '소란', max: 2, rule: '소란을 2번 내기 전에 맨 아래로 가면 우두머리를 기습한다' },
+    archive: { name: '기록', max: 3, rule: '층마다 숨은 기록을 찾을수록 우두머리가 약해진다' },
+    garden: { name: '꽃', max: 3, rule: '꽃에 등불을 나눠 주면 그 층이 밝아진다', act: '꽃에 불을 준다', light: 15 },
+    pump: { name: '물', max: 10, rule: '비출 때마다 물이 찬다. 물이 찰수록 우두머리가 강해진다', drain: 4 },
+    chapel: { name: '의자', max: 3, rule: '빈 의자에 한 명을 앉히면 그 사람만 지치고 나머지는 편해진다', act: '의자에 앉힌다', sit: 18, ease: -10 },
+    ship: { name: '', max: 0, rule: '배가 기울어 층마다 한쪽 방에만 들어갈 수 있다' },
+    deep: { name: '불씨', max: 3, rule: '잠든 적을 쓰러뜨려 불씨를 모을수록 우두머리가 약해진다' },
+  };
+  const BOSS = { archive: [1.1, -0.1], pump: [0.85, 0.035], deep: [1.15, -0.1] }; // 맨 아래 적의 체력: 처음 배율, 하나 쌓일 때마다
+  const duty = (run) => (run.rope && run.duty && DUTY[run.duty.k] ? DUTY[run.duty.k] : null);
+  function tally(run, n) { const d = duty(run), was = d ? run.duty.n : 0; if (d) run.duty.n = Math.max(0, Math.min(d.max, was + n)); return d ? run.duty.n - was : 0; }
+  // 이 층에서 할 수 있는 일. 못 하면 까닭, 할 수 있으면 빈 글, 아예 없으면 null
+  function actBlocked(run) {
+    const d = duty(run), o = run.rope;
+    if (!d || !d.act || o.room > 0 || run.phase !== 'room' || o.at >= bottom(run) || run.duty.used.includes(o.at)) return null;
+    return d.light && run.light < d.light ? '등불이 모자라다' : '';
+  }
+  function act(run, uid) {
+    if (actBlocked(run) !== '') return null;
+    const d = duty(run), o = run.rope, notes = [];
+    if (d.light) { run.light -= d.light; o.near = 0; run.map.rooms.forEach((r) => { if (r.x === o.at && r.kind !== 'goal') { r.known = true; if (r.cells) { r.scouted = true; r.cells.forEach((c) => { c.known = true; }); } } }); notes.push('이 층이 밝아졌다'); }
+    if (d.sit) { const h = run.party.find((x) => x.uid === uid); if (!h) return null; run.party.slice().forEach((x) => YD.run.stressOut(x, x === h ? d.sit : d.ease)); notes.push(h.name); }
+    run.duty.used.push(o.at); tally(run, 1);
+    return notes;
+  }
+  // 맨 아래 적과 싸우기 시작할 때
+  function face(run) {
+    const d = duty(run), b = run.battle, l = d && BOSS[run.duty.k]; if (!d || !b || b.round) return;
+    if (run.duty.k === 'salt' && run.duty.n < d.max) b.surprise = 'foe';
+    if (l) b.foes.forEach((f) => { f.hp = f.maxHp = Math.max(1, Math.round(f.maxHp * (l[0] + l[1] * run.duty.n))); });
+  }
   const mix = (rng, a) => { a = a.slice(); for (let i = a.length; i-- > 1;) { const j = rng.int(0, i); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 
   // --- 굴 파기: 있던 지도를 갈아 끼운다. 방 번호 0은 밧줄 위, 맨 끝은 길목 ---
@@ -72,7 +107,7 @@
     const own = P.rooms.flatMap((p) => (p.cells || []).map((c) => c[3])).filter(Boolean); // 제자리가 있는 사건은 다른 방에서 나오지 않는다
     const draw = (k) => { if (!decks[k] || !decks[k].length) decks[k] = mix(rng, ex.pools[k].filter((x) => !own.includes(x))); return decks[k].pop(); };
     let goods = [];
-    const good = () => { if (!goods.length) goods = mix(rng, Object.keys(GOODS)); return { kind: 'goods', id: goods.pop() }; };
+    const good = () => { if (!goods.length) goods = mix(rng, Object.keys(GOODS).filter((k) => k !== 'page')); return { kind: 'goods', id: goods.pop() }; };
     const rooms = [{ name: 'S', x: 0, y: 1, kind: 'start', id: null, done: true, known: true }];
     P.rooms.forEach((p, i) => {
       const r = { name: 'r' + i, x: p.f, y: p.side * 2, kind: p.kind, id: null, done: false, known: false };
@@ -86,6 +121,7 @@
         const rest = [foe, p.f === 1 ? { kind: 'rope', id: null } : good(), good()], fixed = p.cells.filter((c) => c[3]).length;
         if (fixed > 1) rest.pop();
         if (P.trap && fixed < 2 && rng.chance(P.trap)) rest[2] = { kind: 'trap', id: draw('trap') };
+        if (run.expedition === 'archive') rest[rest.length - 1] = { kind: 'goods', id: 'page' };
         const left = mix(rng, rest);
         r.cells = p.cells.map((c) => Object.assign(c[3] ? { kind: 'event', id: c[3] } : left.pop(), { lit: false, done: false, known: false }));
       }
@@ -95,6 +131,7 @@
     run.map = { rooms, halls: [] };
     run.at = run.prev = 0;
     run.rope = { n: 1, at: 1, deep: 1, near: 0, room: -1, cell: -1, lit: 0, found: 0 };
+    if (DUTY[run.expedition]) run.duty = { k: run.expedition, n: 0, used: [] };
     return true;
   }
 
@@ -108,7 +145,7 @@
   // 떠돌이 상인처럼 끼어드는 사건이 앉을 자리: 밝은 방의 사건과 주울 것이 있던 자리 하나. 제 사건이 있는 물건은 덮지 않는다
   function spare(run) {
     const cell = run.map.rooms.flatMap((r) => r.cells || []), lit = run.map.rooms.filter((r) => r.kind === 'event');
-    return lit.concat(cell.some((c) => /^lab_/.test(c.id)) ? [] : cell.filter((c) => c.kind === 'goods').slice(-1)).filter((s) => !/^lab_/.test(s.id));
+    return lit.concat(cell.some((c) => /^lab_/.test(c.id)) ? [] : cell.filter((c) => c.kind === 'goods' && c.id !== 'page').slice(-1)).filter((s) => !/^lab_/.test(s.id));
   }
   const bottom = (run) => PLACES[run.expedition].floors + 1;
   const left = (r) => (r.cells || []).filter((c) => !c.roam && !c.done).length;
@@ -142,6 +179,7 @@
     if (run.phase !== 'room' || o.room > 0 || !here(run, i) || r.done) return false;
     const seen = r.seen;
     if (r.known && r.cells && (!seen || r.scouted)) r.cells.forEach((c) => { c.known = true; }), r.scouted = true; // 미리 알아낸 방
+    if (run.duty && run.duty.k === 'ship') run.map.rooms.forEach((x) => { if (x !== r && x.x === r.x && x.kind !== 'goal' && !x.done) { x.done = x.shut = true; run.duty.slid = GOODS.bag.name; YD.run.applyEffects(run, GOODS.coin.fx); YD.run.applyEffects(run, GOODS.bag.fx); } }); // 한쪽에 들어서면 배가 기울어 맞은편이 닫히고, 그 방의 짐이 이쪽으로 미끄러져 온다
     o.room = run.at = i; o.cell = -1; run.prev = 0;
     r.known = true;
     if (!seen) YD.explore.arrived(run);
@@ -149,6 +187,7 @@
     if (r.cells) return true;
     if (!YD.run.fights(r.kind) && Lab.prowl(run)) return true; // 떠돌이 보스
     YD.run.enter(run, r);
+    if (r.kind === 'goal') face(run);
     return true;
   }
   function out(run) {
@@ -167,11 +206,11 @@
     run.light = Math.max(0, run.light - cost(run));
     const dread = DREAD[o.near] + (run.light < CALM ? 3 : 0); if (dread) YD.run.applyEffects(run, { stressAll: dread });
     c.lit = c.known = true;
-    o.lit++; o.near = Math.min(RISK.length - 1, o.near + 1);
+    o.lit++; if (run.duty && run.duty.k === 'pump') tally(run, 1); o.near = Math.min(RISK.length - 1, o.near + 1);
     if (c.kind === 'rope') { o.n++; o.found++; c.done = true; out.notes = ['밧줄 +1']; }
-    if (c.kind === 'goods') { out.notes = YD.run.applyEffects(run, GOODS[c.id].fx).notes; c.done = true; }
+    if (c.kind === 'goods') { out.notes = YD.run.applyEffects(run, GOODS[c.id].fx).notes; c.done = true; if (c.id === 'page') { tally(run, 1); out.notes = ['우두머리가 약해진다']; } }
     if (run.rng.chance(p)) {
-      out.woke = true;
+      out.woke = true; if (run.duty && run.duty.k === 'salt') tally(run, 1);
       if (WOKE) YD.run.applyEffects(run, { stressAll: WOKE });
       let i = sleeper(r);
       if (i < 0) i = r.cells.push({ kind: 'battle', id: run.rng.pick(D.EXPEDITIONS[run.expedition].pools.hallBattle), roam: true, lit: true, done: false }) - 1; // 이 방의 것은 이미 쓰러졌다: 다른 데서 왔다
@@ -191,7 +230,7 @@
   function touch(run, k) {
     const r = run.rope && inside(run), c = r && r.cells && r.cells[k];
     if (run.phase !== 'room' || !c || !c.lit || c.done) return false;
-    if (c.kind === 'battle') { fight(run, k, run.rng.chance(sneak(run)) ? null : 'foe'); return true; }
+    if (c.kind === 'battle') { const heard = run.rng.chance(sneak(run)); if (heard && run.duty && run.duty.k === 'salt') tally(run, 1); fight(run, k, heard ? null : 'foe'); return true; }
     if (c.kind !== 'event' && c.kind !== 'trap') return false;
     run.rope.cell = k;
     YD.run.enter(run, c);
@@ -203,6 +242,7 @@
   function fought(run, over) {
     const o = run.rope, s = spot(run), r = run.map.rooms[run.at];
     if (over === 'fled') { if (r.cells) r.cells = r.cells.filter((c) => !c.roam); o.near = Math.max(o.near, FLED); o.room = o.cell = -1; return; }
+    if (run.duty && run.duty.k === 'deep' && r.cells && s.kind === 'battle' && !s.roam) tally(run, 1);
     o.near = r.cells ? Math.min(o.near, Math.max(1, o.near - EASE)) : 0; // 어두운 방에서 싸운 소리는 남는다. 불 켜진 방에서 이기면 가신다
     if (s.rope || ((r.kind === 'battle' || r.kind === 'elite') && !run.rover && r.x < bottom(run))) { o.n++; o.found++; s.rope = false; o.gift = true; }
   }
@@ -210,8 +250,10 @@
   function left0(run) {
     const o = run.rope, r = run.map.rooms[run.at];
     if (run.phase !== 'room' || o.room < 0) return;
+    if (run.duty && run.duty.k === 'pump' && o.cell >= 0 && r.cells && (r.cells[o.cell] || {}).id === 'valve') tally(run, -DUTY.pump.drain); // 밸브를 만지고 나면 물이 빠진다
+    if (run.duty && run.duty.k === 'ship' && !r.cells && r.done && r.kind !== 'goal' && r.kind !== 'elite') { o.n++; o.found++; o.gift = true; } // 밧줄이 있는 방을 놓쳤으니 여기서 얻는다
     if (r.cells) { o.cell = -1; r.cells = r.cells.filter((c) => !c.roam); if (!left(r)) r.done = true; } else if (r.done) { o.room = -1; run.at = run.prev = 0; }
   }
 
-  YD.rope = { PLACES, GOODS, RISK, COST, SNEAK, EASE, DREAD, WOKE, dig, sleepers, spare, place, inside, spot, cells, bottom, left, cost, risk, sneak, sleeper, hand, moveBlocked, move, here, enter, out, shine, touch, fought, leave: left0 };
+  YD.rope = { DUTY, BOSS, duty, actBlocked, act, PLACES, GOODS, RISK, COST, SNEAK, EASE, DREAD, WOKE, dig, sleepers, spare, place, inside, spot, cells, bottom, left, cost, risk, sneak, sleeper, hand, moveBlocked, move, here, enter, out, shine, touch, fought, leave: left0 };
 })(typeof window !== 'undefined' ? window : globalThis);

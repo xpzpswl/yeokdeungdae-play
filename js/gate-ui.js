@@ -4,14 +4,14 @@
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const S = { view: 'pick', floor: null, sel: null };
   const reset = () => Object.assign(S, { view: 'pick', floor: null, sel: null });
-  const FIT = ['', '일반', '고급', '고급~희귀', '희귀', '영웅'], RAID = '레이드', NAIL = '못 박기';
+  const FIT = ['', '일반', '고급', '고급~희귀', '희귀', '영웅'], RAID = '레이드', NAIL = '못 박기', DREAM = '번외';
   const art = (id) => `assets/scene/bg_${id === 'raid' ? 'deep' : id}.jpg`;
   const real = (c, id) => (id === 'nail' ? YD.part2.place(c) : id);
   const tierOf = (c, id) => (id === 'nail' ? YD.part2.tier(YD.part2.done(c)) : G.TIER[id]);
   const fitCls = (t) => G.RARE[Math.max(0, t - (t > 2 ? 2 : 1))].cls;
   const goal = (c, id) => (id === 'nail' ? `${YD.part2.goal(real(c, id))}` : D.EXPEDITIONS[id].goal);
   const pileOf = (c, id) => c.piles.find((p) => p.exp === real(c, id));
-  const lock = (c, id) => (id === 'raid' ? (K.canRaid(c) ? '' : `보스의 흔적이 ${K.TRACE}개 있어야 한다. 던전의 주인을 쓰러뜨리면 하나씩 얻는다`) : id === 'nail' ? '' : T.expeditionLocked(c, id));
+  const lock = (c, id) => (id === 'raid' ? (K.canRaid(c) ? '' : `보스의 흔적이 ${K.TRACE}개 있어야 한다. 던전의 주인을 쓰러뜨리면 하나씩 얻는다`) : id === 'nail' || id === 'dream' ? '' : T.expeditionLocked(c, id));
 
   // ---------- 갈 곳 ----------
   function floors(c) {
@@ -19,6 +19,7 @@
     Object.keys(D.EXPEDITIONS).forEach((id) => { const n = D.FLOOR[id]; if (!n) return; const f = l.find((x) => x.name === n); if (f) f.ids.push(id); else l.push({ name: n, ids: [id] }); });
     if (YD.part2.place(c)) l.push({ name: NAIL, ids: ['nail'], cls: 'gt-sp', note: `${YD.part2.done(c) + 1}/${YD.part2.ORDER.length}` });
     if (c.known.m_trace || c.raids) l.push({ name: RAID, ids: ['raid'], cls: 'gt-sp', note: K.canRaid(c) ? `흔적 ${c.mat.m_trace}` : `${c.mat.m_trace || 0}/${K.TRACE}` });
+    if (YD.dream.isOpen(c)) { const m = YD.dream.ready(c); l.push({ name: DREAM, ids: ['dream'], cls: 'gt-sp', note: m.n ? `버프 ${Object.keys(m.got).length}` : '새 길' }); }
     return l.map((f) => { const open = f.ids.filter((id) => !lock(c, id)); return Object.assign(f, { open: open.length > 0, pile: f.ids.some((id) => id !== 'nail' && pileOf(c, id)), fresh: !f.cls && open.some((id) => !c.cleared[id]), done: !f.cls && f.ids.every((id) => c.cleared[id]) }); });
   }
   // 처음 보일 층: 두고 온 유품 → 아직 안 깬 길 → 지난번에 고른 곳
@@ -26,11 +27,11 @@
   function card(c, id, exp) {
     const why = lock(c, id), to = real(c, id), e = D.EXPEDITIONS[to], p = id === 'nail' ? null : pileOf(c, id), t = tierOf(c, id), mat = id === 'raid' ? '<span>전설의 재료</span>' : `<span>${YD.art.icon(G.MAT[G.matOf(to)].ico)}${G.MAT[G.matOf(to)].name}</span>`;
     const tag = why ? '<i class="gt-tag no">잠김</i>' : id === 'nail' ? '' : c.cleared[id] ? '<i class="gt-tag ok">✓ 다녀온 곳</i>' : id === 'raid' ? '' : '<i class="gt-tag">새 길</i>';
-    return `<button type="button" class="gt-card ${why ? 'lock' : ''} ${exp === id ? 'on' : ''}" data-t="exp" data-v="${id}" aria-disabled="${!!why}"><span class="gt-im" style="background-image:url(${art(to)})"></span>${tag}${p ? `<i class="gt-tag bad">${p.thief ? '빼앗긴 장비' : `두고 온 유품 ${p.items.length}점`}</i>` : ''}<b>${e.name}</b><span class="gt-go">${why && id !== 'raid' ? why : goal(c, id)}</span><span class="gt-mt">${mat}<span>추천 장비: <em class="${fitCls(t)}">${FIT[t]}</em></span></span></button>`;
+    return `<button type="button" class="gt-card ${why ? 'lock' : ''} ${exp === id ? 'on' : ''}" data-t="exp" data-v="${id}" aria-disabled="${!!why}"><span class="gt-im" style="background-image:url(${art(to)})"></span>${tag}${p ? `<i class="gt-tag bad">${p.thief ? '빼앗긴 장비' : `두고 온 유품 ${p.items.length}점`}</i>` : ''}<b>${e.name}</b><span class="gt-go">${why && id !== 'raid' ? why : goal(c, id)}</span>${!why && id !== 'raid' && YD.rope.DUTY[to] ? `<span class="gt-go gt-rule">${YD.rope.DUTY[to].rule}</span>` : ''}<span class="gt-mt">${mat}<span>추천 장비: <em class="${fitCls(t)}">${FIT[t]}</em></span></span></button>`;
   }
   function pick(c, exp) {
     const l = floors(c), f = l.find((x) => x.name === S.floor && x.open) || l.find((x) => x.name === first(c, exp)); S.floor = f.name;
-    return `<nav class="gt-fl">${l.map((x) => `<button type="button" class="${x === f ? 'on' : ''} ${x.cls || ''} ${x.open ? '' : 'lock'}" ${x.name === RAID ? 'data-t="exp" data-v="raid"' : `data-gate="floor" data-v="${x.name}"`} aria-pressed="${x === f}">${x.name}<i class="${x.pile ? 'bad' : x.fresh ? 'new' : ''}">${x.note || (!x.open ? '' : x.pile ? '유품' : x.fresh ? '새 길' : x.done ? '✓' : '')}</i></button>`).join('')}</nav>
+    return `<nav class="gt-fl">${l.map((x) => `<button type="button" class="${x === f ? 'on' : ''} ${x.cls || ''} ${x.open ? '' : 'lock'}" ${x.name === RAID ? 'data-t="exp" data-v="raid"' : x.name === DREAM ? 'data-gate="dream"' : `data-gate="floor" data-v="${x.name}"`} aria-pressed="${x === f}">${x.name}<i class="${x.pile ? 'bad' : x.fresh ? 'new' : ''}">${x.note || (!x.open ? '' : x.pile ? '유품' : x.fresh ? '새 길' : x.done ? '✓' : '')}</i></button>`).join('')}</nav>
       <p class="gt-ask">어디로 내려갈까?</p><div class="gt-cards n${f.ids.length}">${f.ids.map((id) => card(c, id, exp)).join('')}</div>`;
   }
 
@@ -73,14 +74,16 @@
       <div class="gt-side">${sel ? info(c, sel, X) : `<div class="gt-chips">${chips}</div><button type="button" class="main" id="departBtn" data-t="depart" aria-disabled="${!!why}">내려가기 ▼${why ? `<small>${why}</small>` : ''}</button>`}</div>
       ${rest.length ? `<div class="fg-faces gt-faces">${rest.map((h) => `<button type="button" class="fg-face ${h === sel ? 'on' : ''} ${h.away ? 'off' : ''}" data-gate="man" data-v="${h.uid}" aria-label="${esc(h.name)}, ${h.role}${h.away ? ', 파견 중' : ''}">${YD.art.head(h)}${bars(h)}</button>`).join('')}${sel && rest.some((h) => !h.away) && c.party.includes(sel.uid) ? `<span class="gt-tip">◀ 누르면 ${esc(sel.name)} 대신 들어온다</span>` : ''}</div>` : ''}`;
   }
-  const show = (c, exp, X) => `<div class="fg gt v-${S.view}">${S.view === 'raid' ? raid(c) : S.view === 'team' ? team(c, exp, X) : pick(c, exp)}</div>`;
-  const head = (c, exp) => (S.view === 'raid' ? '<button type="button" class="fold" data-gate="back">◀ 다른 길</button>' : S.view === 'team' ? `<button type="button" class="fold" data-gate="back">◀ 다른 길</button><h2>${exp === 'nail' ? '봉인의 못 박기' : D.FLOOR[exp]}</h2>` : '');
+  const show = (c, exp, X) => `<div class="fg gt v-${S.view}">${S.view === 'raid' ? raid(c) : S.view === 'dream' ? YD.dreamUI.gate(c, K.hero(c, S.sel), bars, K) : S.view === 'team' ? team(c, exp, X) : pick(c, exp)}</div>`;
+  const head = (c, exp) => (S.view === 'raid' || S.view === 'dream' ? '<button type="button" class="fold" data-gate="back">◀ 다른 길</button>' : S.view === 'team' ? `<button type="button" class="fold" data-gate="back">◀ 다른 길</button><h2>${exp === 'nail' ? '봉인의 못 박기' : D.FLOOR[exp]}</h2>` : '');
 
   document.addEventListener('click', (ev) => {
     const t = ev.target.closest('[data-gate]'), c = YD.townUI.campaign;
     if (!t || !c) return;
     const { gate: act, v } = t.dataset;
     YD.sound.play('click');
+    if (act === 'dgo') { YD.dreamUI.begin(c); return; }
+    if (act === 'dream') { reset(); S.view = 'dream'; } if (act === 'dlv') YD.dreamUI.level(c, v);
     if (act === 'back') reset();
     if (act === 'no') { YD.ui.toast(lock(c, 'raid')); return; }
     if (act === 'floor') { const f = floors(c).find((x) => x.name === v); if (f.open || f.cls) S.floor = v; if (!f.open) YD.ui.toast(lock(c, f.ids[0])); }

@@ -41,7 +41,7 @@
     shipb: [[183, 400, 200, 322, 585, 190], [483, 404, 205, 640, 585, 192], [775, 425, 195, 920, 590, 230], [1094, 500, 175, 962, 600, 402]],
     shipc: [[209, 426, 200, 352, 585, 263], [491, 426, 195, 632, 585, 259], [764, 462, 185, 905, 590, 330], [1073, 433, 195, 930, 590, 280]],
   };
-  const FLOOR = [0, 522, 918, 1305, 1590], CAM = [0, 0, 395, 770, 1175], RY = [0, 186, 590, 984], H = 196; // 굴 그림에서의 바닥, 화면이 비추는 곳, 방의 윗변
+  const FLOOR = [0, 522, 918, 1305, 1590], CAM = [0, 0, 395, 770, 1175], RY = [0, 186, 590, 984], H = 196, PROP = [770, 6]; // 굴 그림에서의 바닥, 화면이 비추는 곳, 방의 윗변
   // 어둠이 얼마나 다가왔나. 숫자 대신 이 말과 눈빛, 소리로 안다
   const MOOD = ['조용하다', '뭔가 뒤척인다', '눈을 떴다', '다가온다', '바로 옆이다'];
 
@@ -60,6 +60,12 @@
     short: { priest: '밧줄이 모자라요. 방을 더 찾아봐요.', lamp: '밧줄이 모자라요… 방을 더 볼까요?', sew: '밧줄이 모자라요. 방부터 더 봐요.', '': '밧줄이 모자라. 방을 더 뒤져 봐야겠어.' },
     gate: { priest: '길을 막고 있어요… 비켜 갈 틈이 없네요.', lamp: '저, 저길 지나가야 해요…?', sew: '비켜 줄 생각은 없어 보이네요.', brawler: '드디어 제대로 된 상대네!', '': '…길을 막고 있네. 비켜 갈 틈도 없어 보여.' },
   };
+  // 던전마다의 규칙을 내려가기 전에 한 사람이 말해 준다
+  const TELL = {
+    salt: '아래에서 코 고는 소리가 나. …깨우지 말고 내려가 보자.', archive: '찢긴 기록이 층마다 있대. 아래 있는 놈의 약점이 적혀 있을지도 몰라.', garden: '저 꽃, 불을 먹고 큰다던데. 조금 나눠 주면 이 층이 환해질 거야.',
+    pump: '불빛이 닿을 때마다 기계가 도네. …물이 차오르고 있어.', chapel: '층마다 빈 의자가 하나씩 있어. 누가 앉아 주길 기다리나 봐.', ship: '배가 기울어 있어. 한쪽 방에 들어가면 맞은편은 닫힐 거야.', deep: '잠든 것들이 불씨를 물고 있어. 빼앗으면 저 아래 놈도 약해질 거야.',
+  };
+  for (const k in TELL) SAY['duty_' + k] = { '': TELL[k] };
   let hush = 0;
   // 지금 낀 무기를 든 모습. 겉옷을 바꿔 입었거나 무기 그림이 없으면 원래 그림
   function figure(h) {
@@ -87,10 +93,22 @@
     }).join('');
     mem = { run, st, d: show, at: fresh ? now : mem.run === run ? mem.at : -9999 }; el(`<button type="button" class="rph rp-crew" data-rp="crew" aria-label="일행 보기">${row}</button>`);
   }
+  // 규칙이 얼마나 쌓였나. 방금 달라졌으면 한 번 튄다
+  let tallied = { run: null, n: 0 };
+  function dutyChip(run) {
+    const d = P.duty(run); if (!d || !d.max) return '';
+    const n = run.duty.n, up = tallied.run === run && tallied.n !== n, bad = run.duty.k === 'salt' || run.duty.k === 'pump'; tallied = { run, n };
+    return `<button type="button" data-rp="rule" class="rp-b rp-duty ${up ? 'got' : ''} ${bad && n >= d.max * 0.7 ? 'bad' : ''}" aria-label="${d.name} ${n}/${d.max}: ${d.rule}">${d.name} <em>${n}</em>/${d.max}</button>`;
+  }
+  // 의자에 앉을 사람 고르기
+  function seat() {
+    const run = RUN(), d = P.duty(run);
+    UI.modal(`<div class="rp-people"><h2>누가 앉을까?</h2><p>앉은 사람 스트레스 +${d.sit} · 나머지 −${-d.ease}</p>${run.party.map((h) => `<div><span>${YD.art.head(h)}</span><p><b>${h.name}</b> <small>${h.role}</small><br>스트레스 ${Math.round(h.stress)}</p><button type="button" data-rp="sit" data-v="${h.uid}">앉힌다</button></div>`).join('')}<div class="row"><button type="button" class="main" data-rp="shut">닫기</button></div></div>`);
+  }
   function hud() {
     const run = RUN(), o = run.rope, inn = o.room > 0, r = P.inside(run), n = scene && scene.near !== undefined ? scene.near : o.near;
     all('.rph').forEach((e) => e.remove());
-    el(`<div class="rph rp-tl"><b class="rp-b ${o.gift ? 'got' : ''}">밧줄 <em>${o.n}</em></b><span class="rp-mood m${n}">${MOOD[n]}</span></div>`); o.gift = false;
+    el(`<div class="rph rp-tl"><b class="rp-b ${o.gift ? 'got' : ''}">밧줄 <em>${o.n}</em></b><span class="rp-mood m${n}">${MOOD[n]}</span>${dutyChip(run)}</div>`); o.gift = false;
     crewBar();
     el(`<div class="rph rp-sup">${E.OLD.map((id) => `<button type="button" data-item="${id}" aria-disabled="${!!R.itemBlocked(run, id)}" title="${D.ITEMS[id].name}: ${D.ITEMS[id].desc}">${YD.art.icon(id)}<b>${run.items[id]}</b></button>`).join('')}${YD.exploreUI.bagButton(run)}${YD.itemsUI.button(run)}</div>`);
     if (inn && r && r.cells) el('<div class="rph rp-tr"><button type="button" class="rp-b" data-rp="out">방을 나간다</button></div>');
@@ -107,10 +125,12 @@
   const foeSrc = (k) => `assets/foes/${k}.webp`;
   function clue(run, i) {
     const r = run.map.rooms[i], p = P.place(run, i), o = run.rope;
+    if (r.shut) return '<b class="dim">닫힌 방</b>';
     if (r.done) return '<b class="dim">다녀온 방</b>';
     if (r.x > o.deep + 1) return '';
     if (r.cells && run.thief && !run.thief.got && r.cells.some((c) => c.thief && !c.done)) return '<b class="r">유품을 가진 괴물</b><small>이 어둠 속에 있다</small>';
     if (r.cells && r.seen) return `<b>덜 뒤진 방</b><small>남은 곳 ${P.left(r)}군데</small>`;
+    if (r.scouted && r.cells && !r.seen) return `<b class="g">밝아진 방</b><small>안이 훤히 보인다</small>`;
     const what = { dark: ['깜깜하다', p.hint], event: ['<span class="g">새는 불빛</span>', p.hint], rest: ['<span class="g">따뜻한 불빛</span>', p.hint], battle: ['<span class="r">숨소리</span>', p.hint], elite: ['<span class="r">큰 숨소리</span>', '강적이 있다'] }[r.kind] || ['깜깜하다', ''];
     if (r.id === 'g_pile') return '<b class="g">두고 온 유품</b><small>여기 있다</small>';
     if (r.thief && run.thief && !run.thief.got) return '<b class="r">유품을 가진 괴물</b><small>여기 숨어 있다</small>';
@@ -124,7 +144,7 @@
     const wd = el(`<div id="rpworld"><img class="bg side" src="${hole(run)}" alt=""><img class="bg side r" src="${hole(run)}" alt=""><img class="bg" src="${hole(run)}" alt=""><i class="rp-edge"></i><i class="rp-edge r"></i>
       <svg width="0" height="0"><filter id="rpink" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency=".022" numOctaves="4" seed="7"/><feDisplacementMap in="SourceGraphic" scale="44"/></filter></svg></div>`);
     rooms.forEach((i) => {
-      const r = run.map.rooms[i], x = side(i) ? 742 : 48, y = RY[r.x], eyes = !r.seen && (r.cells || YD.run.fights(r.kind)) ? 1 + o.near : 0;
+      const r = run.map.rooms[i], x = side(i) ? 742 : 48, y = RY[r.x], eyes = !r.seen && !r.scouted && (r.cells || YD.run.fights(r.kind)) ? 1 + o.near : 0;
       el(`<svg class="ink ${r.seen ? 'off' : ''}" style="left:${x - 20}px;top:${y - 20}px" width="530" height="380" viewBox="-20 -20 530 380"><g filter="url(#rpink)"><rect x="18" y="14" width="452" height="312" rx="80" fill="#07090a"/><circle cx="${side(i) ? 20 : 458}" cy="290" r="20" fill="#07090a"/><circle cx="70" cy="30" r="22" fill="#07090a"/></g></svg>`, wd);
       for (let n = 0; n < eyes; n++) el(`<i class="rp-eye" style="left:${x + 70 + ((n * 137 + i * 61) % 330)}px;top:${y + 62 + ((n * 83 + i * 29) % 200)}px;animation-delay:${-((n * 1.7 + i) % 4)}s"></i>`, wd);
     });
@@ -136,6 +156,8 @@
       if (!t) return;
       el(`<button type="button" class="rp-room ${now ? 'now' : ''}" ${now ? `data-rp="go" data-v="${i}"` : 'disabled'} style="left:${side(i) ? 742 : 38}px;top:${RY[r.x]}px"><span class="rp-s">${t}</span>${now ? `<span class="rp-m">${r.seen ? '다시 들어간다' : '들어간다'}</span>` : ''}</button>`, wd);
     });
+    const d = P.duty(run); if (d && d.act) for (let f = 1; f < end; f++) if (f <= o.deep) el(`<img class="rp-f rp-prop" src="assets/scene/rp_${d.light ? 'flower' + (run.duty.used.includes(f) ? 1 : 0) : 'chair'}.webp" alt="" style="height:${d.light ? 150 : 140}px;left:${PROP[0]}px;top:${FLOOR[f] - (d.light ? 150 : 140) + PROP[1]}px">`, wd);
+    if (d && run.duty.k === 'pump') el(`<div class="rp-water" style="height:${Math.round((run.duty.n / d.max) * 620) + 40}px"></div>`, wd);
     el(`<div id="rplift" style="top:${FLOOR[o.at] - 194}px"><i class="line"></i><img src="assets/scene/rp_lift.webp" alt="">${run.party.slice().reverse().map((h, i) => `<span data-h="${h.uid}" style="left:${8 + i * 42}px">${figure(h)}</span>`).join('')}</div>`, wd);
     hud(); foot(); cam(true);
   }
@@ -144,6 +166,7 @@
     const run = RUN(), o = run.rope, end = P.bottom(run), n = o.at + 1, old = n <= o.deep, no = P.moveBlocked(run, n), last = run.map.rooms.length - 1, b = [];
     all('.rp-foot').forEach((e) => e.remove());
     if (o.at > 1) b.push(`<button type="button" class="rp-b" data-rp="move" data-v="${o.at - 1}">▲ 한 층 위로</button>`);
+    { const d = P.duty(run), no = P.actBlocked(run); if (no !== null) b.push(`<button type="button" class="rp-b ${no ? 'dis' : ''}" data-rp="act">${d.act}<small>${no || (d.light ? `등불 −${d.light}` : '한 명 고르기')}</small></button>`); }
     if (o.at < end) b.push(`<button type="button" class="rp-m ${no ? 'dis' : ''}" data-rp="move" data-v="${n}">▼ ${n < end ? '한 층' : P.PLACES[run.expedition].art ? '맨 아래로' : '길목으로'} 내려간다<small>${old ? '다녀온 층' : no || '밧줄 −1'}</small></button>`);
     else if (!run.map.rooms[last].done) b.push(`<button type="button" class="rp-m" data-rp="go" data-v="${last}">맞서 싸운다</button>`);
     el(`<div class="rp-foot">${b.join('')}</div>`);
@@ -300,10 +323,10 @@
     const k = keyOf(run); if (k === key) { dress(run); hud(); if (document.querySelector('#modal .rp-people')) crew(); return; }
     key = k; const i = run.rope.room, r = i > 0 ? run.map.rooms[i] : null, fresh = seenRun !== run; seenRun = run;
     if (!first) { veil.classList.remove('go'); veil.offsetWidth; veil.classList.add('go'); }
-    if (!r) { shaft(); if (fresh && !run.rope.lit && run.rope.deep === 1 && !run.map.rooms.some((x, n) => n && x.seen)) setTimeout(() => { if (RUN() === run && scene && scene.shaft && !busy && run.rope.deep === 1) say('top'); }, 3100); } else if (r.cells) dark(r, i); else lit(r, i);
+    if (!r) { shaft(); if (fresh && !run.rope.lit && run.rope.deep === 1 && !run.map.rooms.some((x, n) => n && x.seen)) setTimeout(() => { if (RUN() === run && scene && scene.shaft && !busy && run.rope.deep === 1) say(run.duty ? 'duty_' + run.duty.k : 'top'); }, 3100); } else if (r.cells) dark(r, i); else lit(r, i);
   }
   const DO = {
-    go(v) { const run = RUN(), r = run.map.rooms[v], was = r.seen; far = ask = false; if (!P.enter(run, +v)) return; S.play(r.kind === 'dark' ? 'enter' : 'click'); UI.keep(); if (run.phase === 'room') { sync(); X0(run); if (!was || run.rope.near >= 2) say(run.rope.near >= 2 ? 'n' + run.rope.near : 'dark'); return; } sync(); UI.enter(); },
+    go(v) { const run = RUN(), r = run.map.rooms[v], was = r.seen; far = ask = false; if (!P.enter(run, +v)) return; if (run.duty && run.duty.slid) { UI.toast('배가 기울어 맞은편 방의 짐이 미끄러져 왔다'); run.duty.slid = null; UI.refresh(); } S.play(r.kind === 'dark' ? 'enter' : 'click'); UI.keep(); if (run.phase === 'room') { sync(); X0(run); if (!was || run.rope.near >= 2) say(run.rope.near >= 2 ? 'n' + run.rope.near : 'dark'); return; } sync(); UI.enter(); },
     move(v) { move(+v); }, shine(v) { shine(+v); },
     async touch(v) {
       const run = RUN(), me = scene, c = P.inside(run).cells[v]; if (!P.touch(run, +v)) return; S.play('click'); UI.keep(); if (c.kind !== 'battle' || run.battle.surprise === 'foe') return UI.enter();
@@ -313,6 +336,13 @@
     out() { const run = RUN(); if (!P.out(run)) return; S.play('steps'); UI.keep(); sync(); },
     far() { far = !far; S.play('click'); cam(); hud(); },
     home() { const run = RUN(); if (!ask && !run.goal) { ask = true; S.play('click'); return hud(); } ask = false; UI.goHome(); },
+    rule() { S.play('click'); UI.toast(P.duty(RUN()).rule); },
+    act() {
+      const run = RUN(), d = P.duty(run), no = P.actBlocked(run); if (no) { S.play('deny'); UI.toast(no); return; }
+      if (d.sit) { S.play('click'); return seat(); }
+      const notes = P.act(run); if (!notes) return; S.play('light'); UI.keep(); key = ''; UI.refresh(); sync(); UI.toast(notes[0]);
+    },
+    sit(v) { const run = RUN(), notes = P.act(run, v); UI.closeModal(); if (!notes) return; S.play('rest'); UI.keep(); key = ''; UI.refresh(); sync(); },
     crew() { S.play('click'); crew(); }, shut() { UI.closeModal(); },
   };
   const X0 = (run) => YD.exploreUI.news(run);

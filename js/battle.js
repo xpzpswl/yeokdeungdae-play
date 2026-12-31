@@ -260,7 +260,7 @@
     b.run.fallen.push(h);
     b.heroes.forEach((o) => { if (o.st.guard && o.st.guard.by === h.uid) o.st.guard = null; });
     emit(b, 'dead', h);
-    log(b, `${josa(h.name, '이', '가')} 죽었다.`, 'bad');
+    log(b, `${josa(h.name, '이', '가')} ${b.run.dream ? '쓰러졌다' : '죽었다'}.`, 'bad');
     checkOver(b);
     if (!b.over) partyStress(b, 15);
   }
@@ -286,7 +286,9 @@
       }
       if (Lab.ache) Lab.ache(b, u, n);
     } else if (atDoor) {
-      const v = save(b, u), d = [b.run.rng.int(1, 6), b.run.rng.int(1, 6)], sum = d[0] + d[1] + v.plus, live = sum >= v.need;
+      const v = save(b, u), cast = () => { const d = [b.run.rng.int(1, 6), b.run.rng.int(1, 6)], sum = d[0] + d[1] + v.plus; return { d, sum, live: sum >= v.need }; };
+      let t = cast(); while (!t.live && Lab.again && Lab.again(b, u)) t = cast();
+      const { d, sum, live } = t;
       emit(b, 'roll', u, { d, plus: v.plus, need: v.need, sum, live, parts: gritParts(b, u) });
       if (live) { emit(b, 'status', u, { text: '버텨 냈다!' }); log(b, `${josa(u.name, '이', '가')} 죽을 고비를 넘겼다.`, 'good'); }
       else die(b, u);
@@ -297,6 +299,7 @@
     b.queue = b.queue.filter((q) => q.uid !== f.uid);
     if (f.corpse) { b.foes.splice(b.foes.indexOf(f), 1); emit(b, 'die', f); return; }
     if (D.FOES[f.key].still) { Lab.shatter(b, f); checkOver(b); return; } // 화분, 닻줄, 보스의 부위
+    f.dr_bled = b.run.dream ? dotOf(f, 'bleed').n : 0; // 번외 던전: 쓰러질 때 흘리던 피
     const sleep = D.FOES[f.key].sleep; // 악몽에 취한 병사: 죽지 않고 다시 잠든다. 시체가 남지 않는다
     log(b, sleep ? `${josa(f.name, '이', '가')} 칼을 떨어뜨리고 다시 잠들었다.` : `${josa(f.name, '을', '를')} 쓰러뜨렸다.`, 'good');
     b.run.stats.kills = (b.run.stats.kills || 0) + 1; credit(b, opt.by || b.hand, 'kills', 1, f.boss ? 40 : f.nem || D.FOES[f.key].big ? 15 : 0);

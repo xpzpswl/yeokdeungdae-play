@@ -330,7 +330,7 @@
     el.innerHTML = logHtml(logLines.slice(-1)) + '<small>지난 기록 ▸</small>';
   }
 
-  function refresh() { if (YD.ropeUI) YD.ropeUI.sync(); if (inBattle() && !YD.fight.on) return; /* 먹이 덮일 때까지 지도를 그대로 둔다 */ drawTop(); drawRelics(); syncUnits(); drawTurns(); drawPanel(); if (inBattle()) YD.fight.redraw(); }
+  function refresh() { if (YD.ropeUI) YD.ropeUI.sync(); if (YD.dreamUI) YD.dreamUI.sync(); if (inBattle() && !YD.fight.on) return; /* 먹이 덮일 때까지 지도를 그대로 둔다 */ drawTop(); drawRelics(); syncUnits(); drawTurns(); drawPanel(); if (inBattle()) YD.fight.redraw(); }
 
   function toast(text) {
     const el = $('toast');
@@ -365,6 +365,7 @@
     if (tok !== token) return;
     if (run.pick) showPick(true);
     else if (run.phase === 'end') showEnd();
+    else if (run.phase === 'dream') YD.dreamUI.sync();
     else if (run.phase === 'room') toast(run.rope ? '밧줄 쪽으로 물러났다. 어둠이 아직도 우리를 보고 있다.' : '앞 방으로 물러났다. 숨 좀 돌리고 다시 가면 된다.');
     else showReward();
   }
@@ -405,7 +406,8 @@
       ${part('장비끼리의 인연', `한 사람이 두 장비를 함께 지니고 탐험을 다녀오면 둘이 가까워집니다. 돌파하면 더 빨리 가까워지고, 친밀도가 ${YD.tie.AT[0]}가 되면 짝이 됩니다. 무엇을 함께 겪었는지에 따라 인연의 종류가 달라집니다. 친밀도가 ${YD.tie.AT[1]}가 되면 깊은 인연이 되어 효과가 커집니다. 한 사람이 짝을 함께 장착해야 깨어나고, 주인이 바뀌어도 인연은 남습니다. 짝을 빼앗겼다면 남은 장비를 지니고 가세요. 그 괴물에게 주는 피해가 ${Math.round(YD.tie.CALL * 100)}% 늘어납니다.`)}
       ${part('도망 주사위', '주사위 둘을 굴려 7 이상이면 달아납니다. 도적이 살아 있으면 +1, 등불이 60 이상이면 +1입니다. 달아날 때 죽은 동료 한 사람마다 장비를 1점씩 챙기고, 10 이상이면 2점씩 챙깁니다. 실패하면 차례를 날리고 스트레스가 오릅니다. 싸워서 이기면 모두 챙깁니다.')}
       ${part('전멸', Object.values(YD.camp.MODES).map((m) => `<b>${m.name}</b> ${m.desc}`).join('<br>'))}
-      ${part('밧줄로 내려가기', '던전은 밧줄을 타고 한 층씩 내려갑니다. 새로운 층으로 갈 때마다 밧줄을 하나 쓰고, 밧줄은 방에서 찾습니다. 어두운 방에서는 비출 곳을 누르면 등불을 씁니다. 비출수록 어둠이 다가오고, 가까워질수록 모두의 스트레스가 더 오르고 다음에 비출 때 습격당하기도 쉽습니다. 방을 나가도 그대로 따라오고, 싸워 이기면 조금 물러납니다. 잠든 무리를 찾으면 먼저 치거나 그냥 둘 수 있습니다. 먼저 치면 기습이지만, 어둠이 가까울수록 다가가다 들키기 쉽습니다. 맨 아래에 있는 적을 쓰러뜨리면 돌파입니다.')}
+      ${part('유품의 꿈', '가장 깊은 곳까지 다녀오면 봉인의 틈에 「번외」가 열립니다. 버프를 모으며 9층까지 내려갑니다. 같은 갈래의 버프를 3개 모으면 모음 효과가 켜집니다. 져도 용병과 장비를 잃지 않습니다.')}
+      ${part('밧줄로 내려가기', '던전은 밧줄을 타고 한 층씩 내려갑니다. 새로운 층으로 갈 때마다 밧줄을 하나 쓰고, 밧줄은 방에서 찾습니다. 어두운 방에서는 비출 곳을 누르면 등불을 씁니다. 비출수록 어둠이 다가오고, 가까워질수록 모두의 스트레스가 더 오르고 다음에 비출 때 습격당하기도 쉽습니다. 방을 나가도 그대로 따라오고, 싸워 이기면 조금 물러납니다. 잠든 무리를 찾으면 먼저 치거나 그냥 둘 수 있습니다. 먼저 치면 기습이지만, 어둠이 가까울수록 다가가다 들키기 쉽습니다. 「젖은 층계」 말고는 던전마다 규칙이 하나씩 있습니다. 왼쪽 위 이름표를 누르면 다시 볼 수 있습니다. 맨 아래에 있는 적을 쓰러뜨리면 돌파입니다.')}
       ${part('레이드와 짐', `레이드는 들어가면 바로 보스와 싸웁니다. 도망치면 마을로 돌아오고, 들어갈 때 쓴 보스의 흔적 ${YD.camp.TRACE}개는 돌려받지 못합니다. 장비는 6점까지 들고 다닐 수 있고, 넘치면 가장 못한 것이 쇳조각이 됩니다.`)}
       <section class="jobhelp"><h3>직업의 손길</h3><p>빈 통로에 놓인 물건은 누르면 쓰고, 그냥 걸으면 지나칩니다. 맞는 직업은 반드시 성공하고, 다른 사람은 45%쯤입니다.</p><ul>${Object.values(Lab.JOBS).map((o) => `<li><b>${D.HEROES[o.job].role}</b> ${o.title}: ${o.gain}<br><small>데려가면 ${Lab.PERK[o.job]}</small></li>`).join('')}${Object.values(Lab.DUOS).map((o) => `<li><b>${o.pair.map((k) => D.HEROES[k].role).join(' + ')}</b> ${o.verb}: ${o.gain}</li>`).join('')}</ul></section>
       ${part('전투', how)}
@@ -474,6 +476,7 @@
   // 탐험 하나가 끝났을 때: 결과를 바로 정산·저장하고 보고한다
   function showEnd() {
     walking = false; keyWalk = 0;
+    if (run.dream) return YD.dreamUI.end(run);
     const held = YD.endUI.before(run), lines = YD.townUI.settle(run), c = YD.townUI.campaign;
     refresh();
     S.play(run.end === 'lose' ? 'lose' : 'win');
@@ -510,7 +513,7 @@
     YD.cut.stop(); YD.fight.close(); // 싸우는 도중에 떠나도 전투 화면이 남지 않게
     for (const k in els) delete els[k];
     $('units').innerHTML = '';
-    if (YD.ropeUI) YD.ropeUI.sync(); // 굴 화면을 걷는다
+    if (YD.ropeUI) YD.ropeUI.sync(); if (YD.dreamUI) YD.dreamUI.sync(); // 굴과 꿈 화면을 걷는다
   }
   function startRun(next) {
     leaveRun();

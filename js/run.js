@@ -395,5 +395,5 @@
     return true;
   }
 
-  YD.run = { enter, named, makeHero, rollHero, giveMind, spotChance, retreat, newRun, exits, go, walk, spot, room, free, fights, chooseEvent, continueEvent, choiceBlocked, finishBattle, pickReward, itemBlocked, useItem, swapParty, applyEffects };
+  YD.run = { enter, stressOut, named, makeHero, rollHero, giveMind, spotChance, retreat, newRun, exits, go, walk, spot, room, free, fights, chooseEvent, continueEvent, choiceBlocked, finishBattle, pickReward, itemBlocked, useItem, swapParty, applyEffects };
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -92,12 +92,12 @@
 
   // ---------- 그리기 ----------
   const SCENE = { raid: 'deep', nail: 'deep', well: 'shallow' }, SCENES = ['shallow', 'archive', 'pump', 'salt', 'garden', 'chapel', 'ship', 'deep'];
-  const sceneOf = (r) => (SCENES.includes(r.expedition) ? r.expedition : SCENE[r.expedition] || (r.well ? 'shallow' : 'deep'));
+  const sceneOf = (r) => (r.dream ? r.dream.scene : SCENES.includes(r.expedition) ? r.expedition : SCENE[r.expedition] || (r.well ? 'shallow' : 'deep'));
   function build() {
     const sc = sceneOf(run);
     app.className = ''; app.dataset.scene = 'main';
     app.innerHTML = `${GLOW}<div id="cam"><div id="bg"><b class="wall" style="background-image:url(${A}scene/bg_${sc}.jpg)"></b><b class="floor" style="background-image:url(${A}scene/bg_${sc}.jpg)"></b><i class="lamp"></i><i class="shade"></i><div class="motes">${Array.from({ length: 10 }, (_, i) => `<i style="left:${(i * 37 + 9) % 97}%;top:${30 + ((i * 29) % 60)}%;--s:${3 + (i % 4)}px;animation-duration:${7 + (i % 5) * 1.6}s;animation-delay:${-i * 1.7}s"></i>`).join('')}</div></div><div id="dim"></div><div id="stage"></div></div>
-      <div id="top"><button id="menu" aria-label="메뉴" aria-expanded="false"><i></i><i></i><i></i></button><span id="lt"></span><span id="rd"></span><div id="more" hidden><button data-m="set">설정</button><button data-m="log">기록</button><button data-m="help">도움말</button><span>${YD.VERSION}</span></div></div>
+      <div id="top"><button id="menu" aria-label="메뉴" aria-expanded="false"><i></i><i></i><i></i></button><span id="lt"></span><span id="rd"></span><div id="more" hidden><button data-m="set">설정</button><button data-m="log">기록</button>${run.dream ? '<button data-m="dream">버프</button>' : ''}<button data-m="help">도움말</button><span>${YD.VERSION}</span></div></div>
       <button id="pow"></button><button id="end">턴 종료</button><div id="hand"><div class="fs"></div><button id="bag" aria-label="배낭">${icon('x_bag')}<b></b></button><button id="flee" aria-label="도망">${icon('x_flee')}<b>도망</b></button></div><div id="pick"></div><div id="ban"></div><div id="sign" role="status"></div><div id="cap" role="status"></div><div id="plates"></div>
       <div id="log"></div>`;
     els = {}; shown = {}; app.dataset.phase = ''; if (BIG.on()) BIG.open();
@@ -108,7 +108,7 @@
     $('flee').onclick = flee;
     $('bag').onclick = () => { if (busy) return; if (!Lab.on(run, 'tools')) return bag ? (S.play('click'), drop()) : openBag(); const x = document.querySelector('#fightBag') || Object.assign(document.createElement('button'), { id: 'fightBag', hidden: true }); x.dataset.x = 'bag'; document.body.append(x); x.click(); };
     $('menu').onclick = () => menu($('more').hidden);
-    $('more').onclick = (v) => { const m = v.target.dataset.m; if (!m) return; menu(false); if (m === 'set') YD.settings.open(); if (m === 'log') YD.ui.log(); if (m === 'help') YD.ui.help(); };
+    $('more').onclick = (v) => { const m = v.target.dataset.m; if (!m) return; menu(false); if (m === 'set') YD.settings.open(); if (m === 'log') YD.ui.log(); if (m === 'dream') YD.dreamUI.list(); if (m === 'help') YD.ui.help(); };
     sync();
     if (Lab.on(run, 'pet') && run.pet) $('stage').insertAdjacentHTML('beforeend', `<img class="pet" src="${A}pets/${run.pet}.webp" alt="">`);
   }
@@ -257,7 +257,7 @@
     if (busy) return; if (b.sq && b.sq.fled) { S.play('deny'); return brief('이번 턴에는 이미 도망을 시도했어요'); }
     S.play('click'); const was = b, n = Lab.fleeOdds(b) || b.enc.flee || D.RULES.fleeChance;
     const odds = n >= 100 ? '지금은 반드시 성공해요' : Lab.fleeOdds(b) ? `주사위 2개의 합이 7 이상이면 성공해요${Lab.fleePlus(b) ? ` (보너스 +${Lab.fleePlus(b)})` : ''}` : `성공 확률 ${n}%`, cost = n < 100 ? `<br>실패하면 ${squad() ? '행동력 1과 ' : ''}한 명의 턴을 잃고, 그 사람의 스트레스가 올라요` : '';
-    const lost = run.direct ? `<br><b class="badtext">도망치면 보스의 흔적 ${YD.camp.TRACE}개를 잃어요</b>` : '';
+    const lost = run.dream ? '<br><b class="badtext">도망치면 꿈에서 깨어나고, 이번 도전은 끝나요</b>' : run.direct ? `<br><b class="badtext">도망치면 보스의 흔적 ${YD.camp.TRACE}개를 잃어요</b>` : '';
     if (await YD.settings.ask('정말 도망갈까요?', odds + cost + lost) && b === was && !busy) answer(() => B.flee(b));
   }
   // 아래 판. 없으면 치운다
@@ -377,7 +377,7 @@
     else await move(id, ['none', 'translateX(-14px)'], again ? 120 : 300, true);
     still(id); pose(id, 'attack'); settle(id, 560); S.play('swing'); move(id, ['translateX(-6px)', 'translateX(-16px) rotate(-1.5deg)', 'none'], 260);
     const [x, y, h] = at(id), q = wp ? ARCH.attack.bow : [500, 260], from = [x + (q[0] / 640 - 0.5) * h + 40, y - h * 0.965 + (q[1] / 640) * h];
-    await Promise.all(goals.filter((g) => els[g]).map((g, i) => { const gh = at(g)[2], c = chest(g), n = body(g).querySelectorAll('.shaft').length, off = miss.includes(g), p = off ? [c[0] + 620, c[1] - gh * 0.5] : [c[0] - gh * 0.05 + [0, -13, 11][n % 3], c[1] + [0, -gh * 0.09, gh * 0.08][n % 3]]; mark[g] = { p, an: (Math.atan2(p[1] - from[1], p[0] - from[0]) * 180) / Math.PI }; if (way === 'sky') { mark[g].an = 78; const top = [p[0] - 90, -120]; return (i ? w(i * 60) : fly('<i class="arrow"></i>', from, [from[0] + 260, -160], 190)).then(() => w(i ? 190 : 110)).then(() => Promise.all([0, 1, 2].map((k) => w(k * 55).then(() => fly('<i class="arrow"></i>', [top[0] + (k - 1) * 46, top[1]], k ? [p[0] + (k === 1 ? -46 : 52), at(g)[1]] : p, 190))))); }
+    await Promise.all(goals.filter((g) => els[g]).map((g, i) => { const gh = at(g)[2], c = chest(g), n = body(g).querySelectorAll('.shaft').length, off = miss.includes(g), p = off ? [c[0] + 620, c[1] - gh * 0.5] : [c[0] - gh * 0.05 + [0, -13, 11][n % 3], c[1] + [0, -gh * 0.09, gh * 0.08][n % 3]]; mark[g] = { p, an: (Math.atan2(p[1] - from[1], p[0] - from[0]) * 180) / Math.PI };
       return w(i * 45).then(() => { const f = fly('<i class="arrow"></i>', from, p, off ? 300 : 170); return off ? w(170) : f; }); }));
   }
   // ---------- 실비: 자세 그림만으로 움직인다 ----------
@@ -681,7 +681,7 @@
     const e = els[id], u = unit(id); if (!e) return; const [x, y] = at(id), it = u.gear && (u.gear.w || u.gear.a || u.gear.c), ic = it ? G.iconOf(it) : G.wornIcon(u.key, 'w'); pose(id, 'hurt');
     body(id).animate([{ transform: 'none' }, { transform: 'translate(-30px, 10px) rotate(-74deg)' }], { duration: ms(700), fill: 'forwards' }); await w(500); e.classList.add('gone'); await w(300);
     const s = document.createElement('div'); s.className = 'stuck'; s.style.cssText = `left:${x - 75}px;top:${y - 155}px;z-index:${Math.round(y) - 1}`; s.innerHTML = icon(ic); s.firstChild.style.transform = 'rotate(155deg)'; $('stage').append(s); s.animate([{ transform: 'translateY(-240px)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: ms(240), easing: 'ease-in' }); await w(240); shake();
-    if (it) { const nth = Math.max(1, it.log.who.length); $('log').innerHTML = `${icon(ic)}<h3>${esc(it.nick || G.nameOf(it))}</h3><b>${nth}대 ${esc(u.name)}</b> · 탐험 ${u.trips || 0}번<br><em>${esc(b.enc.name)}에서 쓰러졌다</em>`; $('log').style.display = 'block'; hint('사람은 떠나고, 장비는 남았다'); await w(2300); $('log').style.display = 'none'; hint(''); }
+    if (it) { const nth = Math.max(1, it.log.who.length); $('log').innerHTML = `${icon(ic)}<h3>${esc(it.nick || G.nameOf(it))}</h3><b>${nth}대 ${esc(u.name)}</b> · 탐험 ${u.trips || 0}번<br><em>${esc(b.enc.name)}에서 쓰러졌다</em>`; $('log').style.display = 'block'; hint(run.dream ? '꿈에서는 다시 일어난다' : '사람은 떠나고, 장비는 남았다'); await w(2300); $('log').style.display = 'none'; hint(''); }
   }
   async function dice(e) { if (!e.sure) await throwIt(e, '{N} 이상이면 도망 성공', e.why || [], true); S.play(e.ok ? 'mark' : 'miss'); await banner(e.great ? '크게 성공' : e.ok ? '도망 성공' : '도망 실패', e.ok ? '#ffd25e' : '#ff8a4a', 1400); hint(''); }
 
@@ -924,7 +924,7 @@
         const ace = !sad && best(), up = us.filter((u) => !els[u.uid].classList.contains('door')); // 우리 쪽으로 다가가고, 가장 활약한 사람이 무기를 든다
         const aside = -app.clientWidth * 0.15; film(s, sad ? [[0, WIDE], [2600, shot(us, 1.14, aside)]] : [[0, WIDE, 'cubic-bezier(.4,0,.2,1)'], [620, shot(us, 1.14, aside), 'linear'], [3400, shot(us, 1.19, aside)]]); // 사람들은 왼쪽에, 얻은 것은 오른쪽에
         if (!sad) { await s.w(330); if (my !== token) return false; if (ace && up.includes(ace)) { pose(ace.uid, 'raise'); els[ace.uid].classList.add('ace'); S.play('swing'); s.run(els[ace.uid], [{ transform: 'none' }, { transform: 'translate(34px, 8px)' }], 260); } await s.w(220); if (my !== token) return false; }
-        S.play(sad ? 'calm' : 'win'); const e = sign(sad ? '싸움이 끝났다' : '전투 승리', sad ? `${josa(lost.join(', '), '을', '를')} 잃었다` : '', sad ? 'sad' : 'win');
+        S.play(sad ? 'calm' : 'win'); const e = sign(sad ? '싸움이 끝났다' : '전투 승리', sad ? run.dream ? `${josa(lost.join(', '), '은', '는')} 다음 층에서 다시 일어난다` : `${josa(lost.join(', '), '을', '를')} 잃었다` : '', sad ? 'sad' : 'win');
         if (sad) await s.run(e, [{ opacity: 0 }, { opacity: 1 }], 700); else { await stamp(s, e); if (!s.skip) shake(1.2); us.forEach((u, i) => { if (!els[u.uid].classList.contains('door')) s.run(els[u.uid].querySelector('.b'), [{ transform: 'none' }, { transform: 'translateY(-16px)' }, { transform: 'none' }], 300, { delay: i * 70, fill: 'none' }); }); }
         const g = e.querySelector('.got'); g.innerHTML = (got ? `<p class="gain">${got}</p>` : '') + star(); if (my !== token) return false;
         await s.run(g, [{ opacity: 0, transform: 'translateY(14px)' }, { opacity: 1, transform: 'none' }], 240);
