@@ -51,9 +51,9 @@
     bash: { name: '문짝 밀치기', from: [1, 2], side: 'foe', ranks: [1, 2], mod: -0.5, acc: 90, stun: 110, push: 1, move: 100,
       desc: '기절. 한 열 뒤로 민다.' },
     door: { name: '문이 되다', from: [1, 2, 3, 4], side: 'ally', ranks: [1, 2, 3, 4], notSelf: true, guard: 2, selfBuff: [['prot', 0.15, 2]],
-      desc: '2턴 동안 동료 대신 맞는다. 2턴간 방어 +15%.' },
+      desc: '2턴간 동료 보호, 방어 +15%.' },
     knock: { name: '문고리 울리기', from: [1, 2, 3], side: 'self', ranks: [1, 2, 3, 4], mark: 2, buff: [['prot', 0.25, 2], ['dodge', 5, 2]], stress: -4,
-      desc: '2턴간 적의 공격을 끌어온다. 방어 +25%, 회피 +5.' },
+      desc: '2턴간 도발, 방어 +25%, 회피 +5.' },
     // 갈고리꾼
     slash: { name: '소금날', from: [1, 2, 3], side: 'foe', ranks: [1, 2], mod: -0.15, acc: 95, crit: 4, bleed: [2, 3, 120],
       desc: '출혈. 방어를 무시하고 쌓인다.' },
@@ -92,9 +92,9 @@
       desc: '2턴간 적 피해 −25%, 명중 −8.' },
     // 공용
     move: { name: '자리 교체', from: [1, 2, 3, 4], side: 'ally', ranks: [1, 2, 3, 4], swap: true, common: true,
-      desc: '옆 동료와 자리를 바꾼다. 차례를 쓴다.' },
+      desc: '옆 동료와 자리 교체.' },
     pass: { name: '넘기기', from: [1, 2, 3, 4], side: 'self', ranks: [1, 2, 3, 4], common: true,
-      desc: '차례를 넘긴다.' },
+      desc: '턴을 넘긴다.' },
   };
   const COMMON = ['move', 'pass'];
 
@@ -152,19 +152,19 @@
   };
 
   const FOES = {
-    wax: { name: '밀랍 망자', blow: 'blunt', hp: 17, speed: 2, dodge: 0, prot: 0.1, skills: ['punch', 'spew'], res: { stun: 25, bleed: 60, blight: 10, move: 25 }, tip: '앞의 두 열을 때린다. 피가 거의 없어 출혈은 잘 안 듣고, 부식에 약하다.' },
-    moth: { name: '심지 나방', blow: 'fire', hp: 10, speed: 8, dodge: 16, prot: 0, skills: ['dust', 'lick'], res: { stun: 20, bleed: 20, blight: 20, move: 10 }, tip: '뒤에서 스트레스를 올리고 등불을 핥는다. 1열로 끌어내면 재를 날리지 못한다.' },
-    hound: { name: '소금 사냥개', blow: 'slash', hp: 14, speed: 6, dodge: 10, prot: 0, skills: ['bite', 'leap'], res: { stun: 25, bleed: 10, blight: 40, move: 30 }, tip: '1~3열에서 약한 동료를 골라 물고, 피를 흘리게 한다.' },
-    bell: { name: '종치기', blow: 'blunt', hp: 17, speed: 4, dodge: 4, prot: 0, skills: ['raise', 'cane'], res: { stun: 30, bleed: 25, blight: 30, move: 30 }, tip: '종을 들면 다음 차례에 모두의 스트레스를 올린다. 그 전에 기절시키거나 자리를 옮겨서 끊어라.' },
-    shell: { name: '껍데기 파수', blow: 'blunt', hp: 24, speed: 1, dodge: 0, prot: 0.4, skills: ['ram', 'shellup'], res: { stun: 45, bleed: 50, blight: 10, move: 60 }, tip: '방어가 높다. 방어를 무시하는 부식이 잘 듣는다. 우리 대열을 흩뜨린다.' },
-    scale: { name: '물비늘', blow: 'slash', hp: 15, speed: 7, dodge: 14, prot: 0, skills: ['jet', 'skitter'], res: { stun: 20, bleed: 25, blight: 45, move: 15 }, tip: '뒤쪽 3·4열에서 우리 후열을 앞으로 끌어낸다. 이놈을 앞으로 당겨 놓으면 물줄기를 못 뿜고 뒤로 달아난다.' },
-    inspector: { name: '녹눈 검사관', blow: 'blunt', hp: 20, speed: 4, dodge: 6, prot: 0.1, skills: ['reject', 'measure'], res: { stun: 35, bleed: 15, blight: 35, move: 35 }, tip: '도장을 찍어 명중과 피해를 떨어뜨린다. 1열로 끌어내면 도장을 못 찍는다. 출혈에 약하다.' },
-    weight: { name: '왕복추', blow: 'blunt', hp: 25, speed: 3, dodge: 2, prot: 0.2, skills: ['swingIn', 'swingOut'], res: { stun: 40, bleed: 65, blight: 15, move: 25 }, tip: '앞뒤로 왔다 갔다 한다. 전열에 있을 때 내려찍으면 아프다. 그 전에 기절시키거나 뒤로 밀어라. 부식에 약하다.' },
-    lungkeeper: { name: '숨통지기', blow: 'blunt', hp: 62, speed: 4, dodge: 4, prot: 0.1, big: true, skills: ['intake', 'vent', 'pipeHit'], res: { stun: 65, bleed: 35, blight: 40, move: 65 }, tip: '숨을 모으면 다음 차례에 우리 후열로 증기를 뿜는다. 그 전에 피해 12를 주거나, 기절시키거나, 자리를 옮기면 끊긴다.' },
+    wax: { name: '밀랍 망자', blow: 'blunt', hp: 17, speed: 2, dodge: 0, prot: 0.1, skills: ['punch', 'spew'], res: { stun: 25, bleed: 60, blight: 10, move: 25 }, tip: '전열 공격' },
+    moth: { name: '심지 나방', blow: 'fire', hp: 10, speed: 8, dodge: 16, prot: 0, skills: ['dust', 'lick'], res: { stun: 20, bleed: 20, blight: 20, move: 10 }, tip: '스트레스 공격 · 등불 감소\n우선 대상: 스트레스가 가장 높은 동료\n공략: 1열로 당기면 「재 날갯짓」 사용 불가' },
+    hound: { name: '소금 사냥개', blow: 'slash', hp: 14, speed: 6, dodge: 10, prot: 0, skills: ['bite', 'leap'], res: { stun: 25, bleed: 10, blight: 40, move: 30 }, tip: '출혈 공격\n우선 대상: 체력이 가장 낮은 동료' },
+    bell: { name: '종치기', blow: 'blunt', hp: 17, speed: 4, dodge: 4, prot: 0, skills: ['raise', 'cane'], res: { stun: 30, bleed: 25, blight: 30, move: 30 }, tip: '전체 스트레스 공격 준비\n저지: 기절 · 이동' },
+    shell: { name: '껍데기 파수', blow: 'blunt', hp: 24, speed: 1, dodge: 0, prot: 0.4, skills: ['ram', 'shellup'], res: { stun: 45, bleed: 50, blight: 10, move: 60 }, tip: '높은 방어 · 대열 교란' },
+    scale: { name: '물비늘', blow: 'slash', hp: 15, speed: 7, dodge: 14, prot: 0, skills: ['jet', 'skitter'], res: { stun: 20, bleed: 25, blight: 45, move: 15 }, tip: '후열을 앞으로 당김\n공략: 1·2열로 당기면 「역류 물살」 사용 불가' },
+    inspector: { name: '녹눈 검사관', blow: 'blunt', hp: 20, speed: 4, dodge: 6, prot: 0.1, skills: ['reject', 'measure'], res: { stun: 35, bleed: 15, blight: 35, move: 35 }, tip: '명중 · 피해 약화\n공략: 1열로 당기면 「불합격 낙인」 사용 불가' },
+    weight: { name: '왕복추', blow: 'blunt', hp: 25, speed: 3, dodge: 2, prot: 0.2, skills: ['swingIn', 'swingOut'], res: { stun: 40, bleed: 65, blight: 15, move: 25 }, tip: '앞뒤로 이동 · 전열에서 강한 공격\n공략: 기절시키거나 뒤로 밀기' },
+    lungkeeper: { name: '숨통지기', blow: 'blunt', hp: 62, speed: 4, dodge: 4, prot: 0.1, big: true, skills: ['intake', 'vent', 'pipeHit'], res: { stun: 65, bleed: 35, blight: 40, move: 65 }, tip: '다음 턴 후열 전체 공격 준비\n저지: 피해 12 · 기절 · 이동' },
     boss: { name: '등을 삼킨 자', blow: 'slash', hp: 105, speed: 5, dodge: 5, prot: 0.15, boss: true, skills: ['claw', 'gaze', 'swallow'], res: { stun: 200, bleed: 45, blight: 45, move: 200 },
       // 라운드마다 [첫 행동, 마지막 행동]
       pattern: [['claw', 'gaze'], ['gather', 'blackout'], ['swallow', 'claw']],
-      tip: '한 턴에 두 번 움직인다. 밀리지도 기절하지도 않는다. 어둠을 들이마실 때 그 턴 안에 피해 18을 주면 끊긴다.' },
+      tip: '한 턴에 2회 행동\n저지: 피해 18' },
   };
 
   // silver = 이겼을 때 줍는 은화

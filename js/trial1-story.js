@@ -139,7 +139,7 @@
     await fight(); await w(400); await talk('end'); await pages('end'); finish();
   }
   function finish() {
-    const b = K.box(`<h1>첫 장 끝</h1><div class="eq-h c"><span class="eq-i">${icon(NEW)}</span><div><b>최초의 브로드 소드</b><br><small>1대 이름 모를 이 · 2대 로제트</small></div></div><p>이제부터는 적이 누구를 노리는지 분명하게 알 수 없다.<br>적의 행동을 눌러 버릇을 살피면서 전투를 풀어 나가자.</p>${INNER ? '<button id="go">마을로 돌아가기</button>' : '<button id="fr">적 셋과 싸우기</button><button id="rp">처음부터 다시</button><a href="index.html">본 게임으로</a>'}`);
+    const b = K.box(`<h1>첫 장 끝</h1><div class="eq-h c"><span class="eq-i">${icon(NEW)}</span><div><b>최초의 브로드 소드</b><br><small>1대 이름 모를 이 · 2대 로제트</small></div></div><p>이제부터는 적이 누구를 노리는지 분명하게 알 수 없다.<br>적의 행동을 눌러 특징을 살피면서 전투를 풀어 나가자.</p>${INNER ? '<button id="go">마을로 돌아가기</button>' : '<button id="fr">적 셋과 싸우기</button><button id="rp">처음부터 다시</button><a href="index.html">본 게임으로</a>'}`);
     if (INNER) { snd('sfx_goal', 0.8); b.querySelector('#go').onclick = () => parent.postMessage('heirloom:first-done', '*'); return; }
     snd('sfx_goal', 0.8); b.querySelector('#fr').onclick = () => { undress(); b.remove(); K.pickArm(); }; b.querySelector('#rp').onclick = () => { b.remove(); play(); };
   }

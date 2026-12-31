@@ -17,10 +17,10 @@
   const WAY = { w: '더 세게 때린다', a: '더 단단하다', c: '더 빠르고 잘 피한다' };
   const foe = (name, blow, hp, speed, dodge, prot, skill, r, tip) => ({ name, blow, hp, speed, dodge, prot, big: true, skills: [skill], res: r, tip });
   const FOES = {
-    t_beast: foe('끈투성이 개', 'slash', 44, 6, 8, 0.05, 't_bite', res(45, 15, 40, 45), '약한 동료를 골라 물고 피를 흘리게 한다. 출혈에 약하다.'),
-    t_human: foe('겹옷 입은 자', 'slash', 50, 3, 0, 0.15, 't_chop', res(45, 60, 15, 50), '앞의 두 열을 무겁게 내리찍는다. 부식에 약하다.'),
-    t_sea: foe('짐 진 소라게', 'blunt', 48, 2, 0, 0.25, 't_claw', res(50, 50, 15, 80), '껍데기가 단단하다. 집게로 동료를 뒤로 밀어낸다. 방어를 무시하는 부식에 약하다.'),
-    t_machine: foe('줍는 기계', 'blunt', 48, 4, 2, 0.15, 't_hook', res(15, 80, 35, 60), '후열을 끌어낸다. 피가 없어 출혈은 잘 안 듣고, 기절에 약하다.'),
+    t_beast: foe('끈투성이 개', 'slash', 44, 6, 8, 0.05, 't_bite', res(45, 15, 40, 45), '출혈 공격\n우선 대상: 체력이 가장 낮은 동료'),
+    t_human: foe('겹옷 입은 자', 'slash', 50, 3, 0, 0.15, 't_chop', res(45, 60, 15, 50), '전열에 강한 공격'),
+    t_sea: foe('짐 진 소라게', 'blunt', 48, 2, 0, 0.25, 't_claw', res(50, 50, 15, 80), '높은 방어 · 동료를 뒤로 밀기'),
+    t_machine: foe('줍는 기계', 'blunt', 48, 4, 2, 0.15, 't_hook', res(15, 80, 35, 60), '후열 당기기'),
   };
   const KIN = { t_beast: 'beast', t_human: 'human', t_sea: 'sea', t_machine: 'machine' };
   const TITLES = ['놓지 않는', '이름을 모으는', '되돌아오는', '밤마다 닦는', '주인을 흉내 내는', '값을 모르는'];
@@ -100,7 +100,7 @@
     C().partyStress(b, -8);
   };
   Lab.foeKind = (key) => KIN[key] || base.foeKind(key);
-  Lab.foeTip = (run, u) => (FOES[u.key] ? `${FOES[u.key].tip}${here(run) ? ` ${josa(G.nameOf(run.thief.it), '을', '를')} 빼앗아(${run.thief.lv}단계) ${WAY[G.BASES[run.thief.it.b].slot]}. 쓰러뜨리면 되찾는다.` : ''}` : base.foeTip(run, u));
+  Lab.foeTip = (run, u) => (FOES[u.key] ? `${FOES[u.key].tip}${here(run) ? `\n빼앗은 장비: ${G.nameOf(run.thief.it)} · ${run.thief.lv}단계 · ${{ w: '피해 증가', a: '방어 증가', c: '속도 · 회피 증가' }[G.BASES[run.thief.it.b].slot]}\n처치 시: 장비 회수` : ''}` : base.foeTip(run, u));
   Lab.foeStat = (b, u, key) => { const t = key === 'dmg' && u.thief && b.run.thief; return base.foeStat(b, u, key) + (t ? 0.12 + 0.07 * (t.lv - 1) + (G.BASES[t.it.b].slot === 'w' ? 0.08 + 0.04 * t.it.r : 0) : 0); };
 
   YD.thief = { MAX, WON, KIN, WAY, nameOf, kinText, seize, field, lay, after };

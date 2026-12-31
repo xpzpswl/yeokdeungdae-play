@@ -9,7 +9,7 @@
   Object.assign(D.SKILLS, {
     m_cut: { name: '정면베기', from: [1, 2], side: 'foe', ranks: [1, 2], mod: 0.35, acc: 92, crit: 10, desc: '곧게 내려 벤다. 적을 쓰러뜨리면 행동력 +1.' },
     m_slip: { name: '스쳐 베기', from: [1, 2, 3], side: 'foe', ranks: [1, 2], mod: -0.2, acc: 96, crit: 4, selfBuff: [['dodge', 10, 2]], desc: '베고 물러선다. 2턴간 회피 +10.' },
-    m_high: { name: '상단 자세', from: [1, 2], side: 'self', ranks: [1, 2, 3, 4], high: true, mark: 2, desc: '적의 공격을 끌어온다. 다음 정면베기 피해 +80%. 그때까지 받는 피해 +20%.' },
+    m_high: { name: '상단 자세', from: [1, 2], side: 'self', ranks: [1, 2, 3, 4], high: true, mark: 2, desc: '도발. 다음 정면베기 피해 +80%. 그때까지 받는 피해 +20%.' },
   });
   D.HEROES[KEY] = { name: NAME, blow: 'slash', role: '무인', tip: '동방에서 온 이름난 무인. 피했다 하면 반드시 되받아친다. 대신 한 번 맞으면 크게 다친다.', hp: 36, dmg: [7, 12], speed: 7, dodge: 70, prot: 0, crit: 8, res: { stun: 35, bleed: 30, blight: 30, move: 45 }, pool: ['m_cut', 'm_slip', 'm_high', 'breathe'], core: ['m_cut'], skills: ['m_cut', 'm_slip', 'm_high', 'breathe'] };
   hide(D.RANK, KEY, 1.3);

@@ -23,14 +23,14 @@
     p_muster: { name: '전열을 부른다', from: ALL, ranks: [], pick: 'none', charge: 'p_fall', breakAt: 16, w: 2 },
     p_fall: { name: '칠천 년 묵은 명령', from: ALL, ranks: ALL, pick: 'all', acc: 93, dmg: [5, 8], stress: 12, w: 0 },
   };
-  const RULE = '쓰러뜨리면 다시 잠든다. 턴가 지날수록 악몽이 깊어져 더 세게 때린다. 등불이 60 이상이면 깊어지지 않는다.';
-  const foe = (name, blow, hp, speed, dodge, prot, skills, r, tip, big) => ({ name, blow, hp, speed, dodge, prot, skills, res: r, tip: `${tip} ${RULE}`, sleep: true, big: !!big });
+  const RULE = '악몽: 턴마다 피해 증가 · 등불 60 이상이면 중단';
+  const foe = (name, blow, hp, speed, dodge, prot, skills, r, tip, big) => ({ name, blow, hp, speed, dodge, prot, skills, res: r, tip: `${tip}\n${RULE}`, sleep: true, big: !!big });
   const FOES = {
-    p_lance: foe('천족 검병', 'slash', 25, 4, 4, 0.15, ['p_thrust', 'p_reach', 'p_step'], res(35, 30, 35, 40), '날개가 꺾인 병사. 긴 칼로 후열까지 찌른다.'),
-    p_lamp: foe('천족 촛불지기', 'fire', 18, 6, 10, 0, ['p_glare', 'p_hymn'], res(25, 20, 30, 20), '뒤에서 스트레스를 주고 군가를 불러 제 무리를 낫게 한다. 먼저 재워라.'),
-    p_blade: foe('악마족 칼병', 'slash', 26, 5, 6, 0.1, ['p_cut', 'p_rush'], res(35, 35, 25, 35), '굽은 칼로 전열을 베어 피를 흘리게 한다.'),
-    p_drum: foe('악마족 종잡이', 'blunt', 21, 4, 4, 0.05, ['p_beat', 'p_stick'], res(25, 25, 30, 25), '종채를 들면 다음 차례에 모두를 친다. 그 전에 피해 11을 주거나 기절, 이동으로 끊어라.'),
-    p_chief: foe('꿈꾸는 백인장', 'slash', 68, 4, 4, 0.15, ['p_sweep', 'p_point', 'p_muster'], res(60, 45, 40, 70), '전열을 부르면 다음 차례에 모두를 친다. 그 전에 피해 16을 주거나 기절, 이동으로 끊어라.', true),
+    p_lance: foe('천족 검병', 'slash', 25, 4, 4, 0.15, ['p_thrust', 'p_reach', 'p_step'], res(35, 30, 35, 40), '후열까지 공격'),
+    p_lamp: foe('천족 촛불지기', 'fire', 18, 6, 10, 0, ['p_glare', 'p_hymn'], res(25, 20, 30, 20), '스트레스 공격 · 적 회복'),
+    p_blade: foe('악마족 칼병', 'slash', 26, 5, 6, 0.1, ['p_cut', 'p_rush'], res(35, 35, 25, 35), '전열에 출혈 공격'),
+    p_drum: foe('악마족 종잡이', 'blunt', 21, 4, 4, 0.05, ['p_beat', 'p_stick'], res(25, 25, 30, 25), '다음 턴 전체 공격 준비\n저지: 피해 11 · 기절 · 이동'),
+    p_chief: foe('꿈꾸는 백인장', 'slash', 68, 4, 4, 0.15, ['p_sweep', 'p_point', 'p_muster'], res(60, 45, 40, 70), '다음 턴 전체 공격 준비\n저지: 피해 16 · 기절 · 이동', true),
   };
   for (const k in SKILLS) hide(D.FOE_SKILLS, k, SKILLS[k]);
   for (const k in FOES) hide(D.FOES, k, FOES[k]);

@@ -90,7 +90,7 @@
     return a.run ? r : [m && !m.dead && m.row === a.to ? m : r[0]].filter(Boolean);
   }
   function intent(f) {
-    const a = f.act; if (!a || a.to === 'none') return ''; if (a.to === 'charge') return '힘을 모은다'; if (a.to === 'rally') return '종을 울린다';
+    const a = f.act; if (!a || a.to === 'none') return ''; if (a.to === 'charge') return '기 모으는 중'; if (a.to === 'rally') return '종을 울린다';
     const m = a.to === 'all' ? [] : marks(f);
     return `${m.map((h) => `<img src="${A}chars/${h.id}_face.webp" alt="${h.name}">`).join('') || (!T.dark(S, f) ? '' : a.hide ? '<i>?</i>' : `<s>${(a.row || a.to) === 'f' ? '전열' : '후열'}</s>`)}${a.n} <b>${hurts(f)}</b>`;
   }
@@ -100,13 +100,14 @@
   let open = null; const last = (g) => GEAR[g].name.split(' ').pop();
   function more(f) {
     const a = f.act, row = (k, t) => (t ? `<p>${k ? `<em>${k}</em>` : ''}${t}</p>` : '');
-    if (a.to === 'charge') return row('', '다음 차례에 모두를 친다') + row('막는 법', '비틀거리게 하면 끊긴다');
-    if (a.to === 'rally') return row('', '이번에 다른 적이 더 세게 때린다');
-    const m = marks(f), g = Object.keys(GEAR).find((x) => GEAR[x].strong === a.way), wide = !a.run && a.to !== 'one' && a.to !== 'all' && T.living(S.heroes).filter((h) => h.row === a.to).length > 1;
-    return row('', a.to === 'all' ? '전열을 치고 후열까지 번진다' : T.dark(S, f) ? (a.hide ? '누구를 노리는지 모른다' : `${(a.row || a.to) === 'f' ? '전열' : '후열'}의 한 사람을 노린다${wide ? '. 옆 사람도 다친다' : ''}`) : m.length > 1 ? `${m.map((h) => h.name).join(', ')} 모두 맞는다` : m[0] ? `${josa(m[0].name)} 노린다${wide ? '. 옆 사람도 다친다' : ''}` : '')
-      + row('버릇', T.dark(S, f) && T.HABIT[T.FOE[f.id].habit])
-      + row('막으면', !T.dark(S, f) && g && `${HERO[GEAR[g].own].name}의 ${last(g)}${/갑주|외투/.test(last(g)) ? '' : '으'}로 받아친다`)
-      + row('못 막으면', { pin: '물려서 장비를 못 쓴다', reel: '다음 차례 행동력이 줄어든다', deaf: '공격이 잘 빗나간다' }[a.bad]);
+    if (a.to === 'charge') return row('효과', '다음 턴 전체 공격') + row('저지', '비틀거리게 만들기');
+    if (a.to === 'rally') return row('효과', '이번 턴 다른 적의 피해 +30%');
+    const m = marks(f), g = Object.keys(GEAR).find((x) => GEAR[x].strong === a.way), dark = T.dark(S, f), wide = !a.run && a.to !== 'one' && a.to !== 'all' && T.living(S.heroes).filter((h) => h.row === a.to).length > 1;
+    return row('대상', a.to === 'all' ? '' : dark ? (a.hide ? '알 수 없음' : '') : m.map((h) => h.name).join(', '))
+      + row('범위', a.to === 'all' ? '전열 · 후열 피해 60%' : a.run ? `${a.to === 'f' ? '전열' : '후열'} 전체` : dark && !a.hide || wide ? `1명${wide ? ' · 옆 동료 피해 절반' : ''}` : '')
+      + row('우선 대상', dark && T.HABIT[T.FOE[f.id].habit])
+      + row('받아치기', !dark && g && `${HERO[GEAR[g].own].name}의 ${GEAR[g].name}`)
+      + row('방어 실패', { pin: '다음 턴 장비 사용 불가', reel: '다음 턴 행동력 −1', deaf: '다음 턴 명중 −30' }[a.bad]);
   }
   function tell(id) { const f = T.find(S, id); if (busy || S.over || !f.foe || f.dead || !f.act || f.act.to === 'none') return; open = open === id ? null : id; snd('sfx_click', 0.3); draw(); }
   const power = (use = 0) => { const n = S.pow, m = Math.max(T.POWER, n); $('pow').innerHTML = `행동력 <b>${n}/${m}</b>` + Array.from({ length: m }, (_, i) => `<i class="d ${i < n ? (i >= n - use ? 'use' : '') : 'o'}"></i>`).join(''); };
@@ -118,7 +119,7 @@
       if (!u.foe && !u.dead) { const n = u.door ? 3 : WEAR.stage(true, u.hp, u.max); e.dataset.wear = n; e.dataset.worst = Math.max(n, +e.dataset.worst || 0); } // 다친 만큼만 상처가 보인다
       bar(e, u.hp / u.max, u.door ? '사경' : `${u.hp}/${u.max}`);
       e.querySelector('.nm').textContent = u.name;
-      const tg = u.foe ? [u.stagger && '비틀거림', u.weak && '약점', u.slow && '묶임', u.bleed && `${u.tox ? '독' : '출혈'} ${u.bleed}`] : [u.stance && '막기', u.pinned && T.held(S, u) && '물림', u.deaf && '귀울림', u.edge && '치명타 준비', u.block && `막기 ${u.block}`, u.guard && !T.find(S, u.guard).dead && '지킴 받음', u.watch && '버팀 +10%'];
+      const tg = u.foe ? [u.stagger && '비틀거림', u.weak && '약점', u.slow && '묶임', u.bleed && `${u.tox ? '독' : '출혈'} ${u.bleed}`] : [u.stance && '막기', u.pinned && T.held(S, u) && '물림', u.deaf && '귀울림', u.edge && '치명타 준비', u.block && `막기 ${u.block}`, u.guard && !T.find(S, u.guard).dead && '보호 중', u.watch && '버팀 +10%'];
       e.querySelector('.tg').innerHTML = tg.filter(Boolean).map((x) => `<i>${x}</i>`).join('');
       if (u.foe) { const it = e.querySelector('.it'); const show = open === u.id && !busy && !u.dead; it.innerHTML = busy || u.dead ? '' : `<div>${intent(u)}</div>${show ? more(u) : ''}`; it.classList.toggle('open', show); e.classList.toggle('top', show); if (!busy || u.dead) { e.classList.toggle('mad', mad(u)); e.classList.toggle('max', !u.dead && !!u.act && /charge|all/.test(u.act.to)); } }
     });
@@ -135,16 +136,16 @@
   function choose(g) {
     if (busy || S.over) return; if (guide && guide.g !== g) return nudge();
     const no = T.why(S, g); if (no) return brief(no);
-    const can = (k) => !T.why(S, g, k), q = GEAR[g].skills.findIndex((s, k) => can(k) && T.answer(S, g, k)), i = guide ? guide.i : q >= 0 ? q : GEAR[g].skills.findIndex((s, k) => can(k)); if (i < 0) return brief('행동력이 모자란다');
+    const can = (k) => !T.why(S, g, k), q = GEAR[g].skills.findIndex((s, k) => can(k) && T.answer(S, g, k)), i = guide ? guide.i : q >= 0 ? q : GEAR[g].skills.findIndex((s, k) => can(k)); if (i < 0) return brief('행동력이 부족해요');
     clearTimeout(hintT); snd('sfx_click', 0.4); sel = { g, i }; if (open) { open = null; draw(); } app.classList.add('picking'); pick();
   }
   function nudge() { snd('sfx_deny', 0.4); brief(guide.say, 2600); }
   function drop() { sel = null; power(); app.classList.remove('picking'); document.querySelectorAll('.un').forEach((e) => { e.classList.remove('can'); const s = e.querySelector('.gs'); if (s) s.remove(); }); hint(guide ? guide.say : ''); }
   function pick() {
     const { g, i } = sel, G = GEAR[g], s = G.skills[i], list = T.targets(S, g, i).filter((u) => !guide || !guide.to || u.id === guide.to), need = list.length > 0; power(T.why(S, g, i) ? 0 : s.cost);
-    $('pick').innerHTML = `<button class="back">← 뒤로</button><div class="gi">${icon(g)}<span>${G.name}</span></div>` + G.skills.map((x, k) => `<button class="sk ${k === i ? 'on' : ''}" data-k="${k}" ${T.why(S, g, k) || (guide && guide.i !== k) ? 'disabled' : ''}><span class="co">${dia(x.cost)}</span>${k === i && !need ? '<span class="go">눌러서 쓰기</span>' : ''}<b>${x.name}</b>${T.answer(S, g, k) ? '<em class="an">받아치기!</em>' : ''}<small>${x.desc}</small></button>`).join('');
+    $('pick').innerHTML = `<button class="back">← 뒤로</button><div class="gi">${icon(g)}<span>${G.name}</span></div>` + G.skills.map((x, k) => `<button class="sk ${k === i ? 'on' : ''}" data-k="${k}" ${T.why(S, g, k) || (guide && guide.i !== k) ? 'disabled' : ''}><span class="co">${dia(x.cost)}</span>${k === i && !need ? '<span class="go">사용하기</span>' : ''}<b>${x.name}</b>${T.answer(S, g, k) ? '<em class="an">받아치기!</em>' : ''}${x.desc ? `<small>${x.desc}</small>` : ''}</button>`).join('');
     $('pick').querySelector('.back').onclick = () => { drop(); };
-    $('pick').querySelectorAll('.sk').forEach((b) => (b.onclick = () => { const k = +b.dataset.k, nt = !T.targets(S, g, k).length; if (nt && (k === sel.i || G.skills[k].to !== 'foes')) return act(g, k); sel.i = k; pick(); }));
+    $('pick').querySelectorAll('.sk').forEach((b) => (b.onclick = () => { if (!sel) return; const k = +b.dataset.k, nt = !T.targets(S, g, k).length; if (nt && (k === sel.i || G.skills[k].to !== 'foes')) return act(g, k); sel.i = k; pick(); }));
     document.querySelectorAll('.un').forEach((e) => {
       const u = T.find(S, e.dataset.id), on = list.includes(u), old = e.querySelector('.gs'); if (old) old.remove();
       e.classList.toggle('can', on || (s.to === 'foes' && u.foe && !u.dead));
@@ -213,7 +214,7 @@
     hint(`${f.name}: ${e.n}`);
     e.to.forEach((h) => { els[h].classList.add('brace'); if (!els[h].classList.contains('door')) pose(h, 'guard'); });
     if (row && !e.to.length) await w(250);
-    for (const c of cov) { const [x, y] = at(c.to), [, , h] = at(c.who); els[c.who].classList.add('brace'); snd('sfx_move', 0.6); put(c.who, x + 92, y + 6, h, y + 7); els[c.to].classList.add('safe'); pose(c.who, 'guard'); num(c.who, '막아선다', 's good'); await w(380); }
+    for (const c of cov) { const [x, y] = at(c.to), [, , h] = at(c.who); els[c.who].classList.add('brace'); snd('sfx_move', 0.6); put(c.who, x + 92, y + 6, h, y + 7); els[c.to].classList.add('safe'); pose(c.who, 'guard'); num(c.who, '보호!', 's good'); await w(380); }
     const face = (g) => { const c = cov.find((o) => o.to === g); return c ? c.who : g; };
     if (e.fx === 'slam' || e.fx === 'quake') {
       const [mx, my] = rowMid(row === 'b' ? 'b' : 'f'), h = at(id)[2], x = mx + (e.fx === 'quake' ? 250 : 205);
@@ -417,7 +418,7 @@
   fit(); addEventListener('resize', fit); addEventListener('orientationchange', () => setTimeout(fit, 300));
   // 처음: 네 사람의 무기를 고른다. 고르면 모습도 바뀐다
   function pickArm(first) {
-    const b = box(`<h1>${first ? '전투 체험판' : '무기 고르기'}</h1><div class="arms"><div class="ml"><div class="tab">${Object.keys(wear).map((h) => `<button data-h="${h}">${HERO[h].name}</button>`).join('')}</div><div class="me"></div></div><div class="wl"></div></div><ul><li><b>1.</b> <b>장비</b> → 기술 → <b>대상</b> 순서로 누른다. 한 차례에 <b>행동력 4</b>를 나눠 쓴다.</li><li><b>2.</b> 적이 <b>어느 줄</b>을 노리는지만 보인다. 적을 눌러 <b>버릇</b>을 읽고, 누구를 노릴지 짐작해서 막는다.</li><li><b>3.</b> 체력이 0이 되면 <b>사경</b>. 행동력이 하나 줄고, 맞을 때마다 죽거나 버틴다.</li></ul><button id="st">시작</button><button id="am">기습당한 채 시작</button>`);
+    const b = box(`<h1>${first ? '전투 체험판' : '무기 고르기'}</h1><div class="arms"><div class="ml"><div class="tab">${Object.keys(wear).map((h) => `<button data-h="${h}">${HERO[h].name}</button>`).join('')}</div><div class="me"></div></div><div class="wl"></div></div><ul><li><b>1.</b> <b>장비</b> → 기술 → <b>대상</b> 순서로 누른다. 한 차례에 <b>행동력 4</b>를 나눠 쓴다.</li><li><b>2.</b> 적이 <b>어느 줄</b>을 노리는지만 보인다. 적을 눌러 <b>특징</b>을 읽고, 누구를 노릴지 짐작해서 막는다.</li><li><b>3.</b> 체력이 0이 되면 <b>사경</b>. 행동력이 하나 줄고, 맞을 때마다 죽거나 버틴다.</li></ul><button id="st">시작</button><button id="am">기습당한 채 시작</button>`);
     let t; const m = b.querySelector('.me'), tap = (l, f) => b.querySelectorAll(l).forEach((x) => (x.onclick = () => { f(x.dataset); snd('sfx_click', 0.4); show(); }));
     const show = () => {
       const now = wear[who1], steps = [['idle', 350], ...(HOLD[now].raise ? [['raise', 480]] : []), ...(who1 === 'archer' ? [['draw', 520]] : []), ['attack', 700], ['idle', 0]];

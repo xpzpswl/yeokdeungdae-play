@@ -7,7 +7,7 @@
   const host = document.createElement('div'); host.id = 'fight'; host.hidden = true; document.body.insertBefore(host, document.getElementById('toast'));
   // 고를 때 처음 쓰는 그림은 미리 받아 둔다(웹에서 칸이 비어 보이지 않게)
   ['w_row_on.webp', 'w_sel.webp', 'w_mark1.webp', 'w_mark2.webp', 'w_main.webp'].forEach((f) => { new Image().src = 'assets/ui/' + f; });
-  const sh = host.attachShadow({ mode: 'open' }); sh.innerHTML = '<link rel="stylesheet" href="style-trial1.css' + V + '"><link rel="stylesheet" href="style-fight.css' + V + '"><link rel="stylesheet" href="style-fight2.css' + V + '"><div id="app"></div>';
+  const sh = host.attachShadow({ mode: 'open' }); sh.innerHTML = '<link rel="stylesheet" href="style-trial1.css' + V + '"><link rel="stylesheet" href="style-fight.css' + V + '"><link rel="stylesheet" href="style-fight2.css' + V + '"><div id="app"></div>'; YD.glue.watch(sh);
   const app = sh.getElementById('app'), $ = (id) => sh.getElementById(id), all = (q) => [...sh.querySelectorAll(q)];
   let run = null, b = null, token = 0, W = 1280, els = {}, shown = {}, sel = null, busy = true, open = null, waiter = null, echo = null, calm = 0, tint = 0, rolls = 0, bossX = {};
   const mark = {};
@@ -136,19 +136,22 @@
   // 적 머리 위: 어느 줄을 노리는지, 기술 이름, 피해만
   function plan(f) {
     const I = B.intent(b, f); if (!I) { const n = !f.corpse && Lab.notice(b, f); return n ? esc(n[0]) : ''; }
-    if (I.idle || !I.dmg) return esc(I.charge ? '힘을 모은다' : I.name);
+    if (I.idle || !I.dmg) return esc(I.charge ? '기 모으는 중' : I.name);
     return `${I.sure ? face(I.to[0]) : `<s>${I.all ? '모두' : I.rows[0] === 'f' ? '전열' : '후열'}</s>`}${esc(I.name)} <b>${I.dmg[0] === I.dmg[1] ? I.dmg[0] : I.dmg.join('~')}</b>`;
   }
   const mad = (f) => { const I = B.intent(b, f); return !!I && (I.charge || B.fierce(b, f)); };
   function more(u) {
     const row = (k, t) => (t ? `<p>${k ? `<em>${k}</em>` : ''}${t}</p>` : '');
     const tags = YD.ui.tags(u).map(([t]) => t).join(' · ');
-    if (hero(u)) return `<div>${esc(u.name)}, ${esc(u.role)}</div>` + row('스트레스', Math.round(u.stress) + ' / 200') + row('사경에서', `버틸 확률 ${B.grit(b, u)}%`) + row('', `속도 ${B.stat(b, u, 'speed')} · 회피 ${B.stat(b, u, 'dodge')} · 방어 ${Math.round(B.stat(b, u, 'prot') * 100)}%`) + row('지금', tags);
-    if (u.corpse) return row('', u.corpse > 2 ? '길을 막는다' : u.corpse > 1 ? '전열이 악취에 시달린다' : '다음 턴에 터진다');
+    if (hero(u)) return `<div>${esc(u.name)}, ${esc(u.role)}</div>` + row('스트레스', Math.round(u.stress) + ' / 200') + row('사경', `버틸 확률 ${B.grit(b, u)}%`) + row('', `속도 ${B.stat(b, u, 'speed')} · 회피 ${B.stat(b, u, 'dodge')} · 방어 ${Math.round(B.stat(b, u, 'prot') * 100)}%`) + row('상태', tags);
+    if (u.corpse) return row('', u.corpse > 2 ? '길막음' : u.corpse > 1 ? '전열에 악취' : '다음 턴에 폭발');
     const I = B.intent(b, u), s = I && I.s, n = Lab.notice(b, u), does = [];
-    if (s) { if (s.stun) does.push('기절시킨다'); if (s.bleed) does.push('피가 흐른다'); if (s.blight) does.push('부식된다'); if (s.stress >= 8) does.push('스트레스가 크게 오른다'); if (s.push) does.push(s.push > 0 ? '뒤로 민다' : '앞으로 끌어낸다'); if (s.charge) does.push('다음 차례에 센 공격이 온다'); }
-    const res = [['stun', '기절'], ['bleed', '출혈'], ['blight', '부식'], ['move', '밀기']].map(([k, t]) => [B.resist(b, u, k), t]).sort((x, y) => x[0] - y[0])[0];
-    return row('', does.join(', ')) + (n ? row(esc(n[0]), esc(n[1])) : u.charging && !u.charging.broken ? row('막는 법', u.charging.breakAt ? `피해 ${Math.max(0, u.charging.breakAt - u.charging.taken)}를 더 주면 끊긴다` : '기절시키거나 자리를 옮기면 끊긴다') : '') + row('버릇', Lab.foeTip(run, u)) + row('약점', res && res[0] < 100 ? res[1] : '') + row('지금', tags);
+    if (s) { if (s.stun) does.push('기절'); if (s.bleed) does.push('출혈'); if (s.blight) does.push('부식'); if (s.stress >= 8) does.push('스트레스 대폭 증가'); if (s.push) does.push(s.push > 0 ? '밀기' : '당기기'); if (s.charge) does.push('다음 턴에 강력한 공격'); }
+    const kinds = [['stun', '기절'], ['bleed', '출혈'], ['blight', '부식'], ['move', '이동']].map(([k, t]) => [B.resist(b, u, k), t]), low = kinds.slice().sort((x, y) => x[0] - y[0])[0], some = (f) => kinds.filter(([n]) => f(n)).map(([, t]) => t).join(' · ');
+    const c = u.charging && !u.charging.broken ? u.charging : null, stop = c && [c.breakAt ? `피해 ${Math.max(0, c.breakAt - c.taken)}` : ''].concat(kinds.filter(([r, t]) => r < 200 && /기절|이동/.test(t)).map(([, t]) => t)).filter(Boolean).join(' · ');
+    // 적 설명은 첫 줄이 특징, 다음 줄부터 「항목: 값」. 지금 준비하는 중이면 저지는 남은 피해로 적는다
+    const tip = Lab.foeTip(run, u).split('\n').map((l) => { const m = l.match(/^([^:·]{1,9}): (.+)$/); return m ? (c && m[1] === '저지' ? '' : row(m[1], esc(m[2]))) : row('특징', esc(l)); }).join('');
+    return row('효과', does.join(' · ')) + (n ? row(esc(n[0]), esc(n[1])) : '') + row('저지', stop) + tip + row('약점', low && low[0] < 50 ? low[1] : '') + row('저항', some((r) => r >= 55 && r < 200)) + row('면역', some((r) => r >= 200)) + row('상태', tags);
   }
   function tell(id) { const u = unit(id); if (busy || !u) return; open = open === id ? null : id; S.play('click'); draw(); }
   function draw() {
@@ -187,7 +190,7 @@
   const gearOf = (h, p) => (h.gear || {})[p], gearIcon = (h, p) => (p === 'x' ? (full(h) ? Lab.ultOf(run, h) : 'move') : gearOf(h, p) ? G.iconOf(gearOf(h, p)) : G.wornIcon(h.key, p)), gearName = (h, p) => (p === 'x' ? `${h.name}` : gearOf(h, p) ? gearOf(h, p).nick || G.nameOf(gearOf(h, p)) : `낡은 ${PART[p]}`);
   const full = (h) => { const id = [].concat(Lab.ultOf(run, h) || [])[0]; return !!id && (run.rush || 0) >= Lab.FULL; };
   const mine = (h) => (squad() ? b.sq.left.includes(h.uid) : b.active === h.uid);
-  const why = (h, id) => { const o = B.options(b, h, id); return o.ok ? '' : o.reason || '지금은 쓸 수 없다'; };
+  const why = (h, id) => { const o = B.options(b, h, id); return o.ok ? '' : o.reason || '지금은 쓸 수 없어요'; };
   function hand() {
     const l = b.heroes.slice().reverse(); let any = false;
     $('hand').innerHTML = l.map((h) => { const door = els[h.uid] && els[h.uid].classList.contains('door');
@@ -216,17 +219,19 @@
   const STAT = { prot: '방어', dodge: '회피', acc: '명중', dmg: '피해', speed: '속도', crit: '치명타' };
   const mods = (l) => { const by = {}; (l || []).forEach(([k, v, n]) => { if (!STAT[k]) return; const pc = k === 'prot' || k === 'dmg', a = Math.abs(pc ? Math.round(v * 100) : v); (by[n] = by[n] || []).push(`${STAT[k]} ${v < 0 ? '−' : '+'}${a}${pc ? '%' : ''}`); }); return Object.keys(by).map((n) => `${n}턴간 ${by[n].join(', ')}`); };
   function gist(h, id) {
-    const s = Lab.tuned(run, h, id), t = []; if (s.high) return '적의 눈길을 끈다 · 다음 정면베기 피해 +80% · 받는 피해 +20%'; if (id === 'h_don') return '공격 기술로 바꾼다 · 차례마다 동료 스트레스 +2'; if (id === 'h_doff') return '돕는 기술로 바꾼다';
-    if (B.attacks(s)) t.push(`피해 ${B.damageRange(b, h, NEUTRAL, s).map((n) => n * (s.hits || 1)).join('~')}`); if (s.aoe) t.push(s.side === 'foe' ? '여럿에게' : '모두');
-    if (s.heal) { const o = B.options(b, h, id).targets || [], p = o.length && B.preview(b, h, unit(o[0]), id); t.push(`회복 ${((p && p.heal) || s.heal).join('~')}`); } if (s.cure) t.push('출혈·부식 제거'); if (s.guard) t.push(`${s.guard}턴간 동료 대신 맞는다`); if (s.riposte) t.push('한 번 받아친다'); if (s.loot) t.push(`은화 +${s.loot}`); if (s.stun) t.push('기절'); if (s.bleed) t.push('출혈'); if (s.blight) t.push('부식'); if (s.push) t.push(s.push > 0 ? '밀기' : '당기기');
-    if (s.mark) t.push(s.side === 'foe' ? '표식' : `${s.mark}턴간 적의 눈길을 끈다`); if (s.hide) t.push('숨는다'); if (s.vsMark) t.push(`표식이 있으면 피해 +${Math.round((s.vsMark - 1) * 100)}%`); if (s.light) t.push(`등불 ${s.light > 0 ? '+' : '−'}${Math.abs(s.light)}`);
-    t.push(...mods(s.debuff), ...mods(s.buff), ...mods(s.selfBuff)); if (s.swap) t.push('옆 사람과 바꾼다'); if (s.stress < 0) t.push(`스트레스 −${-s.stress}`); if (s.stress > 0 && s.side === 'self') t.push(`내 스트레스 +${s.stress}`); if (s.selfStress) t.push(`내 스트레스 ${s.selfStress > 0 ? '+' : '−'}${Math.abs(s.selfStress)}`); if (s.free) t.push('차례를 쓰지 않는다'); if (s.uses) t.push(`${s.uses - ((h.used || {})[id] || 0)}번 남음`);
+    const s = Lab.tuned(run, h, id), t = []; if (s.high) return '도발 · 다음 정면베기 피해 +80% · 받는 피해 +20%'; if (id === 'h_don') return '공격 기술로 전환 · 턴마다 동료 스트레스 +2'; if (id === 'h_doff') return '지원 기술로 전환';
+    if (B.attacks(s)) t.push(`피해 ${B.damageRange(b, h, NEUTRAL, s).map((n) => n * (s.hits || 1)).join('~')}`); if (s.aoe) t.push(s.side === 'foe' ? '광역' : '동료 전체');
+    if (s.heal) { const o = B.options(b, h, id).targets || [], p = o.length && B.preview(b, h, unit(o[0]), id); t.push(`회복 ${((p && p.heal) || s.heal).join('~')}`); } if (s.cure) t.push('출혈·부식 제거'); if (s.guard) t.push(`${s.guard}턴간 동료 보호`); if (s.riposte) t.push('반격 1회'); if (s.loot) t.push(`은화 +${s.loot}`); if (s.stun) t.push('기절'); if (s.bleed) t.push('출혈'); if (s.blight) t.push('부식'); if (s.push) t.push(s.push > 0 ? '밀기' : '당기기');
+    if (s.mark) t.push(s.side === 'foe' ? '표식' : `${s.mark}턴간 도발`); if (s.hide) t.push('은신'); if (s.vsMark) t.push(`표식 대상 피해 +${Math.round((s.vsMark - 1) * 100)}%`); if (s.light) t.push(`등불 ${s.light > 0 ? '+' : '−'}${Math.abs(s.light)}`);
+    t.push(...mods(s.debuff), ...mods(s.buff), ...mods(s.selfBuff)); if (s.stress < 0) t.push(`스트레스 −${-s.stress}`); if (s.stress > 0 && s.side === 'self') t.push(`내 스트레스 +${s.stress}`); if (s.selfStress) t.push(`내 스트레스 ${s.selfStress > 0 ? '+' : '−'}${Math.abs(s.selfStress)}`); if (s.free) t.push('턴 소모 없음'); if (s.uses) t.push(`${s.uses - ((h.used || {})[id] || 0)}번 남음`);
     let was = ''; // 같은 턴이 이어지면 한 번만 적는다
-    return t.map((x) => { const m = x.match(/^\d+턴간 /); if (m && m[0] === was) return x.slice(was.length); if (m) was = m[0]; return x; }).join(' · ') || s.desc;
+    return t.map((x) => { const m = x.match(/^\d+턴간 /); if (m && m[0] === was) return x.slice(was.length); if (m) was = m[0]; return x; }).join(' · ') || (s.swap ? '' : s.desc);
   }
+  // 대상 위의 표시가 화면 밖으로 나가면 안으로 당긴다
+  function tuck() { const A = app.getBoundingClientRect(), k = A.width / app.offsetWidth || 1, R = Math.min(A.right, innerWidth) - 6 * k; all('.un.can .gs').forEach((g) => { const q = g.getBoundingClientRect(), d = q.right > R ? R - q.right : q.left < A.left + 6 * k ? A.left + 6 * k - q.left : 0; if (d) g.style.marginLeft = `${d / k}px`; }); }
   function pick() {
     const h = b.heroes.find((x) => x.uid === sel.uid), l = ids(h, sel.p), o = B.options(b, h, sel.id), s = D.SKILLS[sel.id], solo = o.aoe || s.side === 'self';
-    $('pick').innerHTML = `<button class="back">← 뒤로</button><div class="gi">${icon(gearIcon(h, sel.p))}<span>${esc(gearName(h, sel.p))}</span></div>` + l.map((id) => { const no = why(h, id); return `<button class="sk ${id === sel.id ? 'on' : ''} ${no ? 'na' : ''}" data-k="${id}" aria-pressed="${id === sel.id}">${icon(id)}<span class="tx"><b>${D.SKILLS[id].name}</b><small>${esc(no || gist(h, id))}</small></span><span class="co">${dia(B.costOf(id))}${id === sel.id && solo ? '<em class="go">눌러서 쓰기</em>' : ''}</span></button>`; }).join('');
+    $('pick').innerHTML = `<button class="back">← 뒤로</button><div class="gi">${icon(gearIcon(h, sel.p))}<span>${esc(gearName(h, sel.p))}</span></div>` + l.map((id) => { const no = why(h, id); return `<button class="sk ${id === sel.id ? 'on' : ''} ${no ? 'na' : ''}" data-k="${id}" aria-pressed="${id === sel.id}">${icon(id)}<span class="tx"><b>${D.SKILLS[id].name}</b>${no || gist(h, id) ? `<small>${esc(no || gist(h, id))}</small>` : ''}</span><span class="co">${dia(B.costOf(id))}</span>${id === sel.id && solo ? '<em class="go">사용하기</em>' : ''}</button>`; }).join('');
     all('.un').forEach((e) => e.classList.toggle('me', e.dataset.id === h.uid));
     ranks(!!s.swap); $('pick').dataset.n = l.length; if (squad()) power(why(h, sel.id) ? 0 : B.costOf(sel.id));
     $('pick').querySelector('.back').onclick = () => { S.play('click'); drop(); };
@@ -234,10 +239,10 @@
     all('.un').forEach((e) => {
       const u = unit(e.dataset.id), on = o.targets.includes(e.dataset.id), old = e.querySelector('.gs'); if (old) old.remove(); e.classList.toggle('can', on); if (!on) return;
       const p = B.preview(b, h, u, sel.id), n = p.hits || 1, x = p.dmg && p.dmg.map((v) => v * n);
-      const t = x ? `${x[0] === x[1] ? x[0] : x.join('~')}<small>${x[0] >= u.hp ? '<em>쓰러진다</em> ' : ''}명중 ${p.hit}%</small>` : p.heal ? `+${p.heal.join('~')}` : p.stress < 0 ? `스트레스 −${-p.stress}` : s.guard ? '지킨다' : s.swap ? '교체' : '';
+      const t = x ? `${x[0] === x[1] ? x[0] : x.join('~')}<small>${x[0] >= u.hp ? '<em>처치</em> ' : ''}명중 ${p.hit}%</small>` : p.heal ? `+${p.heal.join('~')}` : p.stress < 0 ? `스트레스 −${-p.stress}` : s.guard ? '보호하기' : s.swap ? '교체' : '';
       if (t) e.insertAdjacentHTML('beforeend', `<div class="gs">${t}</div>`);
     });
-    hint(B.defends(s) && squad() ? `막으면 ${josa(h.name, '은', '는')} 이번 차례가 끝난다` : ''); // 누르는 법은 첫 장에서만 알려 준다
+    tuck(); hint(B.defends(s) && squad() ? `막으면 ${h.name}의 턴이 바로 끝나요` : ''); // 누르는 법은 첫 장에서만 알려 준다
   }
   // 그림이 겹쳐 있어도 누른 곳에서 가장 가까운 대상을 고른다
   function near(v) { let best = null, d = 1e9; all('.un.can').forEach((e) => { const r = e.querySelector('.hitbox').getBoundingClientRect(), n = Math.hypot(v.clientX - r.x - r.width / 2, v.clientY - r.y - r.height / 2); if (n < d) { d = n; best = e.dataset.id; } }); return best; }
@@ -250,17 +255,17 @@
   function openBag() { if (!squad()) return; S.play('click'); if (open) { open = null; draw(); } sel = null; bag = { id: null }; app.classList.add('picking', 'bagging'); pickBag(); }
   function pickBag() {
     const l = It.all.filter((k) => D.ITEMS[k].use !== 'walk' && It.have(run, k) > 0), k = bag.id, solo = k && It.solo(k);
-    $('pick').innerHTML = `<button class="back">← 뒤로</button>` + l.map((id) => `<button class="sk itm ${id === k ? 'on' : ''} ${It.blocked(b, id) ? 'na' : ''}" data-k="${id}">${icon(id)}<b>${D.ITEMS[id].name}</b><em>×${It.have(run, id)}</em>${id === k && solo ? '<span class="go">눌러서 쓰기</span>' : ''}</button>`).join('');
+    $('pick').innerHTML = `<button class="back">← 뒤로</button>` + l.map((id) => `<button class="sk itm ${id === k ? 'on' : ''} ${It.blocked(b, id) ? 'na' : ''}" data-k="${id}">${icon(id)}<b>${D.ITEMS[id].name}</b><em>×${It.have(run, id)}</em>${id === k && solo ? '<span class="go">사용하기</span>' : ''}</button>`).join('');
     $('pick').dataset.n = l.length; power(k ? It.COST : 0);
     $('pick').querySelector('.back').onclick = () => { S.play('click'); if (bag.foe) { bag.foe = null; pickBag(); } else drop(); };
     $('pick').querySelectorAll('.sk').forEach((e) => { e.onclick = () => { const id = e.dataset.k, no = It.blocked(b, id); if (no) { S.play('deny'); return brief(no); } if (id === bag.id && It.solo(id)) return useBag(null); S.play('click'); bag = { id }; pickBag(); }; });
     const on = !k ? [] : bag.foe ? It.lured(b, unit(bag.foe)) : It.targets(b, k);
     all('.un').forEach((e) => {
       const u = unit(e.dataset.id), can = on.includes(u), old = e.querySelector('.gs'); if (old) old.remove(); e.classList.toggle('can', can); if (!can) return;
-      const t = k === 'i_pot' ? It.potDmg(u) : k === 'bandage' ? `+${It.FIGHT.bandage.hp}` : k === 'tea' ? `스트레스 −${It.FIGHT.tea.calm}` : bag.foe ? '유인한다' : '';
+      const t = k === 'i_pot' ? It.potDmg(u) : k === 'bandage' ? `+${It.FIGHT.bandage.hp}` : k === 'tea' ? `스트레스 −${It.FIGHT.tea.calm}` : bag.foe ? '유인하기' : '';
       if (t) e.insertAdjacentHTML('beforeend', `<div class="gs">${t}</div>`);
     });
-    hint(bag.foe ? '누구를 노리게 할까요?' : k ? It.descOf(k, true).replace(/^전투에서 [^.]*\. /, '') : '');
+    tuck(); hint(bag.foe ? '누구를 노리게 할까요?' : k ? It.descOf(k, true).replace(/^전투에서 [^.]*\. /, '') : '');
   }
   function bagAim(id) {
     if (busy || !bag.id) return; const k = bag.id, l = (bag.foe ? It.lured(b, unit(bag.foe)) : It.targets(b, k)).map((u) => u.uid); if (!l.includes(id)) return;
@@ -683,7 +688,7 @@
           blow = { dir: hero(u) ? 1 : -1, kind: { arrow: 'pierce', pierce: 'slash', bite: 'slash' }[kindOf(u)] || kindOf(u) }; if (swap && swap.how === 'filch') blow.kind = 'blunt';
           if (hero(u) && ev.some((x) => x.t === 'hit' && x.crit && x.uid !== actor)) haunt(actor);
           ev.forEach((x) => { if (x.t === 'status' && x.text === '대신 막음' && els[x.uid]) { const to = (e.targets || []).find((t) => t !== x.uid && !met.includes(t) && els[t]); if (to) cov.push({ who: x.uid, to }); } });
-          for (const c of cov) { const [x, y] = at(c.to), h = at(c.who)[2]; put(c.who, x + 92, y + 6, h, y + 7); els[c.to].classList.add('safe'); pose(c.who, 'guard'); num(c.who, '막아선다', 's good'); await w(360); }
+          for (const c of cov) { const [x, y] = at(c.to), h = at(c.who)[2]; put(c.who, x + 92, y + 6, h, y + 7); els[c.to].classList.add('safe'); pose(c.who, 'guard'); num(c.who, '보호!', 's good'); await w(360); }
           ev.filter((x) => x.t === 'join' && els[x.uid]).forEach((x) => { moved.push(x.uid); go(x.uid, goals); pose(x.uid, 'attack'); });
           if (hero(u)) { app.classList.add('strike'); els[actor].classList.add('lead'); }
           if (hero(u)) await heroStrike(u, goals, met.filter((g) => ev.find((x) => x.uid === g && /^(hit|miss)$/.test(x.t)).t === 'miss')); else await foeStrike(u, goals, e.name, met.filter((g) => { const v = unit(g); return v && hero(v) && armOf(v) && Lab.dodged(b, v) && ev.slice(k + 1).find((x) => x.uid === g && /^(hit|miss)$/.test(x.t)).t === 'miss'; }));
@@ -722,7 +727,7 @@
       else if (e.t === 'line' || e.t === 'say') { speech(id, e.text); await w(e.t === 'say' ? 900 : 450); }
       else if (e.t === 'rush') { num(id, '기세 가득!', 'good'); hear(e); await w(260); }
       else if (e.t === 'mind') { hear(e); cam(id, 0.8); await banner(`${e.good ? '각성' : '붕괴'} 「${e.name}」`, e.good ? '#ffd25e' : '#c79bff', 1500); cam(); }
-      else if (e.t === 'door') { if (els[id].classList.contains('door')) continue; if (actor && actor !== id && els[actor]) { put(actor, ...home(unit(actor))); pose(actor, 'idle'); } els[id].classList.add('door'); shown[id].hp = 0; life(id); await w(220); pose(id, 'kneel'); cam(id, 1); hear(e); await banner('사경', '#ff5a3c', 1500); if (u.doors === 1 && rolls === 0) { hint('맞을 때마다 죽을 수 있다. 치료하면 벗어난다'); await w(1500); hint(''); } cam(); }
+      else if (e.t === 'door') { if (els[id].classList.contains('door')) continue; if (actor && actor !== id && els[actor]) { put(actor, ...home(unit(actor))); pose(actor, 'idle'); } els[id].classList.add('door'); shown[id].hp = 0; life(id); await w(220); pose(id, 'kneel'); cam(id, 1); hear(e); await banner('사경', '#ff5a3c', 1500); if (u.doors === 1 && rolls === 0) { hint('맞을 때마다 죽을 수 있어요. 치료하면 벗어나요'); await w(1500); hint(''); } cam(); }
       else if (e.t === 'roll') await roll(e);
       else if (e.t === 'dead') { cam(id, 1); hear(e); await fell(id); cam(); delete els[id]; }
       else if (e.t === 'burst') { shock(at(id)[0], at(id)[1] + 20, 420); shake(2); S.play('crit'); await w(450); }

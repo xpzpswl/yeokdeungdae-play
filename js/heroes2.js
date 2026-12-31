@@ -301,13 +301,13 @@
   two('h_bow', { name: '큰절', from: ALL, side: 'foe', ranks: ALL, mod: -0.6, acc: 98, crit: 0, debuff: [['dmg', -0.2, 2]], uses: 2, desc: '2턴간 적 피해 −20%. 탈을 쓰면 「탈 들이밀기」.' },
     { name: '탈 들이밀기', from: [1, 2], side: 'foe', ranks: [1], mod: 0.35, acc: 88, crit: 6, push: 1, move: 100, desc: '맨 앞의 적을 한 열 민다. 탈을 벗으면 「큰절」.' });
   Object.assign(D.SKILLS, {
-    h_don: { name: '탈 쓰기', from: ALL, side: 'self', ranks: ALL, free: true, common: true, desc: '네 기술이 공격으로 바뀐다. 차례를 쓰지 않는다. 쓰는 동안 차례마다 동료 스트레스 +2.' },
-    h_doff: { name: '탈 벗기', from: ALL, side: 'self', ranks: ALL, free: true, common: true, desc: '네 기술이 돕는 기술로 돌아온다. 차례를 쓰지 않는다.' },
+    h_don: { name: '탈 쓰기', from: ALL, side: 'self', ranks: ALL, free: true, common: true, desc: '네 기술이 공격 기술로 바뀐다. 턴 소모 없음. 쓰는 동안 턴마다 동료 스트레스 +2.' },
+    h_doff: { name: '탈 벗기', from: ALL, side: 'self', ranks: ALL, free: true, common: true, desc: '네 기술이 지원 기술로 돌아온다. 턴 소모 없음.' },
     u_h_mask: { ult: true, name: '끝없는 한 판', from: ALL, side: 'foe', ranks: ALL, aoe: true, mod: -0.05, acc: 102, crit: 10, debuff: [['dmg', -0.2, 2]], desc: '모든 적을 때린다. 2턴간 적 피해 −20%.' },
     // 사냥개지기
     h_sic: { name: '물어!', from: [1, 2, 3], side: 'foe', ranks: [1, 2, 3], mod: -0.15, acc: 94, crit: 5, bleed: [2, 3, 115], desc: '개가 문다. 출혈.' },
     h_scent: { name: '냄새 묻히기', from: ALL, side: 'foe', ranks: ALL, mod: -0.55, acc: 98, crit: 0, mark: 3, debuff: [['dodge', -10, 3]], desc: '표식. 3턴간 회피 −10. 표식이 있는 적을 때리면 35%로 개가 한 번 더 문다.' },
-    h_heel: { name: '곁을 지켜!', from: [1, 2, 3], side: 'ally', ranks: ALL, notSelf: true, guard: 2, selfBuff: [['prot', 0.12, 2], ['dodge', 5, 2]], desc: '2턴 동안 개와 함께 동료 대신 맞는다. 2턴간 방어 +12%, 회피 +5.' },
+    h_heel: { name: '곁을 지켜!', from: [1, 2, 3], side: 'ally', ranks: ALL, notSelf: true, guard: 2, selfBuff: [['prot', 0.12, 2], ['dodge', 5, 2]], desc: '2턴간 개와 함께 동료 보호, 방어 +12%, 회피 +5.' },
     h_club: { name: '몽둥이질', from: [1, 2], side: 'foe', ranks: [1, 2], mod: 0.05, acc: 88, crit: 4, stun: 60, desc: '때린다. 가끔 기절.' },
     h_hunt: { name: '몰이', from: [1, 2, 3, 4], side: 'foe', ranks: ALL, mod: -0.15, acc: 92, crit: 6, vsMark: 1.6, desc: '표식이 있는 적에게 피해 +60%. 어느 열이든 닿는다.' },
     h_lick: { name: '상처 핥기', from: ALL, side: 'ally', ranks: ALL, heal: [3, 5], stress: -5, uses: 3, desc: '한 명 체력 조금 회복. 스트레스 −5.' },

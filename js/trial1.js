@@ -8,36 +8,36 @@
   // to: foe 적 하나, foes 적 전체, ally 동료 하나, other 자신을 뺀 동료, me·all 고를 대상 없음
   const GEAR = {
     w_great: { own: 'knight', name: '성스러운 브로드 소드', short: '브로드 소드', kind: 'slash', skills: [
-      sk('대검 베기', 2, 'foe', '큰 피해', { dmg: [10, 14], acc: 92, melee: 1 }), sk('크게 휘두르기', 3, 'foes', '적 전체를 벤다', { dmg: [6, 9], acc: 90, melee: 1 })] },
+      sk('대검 베기', 2, 'foe', '큰 피해', { dmg: [10, 14], acc: 92, melee: 1 }), sk('크게 휘두르기', 3, 'foes', '적 전체 공격', { dmg: [6, 9], acc: 90, melee: 1 })] },
     w_bar: { own: 'knight', name: '이름난 우드 메이스', short: '우드 메이스', kind: 'blunt', skills: [
-      sk('빗장 후리기', 1, 'foe', '적을 비틀거리게 한다', { dmg: [3, 5], acc: 94, melee: 1, stagger: 1 }), sk('내려찍기', 2, 'foe', '묵직한 한 방', { dmg: [9, 13], acc: 90, melee: 1 })] },
+      sk('빗장 후리기', 1, 'foe', '비틀거림', { dmg: [3, 5], acc: 94, melee: 1, stagger: 1 }), sk('내려찍기', 2, 'foe', '묵직한 한 방', { dmg: [9, 13], acc: 90, melee: 1 })] },
     w_hinge: { own: 'knight', name: '신령한 문짝 망치', short: '문짝 망치', kind: 'blunt', skills: [
-      sk('문짝 내려치기', 2, 'foe', '큰 피해, 비틀거림', { dmg: [8, 12], acc: 88, melee: 1, stagger: 1 }), sk('쾅 닫기', 3, 'foes', '적 전체를 비틀거리게 한다', { dmg: [4, 7], acc: 90, melee: 1, stagger: 1 })] },
+      sk('문짝 내려치기', 2, 'foe', '큰 피해, 비틀거림', { dmg: [8, 12], acc: 88, melee: 1, stagger: 1 }), sk('쾅 닫기', 3, 'foes', '적 전체 공격 · 비틀거림', { dmg: [4, 7], acc: 90, melee: 1, stagger: 1 })] },
     w_lance: { own: 'knight', name: '요사스러운 랜스', short: '랜스', kind: 'pierce', mul: 1.2, skills: [
-      sk('꿰기', 1, 'foe', '후열에서도 제 힘을 낸다', { dmg: [5, 7], acc: 92, walk: 1 }), sk('돌격', 2, 'foe', '아주 아프지만 잘 빗나간다', { dmg: [12, 17], acc: 84, walk: 1 })] },
-    a_plate: { own: 'knight', name: '스파이크 아머', strong: 'heavy', skills: [sk('막기', 1, 'me', '묵직한 공격을 받아친다', { fx: 'stance' }), sk('막아서기', 1, 'other', '대신 막고 묵직한 공격은 받아친다', { fx: 'guard' })] },
+      sk('꿰기', 1, 'foe', '후열에서도 피해 감소 없음', { dmg: [5, 7], acc: 92, walk: 1 }), sk('돌격', 2, 'foe', '아주 큰 피해 · 낮은 명중', { dmg: [12, 17], acc: 84, walk: 1 })] },
+    a_plate: { own: 'knight', name: '스파이크 아머', strong: 'heavy', skills: [sk('막기', 1, 'me', '묵직한 공격 받아치기', { fx: 'stance' }), sk('막아서기', 1, 'other', '동료 보호 · 묵직한 공격 받아치기', { fx: 'guard' })] },
     c_coin: { own: 'knight', name: '럭키 코인', skills: [sk('동전 던지기', 1, 'all', '앞면이면 행동력 +3, 뒷면이면 꽝', { fx: 'coin' })] },
     w_twin: { own: 'rogue', name: '요사스러운 트윈 대거', short: '트윈 대거', kind: 'pierce', mul: 1.2, skills: [
-      sk('연속 찌르기', 1, 'foe', '두 번 찌른다', { dmg: [3, 5], hits: 2, acc: 95, melee: 1 }), sk('급소', 2, 'foe', '비틀거리는 적에게는 무조건 치명타', { dmg: [8, 11], acc: 95, melee: 1, sure: 1 })] },
+      sk('연속 찌르기', 1, 'foe', '2회 공격', { dmg: [3, 5], hits: 2, acc: 95, melee: 1 }), sk('급소', 2, 'foe', '비틀거리는 적에게 반드시 치명타', { dmg: [8, 11], acc: 95, melee: 1, sure: 1 })] },
     w_venom: { own: 'rogue', name: '이름난 베놈 대거', short: '베놈 대거', kind: 'pierce', skills: [
-      sk('독 바른 칼끝', 1, 'foe', '세 차례 독 피해 3', { dmg: [3, 5], acc: 95, melee: 1, bleed: 3, tox: 1 }), sk('상처 헤집기', 2, 'foe', '독이나 출혈이 있으면 피해 +50%', { dmg: [9, 12], acc: 92, melee: 1, rot: 1 })] },
+      sk('독 바른 칼끝', 1, 'foe', '3턴간 독 3', { dmg: [3, 5], acc: 95, melee: 1, bleed: 3, tox: 1 }), sk('상처 헤집기', 2, 'foe', '독·출혈 대상 피해 +50%', { dmg: [9, 12], acc: 92, melee: 1, rot: 1 })] },
     w_sickle: { own: 'rogue', name: '신령한 시클', short: '시클', kind: 'slash', skills: [
-      sk('낚아채기', 1, 'foe', '당겨 벤다', { dmg: [6, 9], acc: 92, melee: 1 }), sk('거두기', 2, 'foes', '적 전체를 벤다', { dmg: [5, 8], acc: 90, melee: 1 })] },
-    a_shade: { own: 'rogue', name: '섀도 코트', strong: 'bite', skills: [sk('막기', 1, 'me', '무는 공격을 받아친다', { fx: 'stance' }), sk('자리 교체', 1, 'ally', '전열과 후열을 옮긴다', { fx: 'shift' })] },
+      sk('낚아채기', 1, 'foe', '당겨 벤다', { dmg: [6, 9], acc: 92, melee: 1 }), sk('거두기', 2, 'foes', '적 전체 공격', { dmg: [5, 8], acc: 90, melee: 1 })] },
+    a_shade: { own: 'rogue', name: '섀도 코트', strong: 'bite', skills: [sk('막기', 1, 'me', '무는 공격 받아치기', { fx: 'stance' }), sk('자리 교체', 1, 'ally', '', { fx: 'shift' })] },
     c_key: { own: 'rogue', name: '올드 키', skills: [sk('발 묶기', 1, 'foe', '이번 공격 피해를 절반으로', { fx: 'slow' })] },
     w_long: { own: 'archer', name: '이름난 롱 보우', short: '롱 보우', kind: 'arrow', skills: [
-      sk('조준 사격', 1, 'foe', '한 발을 쏜다', { dmg: [6, 9], acc: 92 }), sk('꿰뚫는 화살', 2, 'foe', '맞으면 세 차례 출혈 3', { dmg: [8, 12], acc: 90, bleed: 3 })] },
+      sk('조준 사격', 1, 'foe', '한 발을 쏜다', { dmg: [6, 9], acc: 92 }), sk('꿰뚫는 화살', 2, 'foe', '3턴간 출혈 3', { dmg: [8, 12], acc: 90, bleed: 3 })] },
     w_fan: { own: 'archer', name: '신령한 윙 보우', short: '윙 보우', kind: 'arrow', skills: [
-      sk('잇달아 쏘기', 1, 'foe', '두 발을 쏜다', { dmg: [3, 5], acc: 90, hits: 2 }), sk('화살비', 2, 'foes', '적 전체에 쏟아진다', { dmg: [5, 8], acc: 88 })] },
-    a_coat: { own: 'archer', name: '레인저 코트', strong: 'sweep', skills: [sk('막기', 1, 'me', '훑는 공격을 받아친다', { fx: 'stance' }), sk('숨 고르기', 1, 'all', '다음 공격 피해 +50%', { fx: 'focus' })] },
-    c_lens: { own: 'archer', name: '글라스 렌즈', skills: [sk('들여다보기', 1, 'foe', '노림수를 밝히고 받는 피해 +30%', { fx: 'weak' })] },
+      sk('잇달아 쏘기', 1, 'foe', '2회 공격', { dmg: [3, 5], acc: 90, hits: 2 }), sk('화살비', 2, 'foes', '적 전체 공격', { dmg: [5, 8], acc: 88 })] },
+    a_coat: { own: 'archer', name: '레인저 코트', strong: 'sweep', skills: [sk('막기', 1, 'me', '훑는 공격 받아치기', { fx: 'stance' }), sk('숨 고르기', 1, 'all', '다음 공격 피해 +50%', { fx: 'focus' })] },
+    c_lens: { own: 'archer', name: '글라스 렌즈', skills: [sk('들여다보기', 1, 'foe', '노리는 대상 확인 · 받는 피해 +30%', { fx: 'weak' })] },
     w_bell: { own: 'priest', name: '캔들 스태프', kind: 'blunt', skills: [
-      sk('촛대 내려치기', 1, 'foe', '적을 비틀거리게 한다', { dmg: [2, 4], acc: 95, stagger: 1, walk: 1 }), sk('상처 여미기', 2, 'ally', '체력을 9~13 채운다', { fx: 'heal', heal: [9, 13] })] },
+      sk('촛대 내려치기', 1, 'foe', '비틀거림', { dmg: [2, 4], acc: 95, stagger: 1, walk: 1 }), sk('상처 여미기', 2, 'ally', '체력 회복 9~13', { fx: 'heal', heal: [9, 13] })] },
     w_iron: { own: 'priest', name: '이름난 아이언 로드', short: '아이언 로드', kind: 'blunt', skills: [
-      sk('낙인', 1, 'foe', '맞으면 받는 피해 +30%', { dmg: [2, 4], acc: 95, brand: 1, walk: 1 }), sk('지져 막기', 2, 'ally', '체력 9~12, 막기 4', { fx: 'heal', heal: [9, 12], n: 4 })] },
+      sk('낙인', 1, 'foe', '맞으면 받는 피해 +30%', { dmg: [2, 4], acc: 95, brand: 1, walk: 1 }), sk('지져 막기', 2, 'ally', '체력 회복 9~12 · 막기 4', { fx: 'heal', heal: [9, 12], n: 4 })] },
     w_censer: { own: 'priest', name: '성스러운 향로', short: '향로', kind: 'blunt', skills: [
-      sk('매운 연기', 1, 'foe', '두 차례 독 피해 3', { dmg: [1, 2], acc: 95, bleed: 2, tox: 1, walk: 1 }), sk('향 피우기', 2, 'all', '모두 체력을 2~4 채운다', { fx: 'healall', heal: [2, 4] })] },
-    a_choir: { own: 'priest', name: '프리스트 로브', strong: 'sound', skills: [sk('막기', 1, 'me', '소리 공격을 받아친다', { fx: 'stance' }), sk('합창', 2, 'all', '모두 피해를 4 막는다', { fx: 'choir', n: 4 })] },
+      sk('매운 연기', 1, 'foe', '2턴간 독 3', { dmg: [1, 2], acc: 95, bleed: 2, tox: 1, walk: 1 }), sk('향 피우기', 2, 'all', '동료 전체 체력 회복 2~4', { fx: 'healall', heal: [2, 4] })] },
+    a_choir: { own: 'priest', name: '프리스트 로브', strong: 'sound', skills: [sk('막기', 1, 'me', '소리 공격 받아치기', { fx: 'stance' }), sk('합창', 2, 'all', '동료 전체 막기 4', { fx: 'choir', n: 4 })] },
     c_bell: { own: 'priest', name: '사일런트 벨', skills: [sk('곁을 지킨다', 1, 'ally', '사경에서 버틸 확률 +10%', { fx: 'watch' })] },
   };
   const g = (t, d, n, c, img, say) => ({ t, d, n, c, img, say });
@@ -55,12 +55,12 @@
   const ARMS = {
     w_great: { trips: '아홉 번', past: '1대 오르한 · 2대 힐다', nth: 3, note: '큰 피해, 여럿 베기', grit: [g('「성스러운」 브로드 소드', '접두사', 5, 1, 'w_great', '성스러운 빛이 로제트를 살렸다'), g('로제트와 대검의 유대', '함께한 탐험 아홉 번', 6, 3, 'w_great', '탐험 아홉 번을 함께한 정이 로제트를 살렸다')] },
     w_bar: { trips: '세 번', past: '1대 힐다', nth: 2, note: '힘 덜 들이고 비틀거리게', grit: [g('「이름난」 우드 메이스', '접두사', 3, 1, 'w_bar', '이름난 무기가 이름값을 하며 로제트를 살렸다'), g('로제트와 방망이의 유대', '함께한 탐험 세 번', 2, 3, 'w_bar', '탐험 세 번을 함께한 정이 로제트를 살렸다')] },
-    w_hinge: { trips: '두 번', past: '1대 보른', nth: 2, note: '적 전체를 비틀거리게 한다', grit: [g('「신령한」 문짝 망치', '접두사', 4, 1, 'w_hinge', '신령한 문짝이 닫히며 죽음을 막아 줬다'), g('로제트와 망치의 유대', '함께한 탐험 두 번', 1, 3, 'w_hinge', '탐험 두 번을 함께한 정이 로제트를 살렸다')] },
+    w_hinge: { trips: '두 번', past: '1대 보른', nth: 2, note: '적 전체 공격 · 비틀거림', grit: [g('「신령한」 문짝 망치', '접두사', 4, 1, 'w_hinge', '신령한 문짝이 닫히며 죽음을 막아 줬다'), g('로제트와 망치의 유대', '함께한 탐험 두 번', 1, 3, 'w_hinge', '탐험 두 번을 함께한 정이 로제트를 살렸다')] },
     w_lance: { trips: '한 번', past: '', nth: 1, note: '후열에서도 찌른다. 세지만 잘 죽는다', grit: [g('로제트와 랜스의 유대', '함께한 탐험 한 번', 1, 3, 'w_lance', '탐험 한 번을 함께한 정이 로제트를 살렸다'), g('「요사스러운」 랜스', '접두사: 피해 +20%의 대가', -8, 0, 'w_lance')] },
     // 핀의 무기 셋
     w_twin: { trips: '네 번', past: '1대 테오', nth: 2, note: '한 번에 두 번 찌른다. 세지만 잘 죽는다', grit: HERO.rogue.grit.slice(1) },
     w_venom: { trips: '여섯 번', past: '1대 테오', nth: 2, note: '독이 세 차례 갉아먹는다', grit: [g('핀과 베놈 대거의 유대', '함께한 탐험 여섯 번', 4, 3, 'w_venom', '탐험 여섯 번을 함께한 정이 핀을 살렸다'), g('「이름난」 베놈 대거', '접두사', 3, 1, 'w_venom', '이름난 무기가 이름값을 하며 핀을 살렸다')] },
-    w_sickle: { trips: '두 번', past: '', nth: 1, note: '적 전체를 벤다', grit: [g('「신령한」 시클', '접두사', 4, 1, 'w_sickle', '신령한 낫이 핀 대신 어둠을 베었다'), g('핀과 시클의 유대', '함께한 탐험 두 번', 1, 3, 'w_sickle', '탐험 두 번을 함께한 정이 핀을 살렸다')] },
+    w_sickle: { trips: '두 번', past: '', nth: 1, note: '적 전체 공격', grit: [g('「신령한」 시클', '접두사', 4, 1, 'w_sickle', '신령한 낫이 핀 대신 어둠을 베었다'), g('핀과 시클의 유대', '함께한 탐험 두 번', 1, 3, 'w_sickle', '탐험 두 번을 함께한 정이 핀을 살렸다')] },
     // 실비의 활 둘, 아네사의 지팡이 셋
     w_long: { trips: '여섯 번', past: '1대 마레 · 2대 요나', nth: 3, note: '한 발이 묵직하다', grit: HERO.archer.grit.slice(0, 2) },
     w_fan: { trips: '두 번', past: '1대 마레', nth: 2, note: '두 발씩, 또는 모두에게', grit: [g('「신령한」 윙 보우', '접두사', 4, 1, 'w_fan', '신령한 활살이 실비를 감싸 줬다'), g('실비와 윙 보우의 유대', '함께한 탐험 두 번', 1, 3, 'w_fan', '탐험 두 번을 함께한 정이 실비를 살렸다')] },
@@ -90,7 +90,7 @@
   const living = (l) => l.filter((x) => !x.dead), find = (S, id) => S.heroes.concat(S.foes).find((x) => x.id === id);
   const int = (S, [a, b]) => a + Math.floor(S.rnd() * (b - a + 1));
   // 적의 버릇. pool: 노릴 수 있는 사람들, 돌려주는 것은 버릇이 가리키는 사람
-  const HABIT = { grudge: '가장 아프게 때린 사람을 노린다', weak: '가장 약해진 사람을 노린다', fresh: '가장 멀쩡한 사람을 노린다' };
+  const HABIT = { grudge: '지난 턴 피해를 가장 많이 준 동료', weak: '체력이 가장 낮은 동료', fresh: '체력 비율이 가장 높은 동료' };
   const fav = (S, f, pool) => { const h = FOE[f.id].habit, top = (k) => pool.reduce((a, x) => (!a || k(x) > k(a) ? x : a), null); return !pool.length ? null : h === 'grudge' ? pool.find((x) => x.id === f.grudge) || null : h === 'weak' ? top((x) => -x.hp) : top((x) => x.hp / x.max); };
   const choose = (S, f, pool, rnd) => { const v = fav(S, f, pool); return !pool.length ? null : v && rnd() < K.habit ? v.id : pool[Math.floor(rnd() * pool.length)].id; };
   // 한 사람을 노리는데 아직 누구인지 모른다
@@ -113,7 +113,7 @@
   const held = (S, h) => { const f = h.pinned && find(S, h.pinned); return !!f && !f.dead && !f.stagger; };
   function why(S, id, i) {
     const h = find(S, GEAR[id].own);
-    return S.over ? '끝났다' : !HERO[h.id].gear.includes(id) ? '들고 있지 않다' : h.dead ? `${h.name}의 장비는 땅에 꽂혀 있다` : held(S, h) ? `${h.name}${(h.name.charCodeAt(h.name.length - 1) - 44032) % 28 ? '이' : '가'} 물려서 움직일 수 없다` : h.still ? `${h.name}${(h.name.charCodeAt(h.name.length - 1) - 44032) % 28 ? '은' : '는'} 막는 중이다` : S.used[id] ? '이번 차례에는 이미 썼다' : i !== undefined && skillOf(id, i).cost > S.pow ? '행동력이 모자란다' : '';
+    return S.over ? '끝났다' : !HERO[h.id].gear.includes(id) ? '들고 있지 않다' : h.dead ? `${h.name}의 장비는 땅에 꽂혀 있다` : held(S, h) ? `${h.name}${(h.name.charCodeAt(h.name.length - 1) - 44032) % 28 ? '이' : '가'} 물려서 움직일 수 없다` : h.still ? `${h.name}${(h.name.charCodeAt(h.name.length - 1) - 44032) % 28 ? '은' : '는'} 막는 중이다` : S.used[id] ? '이번 차례에는 이미 썼다' : i !== undefined && skillOf(id, i).cost > S.pow ? '행동력이 부족해요' : '';
   }
   function targets(S, id, i) {
     const s = skillOf(id, i), own = GEAR[id].own;

@@ -13,9 +13,9 @@
   });
   const foe = (name, hp, prot, r, tip, more) => Object.assign({ name, blow: 'blunt', hp, speed: 4, dodge: 0, prot, skills: ['g_kick'], res: r, tip }, more);
   const FOES = {
-    g_titan: foe('먼저 깬 것', 190, 0.05, res(200, 50, 50, 200), '사슬 감긴 팔이 붙어 있으면 방어 +25%. 눈을 뜨고 있으면 스트레스를 주고 체력을 채운다. 체력이 줄 때마다 행동이 달라진다. 힘을 모을 때 피해 34를 주면 끊긴다.', { boss: true, big: true, size: 2 }),
-    g_arm: foe('사슬 감긴 팔', 64, 0.15, res(200, 60, 25, 200), '부수면 몸의 방어가 떨어지고 내려치기를 못 쓴다. 봉인의 사슬을 더 얻는다.', { still: true, big: true, skills: [] }),
-    g_eye: foe('하늘 눈', 46, 0, res(200, 40, 60, 200), '부수면 바라보기를 못 쓰고 체력도 못 채운다. 감긴 하늘 눈을 더 얻는다.', { still: true, big: true, skills: [] }),
+    g_titan: foe('먼저 깬 것', 190, 0.05, res(200, 50, 50, 200), '사슬 감긴 팔이 있으면 방어 +25% · 하늘 눈이 있으면 스트레스 공격과 체력 회복 · 체력에 따라 행동 변화\n저지: 피해 34', { boss: true, big: true, size: 2 }),
+    g_arm: foe('사슬 감긴 팔', 64, 0.15, res(200, 60, 25, 200), '파괴 시: 몸 방어 감소 · 내려치기 불가 · 봉인의 사슬 추가 획득', { still: true, big: true, skills: [] }),
+    g_eye: foe('하늘 눈', 46, 0, res(200, 40, 60, 200), '파괴 시: 바라보기 불가 · 체력 회복 불가 · 감긴 하늘 눈 추가 획득', { still: true, big: true, skills: [] }),
   };
   for (const k in FOES) Object.defineProperty(D.FOES, k, { enumerable: false, value: FOES[k] });
   Object.defineProperty(D.ENCOUNTERS, 'g_raid', { enumerable: false, value: { name: '먼저 깬 것', silver: 150, foes: ['g_arm', 'g_titan', 'g_eye'], boss: true, fatigue: 18, raid: true } });

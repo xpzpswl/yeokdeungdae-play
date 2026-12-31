@@ -14,7 +14,7 @@
 }
 * { box-sizing: border-box; scrollbar-color: #8f7f60 #1b1916; scrollbar-width: thin; }
 html, body { height: 100%; margin: 0; }
-body { position: relative; display: grid; grid-template-rows: minmax(330px, 1fr) var(--deck); min-width: 960px; min-height: 600px; background: var(--bg); color: var(--ink); font-size: 16px; line-height: 1.4; word-break: keep-all; }
+body { position: relative; display: grid; grid-template-rows: minmax(330px, 1fr) var(--deck); min-width: 960px; min-height: 600px; background: var(--bg); color: var(--ink); font-size: 16px; line-height: 1.4; word-break: keep-all; overflow-wrap: break-word; text-wrap: pretty; } h1, h2, h3 { text-wrap: balance; }
 h1, h2, h3, p, dl, dd { margin: 0; }
 h1, h2, h3 { font-family: var(--brush); }
 button { font: inherit; color: var(--ink); background: none; border: 2px solid transparent; border-image: url(assets/ui/w_btn.webp) 24 fill / 11px / 1px stretch; padding: 6px 12px; cursor: pointer; }

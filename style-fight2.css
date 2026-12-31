@@ -12,7 +12,7 @@
 .picking #pick::before { content: ""; position: absolute; left: -40px; right: -40px; top: -46px; bottom: -40px; background: linear-gradient(#0000, #000c 42%); pointer-events: none; z-index: -1; }
 #pick .sk { display: flex; align-items: center; gap: 12px; padding: 4px 18px; color: #f3e6c8; transition: translate .14s; } #pick .sk > img { flex: none; width: 72px; height: 72px; padding: 5px; box-sizing: border-box; border-radius: 50%; background: radial-gradient(#5a4934, #1a120c); border: 3px solid #a08a5c; }
 #pick .sk .tx { flex: 1; min-width: 0; } #pick .sk .tx b, #pick .sk .tx small { display: block; } #pick .sk .tx small { font-weight: 700; color: #ffd98a; } #pick .sk .co { float: none; margin: 0; text-align: right; white-space: nowrap; } #pick .sk .co .go { float: none; display: block; font-style: normal; font-size: 19px; }
-#pick .sk.on { translate: 0 -10px; border-image: none; border: 4px solid #1a120c; border-radius: 9px 14px 8px 12px; background: linear-gradient(#f6e8c4, #dcc48c); color: #1e130a; box-shadow: 0 0 0 4px #ffc23d, 0 0 26px #ffae1fb0; } #pick .sk.on .tx small, #pick .sk.on .go { color: #8a2413; } #pick .sk.on .d { filter: drop-shadow(0 0 1px #1a120c) drop-shadow(0 0 1px #1a120c); }
+#pick .sk.on { translate: 0 -10px; border-image: none; border: 3px solid #1a120c; border-radius: 9px 14px 8px 12px; background: linear-gradient(#f6e8c4, #dcc48c); color: #1e130a; box-shadow: 0 0 0 4px #ffc23d, 0 0 26px #ffae1fb0; } #pick .sk.on .tx small, #pick .sk.on .go { color: #8a2413; } #pick .sk.on .d { filter: drop-shadow(0 0 1px #1a120c) drop-shadow(0 0 1px #1a120c); }
 #pick[data-n="4"] .sk { gap: 8px; padding: 4px 11px; } #pick[data-n="4"] .sk > img { width: 54px; height: 54px; } #pick[data-n="4"] .sk .tx b { font-size: 22px; line-height: 1.15; } #pick[data-n="4"] .sk .tx small { font-size: 18px; }
 #pick .itm.on em { color: #8a2413; } #pick .itm > img { border: 0; background: none; padding: 0; }
 /* 고를 수 있는 대상: 발밑 고리와 머리 위 화살표. 공격은 붉은색, 도움은 초록색 */
@@ -35,3 +35,7 @@
 #pick[data-n="2"] .sk .tx small { font-size: 18px; line-height: 1.12; } #pick[data-n="2"] .sk .co .go { font-size: 17px; } #pick[data-n="3"] .sk .tx small { font-size: 17px; line-height: 1.08; } #pick[data-n="3"] .sk { padding-top: 2px; padding-bottom: 2px; }
 
 /* 사냥개 보리: 발이 닿는 자리를 기준으로 선다 */
+/* 글 규격: 고르기 전과 고른 뒤의 글자 크기와 줄바꿈이 같다. 「눌러서 쓰기」는 칸을 차지하지 않고 위 모서리에 걸린다 */
+#pick .sk { position: relative; } #pick .sk .tx small { font-size: 18px !important; line-height: 1.15 !important; text-wrap: pretty; } #pick:is([data-n="3"], [data-n="4"]) .sk .tx small { font-size: 17px !important; }
+#pick .sk .go, #pick .itm .go { position: absolute; right: 12px; top: -17px; bottom: auto; width: auto; padding: 1px 12px; float: none; font: 700 18px/1.3 "Malgun Gothic", "Apple SD Gothic Neo", "Noto Sans KR", sans-serif; white-space: nowrap; color: #ffe9a8 !important; background: #6d2418; border: 2px solid #1a120c; border-radius: 5px 8px 4px 7px; }
+.picking .un:not(.can) .nm { opacity: 0; } #pick .gi span, #pick .itm b { text-wrap: balance; }

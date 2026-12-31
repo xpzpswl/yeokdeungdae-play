@@ -89,18 +89,18 @@
     const no = (reason) => ({ ok: false, reason, targets: [], aoe: !!s.aoe });
     const busy = b.sq && b.sq.on && u.side === 'hero' && squadNo(b, u, id);
     if (busy) return no(busy);
-    if (s.ult && !((b.run.rush || 0) >= Lab.FULL)) return no(`기세가 모자라다 (${b.run.rush || 0} / ${Lab.FULL}). 치명타를 내거나 적을 쓰러뜨리면 쌓인다`);
+    if (s.ult && !((b.run.rush || 0) >= Lab.FULL)) return no(`기세가 부족해요 (${b.run.rush || 0} / ${Lab.FULL}). 치명타를 내거나 적을 처치하면 쌓여요`);
     if (!s.from.includes(rank)) return Object.assign(no(STAND[s.from.join('')] || `${s.from.join('·')}번 자리에서만 써요`), { from: s.from });
-    if (s.free && u.slot === 2) return no('한 차례에 한 번만 바꿀 수 있다');
-    if (s.uses && (u.used[id] || 0) >= s.uses) return no('이번 전투에서는 더 쓸 수 없다');
-    if (s.light && b.run.light < -s.light) return no(`등불이 ${-s.light} 필요하다`);
-    if (s.high && u.st.high) return no('이미 칼을 들고 있다');
+    if (s.free && u.slot === 2) return no('한 턴에 한 번만 바꿀 수 있어요');
+    if (s.uses && (u.used[id] || 0) >= s.uses) return no('이번 전투에서는 더 쓸 수 없어요');
+    if (s.light && b.run.light < -s.light) return no(`등불이 ${-s.light} 필요해요`);
+    if (s.high && u.st.high) return no('이미 칼을 들고 있어요');
     let targets;
     if (s.side === 'self') targets = [u];
     else if (s.side === 'foe') {
       targets = b.foes.filter((f) => reaches(b, f, s.ranks));
       const seen = s.aoe ? targets : targets.filter((f) => !Lab.hidden(b, f)); // 숨은 적은 여럿을 치는 기술만 맞는다
-      if (targets.length && !seen.length) return no('숨은 적은 직접 노릴 수 없다');
+      if (targets.length && !seen.length) return no('은신한 적은 직접 노릴 수 없어요');
       targets = seen;
     }
     else {
@@ -108,7 +108,7 @@
       if (s.notSelf) targets = targets.filter((h) => h !== u);
       if (s.swap) targets = targets.filter((h) => Math.abs(rankOf(b, h) - rank) === 1);
     }
-    if (!targets.length) return no(s.side === 'foe' ? '닿는 적이 없다' : '도와줄 동료가 없다');
+    if (!targets.length) return no(s.side === 'foe' ? '사거리에 적이 없어요' : '대상이 될 동료가 없어요');
     return { ok: true, reason: '', targets: targets.map((t) => t.uid), aoe: !!s.aoe };
   }
 
@@ -615,10 +615,10 @@
   function squadNo(b, u, id) {
     const S = b.sq, name = u.name;
     if (S.late.includes(u.uid)) return u.st.held ? `${josa(name, '이', '가')} 묶여 있다. 닻줄을 끊어야 풀린다` : `${josa(name, '이', '가')} 지휘봉에 끌려다닌다. 치유하거나 달래면 풀린다`;
-    if (!S.left.includes(u.uid)) return (S.still || {})[u.uid] ? `${josa(name, '은', '는')} 막는 중이다` : `${josa(name, '은', '는')} 이번 차례에는 더 움직일 수 없다`;
+    if (!S.left.includes(u.uid)) return (S.still || {})[u.uid] ? `${josa(name, '은', '는')} 방어 중이에요` : `${josa(name, '은', '는')} 이번 턴에 더 움직일 수 없어요`;
     const p = partOf(u, id);
-    if (p !== 'p' && p !== 'f' && (S.used[u.uid] || {})[p]) return p === 'm' ? '이번 차례에는 이미 움직였다' : '이번 차례에는 이미 썼다';
-    return costOf(id) > S.pow ? '행동력이 모자란다' : '';
+    if (p !== 'p' && p !== 'f' && (S.used[u.uid] || {})[p]) return p === 'm' ? '이번 턴에 이미 움직였어요' : '이번 턴에 이미 썼어요';
+    return costOf(id) > S.pow ? '행동력이 부족해요' : '';
   }
   const everySkill = (b, u) => skillsOf(u).concat(D.COMMON, Lab.extras(u), Lab.ultOf(b.run, u) || []);
   const able = (b, u) => everySkill(b, u).some((id) => id !== 'pass' && !D.SKILLS[id].free && options(b, u, id).ok);
@@ -807,7 +807,7 @@
     if (!skillsOf(u).includes(skillId) && !D.COMMON.includes(skillId) && Lab.ultOf(b.run, u) !== skillId && !Lab.extras(u).includes(skillId)) return { error: '모르는 기술이다' };
     const o = options(b, u, skillId);
     if (!o.ok) return { error: o.reason };
-    if (!o.targets.includes(targetUid)) return { error: '거기는 노릴 수 없다' };
+    if (!o.targets.includes(targetUid)) return { error: '노릴 수 없는 대상이에요' };
     if (D.SKILLS[skillId].free) { // 차례를 쓰지 않는 행동: 대기열 맨 앞에 다시 선다
       b.active = null;
       emit(b, 'act', u, { name: D.SKILLS[skillId].name, targets: [u.uid] });

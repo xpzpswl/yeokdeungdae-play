@@ -174,7 +174,7 @@
   }
   function tags(u) {
     const t = [], st = u.st;
-    if (u.corpse) return [[u.corpse > 2 ? '길을 막는다' : u.corpse > 1 ? '악취 · 2턴 뒤 터짐' : '다음 턴에 터짐', u.corpse > 1 ? '' : 'bad']];
+    if (u.corpse) return [[u.corpse > 2 ? '길막음' : u.corpse > 1 ? '악취 · 2턴 뒤 터짐' : '다음 턴에 터짐', u.corpse > 1 ? '' : 'bad']];
     if (u.nem) t.push([`숙적 ${u.nem}단계`, 'nemtag']);
     if (u.mutant) t.push([Lab.MUTANTS[u.mutant].name, 'odd']);
     if (u.door) t.push(['사경', 'bad']); // 버틸 확률은 체력 막대에 적는다
@@ -270,15 +270,15 @@
   }
   function summary(b, u, s) {
     if (B.attacks(s)) return `피해 ${B.damageRange(b, u, NEUTRAL, s).join('–')}${s.hits ? ` ×${s.hits}` : ''}`;
-    if (s.free) return '차례를 쓰지 않는다';
-    if (s.riposte) return '도발 · 받아치기';
+    if (s.free) return '턴 소모 없음';
+    if (s.riposte) return '도발 · 반격';
     if (s.heal) return `회복 ${s.heal.join('–')}`;
     if (s.guard) return `${s.guard}턴 보호`;
     if (s.mark) return '도발 · 강화';
     if (s.light > 0) return `등불 +${s.light}`;
-    if (s.buff && !s.stress) return s.side === 'self' ? '나를 강화' : '모두 강화';
+    if (s.buff && !s.stress) return s.side === 'self' ? '자신 강화' : '전체 강화';
     if (s.stress) return `스트레스 −${-s.stress}`;
-    return s.swap ? '한 칸 이동' : '차례 넘기기';
+    return s.swap ? '한 칸 이동' : '턴 넘기기';
   }
   const NEUTRAL = { side: 'foe', prot: 0, dodge: 0, speed: 0, st: { mods: [], mark: 0 } }; // 단추에 적을 기본 피해용
   function drawDetail() {
@@ -319,7 +319,7 @@
     el.innerHTML = `<h3>${u.name} <small>${u.side === 'hero' ? `${u.role} · 스트레스 ${Math.round(u.stress)}` : `체력 ${u.hp}/${u.maxHp}`}</small></h3>
       <p class="line">${u.side === 'hero' ? `치명 <b>${Math.round(D.HEROES[u.key].crit + B.stat(b, u, 'crit') + B.lightOf(run.light).crit)}%</b> ` : ''}속도 <b>${B.stat(b, u, 'speed')}</b> 회피 <b>${B.stat(b, u, 'dodge')}</b> 방어 <b>${pct(B.stat(b, u, 'prot') * 100)}%</b>${u.side === 'foe' && Lab.on(run, 'f_kin') ? `<span class="kin">${Lab.KINDS[Lab.foeKind(u.key)]}</span>` : ''}</p>
       <div class="res">${[['stun', '기절'], ['bleed', '출혈'], ['blight', '부식'], ['move', '이동']].map(([k, n]) => `<span class="${k}">${n}<b>${B.resist(b, u, k) >= 200 ? '면역' : B.resist(b, u, k) + '%'}</b></span>`).join('')}</div>
-      ${`<p class="tip">${u.nem ? `<b class="badtext">숙적</b>: 보통 적보다 훨씬 질기고 세다. 쓰러뜨리면 현상금 은화 ${Lab.bounty(u.nem)}, 모두의 스트레스 −10. ` : ''}${u.side === 'foe' && Lab.study(run, u.key) ? `<b>도감</b>: 이 적에게 피해 +${Math.round(Lab.study(run, u.key) * 100)}%. ` : ''}${u.mutant ? `<b class="badtext">${Lab.MUTANTS[u.mutant].name}</b>: ${Lab.MUTANTS[u.mutant].desc} ` : ''}${u.side === 'foe' ? Lab.foeTip(run, u) : ''}${(u.cracks || []).map((c) => ` <span class="badtext">${D.CRACKS[c].name}: ${D.CRACKS[c].desc}</span>`).join('')}${HU.habitText(run, u)}${u.virtue ? ` ${D.VIRTUES[u.virtue].name}: ${D.VIRTUES[u.virtue].desc}` : ''}${u.temper ? ` 성격 「${D.TEMPERS[u.temper].name}」, 무너지면 「${D.CRACKS[u.fate].name}」이 되기 쉽다.` : ''}${u.side === 'hero' ? ' ' + Lab.about(run, u).map(([n, t]) => `「${n}」 ${t}`).join(' · ') : ''}</p>`}`;
+      ${`<p class="tip">${u.nem ? `<b class="badtext">숙적</b>: 보통 적보다 훨씬 질기고 세다. 쓰러뜨리면 현상금 은화 ${Lab.bounty(u.nem)}, 모두의 스트레스 −10. ` : ''}${u.side === 'foe' && Lab.study(run, u.key) ? `<b>도감</b>: 이 적에게 피해 +${Math.round(Lab.study(run, u.key) * 100)}%. ` : ''}${u.mutant ? `<b class="badtext">${Lab.MUTANTS[u.mutant].name}</b>: ${Lab.MUTANTS[u.mutant].desc} ` : ''}${u.side === 'foe' ? Lab.foeTip(run, u).replace(/\n/g, ' / ') : ''}${(u.cracks || []).map((c) => ` <span class="badtext">${D.CRACKS[c].name}: ${D.CRACKS[c].desc}</span>`).join('')}${HU.habitText(run, u)}${u.virtue ? ` ${D.VIRTUES[u.virtue].name}: ${D.VIRTUES[u.virtue].desc}` : ''}${u.temper ? ` 성격 「${D.TEMPERS[u.temper].name}」, 무너지면 「${D.CRACKS[u.fate].name}」이 되기 쉽다.` : ''}${u.side === 'hero' ? ' ' + Lab.about(run, u).map(([n, t]) => `「${n}」 ${t}`).join(' · ') : ''}</p>`}`;
   }
   // 별명이 있는 장비는 별명으로만 적는다
   const nick = (t) => run.party.reduce((s, h) => YD.gear.items(h).reduce((x, it) => (it.nick ? x.split(YD.gear.nameOf(it)).join(`「${it.nick}」`) : x), s), t);

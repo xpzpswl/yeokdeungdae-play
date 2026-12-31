@@ -34,12 +34,12 @@
   const NONE = { bandage: '다친 동료가 없다', tea: '지친 동료가 없다', i_bait: '미끼를 물 만한 적이 없다', i_bell: '강력한 공격을 준비 중인 적이 없다', i_pot: '전열에 적이 없다' };
   const solo = (id) => ['oil', 'i_pot', 'i_smoke'].includes(id); // 고르지 않고 바로 쓴다
   function blocked(b, id) {
-    if (!b || b.over || !b.sq || !b.sq.on) return '우리 차례에만 쓸 수 있다';
-    if (!D.ITEMS[id] || !all.includes(id)) return '전투에서는 쓸 수 없다';
-    if (D.ITEMS[id].use === 'walk') return '싸우기 전에 미리 써야 한다';
+    if (!b || b.over || !b.sq || !b.sq.on) return '우리 턴에만 쓸 수 있어요';
+    if (!D.ITEMS[id] || !all.includes(id)) return '전투에서는 쓸 수 없어요';
+    if (D.ITEMS[id].use === 'walk') return '전투 전에 미리 써야 해요';
     if (!(have(b.run, id) > 0)) return '남은 것이 없다';
-    if (b.itemAt === b.round) return '한 턴에 하나씩만 쓸 수 있다';
-    if (b.sq.pow < COST) return '행동력이 모자란다';
+    if (b.itemAt === b.round) return '한 턴에 하나만 쓸 수 있어요';
+    if (b.sq.pow < COST) return '행동력이 부족해요';
     if (id === 'oil') return b.run.light >= 95 ? '등불이 이미 가득하다' : '';
     if (id === 'i_smoke') return b.smoke ? '이미 연기가 자욱하다' : (Lab.fleeOdds(b) || 0) >= 100 ? '지금도 언제든 달아날 수 있다' : '';
     return targets(b, id).length ? '' : NONE[id] || '';
@@ -48,9 +48,9 @@
   function use(b, id, to, by) {
     const why = blocked(b, id); if (why) return { error: why };
     const l = targets(b, id), t = l.find((u) => u.uid === to);
-    if (!solo(id) && !t) return { error: '거기에는 쓸 수 없다' };
+    if (!solo(id) && !t) return { error: '쓸 수 없는 대상이에요' };
     const bait = id === 'i_bait' && lured(b, t).find((h) => h.uid === by);
-    if (id === 'i_bait' && !bait) return { error: '그 자리는 노릴 수 없다' };
+    if (id === 'i_bait' && !bait) return { error: '노릴 수 없는 자리예요' };
     const C = B().core, josa = YD.util.josa, name = D.ITEMS[id].name;
     return B().aside(b, () => {
       b.run.items[id]--; b.itemAt = b.round; b.sq.pow -= COST;

@@ -55,19 +55,19 @@
   });
   const res = (stun, bleed, blight, move) => ({ stun, bleed, blight, move });
   Object.assign(D.FOES, {
-    f_cart: { name: '짐수레 짐승', blow: 'blunt', hp: 38, speed: 2, dodge: 0, prot: 0.1, size: 2, skills: ['f_ram', 'f_spill', 'f_stomp'], res: res(55, 20, 40, 85), tip: '두 열을 차지한다. 앞의 둘을 한꺼번에 들이받아 대열을 흩뜨린다. 뒤로 밀어 놓으면 소금만 쏟는다. 출혈에 약하다.' },
-    f_giant: { name: '물먹은 거인', blow: 'blunt', hp: 40, speed: 1, dodge: 0, prot: 0.05, size: 2, skills: ['f_fist', 'f_soak', 'f_gush'], res: res(50, 15, 70, 80), tip: '두 열을 차지한다. 주먹에 맞으면 기절하기 쉽고, 물을 들이켜 체력을 채운다. 몸에서 물이 새서 출혈에 약하고, 부식에는 강하다.' },
-    f_crab: { name: '닻게', blow: 'slash', hp: 34, speed: 3, dodge: 0, prot: 0.3, size: 2, skills: ['f_pinch', 'f_cast', 'f_barnacle'], res: res(50, 55, 15, 90), tip: '두 열을 차지한다. 닻을 던져 후열을 끌어낸다. 껍데기가 단단하니 방어를 무시하는 부식을 써라.' },
-    f_guest: { name: '불 없는 손님', blow: 'slash', hp: 62, speed: 7, dodge: 8, prot: 0, boss: true, big: true, skills: ['f_cold', 'f_seat', 'f_snuff'], res: res(200, 40, 40, 80), tip: '등불이 25 이하면 찾아온다. 한 턴에 두 번 움직이고, 지친 동료를 노린다. 달아나려고 하면 언제든 반드시 달아날 수 있다.' },
-    f_collector: { name: '수금원', blow: 'blunt', hp: 66, speed: 3, dodge: 0, prot: 0.2, boss: true, big: true, size: 2, skills: ['f_levy', 'f_stamp', 'f_drag'], res: res(200, 80, 25, 110), tip: '짐이 무거우면 찾아온다. 한 턴에 두 번 움직이고, 은화를 빼앗아 간다. 부식에 약하다. 달아나려고 하면 언제든 반드시 달아날 수 있다.' },
+    f_cart: { name: '짐수레 짐승', blow: 'blunt', hp: 38, speed: 2, dodge: 0, prot: 0.1, size: 2, skills: ['f_ram', 'f_spill', 'f_stomp'], res: res(55, 20, 40, 85), tip: '2칸 차지 · 전열 전체 공격 · 대열 교란\n공략: 후열로 밀면 「소금 쏟기」만 사용' },
+    f_giant: { name: '물먹은 거인', blow: 'blunt', hp: 40, speed: 1, dodge: 0, prot: 0.05, size: 2, skills: ['f_fist', 'f_soak', 'f_gush'], res: res(50, 15, 70, 80), tip: '2칸 차지 · 기절 공격 · 체력 회복' },
+    f_crab: { name: '닻게', blow: 'slash', hp: 34, speed: 3, dodge: 0, prot: 0.3, size: 2, skills: ['f_pinch', 'f_cast', 'f_barnacle'], res: res(50, 55, 15, 90), tip: '2칸 차지 · 후열 당기기 · 높은 방어' },
+    f_guest: { name: '불 없는 손님', blow: 'slash', hp: 62, speed: 7, dodge: 8, prot: 0, boss: true, big: true, skills: ['f_cold', 'f_seat', 'f_snuff'], res: res(200, 40, 40, 80), tip: '등불 25 이하에서 등장 · 한 턴에 2회 행동\n우선 대상: 스트레스가 가장 높은 동료\n퇴각: 항상 성공' },
+    f_collector: { name: '수금원', blow: 'blunt', hp: 66, speed: 3, dodge: 0, prot: 0.2, boss: true, big: true, size: 2, skills: ['f_levy', 'f_stamp', 'f_drag'], res: res(200, 80, 25, 110), tip: '짐이 무거우면 등장 · 한 턴에 2회 행동 · 은화 강탈\n퇴각: 항상 성공' },
   });
   // still: 스스로 움직이지 않는 것(화분, 닻줄, 부위). 도감과 목록에는 나오지 않는다
   const still = (name, hp, prot, r, tip) => ({ name, blow: 'blunt', hp, speed: 0, dodge: 0, prot, still: true, big: true, skills: [], res: r, tip });
   const PARTS = {
-    f_pot: still('유리꽃 화분', 9, 0, res(200, 20, 20, 25), '때가 되면 유리꽃이 피면서 꽃가루가 터진다. 피기 전에 깨뜨려라. 온실지기가 쓰러지면 같이 시든다.'),
-    f_chain: still('닻줄', 11, 0.1, res(200, 200, 20, 200), '동료 한 명을 붙잡고 있다. 끊으면 풀려난다. 그냥 두면 3턴 동안 움직이지 못한다.'),
-    f_hand: still('움켜쥔 손', 34, 0.1, res(200, 40, 40, 200), '등을 삼킨 자의 손. 부수면 할퀴지 못하고, 주는 피해도 모두 25% 줄어든다.'),
-    f_lamp: still('삼킨 등불', 26, 0, res(200, 60, 40, 200), '등을 삼킨 자는 여기로 빛을 먹고 체력을 채운다. 부수면 더는 못 채우지만, 우리 등불도 25 어두워진다.'),
+    f_pot: still('유리꽃 화분', 9, 0, res(200, 20, 20, 25), '시간이 지나면 유리꽃 등장 · 꽃가루 폭발\n공략: 피기 전에 파괴 · 온실지기 처치 시 소멸'),
+    f_chain: still('닻줄', 11, 0.1, res(200, 200, 20, 200), '동료 1명 속박 · 최대 3턴\n해제: 닻줄 파괴'),
+    f_hand: still('움켜쥔 손', 34, 0.1, res(200, 40, 40, 200), '파괴 시: 할퀴기 불가 · 적 피해 −25%'),
+    f_lamp: still('삼킨 등불', 26, 0, res(200, 60, 40, 200), '파괴 시: 적 회복 불가 · 우리 등불 −25'),
   };
   for (const k in PARTS) Object.defineProperty(D.FOES, k, { enumerable: false, value: PARTS[k] });
   D.SKILLS.vanish.hide = 2;
@@ -379,14 +379,14 @@
 
   // ---------- 화면에 적을 글 ----------
   const TIPS = {
-    foreman: '빈자리에 광부를 부른다. 광부 하나마다 방어 +10%. 갱도장이 쓰러지면 광부도 사라지니, 어느 쪽부터 칠지 골라라. 번호를 부르면 피해 14를 주거나 기절시켜서 끊는다.',
-    gardener: '빈자리에 화분을 심는다. 두 턴 뒤에 유리꽃이 피니 그 전에 깨라. 거름을 주면 다음은 가지치기다. 피해 13을 주거나, 기절시키거나, 자리를 옮겨서 끊어라.',
-    lungkeeper: '두 열을 차지한다. 홀수 턴에는 숨을 들이마시고(받는 피해 +30%), 짝수 턴에는 내쉰다(−40%). 큰 기술은 들이마실 때 써라. 숨을 모으면 피해 12를 주거나, 기절시키거나, 자리를 옮겨서 끊어라.',
-    conductor: '한 명을 가리켜 다음 턴 끝에 동료를 치게 한다. 그 사람을 치료하거나 달래 주면 풀린다. 지휘자를 기절시켜도 풀린다. 합창은 피해 12를 줘서 끊어라.',
-    captain: '한 명을 닻줄로 묶는다. 맨 앞에 생긴 닻줄을 끊어서 구해라. 선장이 쓰러져도 풀린다. 물이 빠지면 다음은 파도다. 피해 15를 줘서 끊어라.',
-    boss: '손, 입, 등불이 한 몸이다. 손을 부수면 약해진다. 등불을 부수면 체력을 못 채우지만, 우리도 어두워진다. 입을 쓰러뜨리면 끝난다. 어둠을 들이마실 때는 입에 피해 18을 줘라.',
+    foreman: '빈자리에 광부 소환 · 광부 1명당 방어 +10% · 갱도장 처치 시 광부 퇴장\n저지: 피해 14 · 기절 · 이동',
+    gardener: '빈자리에 화분 설치 · 2턴 뒤 유리꽃 등장\n공략: 피기 전에 화분 파괴\n저지: 피해 13 · 기절 · 이동',
+    lungkeeper: '2칸 차지 · 홀수 턴 받는 피해 +30% · 짝수 턴 받는 피해 −40%\n공략: 홀수 턴에 강한 기술 사용\n저지: 피해 12 · 기절 · 이동',
+    conductor: '동료 1명을 조종해 다른 동료 공격\n해제: 체력 회복 · 스트레스 감소 · 지휘자 기절\n저지: 피해 12 · 기절 · 이동',
+    captain: '동료 1명을 닻줄로 속박\n해제: 닻줄 파괴 · 선장 처치\n저지: 피해 15 · 기절 · 이동',
+    boss: '손 파괴 시 피해 감소 · 등불 파괴 시 회복 불가, 우리 등불 감소\n승리: 입 처치\n저지: 입에 피해 18',
   };
-  const foeTip = (run, u) => (news(run) && (u.body || u.key !== 'boss') && TIPS[u.key] ? TIPS[u.key] : D.FOES[u.key].tip + (u.key === 'moth' && on(run, 'f_hide') ? ' 재 속에 숨으면 여럿을 때리는 기술로만 맞힐 수 있다.' : ''));
+  const foeTip = (run, u) => (news(run) && (u.body || u.key !== 'boss') && TIPS[u.key] ? TIPS[u.key] : D.FOES[u.key].tip + (u.key === 'moth' && on(run, 'f_hide') ? '\n은신 중: 광역 기술로만 공격 가능' : ''));
   // 몸에 걸린 표시: [글, 색]
   function signs(b, u) {
     const t = [], st = u.st || {};
@@ -401,9 +401,9 @@
   }
   // 머리 위에 띄우는 예고: [큰 글, 작은 글]
   function notice(b, u) {
-    if (u.grow) return [`${u.grow}턴 뒤 핀다`, '그 전에 깨뜨려라'];
-    if (u.holds && hero(b, u.holds)) return [`${hero(b, u.holds).name} 붙잡음`, `끊어라 · ${u.left}턴`];
-    if (u.st && u.st.puppet) return ['동료를 친다', '치료하거나 달래면 풀림'];
+    if (u.grow) return [`개화까지 ${u.grow}턴`, '그 전에 파괴'];
+    if (u.holds && hero(b, u.holds)) return [`${hero(b, u.holds).name} 속박`, `파괴하면 해제 · ${u.left}턴 남음`];
+    if (u.st && u.st.puppet) return ['동료 공격', '체력 회복 · 스트레스 감소로 해제'];
     return null;
   }
 

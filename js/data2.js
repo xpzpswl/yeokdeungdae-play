@@ -9,7 +9,7 @@
     // 나이트
     cleave: { name: '대검 베기', from: [1, 2], side: 'foe', ranks: [1, 2], mod: 0.1, acc: 88, crit: 5, desc: '크게 벤다.' },
     charge: { name: '돌격', from: [2, 3, 4], side: 'foe', ranks: [1, 2, 3], mod: 0.15, acc: 88, crit: 6, selfMove: -1, desc: '한 열 앞으로 나가며 찌른다.' },
-    riposte: { name: '반격 자세', from: [1, 2], side: 'self', ranks: [1, 2, 3, 4], riposte: 2, mark: 2, buff: [['prot', 0.1, 2]], desc: '2턴간 적의 공격을 끌어온다. 방어 +10%. 한 번 반격.' },
+    riposte: { name: '반격 자세', from: [1, 2], side: 'self', ranks: [1, 2, 3, 4], riposte: 2, mark: 2, buff: [['prot', 0.1, 2]], desc: '2턴간 도발, 방어 +10%. 반격 1회.' },
     oath: { name: '맹세', from: [1, 2, 3], side: 'ally', ranks: [1, 2, 3, 4], aoe: true, stress: -3, buff: [['prot', 0.1, 2]], uses: 2, desc: '2턴간 모두 방어 +10%. 스트레스 −3.' },
     pommel: { name: '칼자루 치기', from: [1, 2], side: 'foe', ranks: [1, 2], mod: -0.55, acc: 92, crit: 0, stun: 110, desc: '기절.' },
     sunder: { name: '갑옷 부수기', from: [1, 2], side: 'foe', ranks: [1, 2], mod: -0.2, acc: 92, crit: 3, debuff: [['prot', -0.25, 3]], desc: '3턴간 적 방어 −25%.' },
@@ -26,7 +26,7 @@
     toss: { name: '메치기', from: [1, 2], side: 'foe', ranks: [1, 2], mod: -0.25, acc: 90, crit: 3, push: 2, move: 115, desc: '두 열 뒤로 내던진다.' },
     breathe: { name: '숨 고르기', from: [1, 2, 3, 4], side: 'self', ranks: [1, 2, 3, 4], heal: [5, 8], stress: -6, uses: 2, desc: '내 체력 회복. 스트레스 −6.' },
     whirl: { name: '돌려차기', from: [1, 2], side: 'foe', ranks: [1, 2], aoe: true, mod: -0.45, acc: 88, crit: 2, stun: 70, desc: '앞의 두 열을 찬다. 가끔 기절.' },
-    taunt: { name: '덤벼!', from: [1, 2, 3], side: 'self', ranks: [1, 2, 3, 4], mark: 2, buff: [['dodge', 12, 2], ['dmg', 0.2, 2]], desc: '2턴간 적의 공격을 끌어온다. 회피 +12, 피해 +20%.' },
+    taunt: { name: '덤벼!', from: [1, 2, 3], side: 'self', ranks: [1, 2, 3, 4], mark: 2, buff: [['dodge', 12, 2], ['dmg', 0.2, 2]], desc: '2턴간 도발, 회피 +12, 피해 +20%.' },
     // 사제
     mend: { name: '치유의 기도', from: [2, 3, 4], side: 'ally', ranks: [1, 2, 3, 4], heal: [5, 9], desc: '한 명 체력 회복. 사경에서 살린다.' },
     hymn: { name: '찬송', from: [3, 4], side: 'ally', ranks: [1, 2, 3, 4], aoe: true, stress: -7, uses: 2, desc: '모두 스트레스 −7.' },
@@ -103,15 +103,15 @@
   });
   const foe = (name, blow, hp, speed, dodge, prot, skills, stun, bleed, blight, move, tip, big) => ({ name, blow, hp, speed, dodge, prot, skills, res: { stun, bleed, blight, move }, tip, big: !!big });
   Object.assign(D.FOES, {
-    miner: foe('소금 광부', 'blunt', 20, 3, 3, 0.15, ['pickaxe', 'saltdust'], 35, 55, 20, 35, '전열에서 곡괭이를 휘두른다. 바싹 말라서 출혈은 잘 안 듣고, 부식에 약하다.'),
-    spider: foe('결정 거미', 'slash', 13, 8, 15, 0, ['prick', 'web'], 25, 45, 30, 15, '약한 동료를 골라 찌른다. 몸이 가벼워서 잘 밀리고 잘 끌려온다.'),
-    bloom: foe('유리꽃', 'slash', 19, 2, 0, 0, ['pollen', 'nectar', 'snap'], 20, 15, 60, 25, '뒤에서 제 무리를 치료한다. 앞으로 끌어내면 물기만 한다. 출혈에 약하고 부식에 강하다.'),
-    novice: foe('침묵 수도자', 'blunt', 16, 5, 7, 0, ['hush', 'mute'], 25, 25, 30, 30, '지친 동료를 노려봐 스트레스를 크게 올린다. 먼저 쓰러뜨리는 게 좋다.'),
-    sailor: foe('젖은 선원', 'blunt', 24, 3, 2, 0.05, ['oar', 'bilge'], 35, 25, 55, 45, '노로 때려 우리 대열을 민다. 물에 불어서 부식에 강하고 출혈에 약하다.'),
-    foreman: foe('갱도장', 'blunt', 70, 3, 2, 0.15, ['bucket', 'rollcall'], 70, 55, 30, 90, '번호를 부르면 다음 차례에 굴을 무너뜨려 모두를 때린다. 그 전에 피해 14를 주거나 기절시켜라.', true),
-    gardener: foe('온실지기', 'slash', 64, 5, 6, 0.05, ['shears', 'sow'], 60, 30, 55, 70, '거름을 주면 다음 차례에 가장 약한 동료를 가위로 자른다. 피해 13을 주거나, 기절시키거나, 자리를 옮겨서 끊어라.', true),
-    conductor: foe('무언 지휘자', 'slash', 60, 6, 9, 0, ['baton', 'crescendo'], 60, 35, 35, 60, '스트레스로 무너뜨린다. 숨을 죽이면 다음 차례가 합창이다. 피해 12를 주거나, 기절시키거나, 자리를 옮겨서 끊어라.', true),
-    captain: foe('가라앉은 선장', 'blunt', 78, 3, 2, 0.15, ['anchorhit', 'haul', 'ebb'], 70, 40, 50, 90, '닻으로 기절시키고 후열을 끌어낸다. 물이 빠지면 다음은 파도다. 그 전에 피해 15를 줘서 끊어라.', true),
+    miner: foe('소금 광부', 'blunt', 20, 3, 3, 0.15, ['pickaxe', 'saltdust'], 35, 55, 20, 35, '전열 공격'),
+    spider: foe('결정 거미', 'slash', 13, 8, 15, 0, ['prick', 'web'], 25, 45, 30, 15, '출혈 공격\n우선 대상: 체력이 가장 낮은 동료'),
+    bloom: foe('유리꽃', 'slash', 19, 2, 0, 0, ['pollen', 'nectar', 'snap'], 20, 15, 60, 25, '적 전체 회복\n공략: 1열로 당기면 회복 불가'),
+    novice: foe('침묵 수도자', 'blunt', 16, 5, 7, 0, ['hush', 'mute'], 25, 25, 30, 30, '강한 스트레스 공격\n우선 대상: 스트레스가 가장 높은 동료'),
+    sailor: foe('젖은 선원', 'blunt', 24, 3, 2, 0.05, ['oar', 'bilge'], 35, 25, 55, 45, '동료를 뒤로 밀기'),
+    foreman: foe('갱도장', 'blunt', 70, 3, 2, 0.15, ['bucket', 'rollcall'], 70, 55, 30, 90, '다음 턴 전체 공격 준비\n저지: 피해 14 · 기절 · 이동', true),
+    gardener: foe('온실지기', 'slash', 64, 5, 6, 0.05, ['shears', 'sow'], 60, 30, 55, 70, '다음 턴 체력이 가장 낮은 동료에게 강력한 공격 준비\n저지: 피해 13 · 기절 · 이동', true),
+    conductor: foe('무언 지휘자', 'slash', 60, 6, 9, 0, ['baton', 'crescendo'], 60, 35, 35, 60, '스트레스 공격 · 다음 턴 전체 공격 준비\n저지: 피해 12 · 기절 · 이동', true),
+    captain: foe('가라앉은 선장', 'blunt', 78, 3, 2, 0.15, ['anchorhit', 'haul', 'ebb'], 70, 40, 50, 90, '기절 · 후열 당기기 · 다음 턴 전체 공격 준비\n저지: 피해 15 · 기절 · 이동', true),
   });
   const enc = (name, silver, foes, extra) => Object.assign({ name, silver, foes }, extra);
   const elite = { relics: true, picks: 2 };

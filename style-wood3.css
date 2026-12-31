@@ -4,3 +4,10 @@
 .sp-card i { z-index: 2; background: none; border: 1px solid transparent; border-image: url(assets/ui/w_row.webp) 24 44 fill / 6px 11px / 2px 4px stretch; } .sp-card.item i { background: none; }
 .cf-chips span, .sp-chips > * { background: none; border: 1px solid transparent; border-image: url(assets/ui/w_row.webp) 24 44 fill / 7px 13px / 2px stretch; border-radius: 0; } .sp-chips .on { background: none; border-image-source: url(assets/ui/w_row_on.webp); } .sp-tell { background: none; box-shadow: none; border: 2px solid transparent; border-image: url(assets/ui/w_info.webp) 16 fill / 10px / 3px stretch; }
 #panel .supply button, #panel .home, #panel .order button, #panel .swap { background: none; border: 2px solid transparent; border-image: url(assets/ui/w_btn.webp) 24 fill / 10px / 0 stretch; border-radius: 0; } #panel .arm { background: none; border: 2px solid transparent; border-image: url(assets/ui/w_row.webp) 24 44 fill / 9px 17px / 0 stretch; border-radius: 0; box-shadow: none; }
+/* 글 규격: 칸에 맞춰 자르지 않고 줄을 바꾼다. 카드는 글이 길면 위로 자란다 */
+.ms-gear em, .fg-grid em { white-space: normal !important; overflow: visible !important; line-height: 1.25 !important; } .ms-gear b { font-size: calc(var(--u) * 3.8); }
+.fg-st { max-height: none !important; line-height: 1.3; } .v-pick .fg-card { height: auto !important; min-height: calc(var(--u) * 63); max-height: calc(var(--u) * 74); }
+.gw-node em { white-space: normal; text-align: right; }
+.nk .nk-gears strong { height: auto !important; min-height: 2.4em; font-size: calc(var(--u) * 4.1); }
+#town:has(.room > header .sd-call) .ms.v-room .hl-say, #town:has(.room > header .sd-call) .nk.v-room .hl-say { top: calc(var(--bar0) + var(--u) * 8.5) !important; } /* 「이야기하기」 단추와 말풍선이 닿지 않게 */
+.ch-list small { -webkit-line-clamp: 3; }
