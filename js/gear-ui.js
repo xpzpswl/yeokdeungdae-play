@@ -153,7 +153,7 @@
   }
 
   const pageCard = (p) => (p ? `<p class="gl-got evo-${p.k}">${YD.art.icon('blueprint')}<span><b>비전서를 주웠다</b>${esc(p.text)}</span></p>` : '');
-  const TABS = { stat: ['능력', (it) => `<div class="gw-stat">${U().stats(it)}</div>`], evo: ['진화', tree], past: ['이력', (it) => tale(it) + U().history(it)] };
+  const TABS = { stat: ['능력', (it) => `<div class="gw-stat">${U().stats(it)}</div>`], evo: ['진화', tree], past: ['이력', (it) => YD.heirUI.line(it)] };
   function draw() {
     const it = find(cur);
     if (!it) return;
@@ -163,7 +163,7 @@
       <div class="gw-body" data-tab="${tab}">${TABS[tab][1](it)}</div></div>`, 'wide gwbox');
     document.querySelector('.gw-body').scrollTop = top;
   }
-  function open(id, t) { cur = id; tab = t || 'stat'; if (find(id)) draw(); }
+  function open(id, t) { YD.heirUI.reset(); cur = id; tab = t || 'stat'; if (find(id)) draw(); }
 
   // ---------- 견주기 ----------
   // 지금 낀 것과 바꾸면 달라지는 것: [글, 좋은가]
@@ -262,5 +262,5 @@
     }
     if (d.gw === 'pack') { YD.sound.play('click'); YD.ui.toReward(); }
   });
-  YD.gearUI = { hearts, named, kin, tale, rise, riseSay, risen, heart, mood, tag, wills, owed, ties, tied, remember, minds, trace, skillsNow, woke, pageCard, open, found, reveal, news, shine, fame, graves, diff, chips, burst };
+  YD.gearUI = { item: find, hearts, named, kin, tale, rise, riseSay, risen, heart, mood, tag, wills, owed, ties, tied, remember, minds, trace, skillsNow, woke, pageCard, open, found, reveal, news, shine, fame, graves, diff, chips, burst };
 })(window);

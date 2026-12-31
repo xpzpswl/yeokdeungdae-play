@@ -363,7 +363,7 @@
     delete c.tut;
     if (id === 'raid') c.mat.m_trace -= TRACE;
     const ex = D.EXPEDITIONS[id], rng = roll(c), party = c.party.map((u) => hero(c, u));
-    party.forEach((h) => { G.sync(h); delete h.g_by; delete h.g_kin; delete h.g_end; G.items(h).forEach((it) => G.mark(it, h)); });
+    party.forEach((h) => { G.sync(h); delete h.g_by; delete h.g_key; delete h.g_kin; delete h.g_end; G.items(h).forEach((it) => G.mark(it, h)); });
     const run = Run.newRun(rng.int(1, 1e9), { party, items: Object.assign({}, c.items), expedition: id });
     run.g = { tier: G.TIER[id], mode: c.mode }; run.lore = Object.assign({}, c.lore); run.pages = [];
     if (nail) run.g.tier = P2.tier(step);
@@ -413,7 +413,7 @@
       if (!h) return;
       if (lose && !rule.lost) it.log.back++; // 쉬움에서는 장비가 스스로 돌아온다
       if (!lose && run.end !== 'retreat' && !dead.length) it.log.clean = (it.log.clean || 0) + 1;
-      if (dead.includes(h)) { e.end = ex.name; e.cause = h.g_by || '어둠'; } else if (!lose && run.end !== 'retreat') e.clears = (e.clears || 0) + 1;
+      if (dead.includes(h)) { e.end = ex.name; e.cause = h.g_by || '어둠'; if (h.g_key) e.foe = h.g_key; } else if (!lose && run.end !== 'retreat') e.clears = (e.clears || 0) + 1;
       const was = G.tagOf(it);
       const tail = (s, a, b) => josa(s, a, b).slice(s.length);
 G.grow(it, c.lore).forEach((g) => {

@@ -398,7 +398,7 @@
     const wasCorpse = dst.corpse;
     Lab.reveal(b, dst);
     log(b, `${src.name}의 ${s.name}: ${dst.name}${wasCorpse ? '의 시체' : ''}에게 피해 ${n}${crit ? ' (치명타!)' : ''}`);
-    if (dst.side === 'hero') { const p = Math.max(0, Math.min(0.9, stat(b, dst, 'prot'))); credit(b, dst.uid, 'block', Math.round((n * p) / (1 - p)) + (stood ? n : 0)); dst.g_by = src.name; dst.g_kin = Lab.foeKind(src.key); } // 쓰러지면 사망 원인이 된다
+    if (dst.side === 'hero') { const p = Math.max(0, Math.min(0.9, stat(b, dst, 'prot'))); credit(b, dst.uid, 'block', Math.round((n * p) / (1 - p)) + (stood ? n : 0)); dst.g_by = src.name; dst.g_key = src.thief ? '' : src.key; dst.g_kin = Lab.foeKind(src.key); } // 쓰러지면 사망 원인이 된다
     hurt(b, dst, n, { crit });
     if (!wasCorpse) Lab.struck(b, src, dst, n, crit);
     if (s.loot && !wasCorpse) { b.run.silver += s.loot; emit(b, 'status', src, { text: `은화 +${s.loot}` }); }

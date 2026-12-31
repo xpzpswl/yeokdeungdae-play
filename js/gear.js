@@ -417,6 +417,7 @@
   function mark(it, h) {
     let e = it.log.who.find((x) => x.uid === h.uid);
     if (!e) it.log.who.push((e = { uid: h.uid, name: h.name, role: h.role, age: ageOf(h), trips: 0, clears: 0, kills: 0 }));
+    e.key = h.key; if (h.skin) e.skin = h.skin; else delete e.skin; // 이력에 그릴 모습
     it.log.cur = h.uid; e.trips++;
   }
 

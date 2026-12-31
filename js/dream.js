@@ -134,7 +134,7 @@
     const mine = ready(c); mine.n++;
     const seed = (makeRng(((c.seed || 1) ^ Math.imul(mine.n, 0x9e3779b1)) >>> 0).int(1, 1e9)), z = JSON.parse(JSON.stringify(Object.assign({}, c, { run: undefined }))); // 베낀 용병단
     const party = z.party.map((u) => z.roster.find((h) => h.uid === u));
-    party.forEach((h) => { G.sync(h); Object.assign(h, { stress: 0, cracks: [], virtue: null, gloom: 0, st: {}, used: {}, door: false }); delete h.g_by; delete h.g_kin; h.hp = h.maxHp; });
+    party.forEach((h) => { G.sync(h); Object.assign(h, { stress: 0, cracks: [], virtue: null, gloom: 0, st: {}, used: {}, door: false }); delete h.g_by; delete h.g_key; delete h.g_kin; h.hp = h.maxHp; });
     const run = R.newRun(seed, { party, items: { oil: 0, bandage: 2, tea: 1 }, expedition: 'dream' });
     run.g = { tier: 5, mode: c.mode }; run.lore = {}; run.pages = [];
     Object.assign(run, { gm: {}, loot: [], kept: [], left: [], broke: {}, pile: null, pick: null, k0: {} });

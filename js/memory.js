@@ -38,7 +38,7 @@
   const wait = (it) => it.log.who.filter((e) => e.mem && !e.mem.got && !e.mem.skip);
   const still = (it) => { const out = {}; held(it).forEach((e) => { const m = MEM[e.mem.got]; if (m.mod && !m.when) for (const k in m.mod) out[k] = (out[k] || 0) + m.mod[k]; }); return out; }; // 늘 걸리는 것: gear.js의 statsOf가 더한다
   const hash = (s) => [...s].reduce((a, x) => (a * 31 + x.charCodeAt(0)) >>> 0, 11);
-  const jobOf = (e) => (e.mem && e.mem.key) || Object.keys(D.HEROES).find((k) => D.HEROES[k].role === e.role) || 'gate';
+  const jobOf = (e) => e.key || (e.mem && e.mem.key) || Object.keys(D.HEROES).find((k) => D.HEROES[k].role === e.role) || 'gate';
   // 두 기억을 정한다. 이미 새긴 것은 되도록 피한다
   function pair(it, e, dead, life) {
     const have = held(it).map((x) => x.mem.got), one = (l, s) => { const f = l.filter((k) => !have.includes(k)), p = f.length ? f : l; return p[hash(e.uid + it.id + s) % p.length]; };

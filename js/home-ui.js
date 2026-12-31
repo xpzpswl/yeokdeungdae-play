@@ -29,12 +29,8 @@
   const need = (n) => `<span class="g-need">${Object.keys(n).map((k) => `<span class="${(c.mat[k] || 0) < n[k] ? 'short' : ''}" title="${G.MAT[k].name}: ${G.MAT[k].desc}">${YD.art.icon(G.MAT[k].ico)}${G.MAT[k].name} ${c.mat[k] || 0}/${n[k]}</span>`).join('')}</span>`;
   const BARE = ['gate', 'forge', 'hall', 'inn', 'clinic', 'shop', 'board', 'tavern', 'yard']; // 바로가기 없이 방 전체를 쓰는 집
   // ---------- 장비 상세: 능력, 기술, 고유 효과, 거쳐 간 사람들 ----------
-  // 사람이 아닌 주인: 유품을 차지했던 괴물. n대 사용자 다음에 적는다
-  const beasts = (it, n) => (it.log.foes || []).filter((f) => f.at === n).map((f) => `<li class="th-row"><img src="assets/foes/${f.key}_face.webp" alt=""><span><b>${esc(f.name)}</b><small>「${f.exp}」에서 차지했다${f.kills ? ` · 용병 ${f.kills}명을 쓰러뜨렸다` : ''}<br>${f.won ? '<u class="grad">싸워서 되찾음</u>' : '<u>아직 쥐고 있다</u>'}</small></span></li>`).join('');
-  function history(it) {
-    if (!it.log.who.length) return '<p class="g-hist empty">아직 아무도 들고 내려간 적이 없다.</p>';
-    return `<div class="g-hist">${YD.gearUI.riseSay(it)}<h4>거쳐 간 사람들</h4><ol>${it.log.who.map((e, i) => `<li><b>${i + 1}대 주인 ${esc(e.name)}</b><small>${e.role} · 돌파 ${e.clears || 0}번 · 처치 ${e.kills}${e.end ? `<br><u>향년 ${e.age || 27}세. 「${e.end}」에서 쓰러짐. 사망 원인: ${e.cause || '어둠'}</u>` : e.grad !== undefined ? '<br><u class="grad">무사히 졸업함</u>' : ''}</small>${YD.gearUI.trace(it, e)}</li>${beasts(it, i + 1)}`).join('')}</ol>${it.log.kills || it.log.back ? `<p>던전을 모두 ${G.clears(it)}번 돌파했고, ${it.log.kills}마리를 쓰러뜨렸다.${it.log.back ? ` 죽을 고비를 ${it.log.back}번 넘겼다.` : ''}${it.log.lone ? ` 짝이던 ${esc(YD.util.josa(it.log.lone, '은', '는'))} 돌아오지 않았다.` : ''}</p>` : ''}</div>`;
-  }
+  // 앞 주인이 떠난 장비를 처음 쥐면 물려받는 장면을 보여 준다
+  function inherit(h, l) { if (c.tut || !l.some((it) => YD.heir.heir(h, it))) return false; save(); render(); const ok = YD.heirUI.scene(h, l); save(); return ok; }
   // 문에서: 유품을 차지한 괴물
   const wanted = (t) => `<button type="button" class="th-want ${G.RARE[t.it.r].cls}" data-gear="${t.it.id}" data-tab="past" aria-label="빼앗긴 장비 보기"><img src="assets/foes/${t.key}_face.webp" alt=""><span><small>${esc(YD.thief.nameOf(t))} · ${t.lv}단계</small><b>${esc(t.it.nick ? `「${t.it.nick}」` : G.nameOf(t.it))}</b><small>쥐고 있다. 이기면 되찾는다</small></span>${gi(t.it)}</button>`;
   const skillRows = (ids) => (ids.length ? `<ul class="g-skills">${ids.map((k) => `<li>${YD.art.icon(k)}<span><b>${D.SKILLS[k].name}</b><small>${D.SKILLS[k].desc}</small></span></li>`).join('')}</ul>` : '');
@@ -126,9 +122,9 @@
       if (F.todo === 'rise') return ACT.rise();
       if (F.todo === 'roll') told(K.reroll(c, cur, F.aff)); else if (F.todo === 'scrap') { const r = K.scrap(c, cur); told(r, 'buy/mail'); if (r.ok) { cur = null; F.view = F.back; } } else ACT[F.todo]();
     },
-    on() { const h = chosen(), why = K.equip(c, h.uid, cur), f = !why && YD.heart.feel(h, K.item(c, cur)); if (why) { YD.ui.toast(why); return; } F.view = 'main'; cur = null; YD.ui.toast(f ? `${h.name}: “${f.say}”` : '장착했다'); },
+    on() { const h = chosen(), why = K.equip(c, h.uid, cur), it = K.item(c, cur), f = !why && YD.heart.feel(h, it); if (why) { YD.ui.toast(why); return; } F.view = 'main'; cur = null; if (inherit(h, [it])) return true; YD.ui.toast(f ? `${h.name}: “${f.say}”` : '장착했다'); },
     off() { if (YD.seorin.locked(chosen(), F.slot)) { YD.ui.toast(`${chosen().name}: “이 칼은… 안 돼. 미안.”`); return; } K.unequip(c, chosen().uid, F.slot); },
-    auto() { const n = K.auto(c, chosen().uid); YD.ui.toast(n ? `${n}점을 장착했다` : '지금 장착한 것이 가장 좋다'); },
+    auto() { const h = chosen(), had = G.items(h), n = K.auto(c, h.uid); if (n && inherit(h, G.items(h).filter((it) => !had.includes(it)))) return true; YD.ui.toast(n ? `${n}점을 장착했다` : '지금 장착한 것이 가장 좋다'); },
     rise() { const r = K.rise(c, cur); if (!r.ok) return told(r); save(); render(); YD.gearUI.risen(r); return true; },
     up() { told(K.upgrade(c, cur, at === 'yard')); }, fix() { told(K.fix(c, cur)); },
     junk(d) { if (sure('junk' + d.v)) told(K.scrapAll(c, +d.v), 'buy/mail'); },
@@ -177,7 +173,7 @@
     },
     saveRun(run) { if (c && run && !run.settled) save(run); },
     settle(run) { const l = K.comeHome(c, run); save(); return l; },
-    show, gi, stats, history, touch() { c.roster.forEach(G.sync); save(); render(); },
+    show, gi, stats, touch() { c.roster.forEach(G.sync); save(); render(); },
     get campaign() { return c; }, get cur() { return cur; }, get exp() { return exp; },
   };
 })(window);
