@@ -67,7 +67,7 @@
   // run.duty = { k: 던전, n: 쌓인 것, used: [이 층에서 이미 쓴 것] }. 없으면(젖은 층계, 예전 저장) 규칙이 없다
   //   name: 이름표, max: 다 찬 수, rule: 떠나기 전에 보이는 한 줄, act: 층마다 한 번 할 수 있는 일
   const DUTY = {
-    salt: { name: '소란', max: 2, rule: '소란을 2번 내기 전에 맨 아래로 가면 우두머리를 기습한다' },
+    salt: { name: '소란', max: 2, rule: '소란을 2번 내기 전에 우두머리에게 가면 기습한다' },
     archive: { name: '기록', max: 3, rule: '책장 사이에 숨은 기록을 찾을수록 우두머리가 약해진다' },
     garden: { name: '꽃', max: 3, rule: '꽃에 등불을 나눠 주면 그 층이 밝아진다', act: '꽃에 불을 준다', light: 15 },
     pump: { name: '물', max: 10, rule: '비출 때마다 물이 찬다. 물이 찰수록 우두머리가 강해진다', drain: 4 },
@@ -75,7 +75,7 @@
     ship: { name: '', max: 0, rule: '배가 기울어 층마다 한쪽 방에만 들어갈 수 있다' },
     deep: { name: '불씨', max: 3, rule: '잠든 적을 쓰러뜨려 불씨를 모을수록 우두머리가 약해진다' },
   };
-  const BOSS = { archive: [1.1, -0.1], pump: [0.85, 0.035], deep: [1.15, -0.1] }; // 맨 아래 적의 체력: 처음 배율, 하나 쌓일 때마다 (걷는 던전은 먼저 치기가 쉬워 조금 더 세다)
+  const BOSS = { salt: [1.1, 0], archive: [1.1, -0.1], pump: [0.85, 0.035], deep: [1.15, -0.1] }; // 맨 아래 적의 체력: 처음 배율, 하나 쌓일 때마다 (걷는 던전은 먼저 치기가 쉬워 조금 더 세다)
   const duty = (run) => (run.rope && run.duty && DUTY[run.duty.k] ? DUTY[run.duty.k] : null);
   function tally(run, n) { const d = duty(run), was = d ? run.duty.n : 0; if (d) run.duty.n = Math.max(0, Math.min(d.max, was + n)); return d ? run.duty.n - was : 0; }
   // 이 층에서 할 수 있는 일. 못 하면 까닭, 할 수 있으면 빈 글, 아예 없으면 null

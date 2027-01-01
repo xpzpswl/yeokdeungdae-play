@@ -15,3 +15,4 @@
 .dv-map span { position: absolute; right: 5px; top: 5px; } .dv-map span img { display: block; width: 46px; height: 46px; border-radius: 50%; border: 2px solid #ffc65c; background: #2c4442; object-fit: cover; } .dv-map p { margin: 0 0 8px; }
 @media (prefers-reduced-motion: reduce) { #rp .dv-orb { animation: none; } }
 body:has(#rp.dving) #toast { top: auto; bottom: 112px; } /* 말풍선과 겹치지 않게 아래에 */
+.dv-map .dv-cart { position: absolute; right: 4px; bottom: 2px; width: 40px; height: 40px; }

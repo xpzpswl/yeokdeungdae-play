@@ -1,6 +1,6 @@
 // 타이틀: 새 게임, 불러오기, 옵션, 끝내기. ui.js보다 먼저 읽고, 부를 때 YD.ui를 쓴다.
 (function (root) {
-  root.YD.VERSION = '0.66'; // 올릴 때마다 바꾼다. 타이틀과 전투 메뉴에 보인다
+  root.YD.VERSION = '0.67'; // 올릴 때마다 바꾼다. 타이틀과 전투 메뉴에 보인다
   const YD = root.YD, K = YD.camp, D = YD.data, A = YD.audio;
   let mode = 'normal', drop = 0, from = '', over = 0;
   const page = (html, cls) => YD.ui.modal(`<div class="t-in ${cls || ''}">${html}</div><p class="t-ver">버전 ${YD.VERSION}${YD.glass && YD.glass.soft ? 'b' : ''}</p>`, 'titlepage');

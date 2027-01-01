@@ -140,7 +140,7 @@
   };
   const EX = D.EXPEDITIONS;
   const place = (name, depth, power, bonus, need, info, goal, desc, hall, pools, maps) => ({ name, depth, power, bonus, need, info, goal, desc, hall, pools, maps });
-  const salt = place('소금 갱도', '얕은 층', 1.25, 60, 'shallow', '밧줄로 세 층 · 쉼터 · 강적 · 중간 보스', '「갱도장」을 쓰러뜨린다', '소금을 캐던 사람들이 아직도 퇴근을 못 했다. 이름을 부르면 모른 척하고, 번호로 불러야 대답한다.',
+  const salt = place('소금 갱도', '얕은 층', 1.25, 60, 'shallow', '광차 · 잠든 광부들 · 중간 보스', '「갱도장」을 쓰러뜨린다', '소금을 캐던 사람들이 아직도 퇴근을 못 했다. 이름을 부르면 모른 척하고, 번호로 불러야 대답한다.',
     { battle: 12, event: 12, trap: 14 }, { battle: ['shift', 'cart', 'vein', 'pack'], elite: ['overseer'], goal: ['foreman'], hallBattle: ['dig', 'nest'], event: [] }, [MAPS.ring, MAPS.fork, MAPS.stair]);
   const garden = place('유리 온실', '기계 층', 1.52, 85, ['salt', 'archive'], '밧줄로 세 층 · 쉼터 · 강적 · 중간 보스', '「온실지기」를 쓰러뜨린다', '햇빛 대신 등불을 먹고 자란 꽃들이 있다. 물 주는 사람은 안 보이는데 흙은 늘 젖어 있다.',
     { battle: 12, event: 14, trap: 12 }, { battle: ['bed', 'prowl', 'hedge', 'brood'], elite: ['orchard'], goal: ['gardener'], hallBattle: ['sprout', 'thorn'], event: [] }, [MAPS.waist, MAPS.stair, MAPS.fork]);

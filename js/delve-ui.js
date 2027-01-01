@@ -30,7 +30,7 @@
     const d = Math.hypot(pos[0] - c[0], pos[1] - c[1]) || 1, ux = (pos[0] - c[0]) / d, uy = (pos[1] - c[1]) / d; trail = [];
     for (let i = 70; i > 0; i--) { const q = [pos[0] + ux * i * 3.1, pos[1] + uy * i * 3.1]; trail.push(V.okAt(ok, ...q) ? q : V.near(ok, ...q)); } trail.push(pos.slice());
     face = {}; crew().forEach((w) => Object.assign(look(w.id), { x: ux > 0 ? -1 : 1, y: uy > 0 ? -1 : 1 }));
-    cam = [pos[0], pos[1] - 50]; path = []; goal = null; held = null; rip = []; eyes = []; noise = {}; brave = false; born = pos.slice(); near = []; orbKey = ''; vis = {}; fades = []; thin = {}; const o = $('#dvorbs'); if (o) o.innerHTML = ''; hush();
+    cam = [pos[0], pos[1] - 50]; path = []; goal = null; held = null; rip = []; eyes = []; noise = {}; brave = false; sought = null; born = pos.slice(); near = []; orbKey = ''; vis = {}; fades = []; thin = {}; const o = $('#dvorbs'); if (o) o.innerHTML = ''; hush();
     room().ex.forEach((e) => { if (e) pic(`assets/topv/${run.delve.rooms[e.to].k}.webp`); }); // 옆방 그림을 미리 받아 둔다
   }
   // ---------- 책장: 불빛과 눈길을 막는다 ----------
@@ -59,6 +59,9 @@
     page: { rogue: '어, 종이가 떨어져 있네. 따라가 보자~', knight: '찢긴 종이다. 누가 흘리고 간 흔적이군.', priest: '종잇조각이에요… 저쪽으로 이어져 있어요.', sew: '종이가 이어져 있네요. 따라가 봐요.', '': '종잇조각이 이어져 있어. 따라가 볼까?' },
     glow: { rogue: '책장 너머에 불빛 보여? 누가 돌아다니네~', knight: '책장 너머에 불빛이 움직인다. 책장 뒤에 붙어라.', archer: '저, 저 불빛 우리 거 아니지…? 숨자, 숨자.', lamp: '저건 제 불이 아니에요… 누가 오고 있어요.', '': '책장 너머에 불빛이 움직여. 들키지 말자.' },
     duty: { '': '찢긴 기록이 책장 사이에 흩어져 있대. 맨 아래 있는 놈의 약점이 적혀 있을지도 몰라.' },
+    salt: { knight: '광부들이 아직 자고 있다. 조용히만 가면 갱도장 뒤를 칠 수 있을지도 모르겠군.', rogue: '다들 자고 있네? 살금살금 가서 갱도장 깜짝 놀라게 해 주자~', archer: '자, 자고 있으니까… 우리 진짜 조용히 가는 거다? 응?', brawler: '조용히 가야 된다고? …알았어, 노력은 해 볼게!', '': '광부들이 다 자고 있어. 시끄럽게만 안 하면 갱도장 뒤를 칠 수 있을지도 몰라.' },
+    cart: { rogue: '오, 광차다! 이거 타면 안쪽까지 한 번에 가겠는데~?', knight: '선로가 안쪽으로 이어져 있군. 빠르긴 하겠다만… 온 갱도가 다 들을 거다.', archer: '서, 설마 저거 타자는 건 아니지…? 저기 막혀 있잖아!', priest: '이걸 타면 금방 가겠지만… 소리가 꽤 클 거예요.', brawler: '광차다! 타자, 타자! 저런 판자쯤은 그냥 부숴!', gate: '굴이 판자로 막혔네. …광차로 받으면 뚫리긴 하겠다.', lamp: '이거 타면… 엄청 시끄럽겠죠…?', hook: '바퀴는 멀쩡하네. 타면 금방인데… 좀 요란할걸?', '': '광차네. 타면 금방이겠지만, 꽤 시끄러울 것 같은데.' },
+    ride: { rogue: '야호~!! 더 빨리, 더 빨리~!', knight: '다들 꽉 잡아!! …이거 멈추긴 하는 건가?!', priest: '꺄아아…! 초, 초가 꺼져요!!', archer: '내려 줘! 내려 줘어어!!', brawler: '으하하하! 이거 완전 재밌잖아!!', gate: '…이거 누가 모는 거야? 아무도?!', hook: '배보다 더 흔들리잖아!!', lamp: '으아아, 머리 숙여요, 머리!!', sew: '혀 깨물어요! 다들 입 다물어요!!', tuner: '뭐라고?! 하나도 안 들려!!', h_hound: '보리야, 꽉 붙어!! …넌 왜 신났어?!', h_mask: '손 놓고 타면 더 재밌다던데?!', musa: '…삿갓!! 내 삿갓!!', '': '꽉 잡아!!' },
     nag: {
       rogue: ['나 여기서 뿌리내리겠어~ 슬슬 갈까?', '혹시 길 잃은 거야? 괜찮아, 나만 알고 있을게~', '내 주머니가 아직 텅텅 비었거든? 좀 가자~'],
       knight: ['다들 넋 놓고 있을 건가? …나도 잠깐 그랬다만.', '여기서 저녁이라도 먹을 생각인가? 움직이자.', '이러다 갑옷에 녹슬겠군… 농담이다. 아니, 반은 진심이야.'],
@@ -119,13 +122,14 @@
   }
 
   // ---------- 누를 수 있는 것 ----------
-  const WAY = { L: 'door', R: 'door', stair: 'down', down: 'down', up: 'up' }, WORD = { door: '들어간다', down: '내려간다', up: '올라간다' };
+  const WAY = { L: 'door', R: 'door', stair: 'down', down: 'down', up: 'up', rail: 'door' }, WORD = { door: '들어간다', down: '내려간다', up: '올라간다' };
   const icon = (s) => (s.kind === 'trap' ? 'icons/jaw.webp' : s.kind === 'battle' || s.kind === 'goal' ? 'icons/slash.webp' : s.kind === 'rest' ? 'icons/campfire.webp' : s.kind === 'event' ? 'icons/go_look.webp' : s.look === 'chest' ? 'icons/go_chest.webp' : s.look === 'glint' ? 'icons/go_glint.webp' : V.ref(run, s).id === 'oil' ? 'icons/oil.webp' : 'icons/go_crate.webp');
   const verb = (s) => ({ trap: '함정을 푼다', battle: '먼저 친다', goal: '맞서 싸운다', rest: '쉬어 간다', event: '살펴본다' }[s.kind] || '뒤져 본다');
   const where = (s) => (beat[s.r + '/' + s.c] && beat[s.r + '/' + s.c].p) || s.at;
   function things() {
     const m = room(), f = form(), l = [];
     m.ex.forEach((e, j) => { if (e) l.push({ id: 'x' + j, door: j, at: f.ex[j].at, go: f.ex[j].go, ic: `icons/go_${WAY[f.ex[j].as]}.webp`, word: WORD[WAY[f.ex[j].as]], r: REACH }); });
+    if (m.cart === 1) l.push({ id: 'cart', cart: 1, at: [f.rail.at[0], f.rail.at[1] - 60], go: f.rail.go, ic: 'icons/go_cart.webp', word: '광차를 탄다', r: 120 });
     m.spots.forEach((s) => { if (dead(s) || (s.kind === 'trap' && !s.told)) return; const foe = s.kind === 'battle' || s.kind === 'goal', p = foe ? where(s) : s.at; l.push({ id: s.r + '/' + s.c, s, at: p, go: foe ? p : s.go, ic: icon(s), word: verb(s), r: s.kind === 'goal' ? 210 : foe || s.kind === 'trap' ? 150 : REACH, bad: foe || s.kind === 'trap', who: s.kind === 'trap' ? Lab.trapHand(run) : null }); });
     return l;
   }
@@ -133,12 +137,13 @@
     if (!free()) return []; if (born) { if (Math.hypot(pos[0] - born[0], pos[1] - born[1]) < 70) return things().filter((t) => t.s && t.s.kind !== 'battle' && gap(t) < t.r).slice(0, 4); born = null; }
     return things().map((t) => [gap(t), t]).filter((q) => q[0] < q[1].r && sees(q[1].go)).sort((a, b) => a[0] - b[0]).slice(0, 4).map((q) => q[1]);
   }
-  const gap = (t) => Math.hypot(pos[0] - t.go[0], (pos[1] - t.go[1]) * 1.2);
+  const gap = (t) => Math.min(Math.hypot(pos[0] - t.go[0], (pos[1] - t.go[1]) * 1.2), t.id !== sought ? 1e9 : Math.hypot(pos[0] - t.at[0], pos[1] - t.at[1]) * 0.68); // 문을 꾹 눌러 다가가면 어느 쪽에 서도 닿는다
   const modal = () => !document.getElementById('modal').hidden, free = () => on && run && run.phase === 'room' && !busy && !next && fade >= 0.5 && !modal();
   const stop = () => { path = []; held = null; goal = null; run.delve.pos = pos.map(Math.round); };
   function use(t) {
     if (!free()) return; stop();
     if (t.door !== undefined) { next = t.door; S.play('door'); return; }
+    if (t.cart) return board();
     const s = t.s, c = V.ref(run, s);
     if (s.kind === 'battle') { const n = noise[t.id] || 0; if (!s.walk && run.rng.chance(n * 100)) return wake(s); V.fight(run, s, 'foe'); return open(); } // 뒤척일수록 먼저 치기 어렵다
     const notes = V.touch(run, s); if (!notes) return;
@@ -152,9 +157,52 @@
   }
   const wake = (s) => startle(() => V.fight(run, s, s.walk && room().sh ? 'hero' : null));
 
+  // ---------- 광차 ----------
+  // in 올라타기 → go 달려 나가 판자를 부순다 → dark 캄캄한 굴 → out 굴에서 튀어나와 선다(누가 누워 있으면 들이받는다) → off 내리기
+  const WIDE = 310, NEAR = 80, FLOOR = 38; let trip = null, quake = 0, sought = null;
+  const seat = (i, n) => { const gap = Math.min(60, 214 / Math.max(1, n - 1)); return [trip.x + trip.dir * (((n - 1) / 2 - i) * gap), trip.y + 20 - FLOOR - (i % 2) * 5]; };
+  function board() { const q = form().rail; stop(); hush(); busy = true; tok++; trip = { ph: 'in', t: 0, x: q.at[0], y: q.at[1], dir: Math.sign(q.out[0] - q.at[0]), gate: q.out[0], from: crew().map((w) => (look(w.id).p || pos).slice()), bits: [] }; S.play('move'); }
+  const pop = (src, x, y, o) => trip && trip.bits.push(Object.assign({ src, x, y, t: 0, l: 0.5, vx: 0, vy: 0, k: 1, dir: trip.dir, grow: 0.5 }, o));
+  const sparks = (dt) => { if (rnd() < dt * 22) pop('spark', trip.x - trip.dir * (WIDE * 0.33 + rnd() * 20), trip.y + 14, { l: 0.16, k: 0.5 + rnd() * 0.5, lit: 1, grow: 0.2, tail: 1 }); if (rnd() < dt * 12) pop('dust', trip.x - trip.dir * WIDE * 0.5, trip.y + 26, { l: 0.5, k: 0.4 + rnd() * 0.3, vx: -trip.dir * 60, fade: 0.6, tail: 1 }); };
+  function haul(dt) {
+    const T = trip, l = crew(), n = l.length; T.t += dt; quake = Math.max(0, quake - dt * 2.4); T.bits = T.bits.filter((b) => { b.t += dt; b.x += b.vx * dt; b.y += b.vy * dt; return b.t < b.l; });
+    const turn = (ph) => { T.ph = ph; T.t = 0; }; let held = (i) => 1;
+    if (T.ph === 'in') { held = (i) => Math.max(0, Math.min(1, (T.t - i * 0.17) / 0.42)); if (T.t > n * 0.17 + 0.62) { turn('go'); S.play('rush'); S.play('carts'); } }
+    else if (T.ph === 'go') {
+      if (T.x0 === undefined) T.x0 = T.x; const far = Math.abs(T.gate - T.x0) + WIDE * 0.62, k = Math.min(1, T.t / 1.55); T.x = T.x0 + T.dir * far * k ** 2.3; if (k > 0.35) sparks(dt); quake = Math.max(quake, k * 0.12);
+      if (!T.broke && (T.gate - T.x) * T.dir < WIDE * 0.5) { T.broke = 1; quake = 1; S.play('break'); S.play('cavein'); pop('splint', T.gate - T.dir * 70, T.y - 55, { l: 0.5, k: 0.95, dir: -T.dir, vx: -T.dir * 150, grow: 0.7 }); pop('puff', T.gate - T.dir * 20, T.y - 20, { l: 0.7, k: 0.8, fade: 0.75, grow: 1 }); }
+      if (k >= 1) { const o = V.ride(run); if (!o) { trip = null; busy = false; return; } T.hit = o.hit; T.fresh = o.fresh; place(); UI.keep(); UI.refresh(); turn('dark'); T.bits = []; T.x = 0; T.y = 70; T.broke = 1; quake = 0; const q = SAY.ride, h = run.party[Math.floor(rnd() * run.party.length)]; tell(h, q[h.key] || q['']); sayT = 2.1; S.play('rush'); }
+    } else if (T.ph === 'dark') { sparks(dt); quake = 0.14; if (T.t > 2.3) { const q = form().rail; hush(); turn('out'); T.bits = []; T.dir = Math.sign(q.stop[0] - q.from[0]); T.gate = q.from[0]; T.x0 = T.gate - T.dir * WIDE * 0.6; T.x = T.x0; T.y = q.stop[1]; T.stop = q.stop[0]; quake = 1; cam = [T.gate + T.dir * 260, T.y - 20]; fade = 0.35; S.play('break'); S.play('carts'); pop('splint', T.gate + T.dir * 110, T.y - 55, { l: 0.5, k: 0.95, vx: T.dir * 190, grow: 0.7 }); pop('puff', T.gate + T.dir * 30, T.y - 20, { l: 0.7, k: 0.8, fade: 0.75, grow: 1 }); } }
+    else if (T.ph === 'out') {
+      const k = Math.min(1, T.t / 1.9); T.x = T.x0 + (T.stop - T.x0) * (1 - (1 - k) ** 1.7); if (k < 0.8) { sparks(dt); quake = Math.max(quake, (1 - k) * 0.14); }
+      if (T.hit && !T.bang && (T.hit.at[0] - T.x) * T.dir < WIDE * 0.5 + 20) { T.bang = 1; T.x1 = T.x; quake = 1.3; S.play('slam2'); pop('flash', T.hit.at[0] - T.dir * 20, T.hit.at[1] - 60, { l: 0.3, k: 1.25, grow: 0.25 }); pop('puff', T.hit.at[0], T.hit.at[1] - 20, { l: 0.9, k: 1.1, fade: 0.8, grow: 1.2 }); turn('bang'); }
+      else if (k >= 1) { quake = 0.5; S.play('slam'); pop('dust', T.x + T.dir * 120, T.y + 22, { l: 0.7, k: 0.8, fade: 0.7 }); land(); turn('off'); }
+    } else if (T.ph === 'bang') { if (T.t > 0.62 && !T.over) { T.over = 1; if (V.crash(run, T.hit)) return open(); trip = null; busy = false; place(); } } // 싸움이 화면을 덮을 때까지 그대로 둔다
+    else if (T.ph === 'off') { held = (i) => 1 - Math.max(0, Math.min(1, (T.t - 0.25 - i * 0.13) / 0.42)); if (T.t > n * 0.13 + 0.75) { const fresh = T.fresh; trip = null; busy = false; quake = 0; since = 0; l.forEach((w) => { look(w.id).still = 1; }); if (fresh) YD.exploreUI.news(run); return; } }
+    if (T.ph !== 'off') pos = [T.x, T.y + 30];
+    l.forEach((w, i) => { const c = look(w.id), to = seat(i, n), k = held(i), a = T.ph === 'in' ? T.from[i] : T.ph === 'off' ? at(i * GAP) : to, e = k * k * (3 - 2 * k), shake = T.ph === 'in' || T.ph === 'off' ? 0 : 1; c.p = [a[0] + (to[0] - a[0]) * e, a[1] + (to[1] - a[1]) * e - Math.sin(Math.PI * k) * 46 - shake * Math.abs(Math.sin(T.t * 19 + i * 1.9)) * 4]; c.still = 1; c.on = [1, 0, 0]; c.m = 0; c.x = T.dir; c.y = 1; c.face = [T.dir, T.dir, T.dir]; c.sit = k >= 0.62; });
+  }
+  const land = () => { const c = cam.slice(), b = trip && trip.bits; place(); cam = c; if (trip) trip.bits = b; };
+  // 광차와 그 안에 탄 사람: 앞 벽 위로 나온 몸만 보인다
+  function wagon(x, y, dir, folk) {
+    const m = pic('assets/topv/cart.webp'); if (!m) return; const h = (WIDE * m.height) / m.width, j = trip && trip.ph !== 'in' && trip.ph !== 'off' ? Math.abs(Math.sin(trip.t * 23)) * 3 : 0;
+    g.save(); if (trip && trip.gate !== undefined && trip.ph !== 'dark') { const inn = (trip.ph === 'go' || trip.ph === 'in' ? 1 : -1) * trip.dir; g.beginPath(); if (inn > 0) g.rect(trip.gate - 3000, y - 900, 3006, 1800); else g.rect(trip.gate - 6, y - 900, 3006, 1800); g.clip(); } // 굴 안으로 들어간 만큼은 안 보인다
+    g.fillStyle = 'rgba(2,5,5,.5)'; g.beginPath(); g.ellipse(x, y + 18, WIDE * 0.47, 15, 0, 0, 7); g.fill(); g.save(); g.translate(x, y + 22 - j); g.scale(dir || 1, 1); g.drawImage(m, -WIDE / 2, -h, WIDE, h); g.restore();
+    if (folk.length) { g.save(); g.beginPath(); g.rect(x - 400, y + 22 - j - NEAR - 500, 800, 500); g.clip(); folk.forEach((w) => person(w)); g.restore(); } g.restore();
+  }
+  function debris() { trip.bits.forEach((b) => { const m = pic(`assets/topv/${b.src}.webp`); if (!m) return; const q = b.t / b.l, k = b.k * (1 - b.grow * 0.5 + b.grow * q), a = (q < 0.6 ? 1 : (1 - q) / 0.4) * (b.fade || 1); g.save(); g.globalAlpha = a; if (b.lit) g.globalCompositeOperation = 'lighter'; g.translate(b.x, b.y); g.scale(b.dir, 1); g.drawImage(m, b.tail ? -m.width * k : (-m.width * k) / 2, b.tail ? -m.height * k : (-m.height * k) / 2, m.width * k, m.height * k); g.restore(); }); }
+  // 캄캄한 굴 속: 도착할 방의 벽과 선로가 뒤로 휙휙 지나간다
+  function tunnel(t) {
+    const im = pic('assets/topv/SC.webp'), T = trip, w = 700; cam = [0, 0]; if (!im) return; g.save(); g.translate(VW / 2 + Math.sin(t * 61) * 3, VH / 2 + Math.sin(t * 47) * 3);
+    const go = ((T.t * 1750) % (w * 2)) * -T.dir; for (let i = -3; i < 4; i++) { g.save(); g.translate(go + i * w, T.y - 505); if (i & 1) { g.translate(w, 0); g.scale(-1, 1); } g.drawImage(im, 230, 150, w, 610, 0, 150, w + 1, 610); g.restore(); }
+    g.fillStyle = 'rgba(1,4,5,.3)'; g.fillRect(-VW, -VH, VW * 2, VH * 2); for (let i = 0; i < 9; i++) { const u = (t * (1.9 + (i % 3) * 0.4) + i * 0.37) % 1, x = (0.5 - u) * VW * 1.4 * T.dir, y = -190 + ((i * 97) % 330); g.strokeStyle = `rgba(225,232,226,${0.1 + (i % 3) * 0.06})`; g.lineWidth = 2; g.beginPath(); g.moveTo(x, y); g.lineTo(x + 170 * T.dir, y); g.stroke(); }
+    wagon(T.x, T.y, T.dir, crew()); debris(); const q = g.createRadialGradient(0, 10, 120, 0, 10, 430 + 12 * Math.sin(t * 13)); q.addColorStop(0, 'rgba(255,160,70,.12)'); q.addColorStop(0.45, 'rgba(1,3,3,.35)'); q.addColorStop(1, 'rgba(1,3,3,1)'); g.fillStyle = q; g.fillRect(-VW, -VH, VW * 2, VH * 2); g.restore();
+  }
+
   // ---------- 누르기 ----------
   function world(e) { const r = YD.phone && YD.phone.point ? YD.phone.point(e.clientX, e.clientY) : [e.clientX, e.clientY], a = cv.getBoundingClientRect(), o = YD.phone && YD.phone.point ? YD.phone.point(a.left, a.top) : [a.left, a.top], turned = YD.phone && YD.phone.phone && innerHeight > innerWidth, y = turned ? 0 : o[1], x = turned ? 0 : o[0]; return [(r[0] - x) / k0 / UP + cam[0] - VW / 2, (r[1] - y) / k0 / UP + cam[1] - VH / 2]; }
   function aim(w, tap) {
+    { const t = things().find((t) => t.door !== undefined && Math.hypot(w[0] - t.at[0], w[1] - t.at[1]) < 95); sought = t ? t.id : null; }
     let to = w; if (tap) { brave = false; let b = null; things().forEach((t) => { if (t.s && !t.s.saw && !sees(t.at)) return; /* 아직 못 본 것은 눌리지 않는다 */ const d = Math.min(Math.hypot(w[0] - t.at[0], w[1] - t.at[1] + (t.bad ? 40 : 0)) / 95, Math.hypot(w[0] - t.go[0], w[1] - t.go[1]) / 46); if (d < 1 && (!b || d < b[0])) b = [d, t]; }); if (b) { to = b[1].go; born = null; if (b[1].s && b[1].s.kind === 'trap') { const q = V.near(V.ground(run, run.delve.at, true), ...to); if (q) to = q; if (gap(b[1]) < 80) { brave = true; to = b[1].go; } } } }
     prey = null; if (tap) { const t = things().find((x) => x.go === to && x.s && (x.s.kind === 'battle' || x.s.kind === 'goal')); prey = t ? t.id : null; }
     path = V.route(run, pos, to); goal = path.length ? path[path.length - 1].slice() : null;
@@ -173,8 +221,8 @@
     const know = d.rooms.map((m, i) => m.seen || m.ex.some((e) => e && d.rooms[e.to].seen)); d.rooms.forEach((m, i) => { if (know[i]) (cols[far[i]] = cols[far[i]] || []).push(i); });
     const n = cols.length, W = 176, H = 117, high = Math.max(...cols.map((c) => c.length)), TW = n * (W + 34) - 34, TH = high * (H + 26) - 26; cols.forEach((c, x) => c.forEach((i, y) => { spot[i] = [x * (W + 34), (TH - c.length * (H + 26) + 26) / 2 + y * (H + 26)]; }));
     const lines = d.rooms.flatMap((m, i) => (know[i] && m.seen ? m.ex.filter((e) => e && know[e.to] && (e.to > i || !d.rooms[e.to].seen)).map((e) => `<line x1="${spot[i][0] + W / 2}" y1="${spot[i][1] + H / 2}" x2="${spot[e.to][0] + W / 2}" y2="${spot[e.to][1] + H / 2}"/>`) : [])).join('');
-    const lead = run.party[0], cells = d.rooms.map((m, i) => { if (!know[i]) return ''; const more = m.seen ? m.spots.filter((s) => s.saw && !dead(s)).length : 0; return `<div class="${i === d.at ? 'now' : ''} ${m.seen ? '' : 'dark'}" style="left:${spot[i][0]}px;top:${spot[i][1]}px">${m.seen ? `<i style="background-image:url(assets/topv/${m.k}.webp);${m.flip ? 'transform:scaleX(-1)' : ''}"></i>${m.sh ? `<svg viewBox="82 55 1371 914" style="width:100%;height:100%">${V.rects(m).map(([a, b, c, e]) => `<rect x="${a}" y="${b}" width="${c - a}" height="${e - b}" fill="#a8814f"/>`).join('')}</svg>` : ''}` : '<b>?</b>'}${more ? `<u>${'◆'.repeat(Math.min(5, more))}</u>` : ''}${i === d.at ? `<span>${YD.art.head(lead)}</span>` : ''}</div>`; }).join('');
-    UI.modal(`<div class="dv-map"><h2>지도</h2><div style="width:${TW}px;height:${TH}px"><svg width="${TW}" height="${TH}">${lines}</svg>${cells}</div><p><em>◆</em> 아직 손대지 않은 것</p><div class="row"><button type="button" class="main" data-dvshut>닫기</button></div></div>`, 'wide');
+    const lead = run.party[0], cells = d.rooms.map((m, i) => { if (!know[i]) return ''; const more = m.seen ? m.spots.filter((s) => s.saw && !dead(s)).length : 0; return `<div class="${i === d.at ? 'now' : ''} ${m.seen ? '' : 'dark'}" style="left:${spot[i][0]}px;top:${spot[i][1]}px">${m.seen ? `<i style="background-image:url(assets/topv/${m.k}.webp);${m.flip ? 'transform:scaleX(-1)' : ''}"></i>${m.sh ? `<svg viewBox="82 55 1371 914" style="width:100%;height:100%">${V.rects(m).map(([a, b, c, e]) => `<rect x="${a}" y="${b}" width="${c - a}" height="${e - b}" fill="#a8814f"/>`).join('')}</svg>` : ''}` : '<b>?</b>'}${more ? `<u>${'◆'.repeat(Math.min(5, more))}</u>` : ''}${m.seen && m.cart ? '<img class="dv-cart" src="assets/icons/go_cart.webp" alt="광차">' : ''}${i === d.at ? `<span>${YD.art.head(lead)}</span>` : ''}</div>`; }).join('');
+    UI.modal(`<div class="dv-map"><h2>지도</h2><div style="width:${TW}px;height:${TH}px;zoom:${Math.min(0.8, YD.phone && YD.phone.phone ? 222 / TH : 1, (YD.phone && YD.phone.phone ? 700 : 980) / TW).toFixed(3)}"><svg width="${TW}" height="${TH}">${lines}</svg>${cells}</div><p><em>◆</em> 아직 손대지 않은 것</p><div class="row"><button type="button" class="main" data-dvshut>닫기</button></div></div>`, 'wide');
   }
 
   // ---------- 움직임 ----------
@@ -200,15 +248,15 @@
       if (prey && path.length) { const t = things().find((x) => x.id === prey); if (!t || gap(t) < 128) { stop(); prey = null; } } // 괴물 앞에서는 한 걸음 남기고 선다
       if (was && !moving) { d.pos = pos.map(Math.round); UI.keep(); }
       m.spots.forEach((s) => sense(s, dt, f)); if (!on || busy) return;
-      if (d.rooms.length && since > 2.2) { if (run.duty && run.duty.k === 'archive' && d.at === 0) say('duty'); else if (d.at === 0 && m.ex.filter(Boolean).length > 1) say('two'); if (m.sh) say('shelf'); if (m.bits && !sayT && m.spots.some((s) => s.id === 'page' && !dead(s)) && m.bits.some((b) => Math.hypot(b[0] - pos[0], b[1] - pos[1]) < 110 && sees(b))) say('page'); if (run.light < 26) say('low'); else told.low = 0; if (f.water && !told.foe) say('water'); }
+      if (d.rooms.length && since > 2.2) { if (run.duty && run.duty.k === 'archive' && d.at === 0) say('duty'); else if (run.duty && run.duty.k === 'salt' && d.at === 0) say('salt'); else if (d.at === 0 && m.ex.filter(Boolean).length > 1) say('two'); if (m.sh) say('shelf'); if (m.cart === 1 && Math.hypot(f.rail.at[0] - pos[0], f.rail.at[1] - pos[1]) < 330) say('cart'); if (m.bits && !sayT && m.spots.some((s) => s.id === 'page' && !dead(s)) && m.bits.some((b) => Math.hypot(b[0] - pos[0], b[1] - pos[1]) < 110 && sees(b))) say('page'); if (run.light < 26) say('low'); else told.low = 0; if (f.water && !told.foe) say('water'); }
     }
     shown += (radius() - shown) * Math.min(1, dt * 3); rip = rip.filter((q) => (q[2] += dt) < 1.3);
-    crew().forEach((w, i) => { const c = look(w.id), lag = (moving ? i * 5 + 5 * Math.sin(c.d / 70 + i * 2.1) * Math.min(1, i) : 0) - c.off; c.off += Math.max(-46 * dt, Math.min(46 * dt, lag)); const home = at(i * GAP + c.off), o = c.o = c.o || [0, 0]; // o: 제자리에서 벗어난 만큼
+    if (trip) { haul(dt); if (!on) return; } else crew().forEach((w, i) => { const c = look(w.id), lag = (moving ? i * 5 + 5 * Math.sin(c.d / 70 + i * 2.1) * Math.min(1, i) : 0) - c.off; c.off += Math.max(-46 * dt, Math.min(46 * dt, lag)); const home = at(i * GAP + c.off), o = c.o = c.o || [0, 0]; // o: 제자리에서 벗어난 만큼
       if (moving) { const n = Math.hypot(...o), k = n ? Math.max(0, 1 - (100 * dt) / n) : 0; o[0] *= k; o[1] *= k; } else if (c.go) { const x = c.go[0] - home[0] - o[0], y = c.go[1] - home[1] - o[1], n = Math.hypot(x, y), k = n ? Math.min(1, (Math.max(42, Math.min(88, n * 2.6)) * dt) / n) : 1; o[0] += x * k; o[1] += y * k; }
       const p = [home[0] + o[0], home[1] + o[1]]; if (c.p) { /* 뒷사람은 조금 늦게 떼고 간격도 저마다 달라진다 */ const dx = p[0] - c.p[0], dy = p[1] - c.p[1], l = Math.hypot(dx, dy); c.d += l; c.still = l > 0.25 ? 0 : c.still + dt; c.ax = c.ax * 0.8 + dx * 0.2; c.ay = c.ay * 0.8 + dy * 0.2; if (Math.abs(c.ax) > 0.25) c.x = c.ax < 0 ? -1 : 1; if (Math.abs(c.ay) > 0.22) c.y = c.ay < 0 ? -1 : 1; } c.p = p; });
-    { const l = crew(); l.forEach((w) => idle(w, look(w.id), dt, l)); } if (free() && fade >= 1 && since > 2.5) pester(dt);
-    const k = Math.min(1, dt * 3.2); cam[0] += (pos[0] - cam[0]) * k; cam[1] += (pos[1] - 50 - cam[1]) * k;
-    if (moving || fade < 1) { const L = light(); stamp(memory(d.at), L[0], L[1], shown, m, pos); }
+    if (!trip) { const l = crew(); l.forEach((w) => idle(w, look(w.id), dt, l)); } if (free() && fade >= 1 && since > 2.5) pester(dt);
+    const k = Math.min(1, dt * (trip ? 5.5 : 3.2)); if (!trip || trip.ph !== 'dark') cam[0] += (pos[0] - cam[0]) * k, cam[1] += (pos[1] - 50 - cam[1]) * k;
+    if (moving || fade < 1 || (trip && trip.ph !== 'dark')) { const L = light(); stamp(memory(d.at), L[0], L[1], shown, m, pos); }
     if (run.light < 26 && eyes.length < (28 - run.light) / 6 && rnd() < dt * 0.9) eyes.push({ a: rnd() * 6.28, t: 0, l: 2 + rnd() * 2 }); eyes = eyes.filter((e) => (e.t += dt) < e.l);
     if (m.sh) { // 책장 너머의 것은 보이지 않고, 책장 뒤에 사람이 서면 책장이 비친다
       m.spots.forEach((s) => { const id = s.r + '/' + s.c, to = sees(where(s)) ? 1 : 0, v = vis[id]; vis[id] = v === undefined ? to : v + Math.max(-dt * 4, Math.min(dt * 4, to - v)); });
@@ -289,16 +337,20 @@
     });
   }
   const sprite = (src, x, y, k, low, dark) => { const m = dark ? shade(src, dark) : pic(src); if (m) g.drawImage(m, x - (m.width * k) / 2, y - m.height * k + (low || 0), m.width * k, m.height * k); };
+  // 선로가 드나드는 굴: 광차가 지나가기 전에는 판자로 막혀 있다
+  function hole(x, m, list) {
+    if (x.as !== 'rail') return false; const q = form().rail, y = (q.out || q.from)[1], broke = m.cart === 0 || m.cart === 2, open = trip ? trip.ph === 'go' ? trip.broke : trip.ph !== 'in' : broke; list.push([x.at[1] - 60, () => sprite(`assets/topv/bar${open ? 1 : 0}.webp`, x.at[0] + (x.at[0] < V.W / 2 ? 6 : -6), y + 52, 1)]); return true;
+  }
   function draw(t) {
     const d = run.delve, m = room(), f = form(), img = pic(`assets/topv/${m.k}.webp`), sh = hurt > 0 ? Math.sin(hurt * 40) * 7 * hurt : 0;
-    g.setTransform(scale, 0, 0, scale, 0, 0); g.fillStyle = '#000'; g.fillRect(0, 0, VW, VH); if (!img) return;
-    g.translate(VW / 2 - cam[0] + sh, VH / 2 - cam[1]); flip(m.flip, () => g.drawImage(img, 0, 0, V.W, V.H));
+    g.setTransform(scale, 0, 0, scale, 0, 0); g.fillStyle = '#000'; g.fillRect(0, 0, VW, VH); if (trip && trip.ph === 'dark') return tunnel(t); if (!img) return;
+    g.translate(VW / 2 - cam[0] + sh + quake * 11 * Math.sin(t * 71), VH / 2 - cam[1] + quake * 8 * Math.sin(t * 53)); flip(m.flip, () => g.drawImage(img, 0, 0, V.W, V.H));
     for (const [x, y, a, wet] of m.trod) { if (wet) continue; g.save(); g.translate(x, y); g.rotate(a); g.fillStyle = 'rgba(5,10,10,.45)'; g.beginPath(); g.ellipse(0, 0, 8, 4, 0, 0, 7); g.ellipse(-9, 0, 3.5, 3, 0, 0, 7); g.fill(); g.restore(); }
     if (m.bits) m.bits.forEach(([x, y, a, n]) => { const p = pic(`assets/topv/scrap${n}.webp`); if (!p) return; g.save(); g.translate(x, y); g.rotate(a); const k = (n ? 30 : 56) / p.width; g.drawImage(p, (-p.width * k) / 2, (-p.height * k) / 2, p.width * k, p.height * k); g.restore(); });
     if (m.sh) { gloom.width = ink.width; gloom.height = ink.height; gx.setTransform(1 / Q, 0, 0, 1 / Q, (VW / 2 - cam[0]) / Q, (VH / 2 - cam[1]) / Q); gx.fillStyle = 'rgba(1,4,5,.5)'; for (const [x, y] of [[-9, 0], [9, 0], [0, -7], [0, 7], [0, 0]]) cast(gx, m, [pos[0] + x, pos[1] + y], 900); gx.globalCompositeOperation = 'destination-out'; gx.globalAlpha = 0.3; gx.drawImage(memory(d.at), 0, 0, V.W, V.H); gx.globalAlpha = 1; gx.globalCompositeOperation = 'source-over'; g.imageSmoothingEnabled = true; g.drawImage(gloom, cam[0] - VW / 2, cam[1] - VH / 2, VW, VH); }
     const veil = (s, f) => { if (!m.sh) return f(); const v = vis[s.r + '/' + s.c], a = Math.max(v === undefined ? 1 : v, s.kind === 'battle' || !s.saw ? 0 : 0.35); if (a <= 0.01) return; g.save(); g.globalAlpha = a; f(); g.restore(); };
     const list = [], folk = crew(), L = ((tense = wary()), light()), Z = shown * (1 + Math.sin(t * 9) * 0.008 + Math.sin(t * 3.7) * 0.012);
-    m.ex.forEach((e, j) => { if (e) return; const x = f.ex[j]; if (x.as === 'down') { const b = pic('assets/topv/boards.webp'); if (b) g.drawImage(b, x.at[0] - 130, x.at[1] - 122, 260, 226); } else list.push([x.at[1] + 40, () => sprite('assets/topv/rubble.webp', x.at[0] + (x.at[0] < V.W / 2 ? 14 : -14), x.at[1] + 92, 0.92)]); }); // 안 쓰는 문은 막혀 있다
+    m.ex.forEach((e, j) => { if (hole(f.ex[j], m, list)) return; if (e) return; const x = f.ex[j]; if (x.as === 'down') { const b = pic('assets/topv/boards.webp'); if (b) g.drawImage(b, x.at[0] - 130, x.at[1] - 122, 260, 226); } else list.push([x.at[1] + 40, () => sprite('assets/topv/rubble.webp', x.at[0] + (x.at[0] < V.W / 2 ? 14 : -14), x.at[1] + 92, 0.92)]); }); // 안 쓰는 문은 막혀 있다
     m.spots.forEach((s) => {
       const off = dead(s);
       if (s.kind === 'battle' || s.kind === 'goal') { if (!off) { const own = []; pack(s, t, own); own.forEach(([y, f]) => list.push([y, () => veil(s, f)])); } return; }
@@ -310,10 +362,11 @@
     for (const [x, y, q] of rip) { g.strokeStyle = `rgba(150,205,190,${0.55 * (1 - q / 1.3)})`; g.lineWidth = 2; g.beginPath(); g.ellipse(x, y, 14 + q * 75, (14 + q * 75) * 0.42, 0, 0, 7); g.stroke(); }
     m.spots.forEach((s) => { if (s.kind !== 'trap' || dead(s) || !s.told) return; g.save(); g.globalAlpha = 0.35 + 0.25 * Math.sin(t * 5); g.strokeStyle = '#ff8a5a'; g.lineWidth = 3; g.beginPath(); g.ellipse(s.at[0], s.at[1], 70, 34, 0, 0, 7); g.stroke(); g.restore(); });
     if (goal && path.length) { g.strokeStyle = 'rgba(255,214,140,.55)'; g.lineWidth = 2.5; g.beginPath(); g.ellipse(goal[0], goal[1], 15 + Math.sin(t * 6) * 2, 7, 0, 0, 7); g.stroke(); }
+    { const c = m.cart && !trip ? (m.cart === 1 ? f.rail.at : f.rail.stop) : trip && [trip.x, trip.y], who = trip ? folk.filter((w) => look(w.id).sit) : []; if (c) list.push([c[1] + 22, () => wagon(c[0], c[1], trip ? trip.dir : Math.sign(f.rail.out ? f.rail.out[0] - f.rail.at[0] : f.rail.stop[0] - f.rail.from[0]), who)]); }
     // 큰 물건은 비스듬하다: 물건 밑선보다 위에 선 사람만 뒤에 있는 것으로 치고, 가려진 사람도 비쳐 보인다
-    const hid = (p) => f.big.some(([a, b]) => { if (p[0] < a[0] - 34 || p[0] > b[0] + 34) return false; const k = Math.max(0, Math.min(1, (p[0] - a[0]) / (b[0] - a[0]))); return p[1] < a[1] + (b[1] - a[1]) * k; }), men = folk.map((w) => { const p = look(w.id).p || pos; return [p[1], () => person(w), hid(p)]; }), back = men.filter((l) => l[2]), go = (q) => q.sort((a, b) => a[0] - b[0]).forEach((l) => l[1]());
+    const hid = (p) => f.big.some(([a, b]) => { if (p[0] < a[0] - 34 || p[0] > b[0] + 34) return false; const k = Math.max(0, Math.min(1, (p[0] - a[0]) / (b[0] - a[0]))); return p[1] < a[1] + (b[1] - a[1]) * k; }), men = folk.filter((w) => !trip || !look(w.id).sit).map((w) => { const p = look(w.id).p || pos; return [p[1] + (trip ? 200 : 0), () => person(w), !trip && hid(p)]; }), back = men.filter((l) => l[2]), go = (q) => q.sort((a, b) => a[0] - b[0]).forEach((l) => l[1]());
     go(back); for (const o of f.big) { g.save(); g.beginPath(); o[2].forEach((q, i) => (i ? g.lineTo(...q) : g.moveTo(...q))); g.clip(); flip(m.flip, () => g.drawImage(img, 0, 0, V.W, V.H)); g.restore(); }
-    g.save(); g.globalAlpha = 0.42; go(back); g.restore(); go(list.concat(men.filter((l) => !l[2])));
+    g.save(); g.globalAlpha = 0.42; go(back); g.restore(); go(list.concat(men.filter((l) => !l[2]))); if (trip) debris();
     // 누를 수 있는 것: 빛이 닿으면 옅게 숨쉰다
     if (run.phase === 'room') things().forEach((o) => { if (o.bad || near.some((n) => n.id === o.id) || (m.sh && !sees(o.go))) return; const l = Math.hypot(o.at[0] - L[0], o.at[1] - L[1]); if (l > Z * 1.05) return; const y = o.at[1] - (o.s && !o.s.fix ? 52 : 0); if (folk.some((w) => { const p = look(w.id).p || pos; return Math.abs(o.at[0] - p[0]) < 46 && y > p[1] - TALL && y < p[1] + 8; })) return; /* 사람 위에는 안 그린다 */ g.save(); g.globalAlpha = (0.55 + 0.3 * Math.sin(t * 3)) * Math.min(1, (Z * 1.05 - l) / 60); g.translate(o.at[0], y); g.rotate(0.785); g.fillStyle = '#ffc65c'; g.strokeStyle = '#140c04'; g.lineWidth = 3; g.fillRect(-7, -7, 14, 14); g.strokeRect(-7, -7, 14, 14); g.restore(); });
     const warm = (x, y, r, a) => { const q = g.createRadialGradient(x, y, 0, x, y, r); q.addColorStop(0, `rgba(255,170,80,${a})`); q.addColorStop(0.5, `rgba(255,150,70,${a * 0.53})`); q.addColorStop(1, 'rgba(255,140,50,0)'); g.globalCompositeOperation = 'overlay'; g.fillStyle = q; g.fillRect(cam[0] - VW / 2 - 20, cam[1] - VH / 2 - 20, VW + 40, VH + 40); g.globalCompositeOperation = 'source-over'; };
@@ -333,10 +386,10 @@
   // ---------- 열고 닫기 (rope-ui.js의 sync가 부른다) ----------
   function show(r) {
     const same = run === r && on; if (same) { if (r.phase === 'room' && Math.hypot(r.delve.pos[0] - pos[0], r.delve.pos[1] - pos[1]) > 400 && next === null && !moving && !path.length) { fade = 0; place(); } return; }
-    if (run !== r) { seen = {}; told = {}; beat = {}; troops.clear(); orbAt = {}; if (r.stats.wins || r.delve.rooms.filter((m) => m.seen).length > 1) told.two = 1; }
+    trip = null; quake = 0; if (run !== r) { seen = {}; told = {}; beat = {}; troops.clear(); orbAt = {}; if (r.stats.wins || r.delve.rooms.filter((m) => m.seen).length > 1) told.two = 1; }
     run = r; on = true; cv.hidden = false; st.classList.add('dving'); st.innerHTML = ''; fit(); busy = false; next = null; fade = 0; since = 0; shown = radius(); lit = -1; place(); last = performance.now(); cancelAnimationFrame(raf); raf = requestAnimationFrame(frame);
     const c = YD.townUI && YD.townUI.campaign; if (c && !c.delved) { c.delved = 1; setTimeout(() => { if (on && run === r && !moving) UI.toast('가고 싶은 바닥을 누르면 걸어간다'); }, 2600); } // 처음 한 번만
   }
-  function hide() { if (!on) return; on = false; tok++; busy = false; moving = false; cancelAnimationFrame(raf); cv.hidden = true; cv.width = cv.height = 1; st.classList.remove('dving'); hush(); pics.clear(); dim.clear(); near = []; orbKey = ''; } // 싸우는 동안 그림 메모리를 비운다
-  YD.delveUI = { show, hide, rush: 1, /* 시험에서 시간을 몇 배로 돌린다 */ things: () => things(), folk: () => crew().map((w) => look(w.id).p || pos), get walking() { return on && moving; }, get state() { return { on, pos, room: run && run.delve.at, k: on && room().k, fade, moving, busy, near: near.map((t) => t.id), noise, path: path.length, phase: run && run.phase }; }, screen: (x, y) => { const a = cv.getBoundingClientRect(); return [a.left + ((x - cam[0] + VW / 2) / VW) * a.width, a.top + ((y - cam[1] + VH / 2) / VH) * a.height]; } };
+  function hide() { if (!on) return; on = false; tok++; busy = false; trip = null; quake = 0; moving = false; cancelAnimationFrame(raf); cv.hidden = true; cv.width = cv.height = 1; st.classList.remove('dving'); hush(); pics.clear(); dim.clear(); near = []; orbKey = ''; } // 싸우는 동안 그림 메모리를 비운다
+  YD.delveUI = { show, hide, rush: 1, /* 시험에서 시간을 몇 배로 돌린다 */ things: () => things(), folk: () => crew().map((w) => look(w.id).p || pos), get walking() { return on && moving; }, get state() { return { on, trip: trip && trip.ph, pos, room: run && run.delve.at, k: on && room().k, fade, moving, busy, near: near.map((t) => t.id), noise, path: path.length, phase: run && run.phase }; }, screen: (x, y) => { const a = cv.getBoundingClientRect(); return [a.left + ((x - cam[0] + VW / 2) / VW) * a.width, a.top + ((y - cam[1] + VH / 2) / VH) * a.height]; } };
 })(window);
