@@ -7,13 +7,13 @@
   const PLACE = {
     hall: { at: [115, 262], area: '52,219 61,192 145,193 146,183 158,183 159,193 177,219 171,283 182,286 115,293 47,286 55,279', lit: [[96, 234, 9], [146, 234, 9]] },
     gate: { at: [530, 152], area: '320,138 344,22 456,22 466,70 500,26 556,48 572,88 622,132 585,140 522,206 506,138' },
-    clinic: { at: [292, 190], area: '176,300 250,262 240,232 285,164 328,168 332,164 348,166 346,214 363,240 352,250 358,358 250,362 180,352', lit: [[287, 231, 15], [289, 332, 17]] },
-    forge: { at: [486, 241], area: '386,268 400,232 570,232 582,268 580,368 390,372' },
-    yard: { at: [716, 254], area: '596,276 650,234 710,236 712,220 737,220 738,248 757,278 752,300 776,284 816,288 834,330 832,374 690,384 602,362 580,335 580,300', lit: [[639, 274, 11], [727, 306, 13]] },
-    inn: { at: [136, 338], area: '30,384 62,302 165,310 172,330 212,330 232,385 246,420 244,516 40,508 28,460', lit: [[84, 405, 15], [203, 406, 11], [162, 416, 13], [196, 473, 10]] },
-    shop: { at: [383, 418], area: '303,455 325,408 450,410 465,455 480,508 288,508', lit: [[383, 474, 34]] },
-    tavern: { at: [640, 410], area: '538,440 570,397 678,400 680,380 700,380 702,404 736,442 742,512 530,512 536,460', lit: [[623, 478, 13], [697, 478, 13], [660, 492, 17]] },
-    board: { at: [884, 418], area: '766,450 826,450 830,500 868,478 952,376 1010,490 992,552 780,532 764,505' },
+    clinic: { at: [264, 352], area: '176,300 250,262 240,232 285,164 328,168 332,164 348,166 346,214 363,240 352,250 358,358 250,362 180,352', lit: [[287, 231, 15], [289, 332, 17]] },
+    forge: { at: [486, 372], area: '386,268 400,232 570,232 582,268 580,368 390,372' },
+    yard: { at: [752, 378], area: '596,276 650,234 710,236 712,220 737,220 738,248 757,278 752,300 776,284 816,288 834,330 832,374 690,384 602,362 580,335 580,300', lit: [[639, 274, 11], [727, 306, 13]] },
+    inn: { at: [140, 456], area: '30,384 62,302 165,310 172,330 212,330 232,385 246,420 244,516 40,508 28,460', lit: [[84, 405, 15], [203, 406, 11], [162, 416, 13], [196, 473, 10]] },
+    shop: { at: [383, 460], area: '303,455 325,408 450,410 465,455 480,508 288,508', lit: [[383, 474, 34]] },
+    tavern: { at: [636, 456], area: '538,440 570,397 678,400 680,380 700,380 702,404 736,442 742,512 530,512 536,460', lit: [[623, 478, 13], [697, 478, 13], [660, 492, 17]] },
+    board: { at: [890, 458], area: '766,450 826,450 830,500 868,478 952,376 1010,490 992,552 780,532 764,505' },
   };
   const ids = Object.keys(PLACE);
   // 간판 둘째 줄: 지금 그 집에서 할 일
@@ -43,7 +43,7 @@
   }
   function scene(c) {
     const open = (id) => K.isOpen(c, id);
-    return `<div class="hill">${YD.chatUI.wait(c)}<div class="h-pic"><img src="assets/scene/hill.jpg" alt="" draggable="false"><svg viewBox="0 0 ${W} ${H}" aria-hidden="true">${ids.map((id) => `<g class="h-area ${open(id) ? '' : 'shut'} ${c.fresh === id ? 'fresh' : ''}" data-t="${open(id) ? 'open' : 'shut'}" data-v="${id}">${open(id) ? (PLACE[id].lit || []).map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}"/>`).join('') : ''}<polygon points="${PLACE[id].area}"/></g>`).join('')}</svg><canvas class="h-life" aria-hidden="true"></canvas>${YD.seorin.here(c) ? '<img class="h-crowd" src="assets/scene/crowd.webp" alt="부두에 사람들이 몰려 있다" draggable="false" onerror="this.remove()">' : ''}<span class="h-flag">${YD.guildUI.banner(c.flag)}</span>
+    return `<div class="hill">${YD.chatUI.wait(c)}<div class="h-pic"><img src="assets/scene/hill.jpg" alt="" draggable="false"><svg viewBox="0 0 ${W} ${H}" aria-hidden="true">${ids.map((id) => `<g class="h-area ${open(id) ? '' : 'shut'} ${c.fresh === id ? 'fresh' : ''}" data-t="${open(id) ? 'open' : 'shut'}" data-v="${id}">${open(id) ? (PLACE[id].lit || []).map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}"/>`).join('') : ''}<polygon points="${PLACE[id].area}"/></g>`).join('')}</svg>${YD.seorin.here(c) ? '<img class="h-crowd" src="assets/scene/crowd.webp" alt="부두에 사람들이 몰려 있다" draggable="false" onerror="this.remove()">' : ''}<span class="h-flag">${YD.guildUI.banner(c.flag)}</span>
       ${ids.map((id) => { const [x, y] = PLACE[id].at, t = todo(c, id); return `<button type="button" class="h-sign ${open(id) ? '' : 'shut'} ${id === 'gate' ? 'go' : ''} ${c.fresh === id ? 'fresh' : ''}" data-t="${open(id) ? 'open' : 'shut'}" data-v="${id}" style="left:${(x / W) * 100}%;top:${(y / H) * 100}%"><b>${mark(id)}${K.HOUSE[id][0]}</b>${sign(c, id, t)}${YD.sideUI.mark(c, id)}</button>`; }).join('')}</div></div>`;
   }
   // 건물 표시 그림과 바로가기
