@@ -1,12 +1,6 @@
-/* 언덕 마을: 마을 첫 화면. style-arms.css 다음에 읽는다 */
+/* 마을 첫 화면의 간판과 아래 띠. 걷는 그림은 style-vill.css. style-arms.css 다음에 읽는다 */
 #town.home .view { min-width: 0; min-height: 0; overflow: hidden; background: #060808; }
 #town.wide { grid-template: minmax(0, 1fr) var(--hbar) / minmax(0, 1fr) var(--crew) !important; } :root { --crew: 268px; --hbar: 76px; --vis: calc(100 * var(--vh) - var(--hbar)); }
-/* 아주 넓은 화면에서도 아랫줄 간판이 잘리지 않게 폭을 막는다 */
-.hill { position: relative; height: 100%; width: 100%; max-width: calc(var(--vis) * 1.95); margin: 0 auto; overflow: hidden; } .hill.near { max-width: none; }
-.h-pic { position: absolute; left: 0; top: 0; width: 100%; aspect-ratio: 1024 / 571; } .h-pic > img, .h-pic > svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; } .h-pic > img { user-select: none; filter: brightness(1.12) saturate(1.08); }
-.h-pic::after { content: ""; position: absolute; left: 0; right: 0; bottom: -2px; height: 9%; background: linear-gradient(transparent, #060808); pointer-events: none; }
-.h-area { cursor: pointer; } .h-area polygon { fill: #ffc65c; opacity: 0; filter: blur(5px); transition: opacity .15s; } .h-area:hover polygon { opacity: .2; } .h-area circle { fill: #ffb347; opacity: .5; filter: blur(5px); mix-blend-mode: screen; }
-.h-area.shut polygon, .h-area.shut:hover polygon { fill: #04070a; opacity: .72; } .h-area.fresh polygon { animation: h-new 1.4s ease-in-out infinite alternate; } @keyframes h-new { from { opacity: .08; } to { opacity: .34; } }
 .h-sign { position: absolute; transform: translateX(-50%); padding: 3px 13px 4px; text-align: center; line-height: 1.15; white-space: nowrap; border: 2px solid #a08e6b; border-image: none; border-radius: 4px 6px 3px 5px; background: #14110ef0; color: #fff; } .h-sign b { font: 700 19px var(--brush); } .h-sign small { display: block; font-size: 13px; font-weight: 600; color: #ffd98f; }
 .h-sign:hover, .h-sign:focus-visible { border-color: var(--amber); background: #5f4215; } .h-sign.go { background: #8e2318; border-color: var(--amber); } .h-sign.go b { font-size: 24px; } .h-sign.shut { border-style: dashed; border-color: #7d705a; background: #0d0b0ae0; } .h-sign.shut b { color: #b9ad95; } .h-sign.shut small { color: #cbbd9f; } .h-sign.fresh { box-shadow: 0 0 14px var(--amber); }
 .h-pride { position: absolute; left: 14px; top: 66px; z-index: 2; display: flex; gap: 12px; align-items: center; padding: 8px 14px 8px 10px; text-align: left; background: #0b0a09de; border: 2px solid var(--r); border-image: none; border-radius: 5px 8px 4px 7px; max-width: 300px; } .h-pride:hover { background: #221b14f2; } .h-pride .g-i { width: 58px; height: 58px; } .h-pride b { display: block; color: var(--r); font-size: 17px; line-height: 1.25; } .h-pride small { display: block; font-size: 13px; line-height: 1.35; color: #d8ccb2; }
@@ -15,14 +9,10 @@
 .h-kit { grid-column: 1 / 3; } .h-kit .g-three { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; } .h-kit .g-three .g-i { width: 100%; height: 50px; border-width: 2px; } .h-kit .g-i .icon { width: 44px; height: 44px; } .h-kit .g-three .g-i em { display: block; right: 1px; bottom: -4px; } .h-kit .g-three .none i { font-size: 14px; }
 .h-crew h4 { font-size: 14px; color: var(--dim); margin-top: 4px; } .h-empty { padding: 12px; font-weight: 700; border-image-source: url(assets/ui/w_off.webp); color: #cbbd9f; } .h-empty small { display: block; font-size: 13px; color: var(--dim); }
 @media (min-width: 1100px) and (max-aspect-ratio: 17/10) { :root { --hbar: 104px; } }
-@media (prefers-reduced-motion: reduce) { .h-area.fresh polygon { animation: none; opacity: .28; } }
 .h-old .icon { opacity: .38; filter: grayscale(1); } .h-pride b, .h-pride small { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .h-pride > span:last-child { min-width: 0; }
 
-/* 서린이 온 날 부두에 몰린 구경꾼 */
-.h-pic > img.h-crowd { inset: auto; left: 83%; top: 67%; width: 10%; height: auto; pointer-events: none; }
-/* 오른쪽 칸 없이 마을을 화면 가득. 아주 넓은 화면의 양옆은 같은 그림을 흐리게 깔아 잇는다 */
+/* 오른쪽 칸 없이 마을을 화면 가득 */
 #town.wide { --crew: 0px; grid-template: minmax(0, 1fr) var(--hbar) / minmax(0, 1fr) !important; } #town.wide .h-bar { padding-right: 16px; }
-#town.wide .view::before { content: ""; position: absolute; inset: -20px; background: url(assets/scene/hill.jpg) 50% 45% / cover; filter: blur(12px) brightness(.8); } #town.wide .hill > .h-pic { -webkit-mask: linear-gradient(90deg, #0000, #000 5%, #000 95%, #0000); mask: linear-gradient(90deg, #0000, #000 5%, #000 95%, #0000); }
 .h-crew { margin-left: auto; display: flex; gap: 9px; flex: none; } .h-bar .h-crew + .main { margin-left: 0; }
 #town .h-crew .h-mate { display: block; position: relative; width: 56px; height: 64px; padding: 0; background: #1b2a2a !important; border: 2px solid #a08e6b !important; border-image: none !important; border-radius: 6px 8px 5px 7px; overflow: hidden; } #town .h-crew .h-mate:hover { border-color: var(--amber) !important; } .h-crew .h-mate img, .h-crew .h-mate svg { position: absolute; left: 0; top: 0; width: 100%; height: auto; }
 .h-crew u { position: absolute; left: 0; right: 0; height: 7px; bottom: 5px; --c: #d8402e; background: linear-gradient(90deg, var(--c) var(--v), #1a1210 var(--v)); border-top: 2px solid #120d0a; } .h-crew u.st { bottom: 0; height: 4px; --c: #b784f0; border-top-width: 1px; } .h-crew u.st.hot { --c: #ff62d8; }

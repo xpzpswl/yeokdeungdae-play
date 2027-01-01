@@ -75,7 +75,7 @@
     ship: { name: '', max: 0, rule: '배가 기울어 층마다 한쪽 방에만 들어갈 수 있다' },
     deep: { name: '불씨', max: 3, rule: '잠든 적을 쓰러뜨려 불씨를 모을수록 우두머리가 약해진다' },
   };
-  const BOSS = { salt: [1.1, 0], garden: [1, 0], archive: [1.1, -0.1], pump: [0.85, 0.035], deep: [1.15, -0.1] }; // 맨 아래 적의 체력: 처음 배율, 하나 쌓일 때마다 (걷는 던전은 먼저 치기가 쉬워 조금 더 세다)
+  const BOSS = { salt: [1.1, 0], chapel: [1.25, 0], garden: [1, 0], archive: [1.1, -0.1], pump: [0.85, 0.035], deep: [1.15, -0.1] }; // 맨 아래 적의 체력: 처음 배율, 하나 쌓일 때마다 (걷는 던전은 먼저 치기가 쉬워 조금 더 세다)
   const duty = (run) => (run.rope && run.duty && DUTY[run.duty.k] ? DUTY[run.duty.k] : null);
   function tally(run, n) { const d = duty(run), was = d ? run.duty.n : 0; if (d) run.duty.n = Math.max(0, Math.min(d.max, was + n)); return d ? run.duty.n - was : 0; }
   // 이 층에서 할 수 있는 일. 못 하면 까닭, 할 수 있으면 빈 글, 아예 없으면 null
@@ -94,7 +94,7 @@
   }
   // 맨 아래 적과 싸우기 시작할 때
   function face(run) {
-    const d = duty(run), b = run.battle, l = d && BOSS[run.duty.k]; if (!d || !b || b.round) return;
+    const d = duty(run), b = run.battle, l = d && !(run.duty.k === 'chapel' && YD.delve && YD.delve.hold.chapel) && BOSS[run.duty.k]; /* 예배당은 걷게 된 다음부터 */ if (!d || !b || b.round) return;
     if (run.duty.k === 'salt' && run.duty.n < d.max) b.surprise = 'foe';
     if (l) b.foes.forEach((f) => { f.hp = f.maxHp = Math.max(1, Math.round(f.maxHp * (l[0] + (run.delve ? 0.15 : 0) + l[1] * run.duty.n))); });
   }

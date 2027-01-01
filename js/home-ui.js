@@ -3,7 +3,7 @@
   const YD = root.YD, D = YD.data, T = YD.town, Lab = YD.lab, G = YD.gear, K = YD.camp, TW = D.TOWN, HU = YD.heroesUI;
   const { josa } = YD.util, $ = (id) => document.getElementById(id);
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-  let c = null, slot = 1, at = 'gate', exp = 'shallow', who = null, wide = false;
+  let c = null, slot = 1, at = 'gate', exp = 'shallow', who = null, wide = false, left = null; // left: 방금 나온 집. 마을에서 그 집 문 앞에 선다
   let tab = 'gear', cur = null, line = 'guard', base = null, armed = ''; // 대장간: 탭, 고른 장비, 만들 계열, 고른 도면, 한 번 더 눌러야 하는 일
 
   // ---------- 저장: 칸 셋 ----------
@@ -80,9 +80,10 @@
     $('town').className = `home ${wide ? 'wide' : `in ${BARE.includes(at) ? 'bare' : 'solo'}`}`;
     $('campaign').innerHTML = `<b title="탐험 ${c.trips}번 · ${K.MODES[c.mode].name}">${YD.guildUI.banner(c.flag, 'mark')}${esc(K.guildOf(c) || '소금목')}</b><span class="silver" title="은화">${YD.art.icon('silver')}<small>은화</small> <b>${c.silver}</b></span>${['m_scrap', 'm_spark'].map((k) => `<span title="${G.MAT[k].name}: ${G.MAT[k].desc}">${YD.art.icon(G.MAT[k].ico)}<small>${G.MAT[k].name}</small> <b>${c.mat[k] || 0}</b></span>`).join('')}<button type="button" data-t="title">타이틀로</button>${canSave ? '' : '<span class="badtext">저장 불가</span>'}`;
     const V = YD.hillUI;
-    $('town').innerHTML = wide ? `<div class="view">${V.scene(c)}${V.pride(c, gi)}</div>${V.bar(c)}`
+    $('town').innerHTML = wide ? `<div class="view">${YD.chatUI.wait(c)}<i class="vt-slot"></i>${V.pride(c, gi)}</div>${V.bar(c)}`
       : `<div class="inside" style="background-image:url(assets/scene/in_${at}.jpg)"></div>${BARE.includes(at) ? '' : V.rail(c, at)}<section class="room at-${at}"><header>${(at === 'gate' && YD.gateUI.head(c, exp)) || `${BARE.includes(at) ? '<button type="button" class="fold" data-t="fold">◀ 마을로</button>' : ''}<h2 title="${K.HOUSE[at][1]}">${name(at)}</h2>`}${YD.sideUI.call(c, at)}</header>${ROOMS[at]()}</section>`;
     SC.forEach((q, i) => { const el = $('town').querySelector(q); if (el && same && (q !== '.g-scroll' || seenItem)) el[q === '.fg-cards' || /faces/.test(q) ? 'scrollLeft' : 'scrollTop'] = was[i]; });
+    if (wide) { YD.vill.wake(c, $('town').querySelector('.vt-slot'), left); left = null; }
     const on = $('town').querySelector('.fg-card.on'); if (on) on.scrollIntoView({ block: 'nearest', inline: 'nearest' });
     render.at = now; render.cur = cur + base;
     if (key) { const el = document.querySelector(key); if (el) el.focus({ preventScroll: true }); }
@@ -103,7 +104,8 @@
     title() { save(); YD.titleUI.show(); return true; },
     shut(d) { YD.ui.toast(`탐험을 ${K.OPEN[d.v] - c.trips}번 더 다녀오면 문을 연다`); },
     open(d) { FG.reset(); YD.hallUI.reset(); YD.gateUI.reset(); YD.careUI.reset(); YD.marketUI.reset(); NK.reset(); at = d.v; wide = false; if (at === 'forge') tab = tab || 'gear'; },
-    fold() { wide = true; },
+    walk(d) { YD.vill.go(d.v); return true; }, // 간판을 누르면 걸어가고, 닿으면 enter가 부른다
+    fold() { wide = true; left = at; },
     dress(d) { FG.reset(); who = d.v; cur = null; at = 'forge'; tab = 'gear'; wide = false; },
     pride(d) { YD.gearUI.open(d.v, 'past'); return true; },
     meet(d) { who = d.v; YD.hallUI.S.view = 'man'; }, who(d) { who = d.v; cur = null; F.about = false; },
@@ -149,7 +151,7 @@
     document.body.dataset.mode = 'town';
     if (exp === 'nail' ? !YD.part2.open(c) : exp === 'raid' ? !K.canRaid(c) : T.expeditionLocked(c, exp)) exp = 'shallow';
     if (c.piles.length) exp = c.piles[0].exp;
-    at = 'gate'; wide = true; armed = ''; who = null;
+    at = 'gate'; wide = true; armed = ''; who = null; left = null;
     render();
     YD.guildUI.next(); // 졸업을 권할 사람, 비어 있는 단장 자리
   }
@@ -173,6 +175,7 @@
     },
     saveRun(run) { if (c && run && !run.settled) save(run); },
     settle(run) { const l = K.comeHome(c, run); save(); return l; },
+    enter(id) { ACT.open({ v: id }); save(); render(); },
     show, gi, stats, touch() { c.roster.forEach(G.sync); save(); render(); },
     get campaign() { return c; }, get cur() { return cur; }, get exp() { return exp; },
   };

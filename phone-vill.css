@@ -1,0 +1,3 @@
+/* 휴대폰: 걸어 다니는 마을 */
+.vt-map { right: 8px; top: 46px; width: 140px; height: 90px; } .vt-exit { font-size: 14px; padding: 4px 10px; } .vt-name { font-size: 30px; } .vt-big { padding: 44px 6px 4px; } .vt-big .h-sign { transform: translate(-50%, 0) scale(.78); }
+.h-say { max-width: 230px; padding: 4px 9px 5px; } .h-say span { font-size: 14px; } .h-say b { font-size: 12.5px; } .view > .h-pride { left: 8px; right: auto; top: 46px; } .view > .h-wait { top: 103px; }

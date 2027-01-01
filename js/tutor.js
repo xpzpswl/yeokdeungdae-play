@@ -16,7 +16,7 @@
   const cap = (c) => c.roster[0];
   const room = () => { const r = $('#town .room'); return r ? (r.className.match(/at-(\w+)/) || [])[1] : ''; };
   // 그 집으로 가는 길: 다른 집 안이면 먼저 나온다
-  const way = (id, who, text) => (room() ? { sel: '#town .fold', who, text: '마을로 돌아가자.' } : { sel: `.h-sign[data-v="${id}"]`, hit: `.h-area[data-v="${id}"], .h-sign[data-v="${id}"]`, house: id, who, text });
+  const way = (id, who, text) => (room() ? { sel: '#town .fold', who, text: '마을로 돌아가자.' } : { sel: `.vt-signs .h-sign[data-v="${id}"]`, vill: id, who, text });
   function step() {
     const c = camp();
     if (!c || !c.tut || document.body.dataset.mode !== 'town' || !$('#modal').hidden) return null;
@@ -65,31 +65,19 @@
         <div class="tu-form"><input id="guildName" maxlength="10" autocomplete="off" aria-label="용병단 이름 (열 글자까지)" placeholder="용병단 이름"><button type="button" class="main" data-tu="name">창설한다</button></div><div class="tu-ideas"><small>떠오르는 이름</small>${NAMES.map((x) => `<button type="button" data-tu="idea" data-v="${x}">${x}</button>`).join('')}</div><p class="tu-why" role="alert"></p></div></div>`;
     }
     const [who, text] = s.talk ? TALK[s.talk][Math.min(page, TALK[s.talk].length - 1)] : [s.who, s.text], [n, pic, tag] = face(who);
-    return `${s.talk ? '' : s.house ? '<svg class="tu-hole tu-map" aria-hidden="true"><mask id="tuCut"><rect width="100%" height="100%" fill="#fff"/><polygon/><rect class="s" rx="6"/></mask><g mask="url(#tuCut)"><rect width="100%" height="100%" class="tu-dark"/><g class="tu-line"><polygon/><rect class="s" rx="6"/></g></g></svg>' : '<div class="tu-hole"></div>'}<div class="tu-say ${s.talk ? 'talk' : 'act'}" aria-live="polite"><div class="tu-pic">${pic}</div><div class="tu-in"><b class="tu-who">${n}${tag ? `<small>${tag}</small>` : ''}</b><p>${esc(text).replace('{G}', esc(K.guildOf(c)))}</p><div class="tu-foot">${s.talk ? '<button type="button" class="main" data-tu="next">다음 ▶</button>' : '<em>밝은 곳을 누르세요</em>'}</div></div></div>`;
+    return `${s.talk ? '' : '<div class="tu-hole"></div>'}<div class="tu-say ${s.talk ? 'talk' : 'act'}" aria-live="polite"><div class="tu-pic">${pic}</div><div class="tu-in"><b class="tu-who">${n}${tag ? `<small>${tag}</small>` : ''}</b><p>${esc(text).replace('{G}', esc(K.guildOf(c)))}</p><div class="tu-foot">${s.talk ? '<button type="button" class="main" data-tu="next">다음 ▶</button>' : `<em>${s.vill ? '간판을 누르면 걸어갑니다' : '밝은 곳을 누르세요'}</em>`}</div></div></div>`;
   }
   // 화면의 자리 → 줄이고 돌린 화면 안의 자리
   function rectOf(el) {
     const r = el.getBoundingClientRect(), p = YD.phone.touch ? YD.phone.point : (x, y) => [x, y], a = p(r.left, r.top), b = p(r.right, r.bottom);
     return { x: Math.min(a[0], b[0]), y: Math.min(a[1], b[1]), w: Math.abs(a[0] - b[0]), h: Math.abs(a[1] - b[1]) };
   }
-  // 건물 모양(hill-ui.js의 PLACE.area)을 화면 자리로 옮겨 간판과 함께 밝힌다. 둘을 감싸는 네모를 돌려준다
-  function house(id, r) {
-    const pic = rectOf($('.hill .h-pic')), sky = rectOf($('#campaign')), top = sky.y + sky.h + 6, pts = YD.hillUI.PLACE[id].area.trim().split(/\s+/).map((p) => p.split(',').map(Number)).map(([x, y]) => [pic.x + (x / 1024) * pic.w, Math.max(top, pic.y + (y / 571) * pic.h)]); // 위쪽 줄(은화, 단추)은 밝히지 않는다
-    const at = [pts.map((p) => p.map((v) => v.toFixed(1)).join()).join(' '), r.x, r.y, r.w, r.h].join('|');
-    if (house.at !== at || house.box !== now) {
-      house.at = at; house.box = now;
-      box.querySelectorAll('.tu-map polygon').forEach((p) => p.setAttribute('points', at.split('|')[0]));
-      box.querySelectorAll('.tu-map .s').forEach((q) => Object.entries({ x: r.x - 5, y: r.y - 5, width: r.w + 10, height: r.h + 10 }).forEach(([k, v]) => q.setAttribute(k, v)));
-    }
-    const xs = pts.map((p) => p[0]).concat(r.x, r.x + r.w), ys = pts.map((p) => p[1]).concat(r.y, r.y + r.h), x = Math.min(...xs), y = Math.min(...ys);
-    return { x, y, w: Math.max(...xs) - x, h: Math.max(...ys) - y };
-  }
   function place(el) {
-    const r = st.house ? house(st.house, rectOf(el)) : rectOf(el), g = 7, hole = box.querySelector('.tu-hole'), say = box.querySelector('.tu-say'), W = box.offsetWidth, H = box.offsetHeight;
+    const r = rectOf(el), g = 7, hole = box.querySelector('.tu-hole'), say = box.querySelector('.tu-say'), W = box.offsetWidth, H = box.offsetHeight;
     const x = Math.max(2, r.x - g), y = Math.max(2, r.y - g), w = Math.min(W - 2, r.x + r.w + g) - x, h = Math.min(H - 2, r.y + r.h + g) - y, key = [x, y, w, h, W, H, say.offsetHeight].map(Math.round).join();
     if (key === held) return;
     held = key;
-    if (!st.house) Object.assign(hole.style, { left: x + 'px', top: y + 'px', width: w + 'px', height: h + 'px' });
+    Object.assign(hole.style, { left: x + 'px', top: y + 'px', width: w + 'px', height: h + 'px' });
     // 말풍선은 밝은 곳을 가장 덜 가리는 자리에 놓는다
     const sw = say.offsetWidth, sh = say.offsetHeight, m = 12, mid = (W - sw) / 2, spots = [[mid, H - sh - m], [mid, m], [m, H - sh - m], [W - sw - m, H - sh - m], [m, m], [W - sw - m, m]];
     const over = ([a, b]) => Math.max(0, Math.min(a + sw, x + w) - Math.max(a, x)) * Math.max(0, Math.min(b + sh, y + h) - Math.max(b, y));
@@ -101,6 +89,7 @@
     st = s;
     if (!s) { if (box) { box.remove(); box = null; now = ''; } return; }
     if (!box) { box = document.createElement('div'); box.id = 'tutor'; document.body.appendChild(box); now = ''; }
+    const far = s.vill && YD.vill.going; box.style.visibility = far ? 'hidden' : ''; // 걷는 동안에는 가리지 않는다
     const key = JSON.stringify(s) + page;
     if (key !== now) {
       now = key; held = ''; lost = 0;
@@ -143,7 +132,7 @@
     if (!st || !box || box.className === 'lost') return;
     const mine = e.target.closest && e.target.closest('[data-tu]');
     if (mine) { e.stopPropagation(); if (mine.dataset.tu !== 'name') YD.sound.play('click'); ACT[mine.dataset.tu](mine.dataset.v); draw(); return; }
-    if (e.target.id === 'guildName') return;
+    if (e.target.id === 'guildName' || (st.vill && e.target.classList.contains('vt-cv'))) return; // 마을 바닥은 걸어 다녀도 된다
     const ok = st.sel && e.target.closest && e.target.closest(st.hit || st.sel);
     if (!ok) return nope(e);
     if (ok.dataset.a === 'hire') { const r = camp().recruits.find((x) => x.uid === ok.dataset.v); hired = r ? `${josa(r.name, '이', '가')} 들어왔네.` : ''; }
@@ -157,5 +146,5 @@
   const SEEN = 'jeonseol.tutor';
   const seen = () => { try { return !!localStorage.getItem(SEEN); } catch (e) { return false; } };
   const mark = (on) => { try { if (on) localStorage.setItem(SEEN, '1'); else localStorage.removeItem(SEEN); } catch (e) { /* 저장 불가 */ } };
-  YD.tutor = { seen, mark, step, get on() { return !!st; } };
+  YD.tutor = { seen, mark, step, get on() { return !!st; }, get house() { return st && st.vill; }, get talking() { return !!st && !!(st.talk || st.name); } };
 })(window);

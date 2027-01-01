@@ -344,10 +344,10 @@
       if (d.sit) { S.play('click'); return seat(); }
       const notes = P.act(run); if (!notes) return; S.play('light'); UI.keep(); key = ''; UI.refresh(); sync(); UI.toast(notes[0]);
     },
-    sit(v) { const run = RUN(), notes = P.act(run, v); UI.closeModal(); if (!notes) return; S.play('rest'); UI.keep(); key = ''; UI.refresh(); sync(); },
+    sit(v) { const run = RUN(), notes = run.delve ? YD.delve.sit(run, v) : P.act(run, v); UI.closeModal(); if (!notes) return; if (run.delve) { YD.delveUI.seated(v); crewBar(); } S.play('rest'); UI.keep(); key = ''; UI.refresh(); sync(); },
     crew() { S.play('click'); crew(); }, shut() { UI.closeModal(); },
   };
   const X0 = (run) => YD.exploreUI.news(run);
   document.addEventListener('click', (e) => { const t = e.target.closest('[data-rp]'); if (!t || t.disabled || busy || !RUN() || !RUN().rope) return; if (t.dataset.rp !== 'home' && ask) { ask = false; hud(); } DO[t.dataset.rp](t.dataset.v); });
-  YD.ropeUI = { sync, crewBar, calm() { if (ask) { ask = false; hud(); } }, get busy() { return busy; }, get scene() { return scene; } };
+  YD.ropeUI = { sync, crewBar, seat, calm() { if (ask) { ask = false; hud(); } }, get busy() { return busy; }, get scene() { return scene; } };
 })(window);
