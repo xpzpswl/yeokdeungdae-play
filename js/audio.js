@@ -136,7 +136,7 @@
     for (const name in CH) {
       const c = CH[name], loud = level(name === 'steps' ? 'sfx' : 'music'), still = document.hidden || !opt.on || !loud;
       c.decks.forEach((d) => {
-        if (!d.key) return;
+        if (!d.key) return; if (name === 'steps') { const r = YD.delveUI && YD.delveUI.fast ? 1.35 : 1; if (d.el.playbackRate !== r) d.el.playbackRate = r; } // 뛰면 발소리도 빨라진다
         d.at = clamp(d.at + (d.to > d.at ? dt : -dt) / d.ms * (d.to === d.at ? 0 : 1));
         const v = clamp((Math.sin((d.at * Math.PI) / 2) * d.vol * loud * (name === 'steps' ? 1 : dip)) / STD);
         if (d.gain) d.gain.gain.value = v; else d.el.volume = v;

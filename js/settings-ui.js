@@ -1,7 +1,7 @@
 // 설정 창(그래픽·사운드·게임플레이)과 「예 / 아니오」 물음. 타이틀, 마을, 던전, 전투가 모두 이 창을 쓴다
 (function (root) {
   const YD = (root.YD = root.YD || {}), KEEP = 'heirloom.view', A = () => YD.audio;
-  const opt = { shake: true, dust: true };
+  const opt = { shake: true, dust: true, pad: false };
   try { const o = JSON.parse(localStorage.getItem(KEEP)); for (const k in opt) if (o && typeof o[k] === 'boolean') opt[k] = o[k]; } catch (e) { /* 처음 값 */ }
   const apply = () => { const f = document.getElementById('fight'); if (f) f.dataset.dust = opt.dust ? 'on' : 'off'; };
   // 컴퓨터에서는 전체 화면만 켜고 끈다. 휴대폰은 가로 고정까지 한다(phone.js)
@@ -15,12 +15,12 @@
   const PAGE = {
     view: () => (canFull ? row('전체 화면', two('full', document.fullscreenElement ? 1 : 0, [[1, '켜기'], [0, '끄기']])) : '') + row('화면 흔들림', two('shake', +opt.shake, [[1, '켜기'], [0, '끄기']])) + row('배경 먼지', two('dust', +opt.dust, [[1, '켜기'], [0, '끄기']])),
     sound: () => bar('all', '전체') + bar('music', '배경음') + bar('sfx', '효과음'),
-    play: () => row('전투 속도', two('speed', YD.ui.speed, [[1, '1배'], [2, '2배']])) + (document.querySelector('.titlepage') ? row('프롤로그', btn('intro', '', '다시 보기')) + (YD.tutor.seen() ? row('튜토리얼', btn('tutor', '', '다음 새 게임에서 보기')) : '') : '') + row('조작과 규칙', btn('help', '', '보기')),
+    play: () => row('전투 속도', two('speed', YD.ui.speed, [[1, '1배'], [2, '2배']])) + row('이동 조작', two('pad', +opt.pad, [[0, '누르기'], [1, '조이패드']])) + (document.querySelector('.titlepage') ? row('프롤로그', btn('intro', '', '다시 보기')) + (YD.tutor.seen() ? row('튜토리얼', btn('tutor', '', '다음 새 게임에서 보기')) : '') : '') + row('조작과 규칙', btn('help', '', '보기')),
   };
   const DO = {
     tab(v) { tab = v; }, close,
     full(v) { if (!!document.fullscreenElement !== !!+v) full().then(() => setTimeout(draw, 120), () => {}); },
-    shake(v) { keep('shake', v); }, dust(v) { keep('dust', v); },
+    shake(v) { keep('shake', v); }, dust(v) { keep('dust', v); }, pad(v) { keep('pad', v); YD.pad.drop(); },
     mute(k) { A().set(k === 'all' ? 'on' : 'no_' + k, k === 'all' ? !A().opt.on : !A().opt['no_' + k]); },
     speed(v) { if (YD.ui.speed !== +v) document.getElementById('speedBtn').click(); },
     intro() { close(); YD.intro.play(YD.titleUI.show); }, help() { close(); YD.ui.help(); },

@@ -19,7 +19,7 @@
 .h-old .icon { opacity: .38; filter: grayscale(1); } .h-pride b, .h-pride small { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .h-pride > span:last-child { min-width: 0; }
 
 /* 서린이 온 날 부두에 몰린 구경꾼 */
-.h-pic > img.h-crowd { inset: auto; left: 83%; top: 67%; width: 10%; height: auto; pointer-events: none; }
+.h-pic > img.h-crowd { inset: auto; left: 86%; top: auto; bottom: 8.6%; width: 10%; height: auto; pointer-events: none; }
 /* 오른쪽 칸 없이 마을을 화면 가득. 아주 넓은 화면의 양옆은 같은 그림을 흐리게 깔아 잇는다 */
 #town.wide { --crew: 0px; grid-template: minmax(0, 1fr) var(--hbar) / minmax(0, 1fr) !important; } #town.wide .h-bar { padding-right: 16px; }
 #town.wide .view::before { content: ""; position: absolute; inset: -20px; background: url(assets/scene/hill.jpg) 50% 45% / cover; filter: blur(12px) brightness(.8); } #town.wide .hill > .h-pic { -webkit-mask: linear-gradient(90deg, #0000, #000 5%, #000 95%, #0000); mask: linear-gradient(90deg, #0000, #000 5%, #000 95%, #0000); }
@@ -27,3 +27,7 @@
 #town .h-crew .h-mate { display: block; position: relative; width: 56px; height: 64px; padding: 0; background: #1b2a2a !important; border: 2px solid #a08e6b !important; border-image: none !important; border-radius: 6px 8px 5px 7px; overflow: hidden; } #town .h-crew .h-mate:hover { border-color: var(--amber) !important; } .h-crew .h-mate img, .h-crew .h-mate svg { position: absolute; left: 0; top: 0; width: 100%; height: auto; }
 .h-crew u { position: absolute; left: 0; right: 0; height: 7px; bottom: 5px; --c: #d8402e; background: linear-gradient(90deg, var(--c) var(--v), #1a1210 var(--v)); border-top: 2px solid #120d0a; } .h-crew u.st { bottom: 0; height: 4px; --c: #b784f0; border-top-width: 1px; } .h-crew u.st.hot { --c: #ff62d8; }
 #town .h-crew .h-mate.none { background: #0c0a09 !important; border-style: dashed !important; color: #cbb98f; font: 700 26px/1 var(--brush); }
+/* 마을의 숨(life.js): 사람과 연기, 누르면 나오는 말 */
+.h-life { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.h-say { position: absolute; z-index: 4; transform: translate(-50%, -100%); max-width: 300px; width: max-content; padding: 6px 12px 7px; background: #0d1716f2; border: 2px solid #4f8f86; border-radius: 9px 7px 10px 6px; pointer-events: none; animation: h-say .16s ease-out; } .h-say.under { transform: translate(-50%, 74px); }
+.h-say b { display: block; font: 700 14px var(--brush); color: #cbb98f; } .h-say span { font-size: 16px; line-height: 1.35; font-weight: 600; color: #9fe8da; word-break: keep-all; } @keyframes h-say { from { opacity: 0; } }

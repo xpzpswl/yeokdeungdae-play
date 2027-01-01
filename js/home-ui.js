@@ -83,6 +83,7 @@
     $('town').innerHTML = wide ? `<div class="view">${V.scene(c)}${V.pride(c, gi)}</div>${V.bar(c)}`
       : `<div class="inside" style="background-image:url(assets/scene/in_${at}.jpg)"></div>${BARE.includes(at) ? '' : V.rail(c, at)}<section class="room at-${at}"><header>${(at === 'gate' && YD.gateUI.head(c, exp)) || `${BARE.includes(at) ? '<button type="button" class="fold" data-t="fold">◀ 마을로</button>' : ''}<h2 title="${K.HOUSE[at][1]}">${name(at)}</h2>`}${YD.sideUI.call(c, at)}</header>${ROOMS[at]()}</section>`;
     SC.forEach((q, i) => { const el = $('town').querySelector(q); if (el && same && (q !== '.g-scroll' || seenItem)) el[q === '.fg-cards' || /faces/.test(q) ? 'scrollLeft' : 'scrollTop'] = was[i]; });
+    if (wide && YD.life) YD.life.wake(c);
     const on = $('town').querySelector('.fg-card.on'); if (on) on.scrollIntoView({ block: 'nearest', inline: 'nearest' });
     render.at = now; render.cur = cur + base;
     if (key) { const el = document.querySelector(key); if (el) el.focus({ preventScroll: true }); }

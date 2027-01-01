@@ -16,3 +16,10 @@
 @media (prefers-reduced-motion: reduce) { #rp .dv-orb { animation: none; } }
 body:has(#rp.dving) #toast { top: auto; bottom: 112px; } /* 말풍선과 겹치지 않게 아래에 */
 .dv-map .dv-cart { position: absolute; right: 4px; bottom: 2px; width: 40px; height: 40px; }
+
+.dv-map .dv-cart.asleep { filter: grayscale(1) brightness(.7); }
+/* 떠다니는 조이패드 */
+#dvpad { position: absolute; left: 0; top: 0; pointer-events: none; z-index: 1; } #dvpad[hidden] { display: none; }
+#dvpad::before { content: ""; position: absolute; width: 216px; height: 216px; margin: -108px 0 0 -108px; border-radius: 50%; background: url(assets/ui/w_face.webp) 0 0 / 100% 100%, radial-gradient(circle, #0b0f1099 40%, #0b0f1055 68%, transparent 70%); opacity: .5; transition: opacity .12s; } #dvpad.on::before { opacity: .8; }
+#dvpad i { position: absolute; width: 84px; height: 84px; margin: -42px 0 0 -42px; border-radius: 50%; background: url(assets/ui/w_face.webp) 0 0 / 100% 100%, radial-gradient(circle at 42% 36%, #8a6b45, #4b3a28 45%, #1c130d 68%, transparent 70%); filter: drop-shadow(0 3px 5px #000a) brightness(1.15); }
+#dvpad.run i { filter: brightness(1.35) drop-shadow(0 0 10px #ffb04a); }

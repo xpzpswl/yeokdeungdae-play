@@ -390,7 +390,7 @@
         { rooms: ['S 0 0 start', 'A 1 0 battle', 'B 1 1 event', 'C 2 0 event', 'I 3 0 battle', 'D 2 1 battle', 'F 1 2 event', 'E 2 2 empty', 'H 3 1 elite=hard', 'K 4 1 rest', 'L 4 2 event', 'M 5 2 event', 'N 5 1 battle', 'G 6 1 goal'],
           halls: 'S-A A-B A-C C-I I-H B-D D-H B-F F-E E-D H-K K-L L-M M-N K-N N-G' },
       ] },
-    pump: { name: '숨골 양수장', depth: '기계 층', power: 1.35, bonus: 85, need: 'archive', info: '밧줄로 세 층 · 쉼터 · 강적 · 중간 보스', goal: '「숨통지기」를 쓰러뜨린다',
+    pump: { name: '숨골 양수장', depth: '기계 층', power: 1.35, bonus: 85, need: 'archive', info: '밸브와 물길 · 물 밑의 유품 · 중간 보스', goal: '「숨통지기」를 쓰러뜨린다',
       desc: '아래층에 고인 물을 퍼 올리던 기계들이 아직도 돌아간다. 물이 빠진 관에서는 숨소리가 난다. 심부로 가는 문은 숨통지기가 막고 있다.',
       hall: { battle: 14, event: 20 },
       pools: { battle: ['nightshift', 'chainworks', 'drain', 'brood'], hallBattle: ['filter', 'gauge'], event: ['valve', 'coat', 'cistern', 'ledger', 'breath', 'locker'] },
