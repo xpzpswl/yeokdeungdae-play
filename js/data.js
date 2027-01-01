@@ -380,7 +380,7 @@
         { rooms: ['S 0 0 start', 'A 1 0 event', 'B 1 1 battle', 'C 0 1 empty', 'D 2 1 event', 'E 2 0 battle', 'F 3 0 rest', 'H 1 2 event', 'I 2 2 battle', 'K 3 2 event', 'L 3 1 battle', 'G 4 1 goal'],
           halls: 'S-A S-C A-B C-B B-D B-H D-E E-F F-L D-I H-I I-K K-L L-G' },
       ] },
-    archive: { name: '가라앉은 서고', depth: '중간 층', power: 1.15, bonus: 70, need: 'shallow', info: '밧줄로 세 층 · 쉼터 · 강적', goal: '붉은 방의 무리를 쓰러뜨린다',
+    archive: { name: '가라앉은 서고', depth: '중간 층', power: 1.15, bonus: 70, need: 'shallow', info: '책장 미로 · 숨은 기록 · 순찰', goal: '붉은 방의 무리를 쓰러뜨린다',
       desc: '칠천 년 전쟁의 기록이 물에 잠긴 곳. 더 아래로 내려가는 승강기가 여기 있다.',
       hall: { battle: 12, event: 14 },
       pools: { battle: ['kennel', 'mourners', 'stacks', 'choir', 'vigil'], goal: ['curator'], hallBattle: ['drip', 'fang', 'husk'], event: ['confess', 'letter', 'ledger', 'locker', 'shelf', 'spring'] },
