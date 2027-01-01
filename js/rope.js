@@ -240,6 +240,7 @@
   // --- run.js가 부른다 ---
   // 싸움이 끝났다. 달아났으면 밧줄로 돌아가 있고, 어둠은 가시지 않는다
   function fought(run, over) {
+    if (run.delve) { if (over === 'fled') YD.delve.back(run, true); return; } // 이겼으면 보상까지 받은 뒤 leave가 마무리한다
     const o = run.rope, s = spot(run), r = run.map.rooms[run.at];
     if (over === 'fled') { if (r.cells) r.cells = r.cells.filter((c) => !c.roam); o.near = Math.max(o.near, FLED); o.room = o.cell = -1; return; }
     if (run.duty && run.duty.k === 'deep' && r.cells && s.kind === 'battle' && !s.roam) tally(run, 1);
@@ -250,6 +251,7 @@
   function left0(run) {
     const o = run.rope, r = run.map.rooms[run.at];
     if (run.phase !== 'room' || o.room < 0) return;
+    if (run.delve) { if (r.cells) { r.cells = r.cells.filter((c) => !c.roam); if (!left(r)) r.done = true; } return YD.delve.back(run); }
     if (run.duty && run.duty.k === 'pump' && o.cell >= 0 && r.cells && (r.cells[o.cell] || {}).id === 'valve') tally(run, -DUTY.pump.drain); // 밸브를 만지고 나면 물이 빠진다
     if (run.duty && run.duty.k === 'ship' && !r.cells && r.done && r.kind !== 'goal' && r.kind !== 'elite') { o.n++; o.found++; o.gift = true; } // 밧줄이 있는 방을 놓쳤으니 여기서 얻는다
     if (r.cells) { o.cell = -1; r.cells = r.cells.filter((c) => !c.roam); if (!left(r)) r.done = true; } else if (r.done) { o.room = -1; run.at = run.prev = 0; }

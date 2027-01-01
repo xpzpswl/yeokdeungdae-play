@@ -167,7 +167,7 @@
       return { id: run.battle, music, amb, fast: true };
     }
     if (run.phase === 'event' && run.event && run.event.id === 'rest') return { music: ['bgm_camp', ...walk], amb, resume: true };
-    return { music: walk, amb, resume: true, steps: document.getElementById('units').classList.contains('walking') };
+    return { music: walk, amb, resume: true, steps: document.getElementById('units').classList.contains('walking') || !!(YD.delveUI && YD.delveUI.walking) };
   }
   // 적이 쓰러져도 싸우는 동안에는 곡을 바꾸지 않는다
   let song = {};

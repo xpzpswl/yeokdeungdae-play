@@ -23,7 +23,7 @@
   function main(X) {
     const { c, h } = X;
     if (!h) return '<p class="empty">용병이 없다. 부두에서 고용하자.</p>';
-    const slot = (s) => { const it = h.gear[s], up = K.better(c, h.uid, s); return `<button type="button" class="fg-slot s-${s} ${it ? cls(it) : 'none'}" data-t="slot" data-v="${s}"><span class="fg-i">${it ? YD.art.icon(G.iconOf(it)) : bare(h, s)}</span><span><small>${NAME[s]}</small><b>${it ? title(it) : old(h, s)}</b><em>${line(h, s)}</em></span>${up ? '<i class="fg-new">더 좋은 것</i>' : ''}</button>`; };
+    const slot = (s) => { const it = h.gear[s], up = K.better(c, h.uid, s); return `<button type="button" class="fg-slot s-${s} ${it ? cls(it) : 'none'}" data-t="slot" data-v="${s}"><span class="fg-i">${it ? YD.art.icon(G.iconOf(it)) : bare(h, s)}</span><span><small>${NAME[s]}</small><b>${it ? title(it) : old(h, s)}</b><em>${line(h, s)}</em></span>${up ? `<i class="fg-new">${YD.heir.worth(h, up) ? '유품' : '더 좋은 것'}</i>` : ''}</button>`; };
     const any = ['w', 'a', 'c'].some((s) => K.better(c, h.uid, s)), team = c.party.map((u) => K.hero(c, u)).filter(Boolean), all = team.concat(c.roster.filter((x) => !c.party.includes(x.uid)));
     return `<div class="fg-l">${slot('w')}${slot('a')}</div><div class="fg-r">${slot('c')}<button type="button" class="main" data-t="auto" aria-disabled="${!any}">자동 장착</button><button type="button" class="fg-bag" data-t="store">창고 <b>${c.bag.length}</b> / ${K.BAG}</button></div>
       <button type="button" class="fg-man" data-t="about" aria-label="${h.name} 소개"><span class="fg-sh"></span>${stand(h)}</button><p class="fg-name">${h.name} <small>${c.cap === h.uid ? '단장 · ' : ''}${h.role}</small></p>
@@ -36,14 +36,15 @@
   function pick(X) {
     const { c, h } = X, s = S.slot, now = h.gear[s], l = options(c, h, s), at = l.find((it) => it.id === X.cur) || null, top = K.better(c, h.uid, s);
     const card = (it) => {
-      const on = it === at, all = it && !it.broken ? YD.gearUI.diff(h, it) : [], mean = all.find(([t]) => /^평균 피해/.test(t)), d = all.filter((q) => q !== mean), most = s === 'w' ? 3 : 4, few = d.slice(0, d.length > most ? most - 1 : most);
-      const cur = !it, x = it || now, tell = cur ? (now ? G.lines(now).slice(0, 4).map((t) => `<b>${t}</b>`).join('') : `<b>${line(h, s) === '눌러서 고르기' ? '아무것도 없다' : line(h, s)}</b>`) : it.broken ? '<b class="down">부서졌다</b>' : (s === 'w' ? `<b class="${mean ? (mean[1] ? 'up' : 'down') : ''}">${dmg({ key: h.key, gear: { w: it } })}</b>` : '') + few.map(([t, ok]) => `<b class="${ok ? 'up' : 'down'}">${t}</b>`).join('') + (d.length > most ? `<small>외 ${d.length - few.length}개</small>` : '') || '<b>달라지는 것이 없다</b>';
-      return `<button type="button" class="fg-card ${x ? cls(x) : 'none'} ${on || (cur && !at) ? 'on' : ''} ${it && it.broken ? 'broken' : ''}" data-t="card" data-v="${it ? it.id : ''}" aria-pressed="${on || (cur && !at)}"><i>${cur ? '지금' : G.RARE[it.r].name}</i>${it && it === top ? '<i class="fg-new">추천</i>' : ''}${x ? YD.art.icon(G.iconOf(x)) : bare(h, s)}<strong>${x ? title(x) : old(h, s)}</strong><span>${tell}</span></button>`;
+      const on = it === at, all = it && !it.broken ? YD.gearUI.diff(h, it) : [], mean = all.find(([t]) => /^평균 피해/.test(t)), d = all.filter((q) => q !== mean), own = it || now, owe = own && !own.broken ? YD.heirUI.tag(own, h.uid) : '', most = (s === 'w' ? 3 : 4) - (owe ? 1 : 0), few = d.slice(0, d.length > most ? most - 1 : most);
+      const cur = !it, x = it || now, tell = cur ? (now ? G.lines(now).slice(0, owe ? 3 : 4).map((t) => `<b>${t}</b>`).join('') : `<b>${line(h, s) === '눌러서 고르기' ? '아무것도 없다' : line(h, s)}</b>`) : it.broken ? '<b class="down">부서졌다</b>' : (s === 'w' ? `<b class="${mean ? (mean[1] ? 'up' : 'down') : ''}">${dmg({ key: h.key, gear: { w: it } })}</b>` : '') + few.map(([t, ok]) => `<b class="${ok ? 'up' : 'down'}">${t}</b>`).join('') + (d.length > most ? `<small>외 ${d.length - few.length}개</small>` : '') || '<b>달라지는 것이 없다</b>';
+      return `<button type="button" class="fg-card ${x ? cls(x) : 'none'} ${on || (cur && !at) ? 'on' : ''} ${it && it.broken ? 'broken' : ''}" data-t="card" data-v="${it ? it.id : ''}" aria-pressed="${on || (cur && !at)}"><i>${cur ? '지금' : G.RARE[it.r].name}</i>${it && it === top ? '<i class="fg-new">추천</i>' : ''}${x ? YD.art.icon(G.iconOf(x)) : bare(h, s)}<strong>${x ? title(x) : old(h, s)}</strong><span>${owe}${tell}</span></button>`;
     };
     let say = '';
     if (at && s !== 'c' && !at.broken) { const a = YD.gearUI.skillsNow(h, s), b = G.skillsOf(at), nm = (q) => q.map((k) => D.SKILLS[k].name).join(', '), out = a.filter((k) => !b.includes(k)), got = b.filter((k) => !a.includes(k)); say = `${got.length ? `<span class="up">새 기술: ${nm(got)}</span>` : ''}${out.length ? `<span class="down">잃는 기술: ${nm(out)}</span>` : ''}`; }
     else if (!at && !l.length) say = '<span>바꿀 장비가 창고에 없다</span>';
     const x = at || now;
+    if (x && !x.broken) say = YD.heirUI.want(c, x, h.uid) + say;
     return `<div class="fg-side"><span class="fg-sh"></span>${stand(h)}<p class="fg-name">${h.name}</p></div><h3>${NAME[s]} 고르기</h3><div class="fg-cards">${card(null)}${l.map(card).join('')}</div>
       <div class="fg-foot"><p>${say}</p><button type="button" data-t="back">취소</button>${x ? `<button type="button" class="${at && !at.broken ? '' : 'main'}" data-t="look" data-v="${x.id}">자세히</button>` : ''}${at ? (at.broken ? '' : '<button type="button" class="main" data-t="on">장착하기</button>') : now ? '<button type="button" data-t="off">해제하기</button>' : ''}</div>`;
   }

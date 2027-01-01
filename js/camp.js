@@ -246,7 +246,7 @@
     return '';
   }
   function unequip(c, uid, s) { const h = hero(c, uid), it = h && h.gear[s]; if (!it || YD.seorin.locked(h, s)) return false; h.gear[s] = null; c.bag.push(it); G.sync(h); return true; }
-  const liking = (h, it) => G.worth(it) + (TI.wakes(h, it) ? 8 : 0) + HR.worth(h, it); // 아끼는 것을 먼저, 꺼리는 것은 나중에. 짝이 깨어 있으면 웬만해서는 갈라놓지 않는다
+  const liking = (h, it) => G.worth(it) + (TI.wakes(h, it) ? 8 : 0) + HR.worth(h, it) + YD.heir.worth(h, it); // 아끼는 것과 사연이 있는 것을 먼저, 꺼리는 것은 나중에. 짝이 깨어 있으면 웬만해서는 갈라놓지 않는다
   // 그 칸에 지금 것보다 나은 장비가 창고에 있으면 돌려준다
   function better(c, uid, s) {
     const h = hero(c, uid), top = c.bag.filter((it) => G.BASES[it.b].slot === s && G.fits(h, it)).sort((x, y) => liking(h, y) - liking(h, x))[0];
@@ -374,8 +374,9 @@
     Lab.pack(c, run); U.depart(c, run); if (nail) P2.lay(run, id, step);
     run.k0 = {}; party.forEach((h) => G.items(h).forEach((it) => { run.k0[it.id] = it.log.kills; })); // 귀환 보고에서 이번에 자란 만큼을 보여 준다
     TI.mark(run); LG.depart(c, run);
-    lay(c, run);
+    lay(c, run); if (!nail) YD.fore.lay(c, run);
     if (id === 'raid') YD.raid.storm(run);
+    if (YD.delve) YD.delve.lay(run); // 위에서 보며 걷는 던전: 정해진 내용물을 방마다 놓는다 (delve.js)
     return run;
   }
   // 전에 전멸한 곳이면 유품을 어느 방에 놓는다. 늦을수록 하나씩 사라졌다
@@ -463,6 +464,7 @@ G.grow(it, c.lore).forEach((g) => {
     WL.pay(c, all(c), news, (n) => U.praise(c, n));
     const last = M.leave(c, run, dead, all(c), TH.field(c)); WL.leave(run, dead, last);
     last.forEach((x) => news.push({ evo: 1, id: x.it.id, big: true, text: x.home ? `${G.tagOf(x.it)}에 ${x.e.name}의 마지막 기억과 유언이 남았다. 마을에서 새길 수 있다` : `두고 온 ${G.tagOf(x.it)}에 ${x.e.name}의 마지막 기억과 유언이 남았다. 되찾으면 새길 수 있다` }));
+    YD.fore.home(c, run);
     HR.after(run, dead, back, lines); // 함께 다닌 동료와 꺼리던 장비
     TI.after(run, dead, back, every(c), news, lines); // 함께 다녀온 장비끼리의 인연
     // 사람

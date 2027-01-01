@@ -129,6 +129,7 @@
     if (src.side === 'hero') { base = Lab.armDmg(src) || D.HEROES[src.key].dmg; m += s.mod + (src.weapon || 0) * D.TOWN.weaponDmg + (dst.side === 'foe' ? Lab.study(b.run, dst.key) + Lab.versus(b, src, dst) : 0); }
     else { base = s.dmg; m = (m + lightOf(b.run.light).foeDmg) * R.foeDamage * (b.run.power || 1) * Lab.harsh(b.run); }
     if (s.vsMark && dst.st.mark) m *= s.vsMark;
+    if (dst.st.reel && src.side === 'hero' && !dst.corpse) m *= 1 + R.ward.reel;
     m *= (1 - stat(b, dst, 'prot')) * Lab.taken(b, dst);
     return base.map((v) => Math.max(1, Math.round(v * Math.max(0.05, m))));
   }
@@ -396,6 +397,7 @@
     const crit = !dst.corpse && rng.chance(critChance(b, src, s, dst));
     const n = crit ? Math.round(range[1] * 1.5) : rng.int(range[0], range[1]);
     const wasCorpse = dst.corpse;
+    if (src.side === 'hero') delete dst.st.reel; // 비틀거림은 한 대에 풀린다
     Lab.reveal(b, dst);
     log(b, `${src.name}의 ${s.name}: ${dst.name}${wasCorpse ? '의 시체' : ''}에게 피해 ${n}${crit ? ' (치명타!)' : ''}`);
     if (dst.side === 'hero') { const p = Math.max(0, Math.min(0.9, stat(b, dst, 'prot'))); credit(b, dst.uid, 'block', Math.round((n * p) / (1 - p)) + (stood ? n : 0)); dst.g_by = src.name; dst.g_key = src.thief ? '' : src.key; dst.g_kin = Lab.foeKind(src.key); } // 쓰러지면 사망 원인이 된다
@@ -594,7 +596,8 @@
     if (b.over || !living(b).length) { S.on = false; checkOver(b); return; }
     const foes = living(b).filter((f) => !(D.FOES[f.key] || {}).still);
     S.quick = S.left.length > 0 && foes.length > 0 && mean(S.left.map((id) => stat(b, find(b, id), 'speed'))) > mean(foes.map((f) => stat(b, f, 'speed')));
-    S.pow = S.max = Math.max(R.powMin, S.left.length + S.late.length + R.powMore) + (S.quick && (R.powQuick === 2 || b.round === 1 && R.powQuick) ? 1 : 0) + (b.round === 1 && b.surprise === 'foe' ? R.powSneak : 0) + (Lab.burst ? Lab.burst(b) : 0);
+    S.pow = S.max = Math.max(R.powMin, S.left.length + S.late.length + R.powMore) + (S.quick && (R.powQuick === 2 || b.round === 1 && R.powQuick) ? 1 : 0) + (b.round === 1 && b.surprise === 'foe' ? R.powSneak : 0) + (Lab.burst ? Lab.burst(b) : 0) + (b.ward || 0);
+    if (b.ward) S.plus = b.ward; delete b.ward;
     b.queue.forEach((q) => { const f = q.uid && find(b, q.uid); if (f && f.side === 'foe') aimAt(b, f, q.slot); });
     b.active = S.left[0] || null;
   }
@@ -647,6 +650,7 @@
   function closeSquad(b) {
     const S = b.sq;
     if (!S || !S.on) return;
+    b.foes.forEach((f) => { delete f.st.reel; if (f.aim) f.aim.hard = fierce(b, f); }); // 지금 붉은 테두리가 보이는 공격만 막은 보람이 있다
     S.on = false; b.active = null;
     b.heroes.forEach((h) => { if (S.wear.includes(h.uid)) { h.st.mods.forEach((m) => { if (m.o) { m.t--; delete m.o; } }); h.st.mods = h.st.mods.filter((m) => m.t > 0); } });
     for (const id of S.late) { const h = b.heroes.find((x) => x.uid === id); if (h && !b.over) { Lab.turn(b, h); endTurn(b, h); } }
@@ -733,7 +737,7 @@
   }
 
   // 강력한 공격인가: 화면의 붉은 테두리와 녹슨 종이 함께 쓴다
-  const fierce = (b, f) => { const I = intent(b, f); return !!I && !!I.dmg && ((I.all && I.dmg[1] >= 6) || I.dmg[1] >= 0.42 * (b.heroes.reduce((n, h) => n + h.maxHp, 0) / b.heroes.length)); };
+  const fierce = (b, f) => { const I = intent(b, f); return !!I && !!I.dmg && ((I.all && I.dmg[1] >= 6) || I.dmg[1] >= R.fierce * (b.heroes.reduce((n, h) => n + h.maxHp, 0) / b.heroes.length)); };
   // 사람이 움직이지 않는 행동 (소모품): 누구의 차례도 쓰지 않는다
   function aside(b, f) { b.w_who = null; f(); checkOver(b); if (b.over) b.sq.on = false; else regroup(b); return { events: flush(b) }; }
 
@@ -964,12 +968,18 @@
     if (!(f.charging && f.charging.wait && !broken && id !== f.charging.next)) f.charging = null;
     const wear = wearOff(f);
     b.active = null;
-    foeUse(b, f, id, broken, a && a.to);
+    foeUse(b, f, id, broken, a && a.to, !!(a && a.hard));
     wear();
     checkOver(b);
     return flush(b);
   }
-  function foeUse(b, f, id, broken, to) {
+  // 강한 공격을 막아 냈다: h는 막는 자세로 그 공격을 받아 낸 사람
+  function warded(b, h, f) {
+    if (!b.ward) { b.ward = R.ward.pow; emit(b, 'status', h, { text: `행동력 +${b.ward}` }); }
+    log(b, `${josa(h.name, '이', '가')} 강한 공격을 막아 냈다!`, 'good');
+    if (living(b).includes(f)) { f.st.reel = 1; emit(b, 'status', f, { text: '비틀거림' }); }
+  }
+  function foeUse(b, f, id, broken, to, hard) {
     if (!id) {
       emit(b, 'act', f, { name: broken ? '비틀거림' : '다가옴' });
       if (broken || f.boss) log(b, `${josa(f.name, '은', '는')} 비틀거리느라 아무것도 못 한다.`, 'good');
@@ -987,7 +997,9 @@
     if (s.selfHeal) { const n = Math.min(s.selfHeal, f.maxHp - f.hp); f.hp += n; if (n) emit(b, 'heal', f, { n }); }
     if (s.healAll) living(b).forEach((o) => { const n = Math.min(s.healAll, o.maxHp - o.hp); if (n) { o.hp += n; emit(b, 'heal', o, { n }); } });
     if (s.protAll) { living(b).forEach((o) => { addMods(o, [['prot', s.protAll, 2]]); emit(b, 'status', o, { text: '껍데기' }); }); log(b, '적들이 껍데기를 둘러 방어가 올랐다.'); }
-    for (const h of targets) if (b.heroes.includes(h) && !b.over) { const to = h.st.guard ? find(b, h.st.guard.by) || h : h; strike(b, f, h, s); counter(b, to, f); }
+    let held = null; const still = (b.sq && b.sq.still) || {};
+    for (const h of targets) if (b.heroes.includes(h) && !b.over) { const to = h.st.guard ? find(b, h.st.guard.by) || h : h; strike(b, f, h, s); if (still[to.uid] && b.heroes.includes(to) && !to.door) held = held || to; counter(b, to, f); }
+    if (hard && held && !b.over && R.ward) warded(b, held, f);
     if (!b.over && b.foes.includes(f) && !f.corpse) Lab.foeExtra(b, f, s, targets);
     if (s.selfMove && b.foes.includes(f)) shift(b, f, s.selfMove);
   }

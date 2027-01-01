@@ -36,3 +36,5 @@
   
 
 .picking .un:not(.can) .nm { opacity: 0; } 
+/* 강한 공격을 막아 늘어난 행동력 */
+.d.plus { filter: drop-shadow(0 0 5px #ffd25e) drop-shadow(0 0 2px #fff3c4); } .d.plus.o { filter: none; }

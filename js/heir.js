@@ -8,8 +8,44 @@
   const foeOf = (e) => (e.end ? e.foe || byName(e.cause) || '' : ''); // foe가 없던 때의 저장은 사망 원인의 이름으로 찾는다
   const same = (e, f) => { const k = foeOf(e); return !!k && !f.thief && (k === f.key || D.FOES[k].name === f.name); };
   // 이 사람이 지닌 장비에 남은, 아직 갚지 못한 주인
-  const owed = (h) => (h.gear ? G.items(h) : []).filter((it) => !it.broken).flatMap((it) => it.log.who.filter((e) => e.uid !== h.uid && !e.even && foeOf(e)).map((e) => ({ it, e })));
+  const debts = (it, uid) => (it.broken ? [] : it.log.who.filter((e) => e.uid !== uid && !e.even && foeOf(e)).map((e) => ({ it, e })));
+  const owed = (h) => (h.gear ? G.items(h) : []).flatMap((it) => debts(it, h.uid));
+  // 추천과 자동 장착이 셈하는 사연의 값: 새긴 기억마다, 갚을 원수가 있으면. 등급 한 단계가 10, 강화 1이 2.5다 (gear.js의 worth)
+  const WORTH = { mem: 4, foe: 8, top: 13 };
+  const worth = (h, it) => Math.min(WORTH.top, YD.memory.held(it).length * WORTH.mem + (debts(it, h.uid).length ? WORTH.foe : 0));
   const live = (b) => b.run && b.run.g && !b.run.dream;
+
+  // ---------- 원수가 있는 곳 ----------
+  // 그 던전에서 이 적이 나올 확률(0~1). 굴을 여러 번 파 보고 센 뒤 적어 둔다
+  const TRY = 60, SURE = 0.7, met = {};
+  function odds(id, key) {
+    if (id === 'raid') return D.ENCOUNTERS.g_raid.foes.includes(key) ? 1 : 0;
+    if (!YD.rope.PLACES[id]) return 0;
+    if (!met[id]) {
+      const n = (met[id] = {}), rng = YD.util.makeRng(97);
+      for (let i = 0; i < TRY; i++) {
+        const run = { expedition: id, rng, g: {}, party: [], lab: { f_boss: 1 } };
+        YD.rope.dig(run);
+        const l = run.map.rooms.concat(YD.rope.sleepers(run)).filter((r) => D.ENCOUNTERS[r.id]).flatMap((r) => Lab.troop(run, D.ENCOUNTERS[r.id]));
+        new Set(l).forEach((k) => { n[k] = (n[k] || 0) + 1 / TRY; });
+      }
+    }
+    return met[id][key] || 0;
+  }
+  const lives = (id, e) => odds(id, foeOf(e)) >= SURE;
+  // 원수 하나에 던전 하나: 쓰러진 곳에 살면 그곳(돌파했으면 아직 안 깬 곳), 아니면 갈 수 있는 곳 가운데 가장 잘 나오는 곳. 없으면 빈 글
+  function lair(c, e) {
+    const ids = Object.keys(D.EXPEDITIONS).filter((id) => id !== 'raid' && !YD.town.expeditionLocked(c, id)).concat(c.raids || (c.known || {}).m_trace ? 'raid' : []), here = ids.find((id) => D.EXPEDITIONS[id].name === e.end);
+    const l = ids.filter((id) => lives(id, e)).sort((a, b) => odds(b, foeOf(e)) - odds(a, foeOf(e))), fresh = l.find((id) => id !== 'raid' && !(c.cleared || {})[id]);
+    if (here && l.includes(here)) return (c.cleared || {})[here] && fresh ? fresh : here; // 이미 돌파한 곳이면 새로 갈 곳에서 갚게 한다
+    return l[0] || '';
+  }
+  // 창고와 용병이 지닌 장비에 남은 원수. 한 사람이 여러 점을 남겼어도 한 번만. h: 지금 지닌 사람(없으면 창고)
+  function grudges(c) {
+    const out = {};
+    YD.camp.all(c).forEach((it) => { const h = YD.camp.holder(c, it.id); debts(it, h && h.uid).forEach(({ e }) => { const o = out[e.uid]; if (!o || (c.party.includes(h && h.uid) && !(o.h && c.party.includes(o.h.uid)))) out[e.uid] = { it, e, h: h || null }; }); });
+    return Object.values(out);
+  }
 
   // ---------- 물려받기 ----------
   // 떠났거나 졸업한 주인이 있는 장비를 처음 쥐는 사람이면 { it, e, nth }
@@ -65,5 +101,5 @@
   };
   // 이름 뒤의 이/가, 은/는 따위를 받침에 맞춘다
   const say = (h, e) => { const s = (SAY[e.end ? 'end' : 'grad'][h.key] || SAY.end.knight), n = e.name, p = { 이라는: ['이라는', '라는'], 이: ['이', '가'], 은: ['은', '는'] }; return s.replace(/\{name\}(이라는|이(?= )|은(?= ))?/, (_, j) => (j ? josa(n, ...p[j]) : n)); };
-  YD.heir = { DMG, CALM, SAY, foeOf, owed, heir, meet, say };
+  YD.heir = { WORTH, worth, DMG, CALM, SAY, foeOf, debts, owed, odds, lives, lair, grudges, heir, meet, say };
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -62,5 +62,10 @@
       <h2>${esc(G.nameOf(it))}</h2><p class="hr-say">“${esc(f && f.k !== 'tame' ? f.say : H.say(h, e))}”</p>${got.length ? `<p class="hr-got">${got.join('')}</p>` : ''}<div class="row"><button type="button" class="main" data-t="shutModal">이어받기</button></div></div>`, 'wide hrbox');
     return true;
   }
-  YD.heirUI = { line, reset, scene };
+  // 장비 카드의 한 줄과, 골랐을 때 아래에 나오는 한 줄
+  const kept = (it) => M.held(it).slice(-1)[0];
+  const debt = (it, uid) => H.debts(it, uid).slice(-1)[0];
+  const tag = (it, uid) => { const o = it && debt(it, uid); return o ? `<b class="debt">${face(H.foeOf(o.e))}${esc(o.e.name)}의 원수</b>` : kept(it) ? `<b class="debt">${icon('mem_' + kept(it).mem.got)}${esc(kept(it).name)}의 기억</b>` : ''; };
+  const want = (c, it, uid) => { const o = it && debt(it, uid); if (!o) { const e = it && kept(it); return e ? `<span class="debt">${esc(e.name)}의 기억: ${M.MEM[e.mem.got].desc}</span>` : ''; } const k = H.foeOf(o.e), at = H.lair(c, o.e); return `<span class="debt">${D.FOES[k].name}에게 피해 +${H.DMG * 100}%${at ? ` · ${D.EXPEDITIONS[at].name}` : ''}</span>`; };
+  YD.heirUI = { line, reset, scene, face, tag, want };
 })(window);

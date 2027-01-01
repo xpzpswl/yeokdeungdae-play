@@ -106,13 +106,13 @@
     UI.modal(`<div class="rp-people"><h2>누가 앉을까?</h2><p>앉은 사람 스트레스 +${d.sit} · 나머지 −${-d.ease}</p>${run.party.map((h) => `<div><span>${YD.art.head(h)}</span><p><b>${h.name}</b> <small>${h.role}</small><br>스트레스 ${Math.round(h.stress)}</p><button type="button" data-rp="sit" data-v="${h.uid}">앉힌다</button></div>`).join('')}<div class="row"><button type="button" class="main" data-rp="shut">닫기</button></div></div>`);
   }
   function hud() {
-    const run = RUN(), o = run.rope, inn = o.room > 0, r = P.inside(run), n = scene && scene.near !== undefined ? scene.near : o.near;
+    const run = RUN(), o = run.rope, inn = o.room > 0 && !run.delve, r = P.inside(run), n = scene && scene.near !== undefined ? scene.near : o.near;
     all('.rph').forEach((e) => e.remove());
-    el(`<div class="rph rp-tl"><b class="rp-b ${o.gift ? 'got' : ''}">밧줄 <em>${o.n}</em></b><span class="rp-mood m${n}">${MOOD[n]}</span>${dutyChip(run)}</div>`); o.gift = false;
+    if (!run.delve) el(`<div class="rph rp-tl"><b class="rp-b ${o.gift ? 'got' : ''}">밧줄 <em>${o.n}</em></b><span class="rp-mood m${n}">${MOOD[n]}</span>${dutyChip(run)}</div>`); o.gift = false;
     crewBar();
     el(`<div class="rph rp-sup">${E.OLD.map((id) => `<button type="button" data-item="${id}" aria-disabled="${!!R.itemBlocked(run, id)}" title="${D.ITEMS[id].name}: ${D.ITEMS[id].desc}">${YD.art.icon(id)}<b>${run.items[id]}</b></button>`).join('')}${YD.exploreUI.bagButton(run)}${YD.itemsUI.button(run)}</div>`);
     if (inn && r && r.cells) el('<div class="rph rp-tr"><button type="button" class="rp-b" data-rp="out">방을 나간다</button></div>');
-    if (!inn) el(`<div class="rph rp-tr"><button type="button" class="rp-b" data-rp="far">${far ? '가까이 보기' : '전체 보기'}</button><button type="button" class="${run.goal ? 'rp-m' : 'rp-b'}" data-rp="home">${ask ? '정말 돌아갈까?' : '마을로 돌아간다'}<small>${run.goal ? '보수 받기' : '보수 포기'}</small></button></div>`);
+    if (!inn) el(`<div class="rph rp-tr">${run.delve ? '<button type="button" class="rp-b" data-dv="map">지도</button>' : `<button type="button" class="rp-b" data-rp="far">${far ? '가까이 보기' : '전체 보기'}</button>`}<button type="button" class="${run.goal ? 'rp-m' : 'rp-b'}" data-rp="home">${ask ? '정말 돌아갈까?' : '마을로 돌아간다'}<small>${run.goal ? '보수 받기' : '보수 포기'}</small></button></div>`);
   }
   function crew() {
     const run = RUN(), n = run.party.length;
@@ -132,6 +132,7 @@
     if (r.cells && r.seen) return `<b>덜 뒤진 방</b><small>남은 곳 ${P.left(r)}군데</small>`;
     if (r.scouted && r.cells && !r.seen) return `<b class="g">밝아진 방</b><small>안이 훤히 보인다</small>`;
     const what = { dark: ['깜깜하다', p.hint], event: ['<span class="g">새는 불빛</span>', p.hint], rest: ['<span class="g">따뜻한 불빛</span>', p.hint], battle: ['<span class="r">숨소리</span>', p.hint], elite: ['<span class="r">큰 숨소리</span>', '강적이 있다'] }[r.kind] || ['깜깜하다', ''];
+    if (r.id === 'g_fore') return '<b class="g">먼저 온 용병단</b><small>쉬어 간 자리가 보인다</small>';
     if (r.id === 'g_pile') return '<b class="g">두고 온 유품</b><small>여기 있다</small>';
     if (r.thief && run.thief && !run.thief.got) return '<b class="r">유품을 가진 괴물</b><small>여기 숨어 있다</small>';
     return `<b>${what[0]}</b><small>${what[1]}</small>`;
@@ -313,13 +314,14 @@
 
   // ---------- 지금 상태에 맞는 장면 ----------
   const keyOf = (run) => [run.seed, run.rope.room, run.rope.at, run.rope.deep, run.goal, run.map.rooms.map((r) => (r.done ? 2 : r.seen ? 1 : 0) + (r.cells || []).map((c) => (c.done ? 2 : c.lit ? 1 : 0)).join('')).join()].join('|');
-  function hide() { if (box.hidden) return; tok++; busy = false; key = ''; scene = null; far = ask = false; box.hidden = true; st.innerHTML = ''; document.body.classList.remove('roping'); }
+  function hide() { if (YD.delveUI) YD.delveUI.hide(); if (box.hidden) return; tok++; busy = false; key = ''; scene = null; far = ask = false; box.hidden = true; st.innerHTML = ''; document.body.classList.remove('roping'); }
   function sync() {
     const run = RUN();
     if (!run || !run.rope || run.phase === 'end') { hide(); if (!run) seenRun = null; return; }
     if (run.phase === 'battle' || run.phase === 'reward') { if (YD.fight.on) { hide(); return; } if (!box.hidden) return; if (!run.battle || run.battle.round) return; } // 먹이 덮일 때까지 굴을 그대로 둔다
     if (busy) return;
     const first = box.hidden; if (first) { box.hidden = false; document.body.classList.add('roping'); fit(); }
+    if (run.delve) { YD.delveUI.show(run); hud(); if (document.querySelector('#modal .rp-people')) crew(); return; } // 위에서 보며 걷는 던전 (delve-ui.js)
     const k = keyOf(run); if (k === key) { dress(run); hud(); if (document.querySelector('#modal .rp-people')) crew(); return; }
     key = k; const i = run.rope.room, r = i > 0 ? run.map.rooms[i] : null, fresh = seenRun !== run; seenRun = run;
     if (!first) { veil.classList.remove('go'); veil.offsetWidth; veil.classList.add('go'); }
@@ -347,5 +349,5 @@
   };
   const X0 = (run) => YD.exploreUI.news(run);
   document.addEventListener('click', (e) => { const t = e.target.closest('[data-rp]'); if (!t || t.disabled || busy || !RUN() || !RUN().rope) return; if (t.dataset.rp !== 'home' && ask) { ask = false; hud(); } DO[t.dataset.rp](t.dataset.v); });
-  YD.ropeUI = { sync, get busy() { return busy; }, get scene() { return scene; } };
+  YD.ropeUI = { sync, crewBar, calm() { if (ask) { ask = false; hud(); } }, get busy() { return busy; }, get scene() { return scene; } };
 })(window);

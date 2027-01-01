@@ -23,6 +23,9 @@
     fatigueRound: 10, // 이 라운드부터 매 라운드 추가 스트레스 (무한 지연 방지)
     fatigueStress: 10,
     // 함께 움직이는 차례: 행동력 = 움직일 수 있는 사람 수 + powMore (적어도 powMin). 우리가 더 빠르면 +1 (powQuick 2 = 턴마다, 1 = 첫 턴만, 0 = 없음), 기습하면 첫 차례에 +powSneak
+    // ward: 붉은 테두리의 강한 공격을 막아 내면 다음 턴 행동력 +pow(한 턴에 한 번), 그 적은 비틀거려 다음 한 대를 reel만큼 더 아프게 맞는다
+    ward: { pow: 1, reel: 0.5 },
+    fierce: 0.3, // 평균 최대 체력의 이만큼을 넘게 때리면 강한 공격(붉은 테두리)
     squad: true, powMore: 1, powMin: 2, powQuick: 2, powSneak: 2, taunt: 80, raidShare: 0.5, sneakStun: 0.5, // taunt: 도발이 노림수를 돌릴 확률(%), raidShare: 기습당했을 때 먼저 덤비는 적의 비율, sneakStun: 우리가 기습했을 때 기절한 채 시작하는 적의 비율
     passSilver: 10, // 전리품을 고르지 않을 때 받는 은화
     startItems: { oil: 2, bandage: 1, tea: 1 },
@@ -367,7 +370,7 @@
   // 봉인의 틈에서 얼마나 깊은 곳인가. 던전 이름 앞에 붙는다
   const FLOOR = { shallow: '입구', salt: '지하 1층', archive: '지하 1층', garden: '지하 2층', pump: '지하 2층', chapel: '지하 3층', ship: '지하 3층', deep: '가장 깊은 곳' };
   const EXPEDITIONS = {
-    shallow: { name: '젖은 층계', depth: '얕은 층', power: 1, bonus: 40, need: null, info: '밧줄로 세 층 · 쉼터 · 길목', goal: '맨 아래 길목을 막은 무리를 쓰러뜨린다',
+    shallow: { name: '젖은 층계', depth: '얕은 층', power: 1, bonus: 40, need: null, info: '갈 때마다 바뀌는 길 · 쉼터 · 길목', goal: '맨 아래 길목을 막은 무리를 쓰러뜨린다',
       desc: '물이 차오르다 만 위쪽 계단. 얕다고 얕보고 내려간 사람들의 신발이 층계참마다 놓여 있다.',
       hall: { battle: 12, event: 15 },
       pools: { battle: ['first', 'pack', 'brine', 'steps'], goal: ['tide', 'knell'], hallBattle: ['drip', 'fang', 'husk'], event: ['confess', 'cellar', 'letter', 'spring', 'coat'] },
