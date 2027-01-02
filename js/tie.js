@@ -59,7 +59,7 @@
   }
   const depth = (it) => (it.log.mate ? (it.log.pals[it.log.mate.id] || { n: 0 }).n : 0);
   function join({ a, b, p, slots }, by, news) {
-    const same = a.log.mate && a.log.mate.id === b.id;
+    const same = a.log.mate && b.log.mate && a.log.mate.id === b.id && b.log.mate.id === a.id;
     if (p.n < AT[0] || (!same && (depth(a) >= p.n || depth(b) >= p.n))) return; // 더 오래 함께한 쪽이 짝이 된다
     if (same) {
       if (a.log.mate.lv > 1 || p.n < AT[1]) return;
@@ -83,6 +83,15 @@
       const keep = Object.keys(l.pals).filter((k) => ids.has(k)).sort((x, y) => (l.mate && l.mate.id === y) - (l.mate && l.mate.id === x) || l.pals[y].n - l.pals[x].n).slice(0, KEEP), o = {};
       keep.forEach((k) => { o[k] = l.pals[k]; }); l.pals = o;
     });
+  }
+  // 잃었다가 되찾은 장비: 옛 짝이 아직 혼자면 다시 짝이 되고, 아니면 혼자가 된다
+  function home(it, live) {
+    const m = it.log.mate, o = m && live.find((x) => x.id === m.id);
+    if (!m) return false;
+    if (!o || o === it || (o.log.mate && o.log.mate.id !== it.id)) { it.log.mate = null; it.log.lone = m.name; return false; }
+    o.log.mate = { id: it.id, kind: m.kind, lv: m.lv, name: short(it) }; delete o.log.lone;
+    const p = (it.log.pals || {})[o.id]; if (p) (o.log.pals = o.log.pals || {})[it.id] = Object.assign({}, p);
+    return true;
   }
   // 인연이 없던 때의 저장: 지금 함께 지닌 장비는 이미 어느 정도 가까운 것으로 친다
   function recall(roster) {
@@ -125,5 +134,5 @@
     });
   };
 
-  YD.tie = { AT, DEEP, CALL, KIND, text, nameOf, short, active, wakes, mark, kindOf, after, tend, recall, grit, calling, depth };
+  YD.tie = { home, AT, DEEP, CALL, KIND, text, nameOf, short, active, wakes, mark, kindOf, after, tend, recall, grit, calling, depth };
 })(typeof window !== 'undefined' ? window : globalThis);

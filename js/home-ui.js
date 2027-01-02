@@ -81,7 +81,7 @@
     $('campaign').innerHTML = `<b title="탐험 ${c.trips}번 · ${K.MODES[c.mode].name}">${YD.guildUI.banner(c.flag, 'mark')}${esc(K.guildOf(c) || '소금목')}</b><span class="silver" title="은화">${YD.art.icon('silver')}<small>은화</small> <b>${c.silver}</b></span>${['m_scrap', 'm_spark'].map((k) => `<span title="${G.MAT[k].name}: ${G.MAT[k].desc}">${YD.art.icon(G.MAT[k].ico)}<small>${G.MAT[k].name}</small> <b>${c.mat[k] || 0}</b></span>`).join('')}<button type="button" data-t="title">타이틀로</button>${canSave ? '' : '<span class="badtext">저장 불가</span>'}`;
     const V = YD.hillUI;
     $('town').innerHTML = wide ? `<div class="view">${YD.chatUI.wait(c)}<i class="vt-slot"></i>${V.pride(c, gi)}</div>${V.bar(c)}`
-      : `<div class="inside" style="background-image:url(assets/scene/in_${at}.jpg)"></div>${BARE.includes(at) ? '' : V.rail(c, at)}<section class="room at-${at}"><header>${(at === 'gate' && YD.gateUI.head(c, exp)) || `${BARE.includes(at) ? '<button type="button" class="fold" data-t="fold">◀ 마을로</button>' : ''}<h2 title="${K.HOUSE[at][1]}">${name(at)}</h2>`}${YD.sideUI.call(c, at)}</header>${ROOMS[at]()}</section>`;
+      : `<div class="inside" style="background-image:url(assets/scene/in_${at}.jpg)"></div>${BARE.includes(at) ? '' : V.rail(c, at)}<section class="room at-${at}"><header>${(at === 'gate' && YD.gateUI.head(c, exp)) || `${BARE.includes(at) ? '<button type="button" class="fold" data-t="fold">◀ 마을로</button>' : ''}<h2 title="${K.HOUSE[at][1]}">${name(at)}</h2>`}${YD.sideUI.call(c, at)}</header>${YD.purseUI.within(ROOMS[at](), YD.purseUI.mend(c, at, tab))}</section>`;
     SC.forEach((q, i) => { const el = $('town').querySelector(q); if (el && same && (q !== '.g-scroll' || seenItem)) el[q === '.fg-cards' || /faces/.test(q) ? 'scrollLeft' : 'scrollTop'] = was[i]; });
     if (wide) { YD.vill.wake(c, $('town').querySelector('.vt-slot'), left); left = null; }
     const on = $('town').querySelector('.fg-card.on'); if (on) on.scrollIntoView({ block: 'nearest', inline: 'nearest' });
@@ -103,7 +103,7 @@
     shutModal() { YD.ui.closeModal(); },
     title() { save(); YD.titleUI.show(); return true; },
     shut(d) { YD.ui.toast(`탐험을 ${K.OPEN[d.v] - c.trips}번 더 다녀오면 문을 연다`); },
-    open(d) { FG.reset(); YD.hallUI.reset(); YD.gateUI.reset(); YD.careUI.reset(); YD.marketUI.reset(); NK.reset(); at = d.v; wide = false; if (at === 'forge') tab = tab || 'gear'; },
+    open(d) { FG.reset(); YD.hallUI.reset(); YD.gateUI.reset(); YD.careUI.reset(); YD.marketUI.reset(); NK.reset(); YD.purseUI.reset(); at = d.v; wide = false; if (at === 'forge') tab = tab || 'gear'; },
     walk(d) { YD.vill.go(d.v); return true; }, // 간판을 누르면 걸어가고, 닿으면 enter가 부른다
     fold() { wide = true; left = at; },
     dress(d) { FG.reset(); who = d.v; cur = null; at = 'forge'; tab = 'gear'; wide = false; },
@@ -122,12 +122,19 @@
     back() { const was = F.view; F.view = was === 'item' ? F.back : 'main'; F.tidy = false; }, store() { F.view = 'store'; }, kind(d) { F.kind = d.v; }, about() { F.about = !F.about; }, tidy() { F.tidy = !F.tidy; },
     go() {
       if (F.todo === 'rise') return ACT.rise();
+      if (F.todo === 'revive') return ACT.revive();
       if (F.todo === 'roll') told(K.reroll(c, cur, F.aff)); else if (F.todo === 'scrap') { const r = K.scrap(c, cur); told(r, 'buy/mail'); if (r.ok) { cur = null; F.view = F.back; } } else ACT[F.todo]();
     },
     on() { const h = chosen(), why = K.equip(c, h.uid, cur), it = K.item(c, cur), f = !why && YD.heart.feel(h, it); if (why) { YD.ui.toast(why); return; } F.view = 'main'; cur = null; if (inherit(h, [it])) return true; YD.ui.toast(f ? `${h.name}: “${f.say}”` : '장착했다'); },
     off() { if (YD.seorin.locked(chosen(), F.slot)) { YD.ui.toast(`${chosen().name}: “이 칼은… 안 돼. 미안.”`); return; } K.unequip(c, chosen().uid, F.slot); },
     auto() { const h = chosen(), had = G.items(h), n = K.auto(c, h.uid); if (n && inherit(h, G.items(h).filter((it) => !had.includes(it)))) return true; YD.ui.toast(n ? `${n}점을 장착했다` : '지금 장착한 것이 가장 좋다'); },
     rise() { const r = K.rise(c, cur); if (!r.ok) return told(r); save(); render(); YD.gearUI.risen(r); return true; },
+    fuel(d) { F.fuel = d.v; }, pour(d) { ACT.look(d); F.todo = 'revive'; F.fuel = d.a === d.v ? '' : d.a; },
+    revive() {
+      const h = chosen(), it = K.item(c, cur), f = it && FG.melting({ c, h }, it), r = f ? K.revive(c, cur, f.id, h && h.uid) : { text: '녹일 장비가 없다' };
+      if (!r.ok) return told(r);
+      F.fuel = ''; save(); render(); YD.gearUI.revived(r, h && h.gear[G.BASES[it.b].slot] === it ? () => inherit(h, [it]) : null); return true;
+    },
     up() { told(K.upgrade(c, cur, at === 'yard')); }, fix() { told(K.fix(c, cur)); },
     junk(d) { if (sure('junk' + d.v)) told(K.scrapAll(c, +d.v), 'buy/mail'); },
     craft(d) { reveal(K.craft(c, base, !!d.v)); }, legend(d) { reveal(K.legend(c, d.v)); },
@@ -137,7 +144,7 @@
     const t = e.target.closest('[data-t]');
     if (!t || !c || document.body.dataset.mode !== 'town') return;
     const d = t.dataset, held = armed;
-    if (!['buy', 'craft', 'legend', 'up', 'rise', 'go'].includes(d.t)) YD.sound.play('click');
+    if (!['buy', 'craft', 'legend', 'up', 'rise', 'go', 'revive'].includes(d.t)) YD.sound.play('click');
     if (ACT[d.t](d)) return;
     if (held && armed === held) armed = '';
     save(); render();

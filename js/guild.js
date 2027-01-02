@@ -3,7 +3,7 @@
 (function (root) {
   const YD = root.YD, D = YD.data, G = YD.gear, Lab = YD.lab, { josa, clamp } = YD.util;
   const SHADE = { max: 7, ask: 5, step: 5, deep: 32, trip: 3, dmg: 0.15, each: 1 }; // each: 한 탐험에서 사경 몇 번마다 1, trip: 한 탐험에서 늘 수 있는 가장 많은 수
-  const SEATS = 10, HALLS = [{ seats: 12, silver: 120, mat: { m_scrap: 15 } }, { seats: 14, silver: 240, mat: { m_scrap: 25, m_spark: 4 } }];
+  const SEATS = 10, HALLS = [{ seats: 12, silver: 300, mat: { m_scrap: 15 } }, { seats: 14, silver: 900, mat: { m_scrap: 25, m_spark: 4 } }];
 
   // ---------- 그림자 ----------
   const shade = (h) => h.gloom || 0, doomed = (h) => shade(h) >= SHADE.max, marked = (h) => shade(h) >= SHADE.ask;

@@ -103,8 +103,9 @@
   const RI = YD.rise, gr = (r) => G.RARE[r].name;
   // 능력 칸: 승급까지 남은 것, 또는 태생
   function rise(it) {
-    const r = RI.road(it), bar = (t, n, m) => `<span class="${n >= m ? 'ok' : ''}">${t} ${n}&nbsp;/&nbsp;${m}<i><u style="width:${(n / m) * 100}%"></u></i></span>`;
-    if (r) return `<div class="rs r${r.to}"><b>${gr(it.r)} 태생</b> <small>${gr(r.to)} 등급으로 한 번 승급 · +${RI.TOP}까지 강화</small><div class="rs-go">${bar('강화', r.up, r.upMax)}${bar('세월', r.years, r.yearsMax)}</div></div>`;
+    const old = it.log.revive, r = RI.road(it), bar = (t, n, m) => `<span class="${n >= m ? 'ok' : ''}">${t} ${n}&nbsp;/&nbsp;${m}<i><u style="width:${(n / m) * 100}%"></u></i></span>`;
+    if (old && it.r === 3 && !RI.risen(it)) return `<div class="rs r3"><b>${gr(old.from)} 태생, 되살려 ${gr(3)}</b> <small>+${RI.TOP}까지 강화할 수 있다</small></div>`;
+    if (r) return `<div class="rs r${r.to}"><b>${old ? `${gr(old.from)} 태생, 되살려 ${gr(it.r)}` : `${gr(it.r)} 태생`}</b> <small>${gr(r.to)} 등급으로 한 번 승급 · +${RI.TOP}까지 강화</small><div class="rs-go">${bar('강화', r.up, r.upMax)}${bar('세월', r.years, r.yearsMax)}</div></div>`;
     if (RI.risen(it)) return `<div class="rs r${it.r}"><b>${gr(RI.born(it))} 태생, ${YD.util.josa(gr(it.r), '으로', '로')} 승급</b> <small>+${RI.TOP}까지 강화할 수 있다</small></div>`;
     if (it.r === 3) return `<div class="rs r3"><b>영웅 태생</b> <small>${it.sk ? '타고난 기술이 하나 더 있다. ' : ''}${RI.top(it, true) > G.UP_MAX ? `이름 새기는 집의 노인이 +${RI.BORN}까지 벼릴 수 있다` : `${G.peak(it) >= 2 ? '' : '상위 접두사가 깨어나고 '}세월 ${RI.DEEP}을 채우면 이름 새기는 집의 노인이 +${RI.BORN}까지 벼려 준다`}</small><div class="rs-go">${bar('세월', Math.min(RI.DEEP, YD.legacy.years(it)), RI.DEEP)}</div></div>`;
     return '';
@@ -114,6 +115,13 @@
     const it = r.it;
     YD.sound.play('perk');
     YD.ui.modal(`<div class="g-reveal ${tone(it)}">${burst(it)}<div class="g-new"><p class="over">장비가 승급했다</p><h2>${esc(G.nameOf(it))}</h2><p class="rs-up"><b class="${G.RARE[r.from].cls}">${gr(r.from)}</b><i>▶</i><b class="${G.RARE[r.to].cls}">${gr(r.to)}</b></p>${riseSay(it)}<p>새 옵션: <b class="up">${G.statText(r.add.k, r.add.v)}</b></p><p class="note">이름과 이력은 그대로다. 이제 +${RI.TOP}까지 강화할 수 있다.</p><div class="row"><button type="button" class="main" data-t="shutModal">좋다</button></div></div></div>`, 'wide');
+  }
+  // 유품을 되살렸다. then: 쓰던 것을 녹여 바로 장착했으면 물려받는 장면으로 이어진다
+  function revived(r, then) {
+    const it = r.it, e = it.log.who.filter((x) => x.end || x.grad !== undefined).slice(-1)[0], got = r.aff.map((a) => G.statText(a.k, a.v)).concat(r.sk ? `기술 「${D.SKILLS[r.sk].name}」` : []);
+    YD.sound.play('perk');
+    YD.ui.modal(`<div class="g-reveal ${tone(it)}">${burst(it)}<div class="g-new"><p class="over">유품이 되살아났다</p><h2>${esc(G.nameOf(it))}</h2><p class="rs-up"><b class="${G.RARE[r.from].cls}">${gr(r.from)}</b><i>▶</i><b class="${G.RARE[r.to].cls}">${gr(r.to)}</b></p>${got.length ? `<p>새로 얻음: <b class="up">${got.join(', ')}</b></p>` : ''}<p class="note">${YD.util.josa(esc(e.name), '이', '가')} 남긴 이력은 그대로다.</p><div class="row"><button type="button" class="main" data-revived>좋다</button></div></div></div>`, 'wide');
+    document.querySelector('[data-revived]').addEventListener('click', () => { YD.ui.closeModal(); if (then) then(); }, { once: true });
   }
   // 능력 칸에 적는 기억
   const minds = (it) => M.held(it).map((e) => `<p class="g-own mem">${YD.art.icon('mem_' + e.mem.got)}<span><b>${esc(e.name)}의 기억 「${M.MEM[e.mem.got].name}」</b> ${M.MEM[e.mem.got].desc}</span></p>`).join('') + (inTown() && !away(it) ? M.wait(it).map((e) => `<button type="button" class="gm-wait" data-mem="open" data-id="${it.id}" data-u="${e.uid}">${esc(e.name)}의 마지막 기억이 남아 있다. 눌러서 새기기</button>`).join('') : '');
@@ -262,5 +270,5 @@
     }
     if (d.gw === 'pack') { YD.sound.play('click'); YD.ui.toReward(); }
   });
-  YD.gearUI = { item: find, hearts, named, kin, tale, rise, riseSay, risen, heart, mood, tag, wills, owed, ties, tied, remember, minds, trace, skillsNow, woke, pageCard, open, found, reveal, news, shine, fame, graves, diff, chips, burst };
+  YD.gearUI = { item: find, hearts, named, kin, tale, rise, riseSay, risen, revived, heart, mood, tag, wills, owed, ties, tied, remember, minds, trace, skillsNow, woke, pageCard, open, found, reveal, news, shine, fame, graves, diff, chips, burst };
 })(window);

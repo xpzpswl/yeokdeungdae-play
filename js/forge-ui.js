@@ -2,7 +2,7 @@
 (function (root) {
   const YD = root.YD, D = YD.data, G = YD.gear, K = YD.camp, { josa } = YD.util;
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-  const S = { view: 'main', slot: 'w', back: 'main', todo: '', aff: 0, kind: 'all', about: false, tidy: false, mk: false, plus: false };
+  const S = { view: 'main', slot: 'w', back: 'main', todo: '', aff: 0, fuel: '', kind: 'all', about: false, tidy: false, mk: false, plus: false };
   const NAME = { w: '무기', a: '방어구', c: '장신구' }, slotOf = (it) => G.BASES[it.b].slot, cls = (it) => G.RARE[it.r].cls;
   const title = (it) => esc(it.nick ? `「${it.nick}」${it.up ? ` +${it.up}` : ''}` : G.nameOf(it));
   const reset = () => Object.assign(S, { view: 'main', todo: '', about: false, tidy: false, mk: false, plus: false });
@@ -45,8 +45,10 @@
     else if (!at && !l.length) say = '<span>바꿀 장비가 창고에 없다</span>';
     const x = at || now;
     if (x && !x.broken) say = YD.heirUI.want(c, x, h.uid) + say;
+    // 새 장비를 그냥 쓸지, 지금 쥔 유품에 녹일지. 또는 창고의 유품을 되살릴지
+    const pour = !at || c.trips < K.WORK.up ? '' : now && K.fuels(c, now, h).includes(at) ? '녹이기' : K.fuels(c, at, h).length ? '되살리기' : '';
     return `<div class="fg-side"><span class="fg-sh"></span>${stand(h)}<p class="fg-name">${h.name}</p></div><h3>${NAME[s]} 고르기</h3><div class="fg-cards">${card(null)}${l.map(card).join('')}</div>
-      <div class="fg-foot"><p>${say}</p><button type="button" data-t="back">취소</button>${x ? `<button type="button" class="${at && !at.broken ? '' : 'main'}" data-t="look" data-v="${x.id}">자세히</button>` : ''}${at ? (at.broken ? '' : '<button type="button" class="main" data-t="on">장착하기</button>') : now ? '<button type="button" data-t="off">해제하기</button>' : ''}</div>`;
+      <div class="fg-foot"><p>${say}</p><button type="button" data-t="back">취소</button>${x && pour !== '되살리기' ? `<button type="button" class="${at && !at.broken ? '' : 'main'}" data-t="look" data-v="${x.id}">자세히</button>` : ''}${pour ? `<button type="button" data-t="pour" data-v="${pour === '되살리기' ? at.id : now.id}" data-a="${at.id}">${pour}</button>` : ''}${at ? (at.broken ? '' : '<button type="button" class="main" data-t="on">장착하기</button>') : now ? '<button type="button" data-t="off">해제하기</button>' : ''}</div>`;
   }
 
   // ---------- 장비 하나: 고치고 벼린다 ----------
@@ -58,11 +60,25 @@
     else if (!shut && it.up >= K.upMax(it) && R.ready(it)) l.push(['rise', 'w_iron', '승급하기', `${G.RARE[it.r].name} → ${G.RARE[it.r + 1].name}`, '']);
     else {
       const full = it.up >= K.upMax(it), why = shut || (full ? (K.upMax(it, true) > it.up ? `대장장이: “이 ${G.kindName(it)}은…! 이건 내 솜씨로는 더 강화할 수 없네. 이름 새기는 집의 노인을 찾아가 보게.”` : R.road(it) ? '끝까지 강화했다. 함께 더 싸워서 세월을 채우면 승급할 수 있다.' : it.r === 3 && !R.risen(it) && it.up < 7 ? '대장간에서는 여기까지다. 오래 쓰다 보면 더 강화할 길이 열린다.' : '끝까지 강화했다.') : '');
-      l.push(['up', 'w_iron', '강화하기', shut ? '아직 못 한다' : full ? '다 올렸다' : `성공 ${K.CHANCE[it.up]}%`, why]);
+      l.push(['up', 'w_iron', '강화하기', shut ? '아직 못 한다' : full ? '다 올렸다' : `성공 ${K.chance(c, it)}%`, why]);
+    }
+    if (YD.revive.can(it)) { // 유품에만 나온다
+      const f = melting(X, it);
+      l.push(['revive', 'rekindle', '되살리기', f ? `${G.RARE[it.r].name} → ${G.RARE[f.r].name}` : '녹일 것 없음', shut || (f ? '' : `${slotOf(it) === 'c' ? '' : '같은 계열의 '}더 좋은 ${NAME[slotOf(it)]}를 녹여 넣으면 이 유품의 등급이 오른다. 창고에 아직 없다.`)]);
     }
     if (it.aff.length && !it.broken) l.push(['roll', 'm_spark', '옵션 바꾸기', `옵션 ${it.aff.length}개`, shut]);
     if (!(it.r === 4 || it.nick)) l.push(['scrap', 'm_scrap', '분해하기', worn ? '쓰는 중' : '재료를 얻는다', worn ? '먼저 해제해야 분해할 수 있다.' : '']);
     return l;
+  }
+  // 유품에 녹여 넣을 것. 고른 것이 없으면 첫 번째
+  const melting = (X, it) => { const l = K.fuels(X.c, it, X.h); return l.find((x) => x.id === S.fuel) || l[0]; };
+  function pouring(X, it) {
+    const { c, h } = X, l = K.fuels(c, it, h), x = melting(X, it), g = YD.revive.gift(it, x), n = JSON.parse(JSON.stringify(it)), pay = YD.revive.price(x), worn = !c.bag.includes(x);
+    n.r = x.r; n.aff.push(...g.aff); const a = G.lines(it), more = G.lines(n).filter((t) => !a.includes(t)).slice(0, 2).concat(g.sk ? `새 기술: ${D.SKILLS[g.sk].name}` : []);
+    S.fuel = x.id;
+    return `<p class="fg-affs">${l.map((o) => `<button type="button" class="${cls(o)} ${o === x ? 'sel' : ''}" data-t="fuel" data-v="${o.id}" aria-pressed="${o === x}">${YD.art.icon(G.iconOf(o))}${title(o)}${c.bag.includes(o) ? '' : ' (지금 장착)'}</button>`).join('')}</p>
+      <p><span class="${cls(it)} rk">${G.RARE[it.r].name}</span> <u>▶</u> <span class="${cls(x)} rk">${G.RARE[x.r].name}</span> <span class="up">${more.join(' · ')}</span></p>
+      <p><span class="g-need"><span class="${c.silver < pay ? 'short' : ''}">${YD.art.icon('silver')}은화 ${pay}</span></span><span class="down">녹인 장비는 사라진다</span>${worn ? `<span>되살린 유품은 ${josa(h.name, '이', '가')} 바로 장착한다</span>` : ''}</p>`;
   }
   const ico = (k) => YD.art.icon(G.MAT[k] ? G.MAT[k].ico : k);
   function item(X) {
@@ -73,17 +89,18 @@
     let body = '', can = true;
     if (at && at[4]) { body = `<p>${at[4]}</p>`; can = false; }
     else if (at) {
-      const cost = { up: K.need.up, rise: K.need.rise, fix: K.need.fix, roll: K.need.roll }[at[0]], k = cost && cost(it); can = !k || K.has(c, k);
+      const cost = { up: K.need.up, rise: K.need.rise, fix: K.need.fix, roll: K.need.roll }[at[0]], k = cost && cost(it); can = at[0] === 'revive' ? c.silver >= YD.revive.price(melting(X, it)) : !k || K.has(c, k);
       const more = plus(it);
-      body = { up: () => `<p class="big">+${it.up} <u>▶</u> +${it.up + 1} <span class="up">${more}</span></p><p>${X.need(k)}${K.CHANCE[it.up] < 100 ? '<span class="down">실패하면 재료만 잃는다</span>' : ''}</p>`,
+      body = { up: () => `<p class="big">+${it.up} <u>▶</u> +${it.up + 1} <span class="up">${more}</span></p><p>${X.need(k)}${K.chance(c, it) < 100 ? '<span class="down">실패하면 재료만 잃는다</span>' : ''}</p>`,
         rise: () => `<p class="big"><span class="${cls(it)} rk">${G.RARE[it.r].name}</span> <u>▶</u> <span class="${G.RARE[it.r + 1].cls} rk">${G.RARE[it.r + 1].name}</span></p><p>${X.need(k)}</p>`,
+        revive: () => pouring(X, it),
         fix: () => `<p class="big">부서진 장비를 되살린다</p><p>${X.need(k)}</p>`,
         roll: () => { S.aff = Math.min(S.aff, it.aff.length - 1); return `<p class="fg-affs">${it.aff.map((a, i) => `<button type="button" class="${i === S.aff ? 'sel' : ''}" data-t="aff" data-v="${i}" aria-pressed="${i === S.aff}">${G.statText(a.k, a.v)}</button>`).join('')}</p><p>${X.need(k)}<span>고른 옵션이 다른 것으로 바뀐다</span></p>`; },
         scrap: () => `<p class="big">장비를 없애고 재료를 얻는다</p><p><span class="up">${G.matText(K.yieldOf(it))}</span>${n ? '<span class="down">이력도 함께 사라진다</span>' : ''}</p>` }[at[0]]();
     }
     const wear = !by && h && G.fits(h, it), full = G.lines(it);
     return `<div class="fg-pic ${cls(it)} ${it.log.evo ? 'evo-' + it.log.evo : ''}">${big(it)}</div><div class="fg-it"><small>${YD.gearUI.named(it)}${YD.gearUI.kin(it)}${G.RARE[it.r].name} ${G.ofWho(G.baseOf(it), 1)}${NAME[slotOf(it)]}${by ? ` · ${josa(by.name, '이', '가')} 쓰는 중` : ''}</small><h3 class="${cls(it)}">${title(it)}</h3><p class="fg-st">${full.slice(0, 4).map((t) => `<b>${t}</b>`).join('')}${full.length > 4 ? `<small>외 ${full.length - 4}개</small>` : ''}</p>
-      <div class="fg-acts">${l.map(([k, i, t, s, no]) => `<button type="button" class="${S.todo === k ? 'on' : ''} ${no ? 'dim' : ''}" data-t="todo" data-v="${k}" aria-pressed="${S.todo === k}">${ico(i)}<b>${t}</b><small>${s}</small></button>`).join('')}<button type="button" data-gear="${it.id}" data-tab="stat">${ico('blueprint')}<b>기술·이력</b><small>${n ? `${n}대째` : '새것'}</small></button></div>
+      <div class="fg-acts" style="--n:${l.length + 1}">${l.map(([k, i, t, s, no]) => `<button type="button" class="${S.todo === k ? 'on' : ''} ${no ? 'dim' : ''}" data-t="todo" data-v="${k}" aria-pressed="${S.todo === k}">${ico(i)}<b>${t}</b><small>${s}</small></button>`).join('')}<button type="button" data-gear="${it.id}" data-tab="stat">${ico('blueprint')}<b>기술·이력</b><small>${n ? `${n}대째` : '새것'}</small></button></div>
       ${at ? `<div class="fg-do">${body}</div>` : ''}</div><div class="fg-foot"><p></p><button type="button" data-t="back">취소</button>${wear ? `<button type="button" data-t="on">${h.name}에게 장착하기</button>` : ''}${at && !at[4] ? `<button type="button" class="main" data-t="go" aria-disabled="${!can}">진행</button>` : ''}</div>`;
   }
 
@@ -114,5 +131,5 @@
     if (!X.h && S.view !== 'store') S.view = 'main';
     return `<div class="fg v-${S.view}">${{ main, pick, item, store }[S.view](X)}</div>`;
   }
-  YD.forgeUI = { S, stand, big, bare, show, make, reset, options };
+  YD.forgeUI = { S, stand, big, bare, show, make, reset, options, melting };
 })(window);

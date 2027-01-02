@@ -6,7 +6,7 @@
   const risen = (it) => !!it.log.rise, born = (it) => (risen(it) ? it.log.rise.from : it.r), deep = (it) => LG.years(it) >= DEEP;
   // 지금 이 장비를 어디까지 강화할 수 있나. old: 이름 새기는 집의 노인
   function top(it, old) {
-    if (risen(it)) return TOP;
+    if (risen(it) || (it.log.revive && it.r === 3)) return TOP; // 되살려 영웅이 된 것도 +6까지
     if (old && G.peak(it) >= 2 && (it.r === 4 || (it.r === 3 && deep(it)))) return BORN;
     return G.UP_MAX;
   }

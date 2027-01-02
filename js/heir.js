@@ -81,7 +81,7 @@
     // 같은 사람이 남긴 다른 장비에도 함께 적는다
     b.run.party.flatMap((x) => (x.gear ? G.items(x) : [])).forEach((it) => it.log.who.forEach((e) => { if (who.includes(e.uid) && same(e, f)) e.even = h.name; }));
     l.forEach((o) => { o.e.even = h.name; });
-    h.stress = Math.max(0, h.stress - CALM);
+    h.stress = Math.max(0, h.stress - CALM); b.run.paid = (b.run.paid || 0) + 1; // 큰 의뢰 「묵은 원수」가 센다
     C().emit(b, 'shine', h, { ico: G.iconOf(first.it), r: first.it.r, name: '설욕', text: `${josa(first.e.name, '을', '를')} 쓰러뜨린 적을 잡았다. 스트레스 −${CALM}` });
     C().log(b, `${josa(h.name, '이', '가')} ${first.e.name}의 원수를 갚았다. 스트레스 −${CALM}`, 'good');
   };

@@ -88,10 +88,15 @@
     }
     U.welcome(c, rng); YD.seorin.visit(c, roll(c));
   }
-  function postJobs(c) { const rng = roll(c), ids = Object.keys(D.JOBS).filter((k) => k !== c.job); c.jobs = [0, 1, 2].map(() => ids.splice(rng.int(0, ids.length - 1), 1)[0]); }
+  function postJobs(c) { const rng = roll(c), ids = Object.keys(D.JOBS).filter((k) => k !== c.job); c.jobs = [0, 1].map(() => ids.splice(rng.int(0, ids.length - 1), 1)[0]); }
   const reach = (c) => Math.max(1, ...Object.keys(c.cleared).map((k) => G.TIER[k] || 1));
-  const PRICE = [18, 34, 70, 150];
-  function stock(c) { const rng = roll(c); c.stock = [0, 1, 2].map(() => { const it = G.find(rng, reach(c)); return { it, price: PRICE[it.r] + (it.x ? 20 : 0) }; }); }
+  const PRICE = [20, 45, 140, 380], ware = (it) => ({ it, price: PRICE[it.r] + (it.x ? 40 : 0) });
+  // 잃은 유품이 떠내려왔으면 앞자리에, 나머지는 새것으로. 진열대를 손봤으면 하나는 늘 좋은 것이다
+  function stock(c) {
+    const rng = roll(c), lost = (c.flot || []).slice(0, 2).map((x) => ({ it: x.it, price: x.price, lost: x.left })), low = YD.purse.val(c, 'shop');
+    c.stock = lost.concat(Array.from({ length: 3 - lost.length }, () => ware(G.find(rng, reach(c)))));
+    if (low && !c.stock.some((s) => !s.lost && s.it.r >= low)) { let it = null; for (let i = 0; i < 400 && !(it && it.r >= low); i++) it = G.find(rng, Math.max(3, reach(c))); c.stock[2] = ware(it); }
+  }
 
   // ---------- 재료와 값 ----------
   const has = (c, need) => Object.keys(need).every((k) => (c.mat[k] || 0) >= need[k]);
@@ -109,6 +114,7 @@
     up: (it) => Object.assign({ m_scrap: 2 + it.up * 2 + (it.r >= 3 ? 2 : 0) }, it.up >= 2 ? { [G.matOf(G.BASES[it.b].from)]: 1 } : {}, it.up >= 4 ? { m_spark: it.up - 3 } : {}),
     roll: () => ({ m_spark: 1, m_scrap: 3 }), rise: (it) => [{ m_scrap: 4 }, { m_scrap: 10, m_spark: 1 }, { m_scrap: 14, [G.matOf(G.BASES[it.b].from)]: 2, m_spark: 3 }][it.r], wake: (k) => ({ demon: { m_spark: 3, m_scrap: 10 }, dark: { m_spark: 3, m_ship: 2 }, holy: { m_spark: 4, m_chapel: 2 }, divine: { m_spark: 5, r_eye: 1 } }[k]), fix: () => ({ m_spark: 2, m_scrap: 8 }),
   };
+  const chance = (c, it) => Math.min(100, CHANCE[it.up] + YD.purse.val(c, 'forge')); // 대장간을 손봤으면 더 잘 붙는다
   const all = (c) => c.bag.concat(c.roster.flatMap(G.items));
   const every = (c) => all(c).concat(TH.field(c), c.shrine || []); // 던전에 남은 것과 본부에 모신 것까지
   const item = (c, id) => all(c).find((it) => it.id === id);
@@ -144,7 +150,7 @@
     const n = need.up(it);
     if (!has(c, n)) return { ok: false, text: where(c, n) };
     pay(c, n);
-    if (!roll(c).chance(CHANCE[it.up])) { c.upFail = 1; return { ok: true, fail: true, text: '강화에 실패했지만 장비는 멀쩡하다' }; }
+    if (!roll(c).chance(chance(c, it))) { c.upFail = 1; return { ok: true, fail: true, text: '강화에 실패했지만 장비는 멀쩡하다' }; }
     it.up++; resync(c, id);
     return { ok: true, text: `${G.tagOf(it)}` };
   }
@@ -157,6 +163,20 @@
     pay(c, n);
     const r = YD.rise.lift(it, roll(c)); resync(c, id); look(c);
     return Object.assign({ ok: true, text: `${G.tagOf(it)} ${G.RARE[it.r].name} 등급이 되었다` }, r);
+  }
+  // 유품에 창고의 더 좋은 장비를 녹여 넣는다. 녹인 장비는 사라진다
+  // h: 지금 보고 있는 용병. 그 사람이 쓰던 것도 녹일 수 있고, 그러면 되살린 유품을 바로 든다
+  const fuels = (c, it, h) => { const g = h && h.gear[G.BASES[it.b].slot]; return YD.revive.fuel(g && g !== it && G.fits(h, it) && c.bag.includes(it) ? [g].concat(c.bag) : c.bag, it); };
+  function revive(c, id, x, uid) {
+    const it = item(c, id), V = YD.revive, h = uid && hero(c, uid), f = it && fuels(c, it, h).find((o) => o.id === x), worn = f && !c.bag.includes(f);
+    if (!f || c.trips < WORK.up) return { ok: false, text: '아직 되살릴 수 없다' };
+    if (c.silver < V.price(f)) return { ok: false, text: `은화가 ${V.price(f) - c.silver} 모자라다` };
+    c.silver -= V.price(f);
+    if (worn) unequip(c, uid, G.BASES[f.b].slot);
+    c.bag.splice(c.bag.indexOf(f), 1);
+    const r = V.pour(it, f, roll(c)); if (worn) equip(c, uid, id);
+    TI.tend(every(c)); resync(c, id); look(c);
+    return Object.assign({ ok: true, fuel: f, text: `${G.tagOf(it)} ${G.RARE[it.r].name} 등급이 되었다` }, r);
   }
   // 비전서를 다 모으고 조건을 채운 장비를 이름 새기는 집의 노인이 깨운다
   function awaken(c, id, k) {
@@ -322,7 +342,7 @@
     if (act === 'crack') { h.cracks = []; h.stress = Math.min(h.stress, 40); return { ok: true, text: `${josa(h.name, '이', '가')} 제정신을 되찾았다` }; }
     if (act === 'shade') { h.gloom--; c.mat.m_scroll--; return { ok: true, text: `${h.name}의 그림자가 옅어졌다. ${h.gloom ? `남은 그림자 ${h.gloom}` : '이제 그림자가 없다'}` }; }
     if (act === 'item') { c.items[arg] = (c.items[arg] || 0) + 1; return { ok: true, text: `${D.ITEMS[arg].name} +1` }; }
-    if (act === 'gear') { const it = c.stock[+arg].it; c.stock[+arg] = null; c.bag.push(it); return { ok: true, text: `${G.tagOf(it)} 창고에 넣었다` }; }
+    if (act === 'gear') { const it = c.stock[+arg].it; if (c.flot) c.flot = c.flot.filter((x) => x.it.id !== it.id); c.stock[+arg] = null; const met = TI.home(it, every(c)); c.bag.push(it); return { ok: true, text: `${G.tagOf(it)} 창고에 넣었다${met ? `. 짝이던 ${josa(it.log.mate.name, '과', '와')} 다시 만났다` : ''}` }; }
     const r = c.recruits.splice(c.recruits.findIndex((x) => x.uid === arg), 1)[0];
     c.roster.push(r); YD.seorin.joined(c, r);
     if (c.roster.length === 1 && !U.cap(c)) U.elect(c, r.uid); // 모두 잃은 뒤 처음 온 이가 용병단을 잇는다
@@ -438,12 +458,15 @@ G.grow(it, c.lore).forEach((g) => {
     const field = run.left.flatMap((l) => l.items); // 던전에 남는 것
     if (lose) { field.push(...run.kept, ...run.fallen.flatMap(G.strip), ...run.party.flatMap(G.strip)); run.kept = []; }
     else { gain(c, run.gm); if (Object.keys(run.gm).length) lines.push({ text: `재료: ${G.matText(run.gm)}` }); }
+    const sunk = []; // 이번에 아주 사라진 것
+    if (run.pile && run.pile.got) c.piles.forEach((x) => { if (x.exp === run.expedition) sunk.push(...x.items.filter((o) => o.luck < lostRate(c, x)).map((o) => o.it)); });
     if (run.pile && run.pile.got) c.piles.forEach((x) => { if (x.exp === run.expedition) { x.items = []; x.pages = []; } });
     TH.after(c, run, lose, dead);
     if (run.thief && run.thief.got && !lose) news.push({ evo: 1, id: run.thief.it.id, up: { tag: '되찾은 장비', gain: TH.kinText(TH.KIN[run.thief.key]) }, big: true, text: `${josa(G.tagOf(run.thief.it), '을', '를')} ${TH.nameOf(run.thief)}에게서 되찾았다. ${TH.kinText(TH.KIN[run.thief.key])}` });
     if (run.pile && run.pile.none) lines.push({ bad: true, text: `두고 온 유품은 벌써 다 사라졌다: ${run.pile.gone.join(', ')}` });
     c.piles.forEach((p) => p.age++);
-    c.piles = c.piles.filter((p) => { const l = p.items.filter((x) => x.luck >= lostRate(c, p)); if (!l.length && p.thief) { if (p.items.length) p.pages = []; p.items = []; return true; } if (!l.length && p.items.length) lines.push({ bad: true, text: `「${D.EXPEDITIONS[p.exp].name}」에 두고 온 장비가 모두 사라졌다.` }); return l.length; });
+    c.piles = c.piles.filter((p) => { const l = p.items.filter((x) => x.luck >= lostRate(c, p)); sunk.push(...p.items.filter((x) => !l.includes(x)).map((x) => x.it)); if (!l.length && p.thief) { if (p.items.length) p.pages = []; p.items = []; return true; } if (!l.length && p.items.length) lines.push({ bad: true, text: `「${D.EXPEDITIONS[p.exp].name}」에 두고 온 장비가 모두 사라졌다.` }); return l.length; });
+    const came = YD.purse.drift(c, sunk); if (came.length) lines.push({ text: `잃은 줄 알았던 유품이 잡화점에 떠내려왔다: ${came.map((x) => G.nameOf(x.it)).join(', ')}` });
     if (!lose) { c.bag.push(...run.kept, ...run.loot); if (run.loot.length) lines.push({ text: `얻은 장비: ${run.loot.map((it) => `${G.tagOf(it)}(${G.RARE[it.r].name})`).join(', ')}`, items: 1 }); if (run.kept.length) lines.push({ text: `챙겨 온 장비: ${run.kept.map((it) => `${G.tagOf(it)}`).join(', ')}` }); }
     if (field.length) {
       const legends = field.filter((it) => it.r === 4), rest = field.filter((it) => it.r < 4), rng = roll(c);
@@ -482,7 +505,7 @@ G.grow(it, c.lore).forEach((g) => {
       const relics = run.relics.length * TW.relicPrice, bonus = run.end === 'retreat' ? 0 : run.nail ? P2.bonus(run.nail.i) : ex.bonus, job = c.job && D.JOBS[c.job];
       c.silver += run.silver + relics + bonus;
       lines.push({ text: `은화 +${run.silver + relics + bonus}${bonus ? ` (돌파 보수 ${bonus} 포함)` : ''}` });
-      if (job && (job.count(run) || 0) >= job.n) { c.silver += job.pay; c.job = null; lines.push({ text: `의뢰 「${job.name}」 완수: 은화 +${job.pay}` }); }
+      if (job && (job.count(run) || 0) >= job.n) { const pay = YD.purse.jobPay(c, c.job); c.silver += pay; c.job = null; lines.push({ text: `의뢰 「${job.name}」 완수: 은화 +${pay}` }); }
       back.forEach((h) => {
         h.st = {}; h.used = {}; h.door = false; h.virtue = null; h.hp = Math.max(1, h.hp); if (run.stats.wins) h.trips++;
         if (h.trips >= G.VETERAN && !h.vet) { h.vet = roll(c).pick(Object.keys(G.SECOND)); lines.push({ text: `${h.name}, 새 패시브 「${G.SECOND[h.vet].name}」 ${G.SECOND[h.vet].desc}` }); }
@@ -504,7 +527,7 @@ G.grow(it, c.lore).forEach((g) => {
     c.roster.forEach(G.sync);
     // 하루가 지난다
     c.trips++; c.night = c.trips + 1; YD.chat.pick(c, run, back, dead); // 큰 이야기가 없는 날의 잡담
-    c.roster.forEach((h) => { const out = back.includes(h) || !!h.away; h.hp = out ? h.hp + Math.ceil((h.maxHp - h.hp) / 2) : h.maxHp; h.stress = Math.max(0, h.stress - (out ? 6 : 35)); if (!h.stress) h.cracks = []; });
+    c.roster.forEach((h) => { const out = back.includes(h) || !!h.away; h.hp = out ? h.hp + Math.ceil(((h.maxHp - h.hp) * YD.purse.val(c, 'clinic')) / 100) : h.maxHp; h.stress = Math.max(0, h.stress - (out ? YD.purse.val(c, 'inn') : 35)); if (!h.stress) h.cracks = []; });
     c.party = c.party.filter((u) => hero(c, u));
     if (c.bag.length > BAG) { // 넘치면 못한 것부터 저절로 분해한다
       const n = c.bag.length - BAG, l = c.bag.filter((it) => it.r <= 1 && !it.x && !it.nick && !it.log.mate && !WL.open(it).length).sort((x, y) => G.worth(x) - G.worth(y)).slice(0, n);
@@ -514,6 +537,7 @@ G.grow(it, c.lore).forEach((g) => {
     if (seen) lines.push({ text: `장비 도감에 새로 ${seen}종을 적었다.` });
     if (YD.war.opened(c) > war) lines.push({ text: '도감에 전쟁의 조각이 새로 열렸다.' });
     lines.push(...U.evening(c, run, roll(c)));
+    YD.purse.count(c, run, lines); lines.push(...YD.purse.day(c, roll(c))); YD.purse.post(c, roll(c));
     recruits(c); stock(c); postJobs(c);
     if (before && isOpen(c, before)) { c.fresh = before; lines.push({ text: `마을에 「${HOUSE[before][0]}」${josa(HOUSE[before][0], '이', '가').slice(HOUSE[before][0].length)} 문을 열었다.` }); }
     return lines;
@@ -555,5 +579,5 @@ G.grow(it, c.lore).forEach((g) => {
   }
 
   const enshrine = (c, id) => LG.place(c, id, YD.camp), unshrine = (c, id) => LG.take(c, id, YD.camp);
-  YD.camp = { pack, packMax, tend, queue, sick, trade, better, liking, rise, enshrine, unshrine, every, guildOf, found, tutGoods, tutHook, tutSkip, DEX, AWAKE, look, tally, prizes, claim, master, upMax, MODES, GROW, OPEN, WORK, HOUSE, BAG, TRACE, COST, CHANCE, BAD, isOpen, nextOpen, create, need, has, lack, all, item, hero, holder, craft, legend, upgrade, awaken, reroll, fix, yieldOf, scrap, scrapAll, equip, unequip, auto, nameWhy, rename, deal, buy, dismiss, graduate, growHall, canRaid, departBlocked, lostRate, depart, comeHome, load, hint, reach };
+  YD.camp = { restock: stock, chance, pack, packMax, tend, queue, sick, trade, better, liking, rise, revive, fuels, enshrine, unshrine, every, guildOf, found, tutGoods, tutHook, tutSkip, DEX, AWAKE, look, tally, prizes, claim, master, upMax, MODES, GROW, OPEN, WORK, HOUSE, BAG, TRACE, COST, CHANCE, BAD, isOpen, nextOpen, create, need, has, lack, all, item, hero, holder, craft, legend, upgrade, awaken, reroll, fix, yieldOf, scrap, scrapAll, equip, unequip, auto, nameWhy, rename, deal, buy, dismiss, graduate, growHall, canRaid, departBlocked, lostRate, depart, comeHome, load, hint, reach };
 })(typeof window !== 'undefined' ? window : globalThis);

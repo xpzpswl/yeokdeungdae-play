@@ -9,11 +9,11 @@
     if (id === 'gate') return c.piles.some((p) => p.thief) ? '빼앗긴 장비' : c.piles.length ? '유품' : K.canRaid(c) ? '레이드' : '';
     if (id === 'hall') { const l = c.roster.filter((h) => YD.guild.marked(h)).length; return YD.guild.vacant(c) ? '단장 없음' : l ? `졸업할 용병 ${l}명` : ''; }
     if (id === 'board') return n(c.roster.length < 4 && c.recruits.filter((h) => !h.uniq).length, '새 용병', '명');
-    if (id === 'forge') return c.trips < K.WORK.craft ? '' : upgradable(c) ? `승급할 장비 ${upgradable(c)}점` : '';
+    if (id === 'forge') return c.trips < K.WORK.craft ? '' : upgradable(c) ? `승급할 장비 ${upgradable(c)}점` : n(c.trips < K.WORK.up ? 0 : K.all(c).filter((it) => YD.revive.can(it) && K.fuels(c, it).some((x) => YD.revive.price(x) <= c.silver)).length, '되살릴 유품', '점');
     if (id === 'inn') return n(c.roster.filter((h) => h.stress >= 50).length, '지친 용병', '명');
     if (id === 'clinic') return n(c.roster.filter((h) => h.hp < h.maxHp * 0.6 || h.cracks.length || (YD.guild.shade(h) > 1 && !YD.guild.marked(h))).length, '다친 용병', '명');
-    if (id === 'shop') return '';
-    if (id === 'tavern') return c.job ? '' : n(c.jobs.length, '의뢰', '건');
+    if (id === 'shop') return n((c.flot || []).length, '잃은 유품', '점');
+    if (id === 'tavern') return c.buyer ? '수집가' : c.bigs && !c.big ? '큰 의뢰' : c.job ? '' : n(c.jobs.length, '의뢰', '건');
     return n(K.all(c).filter((it) => G.ready(it, c.lore).length).length, '깨울 장비', '점');
   }
   // 셀 수 있는 일은 동그란 숫자로, 나머지는 짧은 말로 붙인다
@@ -40,7 +40,7 @@
   function urgent(c, id) {
     if (!K.isOpen(c, id)) return false;
     const U = YD.guild;
-    return { gate: () => c.piles.length || K.canRaid(c), hall: () => U.vacant(c) || c.roster.some(U.marked), inn: () => c.roster.some((h) => h.stress >= 50), clinic: () => c.roster.some((h) => h.hp < h.maxHp * 0.6 || h.cracks.length), board: () => c.recruits.length && c.roster.length < 4, yard: () => K.all(c).some((it) => G.ready(it, c.lore).length), tavern: () => !c.job && c.jobs.length, forge: () => c.bag.some((it) => it.broken) || upgradable(c), shop: () => false }[id]();
+    return { gate: () => c.piles.length || K.canRaid(c), hall: () => U.vacant(c) || c.roster.some(U.marked), inn: () => c.roster.some((h) => h.stress >= 50), clinic: () => c.roster.some((h) => h.hp < h.maxHp * 0.6 || h.cracks.length), board: () => c.recruits.length && c.roster.length < 4, yard: () => K.all(c).some((it) => G.ready(it, c.lore).length), tavern: () => c.buyer || (c.bigs && !c.big) || (!c.job && c.jobs.length), forge: () => c.bag.some((it) => it.broken) || upgradable(c), shop: () => (c.flot || []).length }[id]();
   }
   function rail(c, at) {
     return `<nav class="rail" aria-label="건물 바로가기"><button type="button" class="fold" data-t="fold" aria-label="마을로">◀<span> 마을로</span></button>${Object.keys(SHORT).map((id) => { const o = K.isOpen(c, id); return `<button type="button" class="${id === at ? 'sel' : ''} ${o ? '' : 'shut'} ${urgent(c, id) ? 'call' : ''}" data-t="${o ? 'open' : 'shut'}" data-v="${id}" title="${SHORT[id]}" aria-label="${SHORT[id]}" ${id === at ? 'aria-current="page"' : ''}>${mark(id)}<span>${SHORT[id]}</span>${YD.sideUI.mark(c, id)}</button>`; }).join('')}</nav>`;

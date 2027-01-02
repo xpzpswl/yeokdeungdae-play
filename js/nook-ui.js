@@ -21,13 +21,14 @@
 
   // ---------- 선술집 ----------
   function tavern(c) {
-    const l = [...new Set([c.job, ...c.jobs])].filter(Boolean), at = l.includes(S.job) ? S.job : l[0];
+    const P = YD.purse, PU = YD.purseUI, come = PU.guest(c), b = PU.big(c), l = [...new Set([c.job, ...c.jobs])].filter(Boolean), at = l.includes(S.job) || (S.job === 'big' && b) ? S.job : b ? 'big' : l[0];
+    if (come) return come;
     if (!at) return wrap('v-room', '<p class="cr-none">오늘은 붙은 의뢰가 없다.</p>');
     S.job = at;
-    const men = c.party.map((u) => K.hero(c, u)).filter(Boolean).concat(c.roster), key = Object.keys(SAY[at]).find((k) => men.some((h) => h.key === k)), h = men.find((x) => x.key === key) || men[0], mine = c.job === at;
-    return wrap('v-room', `${h ? `<div class="hl-big"><span class="fg-sh"></span>${YD.forgeUI.stand(h)}</div>` : ''}${say(key && SAY[at][key])}
-      <div class="nk-notes n${l.length}">${l.map((k) => `<button type="button" class="nk-note ${k === at ? 'on' : ''}" data-nk="job" data-v="${k}" aria-pressed="${k === at}"><b>${D.JOBS[k].name}</b><span>${D.JOBS[k].text}</span>${c.job === k ? '<s>맡은 의뢰</s>' : ''}${coin(D.JOBS[k].pay)}</button>`).join('')}</div>
-      ${foot('', `<button type="button" class="${mine ? '' : 'main'}" data-t="job" data-v="${at}">${mine ? '의뢰 내려놓기' : c.job ? '이 의뢰로 바꾸기' : '맡기'}</button>`)}`);
+    const talk = at === 'big' ? PU.SAY[b.id] : SAY[at], men = c.party.map((u) => K.hero(c, u)).filter(Boolean).concat(c.roster), key = Object.keys(talk).find((k) => men.some((h) => h.key === k)), h = men.find((x) => x.key === key) || men[0], mine = c.job === at;
+    return wrap('v-room', `${h ? `<div class="hl-big"><span class="fg-sh"></span>${YD.forgeUI.stand(h)}</div>` : ''}${say(key && talk[key])}
+      <div class="nk-notes n${l.length + (b ? 1 : 0)}">${PU.note(c, at === 'big')}${l.map((k) => `<button type="button" class="nk-note ${k === at ? 'on' : ''}" data-nk="job" data-v="${k}" aria-pressed="${k === at}"><b>${D.JOBS[k].name}</b><span>${D.JOBS[k].text}</span>${c.job === k ? '<s>맡은 의뢰</s>' : ''}${coin(P.jobPay(c, k))}</button>`).join('')}</div>${PU.face(c)}
+      ${foot('', at === 'big' ? PU.act(c) : `<button type="button" class="${mine ? '' : 'main'}" data-t="job" data-v="${at}">${mine ? '의뢰 내려놓기' : c.job ? '이 의뢰로 바꾸기' : '맡기'}</button>`)}`);
   }
 
   // ---------- 이름 새기는 집 ----------
@@ -57,7 +58,7 @@
     } else if (!old) body = '<p>노인은 깨운 영웅·전설 장비만 벼려 준다.</p>';
     else if (it.up < G.UP_MAX) body = `<p>대장간에서 +${G.UP_MAX}까지 강화하면 그다음은 노인이 벼려 준다.</p>`;
     else if (it.up >= max) body = '<p>더 벼릴 수 없다.</p>';
-    else { const n = K.need.up(it); body = `<p class="big">+${it.up} <u>▶</u> +${it.up + 1} <span>성공 ${K.CHANCE[it.up]}%</span></p><p>${X.need(n)}<span class="down">실패하면 재료만 잃는다</span></p>`; go = `<button type="button" class="main" data-t="up" aria-disabled="${!K.has(c, n)}">맡기기</button>`; }
+    else { const n = K.need.up(it); body = `<p class="big">+${it.up} <u>▶</u> +${it.up + 1} <span>성공 ${K.chance(c, it)}%</span></p><p>${X.need(n)}<span class="down">실패하면 재료만 잃는다</span></p>`; go = `<button type="button" class="main" data-t="up" aria-disabled="${!K.has(c, n)}">맡기기</button>`; }
     const act = (k, i, t, s, dim) => `<button type="button" class="${S.todo === k ? 'on' : ''} ${dim ? 'dim' : ''}" data-nk="todo" data-v="${k}" aria-pressed="${S.todo === k}">${YD.art.icon(i)}<b>${t}</b><small>${s}</small></button>`;
     return wrap('v-man', `<div class="fg-pic ${cls(it)} ${it.log.evo ? 'evo-' + it.log.evo : ''}">${YD.forgeUI.big(it)}</div><div class="nk-in"><small>${YD.gearUI.named(it)}${G.RARE[it.r].name} ${G.ofWho(G.baseOf(it), 1)}${G.SLOT[o.slot]} · ${age(it)}${h ? ` · ${YD.util.josa(h.name, '이', '가')} 쓰는 중` : ''}</small><h3 class="${cls(it)}">${esc(G.nameOf(it))}</h3>
       <div class="fg-acts">${act('name', 'c_quill', '이름 새기기', can ? (it.nick ? '다시 새기기' : '아직 없다') : '영웅부터', !can)}${act('wake', 'ember', '깨우기', ready.length ? '깨울 수 있다' : '아직 못 한다', !ready.length)}${act('up', 'w_iron', '강화 맡기기', !old ? '아직 못 한다' : it.up >= max ? '다 올렸다' : `+${it.up}`, !old || it.up < G.UP_MAX || it.up >= max)}<button type="button" data-gear="${it.id}" data-tab="past">${YD.art.icon('blueprint')}<b>이력 보기</b><small>${it.log.who.length ? `${it.log.who.length}대째` : '없음'}</small></button></div>
