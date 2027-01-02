@@ -13,4 +13,4 @@
 .unit:has(.note) { z-index: 3; }
 .nmrow .rank { text-shadow: none; }
 .kin { float: right; color: var(--gold, #e8b95a); }
-.choices.camp .by-role small { display: block; padding-right: 46px; }
+

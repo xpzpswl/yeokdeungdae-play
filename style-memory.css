@@ -1,14 +1,9 @@
 /* 전 주인의 마지막 기억: 고르는 창, 장비 창의 한 줄, 전투에서 들리는 목소리 */
-.gmbox.gmbox { border: 3px solid #75699a; border-image: none; border-radius: 6px; background: linear-gradient(90deg, #0d0b1280, #0d0b1270 45%, #0d0b1290), url(assets/scene/memory.jpg) center / cover; }
-.gm { display: grid; grid-template-columns: 230px 1fr; gap: 26px; align-items: center; } .gm figure { margin: 0; text-align: center; } .gm figure > img { width: 100%; max-height: 320px; object-fit: contain; filter: grayscale(.75) brightness(.92) drop-shadow(0 0 14px #a893e088); -webkit-mask: linear-gradient(#000 62%, #0000 98%); mask: linear-gradient(#000 62%, #0000 98%); animation: gm-drift 5s ease-in-out infinite alternate; } @keyframes gm-drift { to { transform: translateY(-5px); opacity: .82; } }
-.gm figcaption b { display: block; font: 700 24px var(--brush); color: #ddd0f7; } .gm figcaption small { display: block; color: #b9b0c6; font-size: 14px; }
-.gm h2 { display: flex; gap: 12px; align-items: center; margin: 4px 0 6px; font-size: 25px; color: var(--r, #f4ead2); } .gm h2 .gw-pic { width: 52px; height: 52px; flex: none; } .gm p { margin: 4px 0; } .gm .over { color: #c9b8f2; }
-.gm-two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 12px 0 8px; } .gm-card.gm-card { display: flex; gap: 12px; align-items: center; text-align: left; padding: 14px; border: 2px solid #75699a; border-image: none; border-radius: 6px; background: #1d1828e8; } .gm-card:hover, .gm-card:focus-visible { background: #2f2643; border-color: #ddd0f7; box-shadow: 0 0 18px #9a82dc66; }
-.gm-card .icon { flex: none; width: 76px; height: 76px; } .gm-card span { min-width: 0; } .gm-card small { display: block; color: #a99fbb; font-size: 13px; } .gm-card b { display: block; font: 700 22px/1.2 var(--brush); color: #f1e9ff; } .gm-card q { display: block; margin: 5px 0; font-size: 15px; line-height: 1.35; color: #d3c9e4; quotes: '“' '”'; } .gm-card em { display: block; font-style: normal; font-weight: 700; font-size: 15px; color: #ffd27a; }
-.gm-full { color: #ff9f88; font-size: 15px; } .gm.done { grid-template-columns: 190px 1fr; } .gm-seal { position: relative; display: grid; place-items: center; height: 200px; } .gm-seal .gw-pic { width: 116px; height: 116px; } .gm-seal > .icon { position: absolute; right: 4px; bottom: 8px; width: 88px; height: 88px; filter: drop-shadow(0 0 12px #a893e0); animation: gm-sink 1.1s ease-out both; } @keyframes gm-sink { from { transform: translate(70px, -60px) scale(1.5); opacity: 0; } }
-.gm-say.gm-say { font: 400 23px/1.4 var(--brush); color: #e6dcfa; }
-.g-own.mem.mem { display: flex; gap: 8px; align-items: center; border-color: #9a82dc; background: #251e36; } .gm.done .g-own.mem { display: block; } .g-own.mem b { color: #cdbdf0; } .g-own.mem .icon { width: 30px; height: 30px; flex: none; } .gm-wait.gm-wait { width: 100%; margin: 4px 0; padding: 8px 12px; border: 2px solid #9a82dc; border-image: none; border-radius: 5px; background: #2f2643; color: #eadfff; text-align: left; }
-.g-hist .gm-line { display: block; margin-top: 4px; padding-left: 9px; border-left: 2px solid #9a82dc; color: #cdbdf0; } .g-hist .gm-line.faded { opacity: .55; }
+
+   @keyframes gm-drift { to { transform: translateY(-5px); opacity: .82; } }
+
+     @keyframes gm-sink { from { transform: translate(70px, -60px) scale(1.5); opacity: 0; } }
+
 .g-plate.mem { border-color: #a893e0; background: #1d1828f0; max-width: 340px; } .g-plate.mem b { color: #ddd0f7; } .g-plate.mem small { white-space: normal; color: #f1e9ff; font-size: 14px; line-height: 1.3; }
-@media (prefers-reduced-motion: reduce) { .gm figure > img, .gm-seal > .icon { animation: none; } }
+
 .h-bar .h-mem.h-mem { border: 2px solid #9a82dc; border-image: none; border-radius: 5px; background: #2f2643; color: #eadfff; white-space: nowrap; }

@@ -1,5 +1,4 @@
 /* 아끼는 장비, 꺼리는 장비 */
 .hr-mood { margin: 2px 0 0; font-size: 14px; color: #b9b09c; } .hr-mood b { color: #9fd0b4; }
 .hr-tag { text-decoration: none; padding: 0 5px; border-radius: 3px; border: 1px solid #6fae8a; color: #a9e0c0; } .hr-tag.shun { border-color: #a8657f; color: #eeacc2; } .hr-tag.tame { border-color: #d9a441; color: #ffd27a; }
-.hr-say.hr-say { display: flex; gap: 10px; align-items: center; margin: 7px 0; padding: 7px 10px; border-left: 4px solid #6fae8a; background: #16231c; color: #e3f1e8; } .hr-say.shun { border-color: #a8657f; background: #27161d; color: #f5dde5; } .hr-say.tame { border-color: #d9a441; background: #282010; color: #f8ebcd; } .hr-say .mini { flex: none; width: 38px; height: 38px; } .hr-say small { display: block; color: #bdb5a4; font-size: 13.5px; line-height: 1.3; } .hr-say small b { color: #a9e0c0; } .hr-say.shun small b { color: #eeacc2; } .hr-say.tame small b { color: #ffd27a; }
-.hr-who { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 6px 0; } .hr-who b { color: #a9e0c0; } .hr-who .shun b { color: #eeacc2; }
+

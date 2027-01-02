@@ -33,10 +33,5 @@
     const n = YD.chapterUI.NPC[w][0];
     return `<p class="h-wait">${YD.util.josa(n, '이', '가')} 할 말이 있는 눈치다.</p>`;
   }
-  // 「지난 이야기」 아래쪽: 옛날이야기와 두 종족의 기록
-  function kept(c) {
-    return Object.keys(CT.KEEP).map((k) => { const l = CT.kept(c, k); return l.length ? `<h4>${CT.KEEP[k]} <small>${l.length} / ${CT.CHAT[k].length}</small></h4>${l.map((e) => { const x = CT.of(e.id); return `<button type="button" class="ct-card" data-chat="${e.id}">${x.title ? `<b>${esc(x.title)}</b>` : ''}<small>${esc(x.l[0][1])}</small></button>`; }).join('')}` : ''; }).join('');
-  }
-  document.addEventListener('click', (ev) => { const t = ev.target.closest('[data-chat]'); if (!t || box) return; const e = CT.ready(camp()).log.find((x) => x.id === t.dataset.chat); if (e) { YD.sound.play('click'); open(e, true); } });
-  YD.chatUI = { open, wait, kept, get on() { return !!box; } };
+  YD.chatUI = { open, wait, get on() { return !!box; } };
 })(window);

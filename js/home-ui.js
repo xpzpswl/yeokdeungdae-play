@@ -21,8 +21,8 @@
   // ---------- 조각 ----------
   const chosen = () => K.hero(c, who) || K.hero(c, c.party[0]) || c.roster[0];
   const gi = (it, cls) => `<span class="g-i ${it.x ? 'nm' : ''} ${G.RARE[it.r].cls} ${it.log.evo ? 'evo-' + it.log.evo : ''} ${it.broken ? 'broken' : ''} ${cls || ''}">${YD.art.icon(G.iconOf(it))}${it.up ? `<em>+${it.up}</em>` : ''}</span>`;
-  const none = (s) => `<span class="g-i none" title="낡은 기본 ${G.SLOT[s]}"><i>${G.SLOT[s][0]}</i></span>`;
-  const three = (h) => `<span class="g-three">${['w', 'a', 'c'].map((s) => (h.gear[s] ? gi(h.gear[s], YD.gearUI.tied(h, h.gear[s])) : none(s))).join('')}</span>`;
+  const none = (h, s) => `<span class="g-i none" title="낡은 기본 ${G.SLOT[s]}">${YD.forgeUI.bare(h, s)}</span>`;
+  const three = (h) => `<span class="g-three">${['w', 'a', 'c'].map((s) => (h.gear[s] ? gi(h.gear[s], YD.gearUI.tied(h, h.gear[s])) : none(h, s))).join('')}</span>`;
   const vitals = (h) => `<div class="bar hp"><i style="width:${(h.hp / h.maxHp) * 100}%"></i><span>${h.hp}/${h.maxHp}</span></div>${YD.ui.stressPips(h.stress)}`;
   const cracks = (h) => h.cracks.map((k) => `<b class="crack" title="${D.CRACKS[k].desc}">${D.CRACKS[k].name}</b>`).join('');
   const passive = (h) => `<p class="g-pass"><b>${G.PASSIVE[h.key].name}</b> ${G.PASSIVE[h.key].desc}</p>${h.vet ? `<p class="g-pass vet"><b>${G.SECOND[h.vet].name}</b> ${G.SECOND[h.vet].desc}</p>` : ''}`;
@@ -30,20 +30,9 @@
   const BARE = ['gate', 'forge', 'hall', 'inn', 'clinic', 'shop', 'board', 'tavern', 'yard']; // 바로가기 없이 방 전체를 쓰는 집
   // ---------- 장비 상세: 능력, 기술, 고유 효과, 거쳐 간 사람들 ----------
   // 앞 주인이 떠난 장비를 처음 쥐면 물려받는 장면을 보여 준다
-  function inherit(h, l) { if (c.tut || !l.some((it) => YD.heir.heir(h, it))) return false; save(); render(); const ok = YD.heirUI.scene(h, l); save(); return ok; }
+  function inherit(h, l) { if (c.tut || !l.some((it) => YD.heir.heir(h, it))) return false; save(); render(); const ok = YD.benchUI.inherit(h, l); save(); return ok; }
   // 문에서: 유품을 차지한 괴물
   const wanted = (t) => `<button type="button" class="th-want ${G.RARE[t.it.r].cls}" data-gear="${t.it.id}" data-tab="past" aria-label="빼앗긴 장비 보기"><img src="assets/foes/${t.key}_face.webp" alt=""><span><small>${esc(YD.thief.nameOf(t))} · ${t.lv}단계</small><b>${esc(t.it.nick ? `「${t.it.nick}」` : G.nameOf(t.it))}</b><small>쥐고 있다. 이기면 되찾는다</small></span>${gi(t.it)}</button>`;
-  const skillRows = (ids) => (ids.length ? `<ul class="g-skills">${ids.map((k) => `<li>${YD.art.icon(k)}<span><b>${D.SKILLS[k].name}</b><small>${D.SKILLS[k].desc}</small></span></li>`).join('')}</ul>` : '');
-  // 능력: 능력치, 고유 효과, 접두사와 칭호의 효과, 기술
-  function stats(it, extra) {
-    const own = it.x && G.NAMED[it.x];
-    return `<p class="g-stat">${G.lines(it).filter((t) => (!own || t !== own.desc) && t !== G.evoText(it) && !t.includes('의 기억: ') && !t.includes('의 유언: ') && !(it.log.t || []).some((k) => t === G.sumText(G.TITLE[k].mod))).map((t) => `<b>${t}</b>`).join('')}</p>${own && !it.broken ? `<p class="g-own"><b>고유 효과</b> ${own.desc}</p>` : ''}${it.log.evo ? `<p class="g-own evo-${it.log.evo}"><b>${G.EVO[it.log.evo].name}</b> ${G.EVO[it.log.evo].why}. ${G.evoText(it)}</p>` : ''}${(it.log.t || []).map((k) => `<p class="g-own"><b>${G.TITLE[k].name}</b> ${G.sumText(G.TITLE[k].mod)}</p>`).join('')}${extra === undefined ? YD.gearUI.hearts(it) : ''}${YD.gearUI.rise(it)}${YD.gearUI.ties(it)}${YD.gearUI.wills(it)}${YD.gearUI.minds(it)}${extra || ''}${skillRows(G.skillsOf(it))}`;
-  }
-  function sheet(it, extra) {
-    const o = G.BASES[it.b], own = it.x && G.NAMED[it.x], h = K.holder(c, it.id);
-    return `<h3 class="${G.RARE[it.r].cls}">${gi(it)}<span>${esc(G.nameOf(it))}<small>${YD.gearUI.named(it)}${YD.gearUI.kin(it)}${G.RARE[it.r].name} · ${G.ofWho(G.baseOf(it))}${G.SLOT[o.slot]}${G.kindName(it) ? ` · ${G.kindName(it)}` : ''}${own || it.nick ? ` · ${G.BASES[it.b].name}` : ''}${h ? ` · ${h.name} 착용 중` : ''}</small></span></h3>
-      ${stats(it, extra)}<p class="g-more"><button type="button" data-gear="${it.id}" data-tab="evo">진화</button><button type="button" data-gear="${it.id}" data-tab="past">이력 ${it.log.who.length ? `${it.log.who.length}대` : '없음'}</button></p>`;
-  }
 
   // ---------- 대장간 ----------
   const once = (key, label, sure) => (armed === key ? sure || '정말? 다시 누르기' : label);
@@ -85,7 +74,7 @@
     SC.forEach((q, i) => { const el = $('town').querySelector(q); if (el && same && (q !== '.g-scroll' || seenItem)) el[q === '.fg-cards' || /faces/.test(q) ? 'scrollLeft' : 'scrollTop'] = was[i]; });
     if (wide) { YD.vill.wake(c, $('town').querySelector('.vt-slot'), left); left = null; }
     const on = $('town').querySelector('.fg-card.on'); if (on) on.scrollIntoView({ block: 'nearest', inline: 'nearest' });
-    render.at = now; render.cur = cur + base;
+    YD.roomFolk.wake(c); render.at = now; render.cur = cur + base;
     if (key) { const el = document.querySelector(key); if (el) el.focus({ preventScroll: true }); }
   }
   // 새로 만든 장비를 크게 보여 준다
@@ -94,7 +83,7 @@
     K.look(c);
     YD.sound.play(r.it.r >= 3 ? 'perk' : 'reward');
     cur = r.it.id;
-    YD.ui.modal(`<div class="g-reveal ${G.RARE[r.it.r].cls}">${YD.gearUI.burst(r.it)}<div class="g-new"><p class="over">${G.RARE[r.it.r].name} 장비</p>${sheet(r.it)}</div><div class="row"><button type="button" class="main" data-t="shutModal">좋다</button></div></div>`, 'wide');
+    YD.benchUI.got(r.it, `${G.RARE[r.it.r].name} 장비를 만들었다`);
   }
   const told = (r, snd) => { YD.ui.toast(r.text); if (r.ok) YD.sound.play(r.fail ? 'miss' : snd || 'buy/weapon'); };
   // 되돌릴 수 없는 일은 한 번 더 눌러야 한다
@@ -183,7 +172,7 @@
     saveRun(run) { if (c && run && !run.settled) save(run); },
     settle(run) { const l = K.comeHome(c, run); save(); return l; },
     enter(id) { ACT.open({ v: id }); save(); render(); },
-    show, gi, stats, touch() { c.roster.forEach(G.sync); save(); render(); },
+    show, gi, touch() { c.roster.forEach(G.sync); save(); render(); },
     get campaign() { return c; }, get cur() { return cur; }, get exp() { return exp; },
   };
 })(window);

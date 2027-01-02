@@ -1,0 +1,65 @@
+/* 던전에서 물건을 살필 때의 창 (js/event-ui.js). --u는 장면의 100분의 1 */
+#modal:has(.ev) { background: #07080a; }
+.ev { position: absolute; inset: 0; --u: min(1cqh, .5cqw); --fy: min(50cqh + var(--u) * 12.5, 100cqh - var(--u) * 38.5); font-size: calc(var(--u) * 3.6); line-height: 1.35; word-break: keep-all; color: #f0e3c4; overflow: hidden; }
+.ev > * { position: absolute; }
+/* 바닥이 시작하는 줄(그림의 70%)이 늘 일행의 발 조금 뒤에 오게 놓는다 */
+.ev-bg { inset: 0; --bw: max(var(--u) * 244, 106cqw); background: 50% calc(var(--fy) - var(--u) * 10 - var(--bw) * .4667) / var(--bw) auto no-repeat; filter: brightness(1.3); }
+.ev-bg::after { content: ""; position: absolute; inset: 0; background: radial-gradient(ellipse 66% 74% at 50% 50%, transparent 34%, #05070ab3 96%), linear-gradient(#05070ac9, #05070a59 20%, transparent 32%, transparent 62%, #05070acc 88%); }
+.ev-pool { left: 50%; top: var(--fy); width: calc(var(--u) * 150); height: calc(var(--u) * 40); translate: -50% -58%; background: radial-gradient(closest-side, #ffc26a66, #e8923a26 48%, transparent); mix-blend-mode: soft-light; animation: cf-fl 2.8s infinite ease-in-out; }
+
+/* 걷고 있던 방을 당겨 본 것. 방 그림 3.7점이 1u */
+.ev-room { inset: 0; overflow: hidden; } .ev-room img { position: absolute; width: calc(var(--u) * 415.1); height: calc(var(--u) * 276.8); max-width: none; filter: brightness(1.18); } .ev-room .flip { scale: -1 1; }
+.ev-room::after { content: ""; position: absolute; inset: 0; background: radial-gradient(ellipse 58% 62% at 50% 52%, transparent 30%, #05070a9c 100%), linear-gradient(#05070ae0, #05070a70 20%, transparent 34%, transparent 66%, #05070ab0 92%); }
+
+/* 물건과 일행. 발밑 그림자로 바닥에 붙인다 */
+.ev-o { left: 50%; bottom: calc(100cqh - var(--fy) - var(--u) * 2); translate: -50% 0; z-index: 2; } .ev-o img { display: block; position: relative; max-width: calc(var(--u) * 50); max-height: calc(var(--u) * 40); min-height: calc(var(--u) * 27); filter: drop-shadow(0 0 1px #ffe2a4); }
+.ev-o.low img { min-height: 0; max-width: calc(var(--u) * 42); max-height: calc(var(--u) * 27); } .ev.long .ev-o img { max-height: calc(var(--u) * 37); }
+.ev-o::before { content: ""; position: absolute; left: -11%; right: -11%; bottom: calc(var(--u) * -3.4); height: calc(var(--u) * 11); background: radial-gradient(closest-side, #000e 30%, #0009 62%, transparent); }
+.ev-p { left: calc(50% + var(--u) * var(--x)); bottom: calc(100cqh - var(--fy) - var(--u) * var(--y) - var(--u) * 3.1); translate: -50% 0; } .ev-p img { display: block; position: relative; height: calc(var(--u) * 35); filter: brightness(1.08) drop-shadow(0 0 1px #f3dcae); }
+.ev-p::before { content: ""; position: absolute; left: 20%; right: 20%; bottom: calc(var(--u) * .1); height: calc(var(--u) * 6.4); background: radial-gradient(closest-side, #000e 34%, #0009 64%, transparent); }
+.ev-p.p0 { --x: -38; --y: -3; z-index: 3; } .ev-p.p1 { --x: -61; --y: 1; z-index: 1; } .ev-p.p2 { --x: 38; --y: -3; z-index: 3; } .ev-p.p3 { --x: 61; --y: 1; z-index: 1; } .ev-p.p2 img, .ev-p.p3 img { scale: -1 1; }
+
+/* 이름과 한 줄 */
+.ev header { left: 0; right: 0; top: calc(var(--u) * 2.4); display: grid; justify-items: center; gap: calc(var(--u) * 1.2); text-align: center; z-index: 4; pointer-events: none; }
+.box.full .ev h2 { display: flex; align-items: center; gap: calc(var(--u) * 1.4); min-width: calc(var(--u) * 58); min-height: calc(var(--u) * 10.6); box-sizing: border-box; justify-content: center; padding: calc(var(--u) * .2) calc(var(--u) * 1.6) calc(var(--u) * .6); font-size: calc(var(--u) * 5.6); line-height: 1.15; border: 0 solid transparent; border-width: 0 calc(var(--u) * 11.4); border-image: url(assets/ui/cf_plank.webp) 0 92 fill / 0 calc(var(--u) * 11.4) stretch; }
+.ev h2 .icon { width: calc(var(--u) * 7.4); height: calc(var(--u) * 7.4); margin: calc(var(--u) * -1) 0; }
+.ev .icon[src*=x_lantern] { width: calc(var(--u) * 7.2); height: calc(var(--u) * 7.2); filter: brightness(1.25); } .ev .icon[src*=jaw] { filter: brightness(1.9) saturate(.8); }
+.ev header p { max-width: calc(var(--u) * 166); font-size: calc(var(--u) * 4.1); color: #f6ead0; text-shadow: 0 1px 2px #000, 0 0 calc(var(--u) * 1.6) #000, 0 0 calc(var(--u) * .8) #000; text-wrap: balance; }
+
+/* 그림 조각: 그림, 이름, 수 */
+.ev .icon { width: calc(var(--u) * 6.6); height: calc(var(--u) * 6.6); object-fit: contain; flex: none; } .ev .icon[src*=x_lantern] { filter: brightness(1.2); } .ev h2 .icon { filter: brightness(1.9) saturate(.8); }
+.ev-c { display: inline-flex; align-items: center; gap: calc(var(--u) * .9); white-space: nowrap; font: 700 calc(var(--u) * 4)/1.1 "Malgun Gothic", "Apple SD Gothic Neo", "Noto Sans KR", sans-serif; } .ev-c i { font-style: normal; } .ev-c b { font-size: 1.12em; } .ev-c.tx b { font-size: calc(var(--u) * 3.7); line-height: 1.35; white-space: normal; }
+
+/* 고르는 카드: 밝은 종이에 짙은 글씨 */
+.ev-do { left: calc(var(--u) * 3); right: calc(var(--u) * 3); bottom: calc(var(--u) * 2); z-index: 5; display: flex; justify-content: center; align-items: flex-end; gap: calc(var(--u) * 2.4); }
+.ev-cards { flex: 0 1 auto; display: flex; justify-content: center; align-items: stretch; gap: calc(var(--u) * 1.6); min-width: 0; width: calc(var(--u) * 78); } .ev-cards.n2 { width: calc(var(--u) * 152); } .ev-cards.n3 { width: calc(var(--u) * 206); } .ev-cards.n4 { width: calc(var(--u) * 212); }
+.ev button.ev-card { position: relative; flex: 1 1 0; min-width: 0; min-height: calc(var(--u) * 27); box-sizing: border-box; display: flex; flex-direction: column; align-items: stretch; justify-content: flex-start; gap: calc(var(--u) * 1); padding: calc(var(--u) * 3) calc(var(--u) * 3.4) calc(var(--u) * 2.6); text-align: center; color: #22160b; background: none; box-shadow: none; border: 2px solid transparent; border-image: url(assets/ui/ev_note.webp) 84 60 fill / calc(var(--u) * 6) calc(var(--u) * 4.6) / 2px stretch; border-radius: 0; font: 700 calc(var(--u) * 4.5)/1.2 "Malgun Gothic", "Apple SD Gothic Neo", "Noto Sans KR", sans-serif; text-shadow: none; }
+.ev-card strong { font-weight: 800; text-wrap: balance; padding-bottom: calc(var(--u) * 1); border-bottom: 1px solid #4a33205c; }
+.ev button.ev-card:is(:hover, :focus-visible):not(:disabled) { filter: brightness(1.13); outline: none; translate: 0 calc(var(--u) * -1.2); } .ev button.ev-card:disabled { opacity: 1; filter: brightness(.62) saturate(.7); } .ev-card:disabled > :not(.ev-no) { opacity: .7; }
+.ev-f { position: absolute; left: 50%; top: 0; translate: -50% -70%; width: calc(var(--u) * 11); height: calc(var(--u) * 11); } .ev-f .mini, .ev-f > * { width: 100%; height: 100%; } .ev button.ev-card.by { padding-top: calc(var(--u) * 4.6); }
+.ev-card .up { color: #14551a; } .ev-card .dn { color: #a01a10; }
+.ev-l { flex: 1; display: grid; justify-content: center; justify-items: start; align-content: center; gap: calc(var(--u) * .3) calc(var(--u) * 3); } .ev-l.two { grid-template-columns: auto auto; } .ev-l em, .ev-l small { justify-self: center; font: 700 calc(var(--u) * 3.4)/1.3 "Malgun Gothic", sans-serif; color: #4a3320; } .ev-l em { color: #14551a; } .ev-l.two em, .ev-l.two small { grid-column: 1 / -1; }
+/* 확률로 갈리는 일: 왼쪽 잘 풀리면, 오른쪽 안 풀리면 */
+.ev-odds { flex: 1; display: grid; grid-template-columns: 1fr 1fr; gap: calc(var(--u) * 1.4); } .ev-h { display: flex; flex-direction: column; gap: calc(var(--u) * .4); min-width: 0; } .ev-h > em { font: 800 calc(var(--u) * 4.4)/1.3 "Malgun Gothic", sans-serif; color: #fff6df; background: #2c6a2a; border-radius: calc(var(--u) * .8); } .ev-h.dn > em { background: #a3281a; } .ev-h > em small { margin-left: calc(var(--u) * 1.2); font-size: .74em; font-weight: 700; color: #ffe9c8; } .ev-h .ev-c { font-size: calc(var(--u) * 3.6); gap: calc(var(--u) * .5); } .ev-h .icon { width: calc(var(--u) * 5.8); height: calc(var(--u) * 5.8); }
+.ev-no { font-size: calc(var(--u) * 3.9); color: #7c130b; }
+.ev-side { display: grid; justify-items: center; gap: calc(var(--u) * 1.4); flex: none; }
+.ev button.ev-pass { min-height: calc(var(--u) * 13); max-width: calc(var(--u) * 42); padding: calc(var(--u) * 1.4) calc(var(--u) * 4); font: 700 calc(var(--u) * 4.1)/1.25 "Malgun Gothic", "Apple SD Gothic Neo", "Noto Sans KR", sans-serif; color: #f0e3c4; background: none; box-shadow: none; border: 1px solid transparent; border-image: url(assets/ui/w_btn.webp) 24 fill / calc(var(--u) * 2.4) / 2px stretch; border-radius: 0; text-wrap: balance; } .ev button.ev-pass:is(:hover, :focus-visible) { filter: brightness(1.3); outline: none; }
+.ev-away { display: flex; gap: calc(var(--u) * .8); opacity: .62; filter: grayscale(.7); } .ev-away > * { width: calc(var(--u) * 8); height: calc(var(--u) * 8); }
+.ev .itch { left: 0; right: 0; top: calc(var(--u) * 23); z-index: 5; text-align: center; font-size: calc(var(--u) * 3.4); }
+
+/* 도구 */
+.ev-kit { right: calc(var(--u) * 3); top: calc(var(--u) * 15); width: calc(var(--u) * 25); z-index: 5; display: grid; justify-items: center; gap: calc(var(--u) * 1); text-align: center; } .ev-kit p { font-size: calc(var(--u) * 3.5); color: #ffd98a; text-shadow: 0 1px 2px #000; } .ev-kit small { font-size: calc(var(--u) * 3); color: #d9ccab; text-shadow: 0 1px 2px #000, 0 0 4px #000; }
+.ev-kit div { display: flex; flex-wrap: wrap; justify-content: center; gap: calc(var(--u) * .6); } .ev-kit button { position: relative; width: calc(var(--u) * 11.6); height: calc(var(--u) * 11.6); min-width: 0; min-height: 0; padding: 0; display: grid; place-items: center; border: 0; box-shadow: none; background: url(assets/ui/cf_disc.webp) center / contain no-repeat; } .ev-kit button:is(:hover, :focus-visible, .ok) { background-image: url(assets/ui/cf_disc_on.webp); outline: none; } .ev-kit button.no { opacity: .42; } .ev-kit em { position: absolute; right: 2%; bottom: 0; font: 700 calc(var(--u) * 3.2)/1 "Malgun Gothic", sans-serif; text-shadow: 0 1px 2px #000, 0 0 3px #000; }
+
+/* 결과 */
+.ev-end { left: 50%; bottom: calc(var(--u) * 2.6); translate: -50% 0; z-index: 5; width: max-content; max-width: calc(var(--u) * 186); display: grid; justify-items: center; gap: calc(var(--u) * 1.6); }
+.ev-sum { display: flex; flex-wrap: wrap; justify-content: center; gap: calc(var(--u) * 1.4) calc(var(--u) * 3); } .ev-sum:empty { display: none; }
+.ev-sum .ev-c { min-height: calc(var(--u) * 11); padding: 0 calc(var(--u) * 4); color: #22160b; font-size: calc(var(--u) * 4.5); border: 1px solid transparent; border-image: url(assets/ui/ev_note.webp) 84 60 fill / calc(var(--u) * 3.4) calc(var(--u) * 3) / 1px stretch; animation: ev-in .3s both; } .ev-sum .up { color: #14551a; } .ev-sum .dn { color: #a01a10; } .ev-sum .icon { width: calc(var(--u) * 8); height: calc(var(--u) * 8); } .ev-sum .face { width: calc(var(--u) * 9); height: calc(var(--u) * 9); } .ev-sum .face img { width: 100%; height: 100%; }
+@keyframes ev-in { from { opacity: 0; translate: 0 calc(var(--u) * 3); } }
+.ev-got { display: flex; align-items: center; gap: calc(var(--u) * 2.4); padding: calc(var(--u) * 1.4) calc(var(--u) * 5) calc(var(--u) * 1.4) calc(var(--u) * 3); border: 2px solid transparent; color: #22160b; border-image: url(assets/ui/ev_note.webp) 84 60 fill / calc(var(--u) * 6) calc(var(--u) * 4.6) / 2px stretch; animation: ev-in .3s both; } .ev-got .icon { width: calc(var(--u) * 13); height: calc(var(--u) * 13); } .ev-got b { display: block; font-size: calc(var(--u) * 5); color: #22160b; } .ev-got small { font: 700 calc(var(--u) * 3.9)/1.3 "Malgun Gothic", sans-serif; color: #3a2817; }
+.ev-end .talk { max-width: calc(var(--u) * 150); } .ev-end .talk b { margin-right: calc(var(--u) * 2); } .ev-t { text-shadow: 0 1px 2px #000, 0 0 4px #000; }
+.ev button.main { min-width: calc(var(--u) * 34); min-height: calc(var(--u) * 12); font-size: calc(var(--u) * 4.6); }
+.ev-snap { left: 0; right: 0; top: calc(var(--u) * 24); z-index: 5; text-align: center; font: 700 calc(var(--u) * 6)/1.1 var(--brush); color: #ff8b6a; text-shadow: 0 2px 3px #000, 0 0 calc(var(--u) * 2) #000; } .ev.sprung .ev-o { animation: ev-shake .45s; } .ev.told .ev-pool { opacity: .7; }
+@keyframes ev-shake { 20% { translate: -54% 0; } 40% { translate: -46% 0; } 60% { translate: -53% 0; } 80% { translate: -48% 0; } }
+@media (prefers-reduced-motion: reduce) { .ev-pool, .ev-sum .ev-c, .ev-got, .ev.sprung .ev-o { animation: none; } }
+body:has(.ev) #toast#toast { top: 14px; bottom: auto; left: 15%; max-width: 27%; white-space: normal; text-align: center; } /* 이름판과 카드를 가리지 않는 왼쪽 위 */

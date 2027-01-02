@@ -8,16 +8,9 @@
 .dv-orb.bad::after { filter: brightness(1.3) sepia(1) hue-rotate(-38deg) saturate(3.2) drop-shadow(0 0 6px #ff4a2a99); } .dv-orb > img { position: absolute; left: 9%; top: 9%; width: 82%; height: 82%; object-fit: contain; } .dv-orb.bad > img { filter: brightness(1.6) contrast(1.05); } .dv-orb:active { transform: scale(1.12); }
 .dv-orb > span { position: absolute; right: -12px; bottom: -10px; width: 42px; height: 42px; border-radius: 50%; overflow: hidden; background: #2c4442; border: 2px solid #8d7850; z-index: 2; } .dv-orb > span img { width: 100%; height: 100%; object-fit: cover; }
 #rp.dving #rptalk { transform: translateX(-50%); max-width: 520px; text-wrap: balance; } #rp.dving #rptalk p { text-wrap: balance; }
-/* 지도 */
-.dv-map { text-align: center; } .dv-map > div:not(.row) { position: relative; margin: 14px auto; zoom: .8; } .dv-map svg { position: absolute; left: 0; top: 0; } .dv-map line { stroke: #b08d55; stroke-width: 7; stroke-dasharray: 3 11; stroke-linecap: round; }
-.dv-map > div:not(.row) > div { position: absolute; width: 176px; height: 117px; border: 3px solid #7d6a49; border-radius: 8px; background: #07090a; overflow: hidden; } .dv-map .now { border-color: #ffc65c !important; box-shadow: 0 0 14px #ffb52e99; } .dv-map .dark { border-style: dashed !important; display: grid; place-content: center; } .dv-map .dark b { font-size: 44px; color: #8d7850; }
-.dv-map i { position: absolute; inset: 0; background: center / 112% no-repeat; filter: brightness(1.25); } .dv-map u { position: absolute; left: 7px; bottom: 2px; text-decoration: none; letter-spacing: 1px; } .dv-map u, .dv-map em { color: #ffc65c; text-shadow: 0 0 4px #000, 0 0 3px #000; font-style: normal; font-size: 22px; }
-.dv-map span { position: absolute; right: 5px; top: 5px; } .dv-map span img { display: block; width: 46px; height: 46px; border-radius: 50%; border: 2px solid #ffc65c; background: #2c4442; object-fit: cover; } .dv-map p { margin: 0 0 8px; }
 @media (prefers-reduced-motion: reduce) { #rp .dv-orb { animation: none; } }
-body:has(#rp.dving) #toast { top: auto; bottom: 112px; } /* 말풍선과 겹치지 않게 아래에 */
-.dv-map .dv-cart { position: absolute; right: 4px; bottom: 2px; width: 40px; height: 40px; }
+body:has(#rp.dving) #toast { top: auto; bottom: 112px; } body:has(#rp.dving #rptalk.under) #toast { top: 104px; bottom: auto; } /* 말풍선이 아래에 있으면 안내는 위로 */ /* 말풍선과 겹치지 않게 아래에 */
 
-.dv-map .dv-cart.asleep { filter: grayscale(1) brightness(.7); }
 /* 떠다니는 조이패드 */
 #dvpad { position: absolute; left: 0; top: 0; pointer-events: none; z-index: 1; } #dvpad[hidden] { display: none; }
 #dvpad::before { content: ""; position: absolute; width: 216px; height: 216px; margin: -108px 0 0 -108px; border-radius: 50%; background: url(assets/ui/w_face.webp) 0 0 / 100% 100%, radial-gradient(circle, #0b0f1099 40%, #0b0f1055 68%, transparent 70%); opacity: .5; transition: opacity .12s; } #dvpad.on::before { opacity: .8; }

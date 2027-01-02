@@ -1,12 +1,12 @@
 /* 마을의 틀 (2026-12-29 검토 반영): 손으로 그린 카드 틀, 등급은 가는 선과 이름, 선택은 황동 꺾쇠 */
-.fg-card, .fg-slot, .ms-gear, .gt-card, .cr-jobs button, .fg-ways button { border-width: 1px !important; }
-.fg-card::after, .fg-slot::after, .ms-gear::after, .gt-card::after, .cr-jobs button::after, .fg-ways button::after { content: ""; position: absolute; inset: -2px; border: 10px solid transparent; border-image: url(assets/ui/w_frame.webp) 64 / calc(var(--u) * 5.5) / 0 stretch; pointer-events: none; } .gt-card::after { inset: 0; } .cr-jobs button, .fg-ways button { position: relative; }
+.fg-card, .fg-slot, .ms-gear, .cr-jobs button, .fg-ways button { border-width: 1px !important; }
+.fg-card::after, .fg-slot::after, .ms-gear::after, .cr-jobs button::after, .fg-ways button::after { content: ""; position: absolute; inset: -2px; border: 10px solid transparent; border-image: url(assets/ui/w_frame.webp) 64 / calc(var(--u) * 5.5) / 0 stretch; pointer-events: none; }  .cr-jobs button, .fg-ways button { position: relative; }
 /* 고른 것: 빛 번짐을 걷고 마주 보는 두 귀에만 꺾쇠를 얹는다 */
-.fg-card.on, .gt-card.on, .gt-card:hover, .gt-card:focus-visible, .fg-acts .on, .cr-jobs .on, .fg-ways .on, .fg-face.on { box-shadow: none !important; }
-.fg-card.on::before, .gt-cards:not(.n1) .gt-card.on::before, .cr-jobs .on::before, .fg-ways .on::before, .fg-face.on::before, .itm-card.on::before { content: ""; position: absolute; z-index: 2; inset: calc(var(--u) * -1.6); pointer-events: none; background: url(assets/ui/w_mark1.webp) 0 0 / calc(var(--u) * 8) no-repeat, url(assets/ui/w_mark2.webp) 100% 100% / calc(var(--u) * 8) no-repeat; } .fg-face.on::before { background-size: calc(var(--u) * 6); } .itm-card { position: relative; }
-.fg-card.on { transform: none; background: linear-gradient(color-mix(in srgb, var(--c) 32%, #2a1f16), #17110c 65%) !important; } .gt-card, .gt-card.on { border-color: #8d7850 !important; }
+.fg-card.on, .fg-acts .on, .cr-jobs .on, .fg-ways .on, .fg-face.on { box-shadow: none !important; }
+.fg-card.on::before, .cr-jobs .on::before, .fg-ways .on::before, .fg-face.on::before, .itm-card.on::before { content: ""; position: absolute; z-index: 2; inset: calc(var(--u) * -1.6); pointer-events: none; background: url(assets/ui/w_mark1.webp) 0 0 / calc(var(--u) * 8) no-repeat, url(assets/ui/w_mark2.webp) 100% 100% / calc(var(--u) * 8) no-repeat; } .fg-face.on::before { background-size: calc(var(--u) * 6); } .itm-card { position: relative; }
+.fg-card.on { transform: none; background: linear-gradient(color-mix(in srgb, var(--c) 32%, #2a1f16), #17110c 65%) !important; } 
 /* 봉인의 틈: 목록의 폭을 같게, 카드는 오른쪽으로 */
-.gt-fl .on { margin-right: 0; box-shadow: none; } .gt-cards.n1 { left: calc(50% - var(--u) * 46); } .gt:has(.gt-cards.n1) .gt-ask { left: calc(50% - var(--u) * 46); } .gt-fl .lock { color: #a3987f; border-color: #3d3629 !important; } .gt-fl button:not(.gt-sp) + .gt-sp { margin-top: calc(var(--u) * 2.4); } .gt-tag.ok { background: #26392a; border-color: #6c9a5e; } .gt-tag.bad { background: #6c2519; border-color: #b9744e; }
+      
 .gt-sw { border-width: 1px; border-color: #a08a5a; font-size: calc(var(--u) * 3.7); }
 /* 장비 비교: 그림, 이름 두 줄, 첫 수치의 높이를 맞춘다 */
 .v-pick .fg-cards { align-items: flex-start; padding-top: calc(var(--u) * 5); } .v-pick .fg-card { width: calc(var(--u) * 50); } .v-pick .fg-card strong, .nk .nk-gears strong { height: 2.4em; display: grid; place-content: center; -webkit-line-clamp: none; text-wrap: balance; } .fg-slot b { text-wrap: balance; } .fg .s-c .fg-new { right: calc(var(--u) * 1.5); top: calc(var(--u) * 1.2); font-size: calc(var(--u) * 3.1); }
@@ -27,7 +27,7 @@
 .fg-card > i, .fg-card > .fg-new, .fg-slot > .fg-new { z-index: 2; } .nk-legs .fg-cards { padding-top: calc(var(--u) * 3); }
 body:has(.fg) #toast { top: 3px; left: 58%; z-index: 31; } /* 말하는 칸과 카드를 가리지 않게 위 빈 자리에 */
 .gt-faces.gt-faces { bottom: calc(var(--u) * 1); }
-.gt-card { overflow: visible; } .h-sign .h-n { text-shadow: none; } .hl-spot i { text-shadow: none; } .fg .hl-say::after { right: calc(100% + 11px); border-right-color: #5fa89c; }
+ .h-sign .h-n { text-shadow: none; } .hl-spot i { text-shadow: none; } .fg .hl-say::after { right: calc(100% + 11px); border-right-color: #5fa89c; }
 .fg-card.on::before, .cr-jobs .on::before, .fg-ways .on::before { animation: wd-in .16s ease-out both; } @keyframes wd-in { from { scale: 1.06; opacity: 0; } } @media (prefers-reduced-motion: reduce) { .fg-card.on::before, .cr-jobs .on::before, .fg-ways .on::before { animation: none; } }
 .gt-man { bottom: calc(var(--u) * 30.5); } .gt-faces .fg-face { width: calc(var(--u) * 10.4); height: calc(var(--u) * 10.4); }
 /* 의뢰지: 손으로 그린 낡은 종이 (assets/ui/w_note_*.webp), 맡은 의뢰에는 붉은 도장 */

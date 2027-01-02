@@ -598,7 +598,7 @@
     S.quick = S.left.length > 0 && foes.length > 0 && mean(S.left.map((id) => stat(b, find(b, id), 'speed'))) > mean(foes.map((f) => stat(b, f, 'speed')));
     S.pow = S.max = Math.max(R.powMin, S.left.length + S.late.length + R.powMore) + (S.quick && (R.powQuick === 2 || b.round === 1 && R.powQuick) ? 1 : 0) + (b.round === 1 && b.surprise === 'foe' ? R.powSneak : 0) + (Lab.burst ? Lab.burst(b) : 0) + (b.ward || 0);
     if (b.ward) S.plus = b.ward; delete b.ward;
-    b.queue.forEach((q) => { const f = q.uid && find(b, q.uid); if (f && f.side === 'foe') aimAt(b, f, q.slot); });
+    b.queue.forEach((q) => { const f = q.uid && find(b, q.uid); if (f && f.side === 'foe') { aimAt(b, f, q.slot); soonAt(b, f); } });
     b.active = S.left[0] || null;
   }
   function enlist(b, h) {
@@ -694,6 +694,29 @@
     f.slot = was;
     f.aim = { r: b.round, slot, id, step, to: s && attacks(s) ? foeTargets(b, s).map((h) => h.uid) : [] };
   }
+  // 보스는 우리 턴에 앞서서도 한 번 움직인다. 그 행동을 한 턴 앞서 정해 두고 알려 준다 (f.soon). 레이드 보스는 js/raid.js가 따로 셈한다
+  function soonAt(b, f) {
+    const a = f.aim, c = f.charging, slot = f.slot, s = a && a.id && !a.bell && !f.st.stun ? D.FOE_SKILLS[a.id] : null, old = f.soon; delete f.soon;
+    if (!f.boss || f.corpse || f.key === 'g_titan' || !a) return;
+    // 이번 턴의 두 번째 행동까지 마친 뒤의 모습으로 바꿔 놓고 고른다
+    f.charging = s && s.charge ? { next: s.charge, breakAt: s.breakAt || 0, taken: 0 } : f.st.stun || a.bell || (c && c.wait && !c.broken && a.id !== c.next) ? c : null; if (s && s.charge && s.wait) f.charging.wait = s.wait;
+    const key = (f.charging && f.charging.next) || '', keep = old && old.key === key && !D.FOES[f.key].pattern && old.id && fits(b, f, old.id);
+    b.round++; f.slot = 0; if (old && old.due && !keep) f.jShown = false; const seen = f.jShown;
+    f.soon = keep ? old : { r: b.round, key, id: chooseFoeSkill(b, f) }; if (!seen && f.jShown) f.soon.due = true;
+    b.round--; f.slot = slot; f.charging = c;
+  }
+  const fits = (b, f, id) => { const s = D.FOE_SKILLS[id]; return reaches(b, f, s.from) && (!attacks(s) || s.ranks.some((r) => b.heroes[r - 1])); };
+  // 미리 알려 준 첫 행동을 꺼낸다. 그사이 형편이 바뀌었으면 undefined
+  function soonOf(b, f) {
+    const n = f.soon, c = f.charging; delete f.soon;
+    return !n || n.r !== b.round || !n.id || (c && (c.broken || !c.wait)) || (D.FOES[f.key].pattern && !n.due) || !fits(b, f, n.id) ? undefined : n.id;
+  }
+  // 화면에 보일 다음 턴의 첫 행동
+  function soon(b, f) {
+    const n = f.soon, s = n && n.id && D.FOE_SKILLS[n.id]; if (!s || n.r !== b.round + 1 || f.corpse) return null;
+    const aim = f.aim, stun = f.st.stun; f.st.stun = false; f.aim = { r: b.round, slot: 0, id: n.id, to: attacks(s) ? s.ranks.map((r) => b.heroes[r - 1]).filter(Boolean).map((h) => h.uid) : [] };
+    const I = intent(b, f, true); f.aim = aim; f.st.stun = stun; return I;
+  }
   const fixed = (f) => !!(f.charging || D.FOES[f.key].pattern || f.key === 'g_titan' || f.size === 2 && f.key === 'lungkeeper');
   const drawn = (b, f) => { const h = f.aim.to.length === 1 && b.heroes.find((x) => x.uid === f.aim.to[0]); return h && h.st.mark ? h : null; };
   function replan(b) {
@@ -714,12 +737,13 @@
         const bait = b.heroes.find((h) => h.st.mark && (h.st.bait || 0) !== b.round && good(b, t, [h.uid]));
         if (bait && b.run.rng.chance(R.taunt)) n.to = [bait.uid];
       }
+      if (f.soon) soonAt(b, f);
     }
     b.heroes.forEach((h) => { if (h.st.mark) h.st.bait = b.round; else delete h.st.bait; }); // 한 번 본 도발은 이번 라운드에 다시 굴리지 않는다
   }
   const good = (b, s, to) => { const h = b.heroes.find((x) => x.uid === to[0]); return !!h && !Lab.hidden(b, h) && (s.ranks.includes(rankOf(b, h)) || !s.ranks.some((r) => b.heroes[r - 1])); };
   // 화면에 보일 노림수. sure: 누구를 노리는지 안다 (표식을 단 적, 도발에 걸린 적)
-  function intent(b, f) {
+  function intent(b, f, plain) { // plain: 아직 누구를 노릴지 정하지 않은 다음 행동
     const a = f.aim;
     if (f.corpse || (D.FOES[f.key] || {}).still || !b.queue.some((q) => q.uid === f.uid)) return null;
     if (f.st.stun) return { name: '기절', idle: true, to: [] };
@@ -729,7 +753,7 @@
     const s = D.FOE_SKILLS[a.id], to = a.to.map((id) => b.heroes.find((h) => h.uid === id)).filter(Boolean), out = { id: a.id, name: s.name, s, to, all: s.pick === 'all', charge: !!s.charge, idle: !attacks(s) };
     if (out.idle || !to.length) return out;
     const can = b.heroes.filter((h) => s.ranks.includes(rankOf(b, h))), l = (can.length ? can : to).map((h) => damageRange(b, f, h, s));
-    out.sure = !out.all && (!!a.lure || f.st.mark > 0 || to[0].st.mark > 0 || can.length === 1);
+    out.sure = !out.all && (can.length === 1 || (!plain && (!!a.lure || f.st.mark > 0 || to[0].st.mark > 0)));
     const d = out.sure ? [damageRange(b, f, to[0], s)] : l;
     out.dmg = [Math.min(...d.map((x) => x[0])) * (s.hits || 1), Math.max(...d.map((x) => x[1])) * (s.hits || 1)];
     out.rows = [...new Set((out.all || out.sure ? to : to).map((h) => (rankOf(b, h) <= 2 ? 'f' : 'b')))];
@@ -964,7 +988,7 @@
       emit(b, 'act', f, { name: '멈칫거림' }); log(b, `${josa(f.name, '이', '가')} 종소리에 멈칫한다.`, 'good');
       wear(); checkOver(b); return flush(b);
     }
-    const id = a ? a.id : chooseFoeSkill(b, f);
+    const told = R.squad && b.queue.some((q) => q.squad) ? soonOf(b, f) : undefined, id = a ? a.id : told !== undefined ? told : chooseFoeSkill(b, f);
     if (!(f.charging && f.charging.wait && !broken && id !== f.charging.next)) f.charging = null;
     const wear = wearOff(f);
     b.active = null;
@@ -1006,5 +1030,5 @@
 
   YD.util = { makeRng, clamp, josa };
   // 보스 규칙(js/bosses.js)이 쓰는 안쪽 함수
-  YD.battle = { fierce, aside, grit, save, core: { emit, log, hurt, addStress, partyStress, changeLight, makeFoe, checkOver, interrupt, heal, addMods }, sizeOf, ranksOf, createBattle, options, preview, damageRange, next, skillsOf, heroAct, foeAct, flee, activeUnit, endSquad, pick, costOf, partOf, defends, intent, able, rankOf, find, living, stat, dotOf, resist, attacks, lightOf, lightTier, relicMod };
+  YD.battle = { fierce, aside, grit, save, core: { emit, log, hurt, addStress, partyStress, changeLight, makeFoe, checkOver, interrupt, heal, addMods }, sizeOf, ranksOf, createBattle, options, preview, damageRange, next, skillsOf, heroAct, foeAct, flee, activeUnit, endSquad, pick, costOf, partOf, defends, intent, soon, able, rankOf, find, living, stat, dotOf, resist, attacks, lightOf, lightTier, relicMod };
 })(typeof window !== 'undefined' ? window : globalThis);

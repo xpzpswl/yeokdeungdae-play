@@ -45,7 +45,7 @@
 .rp-label { position: absolute; transform: translateX(-50%); } .rp-label b { display: block; } #rp .rp-label .rp-m { display: block; margin-left: auto; margin-right: auto; } #rp .rp-label .rp-m { font-size: 21px; padding: 5px 18px; margin-top: 5px; } .rp-label.pop { animation: rppop .3s; } @keyframes rppop { from { opacity: 0; margin-top: 12px; } }
 .jolt { animation: rpjolt .5s; } @keyframes rpjolt { 20% { margin: -9px 0 0 12px; } 40% { margin: 8px 0 0 -13px; } 60% { margin: -7px 0 0 9px; } 80% { margin: 5px 0 0 -6px; } }
 /* 일행 창 */
-.rp-people > div:not(.row) { display: flex; align-items: center; gap: 12px; margin: 6px 0; } .rp-people span img { display: block; width: 52px; height: 52px; background: #35564f; border: 2px solid #9fd0c4; } .rp-people p { flex: 1; margin: 0; text-align: left; line-height: 1.4; }
+  
 @media (prefers-reduced-motion: reduce) { #rp *, #rpfade.go { animation: none !important; transition: none !important; } }
 .rp-pic .wr { display: none; } /* 상처 자국은 전투에서만 */
 

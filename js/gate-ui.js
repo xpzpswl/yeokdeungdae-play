@@ -1,10 +1,10 @@
-// 봉인의 틈: 층을 고르고 던전 카드를 누르면(pick) 그 던전 앞에 출발조가 선다(team). 사람을 누르고 다른 사람을 누르면 자리를 바꾼다. 규칙은 camp.js (모양은 style-gate.css)
+// 봉인의 틈: 그림 속 방을 고르고 「출발 준비」를 누르면(pick) 그 던전 앞에 출발조가 선다(team). 사람을 누르고 다른 사람을 누르면 자리를 바꾼다. 규칙은 camp.js (모양은 style-gate.css)
 (function (root) {
   const YD = root.YD, D = YD.data, G = YD.gear, K = YD.camp, T = YD.town, { josa } = YD.util;
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-  const S = { view: 'pick', floor: null, sel: null };
-  const reset = () => Object.assign(S, { view: 'pick', floor: null, sel: null });
-  const FIT = ['', '일반', '고급', '고급~희귀', '희귀', '영웅'], RAID = '레이드', NAIL = '못 박기', DREAM = '번외';
+  const S = { view: 'pick', at: null, sel: null };
+  const reset = () => Object.assign(S, { view: 'pick', at: null, sel: null });
+  const FIT = ['', '일반', '고급', '고급~희귀', '희귀', '영웅'];
   const art = (id) => `assets/scene/bg_${id === 'raid' ? 'deep' : id}.jpg`;
   const real = (c, id) => (id === 'nail' ? YD.part2.place(c) : id);
   const tierOf = (c, id) => (id === 'nail' ? YD.part2.tier(YD.part2.done(c)) : G.TIER[id]);
@@ -13,28 +13,52 @@
   const pileOf = (c, id) => c.piles.find((p) => p.exp === real(c, id));
   const lock = (c, id) => (id === 'raid' ? (K.canRaid(c) ? '' : `보스의 흔적이 ${K.TRACE}개 있어야 한다. 던전의 주인을 쓰러뜨리면 하나씩 얻는다`) : id === 'nail' || id === 'dream' ? '' : T.expeditionLocked(c, id));
 
-  // ---------- 갈 곳 ----------
-  function floors(c) {
-    const l = [];
-    Object.keys(D.EXPEDITIONS).forEach((id) => { const n = D.FLOOR[id]; if (!n) return; const f = l.find((x) => x.name === n); if (f) f.ids.push(id); else l.push({ name: n, ids: [id] }); });
-    if (YD.part2.place(c)) l.push({ name: NAIL, ids: ['nail'], cls: 'gt-sp', note: `${YD.part2.done(c) + 1}/${YD.part2.ORDER.length}` });
-    if (c.known.m_trace || c.raids) l.push({ name: RAID, ids: ['raid'], cls: 'gt-sp', note: K.canRaid(c) ? `흔적 ${c.mat.m_trace}` : `${c.mat.m_trace || 0}/${K.TRACE}` });
-    if (YD.dream.isOpen(c)) { const m = YD.dream.ready(c); l.push({ name: DREAM, ids: ['dream'], cls: 'gt-sp', note: m.n ? `버프 ${Object.keys(m.got).length}` : '새 길' }); }
-    const foes = YD.heir.grudges(c).map((o) => YD.heir.lair(c, o.e));
-    return l.map((f) => { const open = f.ids.filter((id) => !lock(c, id)); return Object.assign(f, { open: open.length > 0, pile: f.ids.some((id) => id !== 'nail' && pileOf(c, id)), fresh: !f.cls && open.some((id) => !c.cleared[id]), done: !f.cls && f.ids.every((id) => c.cleared[id]), foe: f.ids.some((id) => foes.includes(id)) }); });
+  // ---------- 갈 곳: 땅을 세로로 자른 그림. 방을 누르면 그 방이 밝아지고 승강기가 그 층에 선다 (모양은 style-shaft.css) ----------
+  // 방이 그림에서 차지하는 자리 [왼쪽, 위, 폭, 높이](그림 크기의 %), 오른쪽 방은 승강기가 반대쪽
+  const AT = { shallow: [0, 0], dream: [1, 0], salt: [0, 1], archive: [1, 1], garden: [0, 2], pump: [1, 2], chapel: [0, 3], ship: [1, 3], deep: [0, 4], raid: [1, 4] };
+  const COL = [[0.5, 45.4], [54.3, 45.2]], ROW = [[9.7, 15.7], [27.1, 15.9], [44.8, 15.8], [62.4, 15.6], [79.5, 18.2]], FLOOR = [25, 43, 60.5, 76.6, 96.4]; // FLOOR: 승강기가 서는 바닥
+  const box = (id) => { const [x, y] = AT[id]; return [COL[x][0], ROW[y][0], COL[x][1], ROW[y][1]]; };
+  const foesAt = (c, id) => (id === 'dream' ? [] : YD.heir.grudges(c).filter((o) => YD.heir.lair(c, o.e) === id));
+  // 방 하나의 사정. hid: 아직 있는 줄도 모르는 곳
+  function room(c, id) {
+    if (id === 'dream') { const open = YD.dream.isOpen(c), m = open && YD.dream.ready(c); return { id, hid: !open, name: '유품의 꿈', fresh: open && !m.n, m }; }
+    if (id === 'raid') { const hid = !(c.known.m_trace || c.raids); return { id, hid, why: lock(c, id), name: hid ? '' : D.ENCOUNTERS.g_raid.name, fresh: !hid && K.canRaid(c) && !c.raids, done: c.raids > 0, foes: hid ? [] : foesAt(c, id) }; }
+    const why = lock(c, id); return { id, why, name: D.EXPEDITIONS[id].name, fresh: !why && !c.cleared[id], done: !why && !!c.cleared[id], pile: pileOf(c, id), foes: why ? [] : foesAt(c, id), nail: YD.part2.place(c) === id };
   }
-  // 처음 보일 층: 두고 온 유품 → 아직 안 깬 길 → 지난번에 고른 곳
-  const first = (c, exp) => { const l = floors(c), hit = l.find((f) => f.pile && f.open) || l.find((f) => f.fresh) || l.find((f) => f.ids.includes(exp) && f.open) || l[0]; return hit.name; };
-  function card(c, id, exp) {
-    const why = lock(c, id), to = real(c, id), e = D.EXPEDITIONS[to], p = id === 'nail' ? null : pileOf(c, id), t = tierOf(c, id), mat = id === 'raid' ? '<span>전설의 재료</span>' : `<span>${YD.art.icon(G.MAT[G.matOf(to)].ico)}${G.MAT[G.matOf(to)].name}</span>`;
-    const tag = why ? '<i class="gt-tag no">잠김</i>' : id === 'nail' ? '' : c.cleared[id] ? '<i class="gt-tag ok">✓ 다녀온 곳</i>' : id === 'raid' ? '' : '<i class="gt-tag">새 길</i>';
-    const foes = why || id === 'nail' ? [] : YD.heir.grudges(c).filter((o) => YD.heir.lair(c, o.e) === id);
-    return `<button type="button" class="gt-card ${why ? 'lock' : ''} ${exp === id ? 'on' : ''}" data-t="exp" data-v="${id}" aria-disabled="${!!why}"><span class="gt-im" style="background-image:url(${art(to)})"></span>${tag}${p ? `<i class="gt-tag bad">${p.thief ? '빼앗긴 장비' : `두고 온 유품 ${p.items.length}점`}</i>` : ''}${foes.length ? `<i class="gt-tag foe">${YD.heirUI.face(YD.heir.foeOf(foes[0].e))}${esc(foes[0].e.name)}의 원수${foes.length > 1 ? ` +${foes.length - 1}` : ''}</i>` : ''}<b>${e.name}</b><span class="gt-go">${why && id !== 'raid' ? why : goal(c, id)}</span>${!why && id !== 'raid' && YD.rope.DUTY[to] ? `<span class="gt-go gt-rule">${YD.rope.DUTY[to].rule}</span>` : ''}<span class="gt-mt">${mat}<span>추천 장비: <em class="${fitCls(t)}">${FIT[t]}</em></span></span></button>`;
+  const ids = Object.keys(AT), goes = (r) => !r.hid && !r.why;
+  // 처음 밝힐 방: 두고 온 유품 → 봉인의 못 박기 → 아직 안 깬 길 → 지난번에 고른 곳
+  const first = (c, exp) => { const l = ids.map((id) => room(c, id)).filter((r) => goes(r) && r.id !== 'dream' && r.id !== 'raid'); const p = l.find((r) => r.pile); if (!p && YD.part2.place(c)) return 'nail'; return (p || l.find((r) => r.fresh) || l.find((r) => r.id === exp) || l[0]).id; };
+  const line = (ico, html, cls) => `<p class="sf-l ${cls || ''}">${ico}<span>${html}</span></p>`, fit = (t) => `추천 장비: <em class="${fitCls(t)}">${FIT[t]}</em>`;
+  const go = (attr) => `<div class="sc-acts"><button type="button" class="sc-btn pri sf-go" ${attr}>출발 준비</button></div>`;
+  const foe = (l) => (l.length ? line(YD.heirUI.face(YD.heir.foeOf(l[0].e)), `<b class="dn">${esc(l[0].e.name)}의 원수</b>${l.length > 1 ? ` 외 ${l.length - 1}` : ''}`) : '');
+  // 옆의 종이
+  function paper(c, at) {
+    if (at === 'nail') return `<section class="sc-note"><h3>봉인의 못 박기 <small>${YD.part2.done(c) + 1}/${YD.part2.ORDER.length}</small></h3><p>${goal(c, 'nail')}</p>${line('', fit(tierOf(c, 'nail')))}</section>${go('data-t="exp" data-v="nail"')}`;
+    const r = room(c, at);
+    if (r.hid || (r.why && at !== 'raid')) return `<section class="sc-note"><h3>${r.hid ? '? ? ?' : '잠긴 길'}</h3><p>${r.hid ? '아직 아무도 내려가 본 적이 없다' : r.why}</p></section>`;
+    if (at === 'dream') return `<section class="sc-note"><h3>${r.name} <small>번외</small></h3><p>${`버프를 모으며 ${YD.dream.LAST}층까지 내려간다`}</p>${line('', '져도 용병과 장비를 잃지 않는다', 'up')}${line('', `모은 버프 <b>${Object.keys(r.m.got).length}</b> / ${YD.dream.total}`)}</section>${go('data-gate="dream"')}`;
+    if (at === 'raid') return `<section class="sc-note"><h3>${r.name} <small>레이드${c.raids ? ` ${c.raids}승` : ''}</small></h3>${line(YD.art.icon(G.MAT.m_trace.ico), `보스의 흔적 <b class="${r.why ? 'dn' : 'up'}">${c.mat.m_trace || 0}</b> / ${K.TRACE}`)}${r.why ? '<p>던전의 주인을 쓰러뜨리면 하나씩 얻는다</p>' : line(['r_shell', 'r_eye'].map((k) => YD.art.icon(G.MAT[k].ico)).join(''), '전설 장비의 재료')}${line('', fit(5))}${foe(r.foes)}</section>${r.why ? '' : go('data-t="exp" data-v="raid"')}`;
+    const m = G.MAT[G.matOf(at)], p = r.pile, rule = YD.rope.DUTY[at];
+    return `<section class="sc-note"><h3>${r.name}</h3><p>${goal(c, at)}</p>${rule ? `<p class="sf-rule">${rule.rule}</p>` : ''}${line(YD.art.icon(m.ico), m.name)}${line('', fit(tierOf(c, at)))}
+      ${p ? line(YD.art.icon('x_bag'), p.thief ? '<b class="dn">빼앗긴 장비가 있다</b>' : `<b class="dn">두고 온 유품 ${p.items.length}점</b>`) : ''}${foe(r.foes)}</section>${go(`data-t="exp" data-v="${at}"`)}`;
   }
+  const rect = ([x, y, w, h]) => `left:${x}%;top:${y}%;width:${w}%;height:${h}%`;
   function pick(c, exp) {
-    const l = floors(c), f = l.find((x) => x.name === S.floor && x.open) || l.find((x) => x.name === first(c, exp)); S.floor = f.name;
-    return `<nav class="gt-fl">${l.map((x) => `<button type="button" class="${x === f ? 'on' : ''} ${x.cls || ''} ${x.open ? '' : 'lock'}" ${x.name === RAID ? 'data-t="exp" data-v="raid"' : x.name === DREAM ? 'data-gate="dream"' : `data-gate="floor" data-v="${x.name}"`} aria-pressed="${x === f}">${x.name}<i class="${x.pile || (x.foe && !x.fresh) ? 'bad' : x.fresh ? 'new' : ''}">${x.note || (!x.open ? '' : x.pile ? '유품' : x.fresh ? '새 길' : x.foe ? '원수' : x.done ? '✓' : '')}</i></button>`).join('')}</nav>
-      <p class="gt-ask">어디로 내려갈까?</p><div class="gt-cards n${f.ids.length}">${f.ids.map((id) => card(c, id, exp)).join('')}</div>`;
+    if (!S.at || (S.at !== 'nail' && !AT[S.at]) || (S.at === 'nail' && !YD.part2.place(c))) S.at = first(c, exp);
+    const on = S.at === 'nail' ? YD.part2.place(c) : S.at;
+    return `<div class="sc sf"><div class="sc-bg"></div><div class="sf-map" style="--f:${FLOOR[AT[on][1]]}"><img class="sf-im" src="assets/scene/shaft.webp" alt="" draggable="false">${ids.map((id) => { const r = room(c, id), b = box(id), dot = r.pile ? 'bad' : r.fresh ? 'new' : r.foes && r.foes.length ? 'foe' : '';
+      return `<button type="button" class="sc-pick sf-r ${AT[id][0] ? 'R' : 'L'} ${r.hid ? 'hid' : r.why ? 'lock' : ''} ${id === on ? 'on' : ''}" style="${rect(b)};--x0:${b[0]};--y0:${b[1]};--w0:${b[2]};--h0:${b[3]}" data-gate="room" data-v="${id}" aria-label="${r.hid ? '모르는 곳' : r.why ? '잠긴 길' : r.name}" aria-pressed="${id === on}"><i class="sf-lit"></i>${r.hid || (r.why && id !== 'raid') ? '' : `<b class="sf-n">${r.name}${r.done && !dot ? '<em>✓</em>' : ''}</b>`}${dot ? `<i class="sf-dot ${dot}">${dot === 'new' ? '!' : dot === 'bad' ? YD.art.icon('x_bag') : YD.heirUI.face(YD.heir.foeOf(r.foes[0].e))}</i>` : ''}</button>${r.nail && !r.why ? `<button type="button" class="sc-pick sf-nail ${S.at === 'nail' ? 'on' : ''}" style="left:${b[0] + b[2] * (AT[id][0] ? .28 : .72)}%;top:${b[1] + 1}%" data-gate="room" data-v="nail" aria-label="봉인의 못 박기">${YD.art.icon('x_nail')}</button>` : ''}`; }).join('')}
+      <div class="sf-lift"><img src="assets/scene/lift.webp" alt=""></div></div>
+      <div class="sf-side">${paper(c, S.at)}</div></div>`;
+  }
+  // 방을 바꿔 누르면 화면을 새로 그리지 않고 불빛과 승강기만 옮긴다
+  function move(c, v) {
+    const m = document.querySelector('.sf-map'); if (!m) return;
+    S.at = v; const on = v === 'nail' ? YD.part2.place(c) : v, y = FLOOR[AT[on][1]], far = y !== +m.style.getPropertyValue('--f');
+    if (far) YD.sound.play('creak'); m.style.setProperty('--f', y);
+    m.querySelectorAll('.sf-r').forEach((b) => { b.classList.toggle('on', b.dataset.v === on); b.setAttribute('aria-pressed', b.dataset.v === on); });
+    const n = m.querySelector('.sf-nail'); if (n) n.classList.toggle('on', v === 'nail');
+    document.querySelector('.sf-side').innerHTML = paper(c, v);
   }
 
   // ---------- 레이드 입장: 화면 가득한 보스 앞에서 얼굴만 눌러 넷을 고르고 바로 싸우러 간다 ----------
@@ -88,11 +112,11 @@
     if (!t || !c) return;
     const { gate: act, v } = t.dataset;
     YD.sound.play('click');
+    if (act === 'room') { move(c, v); return; }
     if (act === 'dgo') { YD.dreamUI.begin(c); return; }
     if (act === 'dream') { reset(); S.view = 'dream'; } if (act === 'dlv') YD.dreamUI.level(c, v);
-    if (act === 'back') reset();
+    if (act === 'back') { const at = S.at; reset(); S.at = at; }
     if (act === 'no') { YD.ui.toast(lock(c, 'raid')); return; }
-    if (act === 'floor') { const f = floors(c).find((x) => x.name === v); if (f.open || f.cls) S.floor = v; if (!f.open) YD.ui.toast(lock(c, f.ids[0])); }
     if (act === 'sel') S.sel = null;
     if (act === 'rest') { T.toggleParty(c, S.sel); S.sel = null; }
     if (act === 'man') {

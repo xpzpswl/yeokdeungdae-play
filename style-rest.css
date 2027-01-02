@@ -51,15 +51,11 @@
 .sp-card i { position: absolute; top: calc(var(--u) * -2.8); left: 50%; translate: -50% 0; white-space: nowrap; font: 700 calc(var(--u) * 2.9)/1.4 "Malgun Gothic", sans-serif; padding: calc(var(--u) * .3) calc(var(--u) * 2.4); background: #214a45; border: 1px solid #7fd6c8; color: #d3fff6; } .sp-card.item i { background: #3b3022; border-color: #b9a67f; color: #f1e2bd; }
 .sp-card .icon { width: calc(var(--u) * 18); height: calc(var(--u) * 18); float: none; margin: 0; object-fit: contain; filter: drop-shadow(0 2px 4px #000); } .sp-card b { font-size: calc(var(--u) * 4.3); line-height: 1.25; color: #ffd98a; } .sp-card small { font-size: calc(var(--u) * 3.5); line-height: 1.4; }
 .sp-card:hover { transform: translateY(calc(var(--u) * -.8)); } .sp-card.on { border-color: #ffd25e !important; box-shadow: 0 0 0 calc(var(--u) * .7) #ffd25e55, 0 0 calc(var(--u) * 6) #ffb52e; transform: translateY(calc(var(--u) * -1.4)); }
-.sp-ok, .sp .gr > .row { display: flex; justify-content: center; gap: calc(var(--u) * 5); margin: calc(var(--u) * .6) 0 0 !important; } .sp-ok button { width: calc(var(--u) * 48); }
+.sp-ok { display: flex; justify-content: center; gap: calc(var(--u) * 5); margin: calc(var(--u) * .6) 0 0 !important; } .sp-ok button { width: calc(var(--u) * 48); }
 /* 새 장비 */
-.sp .gr { width: calc(var(--u) * 176); max-width: 96cqw; box-sizing: border-box; grid-template-columns: calc(var(--u) * 42) 1fr; gap: calc(var(--u) * 1) calc(var(--u) * 4); padding: calc(var(--u) * 1.4) calc(var(--u) * 4); border: calc(var(--u) * .6) solid var(--r); background: linear-gradient(color-mix(in srgb, var(--r) 16%, #14100c), #120e0b 60%); box-shadow: 0 0 calc(var(--u) * 6) color-mix(in srgb, var(--r) 40%, transparent); }
-.sp .gr-burst { min-height: calc(var(--u) * 24); } .sp .gr-burst > img { width: calc(var(--u) * 38); height: calc(var(--u) * 38); } .sp .gr-burst .gw-pic { width: calc(var(--u) * 20); height: calc(var(--u) * 20); } .calm .gr-burst > img, .calm .gr-burst .gw-pic { animation: none; }
-.sp .gr-in { align-self: center; } .sp .gr .over { font-size: calc(var(--u) * 3.2); } .sp .gr h2 { font-size: calc(var(--u) * 7); } .sp .g-stat { display: flex; flex-wrap: wrap; gap: 0 calc(var(--u) * 4); font-size: calc(var(--u) * 4); } .sp .gr-sk, .sp .g-own { font-size: calc(var(--u) * 3.5); margin: calc(var(--u) * .8) 0 !important; }
-.sp .gr-fit { grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: calc(var(--u) * 2); } .sp .gr-fit > div { display: grid; grid-template-columns: auto 1fr; gap: calc(var(--u) * .8) calc(var(--u) * 2); align-content: start; padding: calc(var(--u) * 1.4) calc(var(--u) * 2); font-size: calc(var(--u) * 3.4); border-width: 1px; } .sp .gr-fit .mini { width: calc(var(--u) * 10); height: calc(var(--u) * 10); } .sp .gr-fit small { display: block; font-size: calc(var(--u) * 3); line-height: 1.3; } .sp .gr-fit .gr-diff { font-size: calc(var(--u) * 3.3); gap: 0 calc(var(--u) * 2); } .sp .gr-fit .gr-diff b { margin: 0; } .sp .gr-fit button { grid-column: 1 / -1; align-self: end; font-size: calc(var(--u) * 3.6); padding: calc(var(--u) * 1.2); min-height: calc(var(--u) * 8.4); } .sp .gr-fit .note { grid-column: 1 / -1; }
-.sp .gr > .row button { font-size: calc(var(--u) * 3.6); padding: calc(var(--u) * 1.2) calc(var(--u) * 6); min-height: calc(var(--u) * 8.4); }
+
 @media (prefers-reduced-motion: reduce) { .cf *, .sp, .sp * { animation: none !important; } }
-.sp .gr-fit > div:only-child { grid-template-columns: auto 1fr auto; align-items: center; } .sp .gr-fit > div:only-child button { grid-column: auto; align-self: center; padding-inline: calc(var(--u) * 5); } .sp .gr-diff b { white-space: normal; }
+  
 #modal:has(.box.spoils) ~ #toast, body:has(.box.spoils) #toast { top: 17%; bottom: auto; }
 /* 뒷자리 두 사람의 말은 위가 모자라 불가 쪽 옆에 뜬다 */
 .cf-p.s1 .cf-say, .cf-p.s2 .cf-say { bottom: calc(var(--u) * (var(--t) - 13)); width: calc(var(--u) * 40); box-sizing: border-box; } .cf-p.s2 .cf-say { left: calc(var(--u) * 13); right: auto; } .cf-p.s1 .cf-say { right: calc(var(--u) * 13); left: auto; }
@@ -72,6 +68,6 @@
 .itm-card small { font-size: calc(var(--u) * 3.3); line-height: 1.35; color: #e2d6bc; }
 .cf-n .st { --c: #b784f0; height: calc(var(--u) * 1.2); }
 /* 유리를 닦는 동안 새 장비는 자리만 잡고 기다린다 */
-.sp.wait > h3, .sp.wait > .gr { visibility: hidden; } .sp.wait .gr * { animation: none !important; }
-.sp > .gr { animation: gr-in .32s cubic-bezier(.2, 1.3, .4, 1) both; } .sp.wait > .gr, .calm .sp > .gr { animation: none; } @keyframes gr-in { from { opacity: 0; transform: translateY(12%) scale(.94); } }
-.sp .gr-fit > .note { text-align: center; }
+.sp.wait > h3 { visibility: hidden; } 
+  @keyframes gr-in { from { opacity: 0; transform: translateY(12%) scale(.94); } }
+

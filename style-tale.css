@@ -1,10 +1,9 @@
 /* 네임드 장비: 태그와 사연 */
 .nm-tag { display: inline-block; flex: none; padding: 0 6px; border: 1px solid #d9a441; border-radius: 3px 5px 2px 4px; background: #3a2a0c; color: #ffd27a; font: 700 12px/1.45 var(--body, inherit); text-decoration: none; white-space: nowrap; vertical-align: middle; }
-.g-i.nm::before, .gw-pic.nm::before { content: ''; position: absolute; z-index: 2; left: -3px; top: -3px; width: 34%; height: 34%; background: #ffc957; clip-path: polygon(0 0, 100% 0, 0 100%); filter: drop-shadow(0 0 2px #000); }
+.g-i.nm::before { content: ''; position: absolute; z-index: 2; left: -3px; top: -3px; width: 34%; height: 34%; background: #ffc957; clip-path: polygon(0 0, 100% 0, 0 100%); filter: drop-shadow(0 0 2px #000); }
 .nm-tale { margin: 8px 0; padding: 9px 12px; border: 1px solid #5d4a26; border-left: 4px solid #d9a441; background: #1b150c; } .nm-tale b { display: block; color: #ffd27a; font-size: 14px; } .nm-tale span { display: block; margin-top: 3px; line-height: 1.5; color: #dccfb0; }
-.g-legend .g-card > button { margin-top: 0; }
+
 .nm img[src*="/n_"] { filter: brightness(1.22) drop-shadow(0 0 1px #efe0bd) drop-shadow(0 0 1px #efe0bd99); }
 .kin-tag { display: inline-block; padding: 0 6px; border: 1px solid #7d725c; border-radius: 3px 5px 2px 4px; color: #d8ccb2; font: 700 12px/1.45 "Malgun Gothic", sans-serif; text-decoration: none; white-space: nowrap; vertical-align: middle; } .kin-tag.sky { border-color: #6f98bd; color: #bcd6ee; } .kin-tag.dem { border-color: #a8513f; color: #f0a58f; }
 .nm-tale.plain { border-color: #4c4436; border-left-color: #7d725c; } .nm-tale.plain b { color: #d8ccb2; } .nm-tale.plain.sky { border-left-color: #6f98bd; } .nm-tale.plain.sky b { color: #bcd6ee; } .nm-tale.plain.dem { border-left-color: #a8513f; } .nm-tale.plain.dem b { color: #f0a58f; }
-.lg-scale { flex: none; display: flex; align-items: center; justify-content: center; gap: 14px; margin-top: 8px; font-size: 16px; } .lg-scale .sky { color: #bcd6ee; } .lg-scale .dem { color: #f0a58f; } .lg-scale b { font: 700 18px var(--brush); } .lg-scale svg { flex: none; width: 92px; height: 46px; fill: none; stroke: #c9b98f; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; } .lg-scale path.sky { stroke: #6f98bd; } .lg-scale path.dem { stroke: #c0533c; } .lg-scale small { color: var(--dim); font-size: 13.5px; }
-#town.in .split > .g-acts button.main[data-t="on"] { font-size: 18px !important; letter-spacing: -1px; padding-inline: 2px; white-space: nowrap; }
+

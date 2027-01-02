@@ -6,7 +6,7 @@
 .fight .side { padding: 2px 2px 2px 8px; } .fight #detail { gap: 4px; } .fight #detail .ask { font-size: 16px; } .fight .say-skill h3 { font-size: 17px; } .fight .say-skill > b { font-size: 14px; line-height: 1.3; } .fight .say-skill p { font-size: 13px; -webkit-line-clamp: 3; margin-top: 2px; } .pips i { width: 17px; line-height: 17px; font-size: 12px; margin: 0; } .pips small { font-size: 12px; }
 .held .icon { width: 20px; height: 20px; } #log.few div { font-size: 13px; }
 .h-sign small { font-size: 12px; } .h-n { min-width: 18px; font-size: 12px; line-height: 18px; right: -8px; top: -8px; } .h-bar .h-goal, .h-bar button.h-goal { font-size: 13.5px; }
-.hr-mood:not(.more) b, .at-forge .g-hero .g-pass:not(.more) b { font-size: 12px; line-height: 17px; padding: 0 6px; } .hr-mood:not(.more), .at-forge .g-hero .g-pass:not(.more) { height: 20px; }
-.gate-go .warn { padding: 3px 7px; } .gate-go { width: 150px; } .gw-stat { column-gap: 14px; } #departBtn small .icon { width: 17px; height: 17px; } #departBtn small span { margin: 0 3px; }
+.hr-mood:not(.more) b { font-size: 12px; line-height: 17px; padding: 0 6px; } .hr-mood:not(.more) { height: 20px; }
+   #departBtn small .icon { width: 17px; height: 17px; } #departBtn small span { margin: 0 3px; }
 .g-mats:has(span) { display: none; }
-.h-mate { padding: 3px 6px; } .h-crew .people { gap: 3px; }
+.h-mate { padding: 3px 6px; } 

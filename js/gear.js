@@ -128,7 +128,7 @@
   const FAME = { famed: 5, first: 15, dead: 3, slain: 25, back: 1, dark: 6, elite: 8, holy: 8, clean: 6, boss: 5, owners: 3, each: 3, slayer: 20, breaker: 15, grad: 2 }; // grad: 무사히 졸업한 주인은 두 번 더 함께 돌파한 것으로 친다
   const EVO = {
     famed: { rank: 1, name: '이름난', head: '명', why: '던전을 몇 번이나 돌파해 이름이 났다', w: { dmg: 0.06 }, a: { hp: 3, prot: 0.01 }, c: { crit: 2 } },
-    demon: { rank: 2, name: '요사스러운', head: '요', why: '주인을 여럿 잡아먹더니 악마족의 피가 깨어났다', w: { dmg: 0.2 }, a: { prot: 0.1, dodge: 5 }, c: { crit: 8, dmg: 0.05 }, note: '제 차례마다 주인의 체력 5%를 마신다' },
+    demon: { rank: 2, name: '요사스러운', head: '요', why: '주인을 여럿 잡아먹더니 악마족의 피가 깨어났다', w: { dmg: 0.2 }, a: { prot: 0.1, dodge: 5 }, c: { crit: 8, dmg: 0.05 }, note: '턴마다 주인의 체력 5%를 마신다' },
     dark: { rank: 2, name: '마성의', head: '마', why: '불빛 없는 곳에서 싸우다 악마족의 눈을 떴다', w: { dmg: 0.1, crit: 4 }, a: { prot: 0.06, dodge: 7 }, c: { crit: 5, speed: 1 }, note: '어둠 속에서는 피해 +12%, 전투를 시작할 때 등불 −5' },
     divine: { rank: 3, name: '신령한', head: '신', why: '여러 주인의 이름을 새기더니 천족의 빛이 깨어났다', w: { dmg: 0.14, acc: 5 }, a: { prot: 0.07, dodge: 5 }, c: { crit: 4, speed: 1 } },
     holy: { rank: 3, name: '성스러운', head: '성', why: '한 주인과 끝까지 함께하더니 천족의 빛이 깨어났다', w: { dmg: 0.12 }, a: { hp: 5, prot: 0.05 }, c: { stressTaken: -0.12 }, note: '턴마다 모두의 스트레스 −2' },

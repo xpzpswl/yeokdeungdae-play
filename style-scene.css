@@ -1,0 +1,29 @@
+/* 그림 장면 창의 공통 틀. 새로 만드는 창은 모두 이 조각으로 짠다: 장면 .sc, 종이 .sc-note, 단추 .sc-btn, 닫기 .sc-x, 이름 .sc-h
+   --u는 장면의 100분의 1이라 폰과 PC의 짜임새가 같다. 폰 전용 파일을 따로 만들지 않는다 */
+.sc { position: absolute; inset: 0; --u: min(1cqh, .5cqw); --ui: "Malgun Gothic", "Apple SD Gothic Neo", "Noto Sans KR", sans-serif; font: 500 calc(var(--u) * 3.9)/1.36 var(--ui); word-break: keep-all; color: #f0e3c4; text-align: left; overflow: hidden; }
+.sc > * { position: absolute; }
+.sc-bg { inset: 0; background: center / cover no-repeat; }
+:is(.sc, .gr) .icon { width: calc(var(--u) * 7); height: calc(var(--u) * 7); margin: 0; float: none; object-fit: contain; flex: none; }
+:is(.sc, .sp) h2.sc-h { margin: 0; font: 700 calc(var(--u) * 7)/1.1 var(--brush); color: var(--r, #ffe2a4); text-shadow: 0 0 calc(var(--u) * 1.4) #000, 2px 2px 0 #000; text-align: inherit; }
+:is(.sc, .sp) p.sc-sub { margin: 0; font-weight: 700; font-size: calc(var(--u) * 3.7); color: #e9dbba; text-shadow: 0 1px 2px #000, 0 0 calc(var(--u) * 1) #000; }
+
+/* 종이: 밝은 바탕에 짙은 글씨 */
+.sc-note { box-sizing: border-box; padding: calc(var(--u) * 2.8) calc(var(--u) * 4.6) calc(var(--u) * 4.2); color: #22160b; border: 1px solid transparent; border-image: url(assets/ui/ev_note.webp) 84 60 fill / calc(var(--u) * 6) calc(var(--u) * 4.6) / 2px stretch; }
+.sc-note p { margin: 0; } :is(.sc, .sp) .sc-note .up { color: #14551a; } :is(.sc, .sp) .sc-note :is(.dn, .down) { color: #a01a10; } :is(.sc, .sp) .sc-note small { font: 600 calc(var(--u) * 3.4)/1.25 var(--ui); color: #573b20; letter-spacing: 0; }
+.sc-note h3 { margin: 0; font: 700 calc(var(--u) * 5.2)/1.15 var(--brush); color: #4a1d10; text-shadow: none; }
+
+/* 넘치면 종이 안에서만 굴린다. 아래가 더 있으면 ▼가 뜬다 */
+.sc-in { overflow-y: auto; min-height: 0; flex: 1 1 auto; scrollbar-width: none; display: flex; flex-direction: column; gap: calc(var(--u) * 1.1); } .sc-in > * { flex: none; } .sc-note.more::after { content: "▼"; position: absolute; right: calc(var(--u) * 5); bottom: calc(var(--u) * 1.6); font-size: calc(var(--u) * 4); line-height: 1; color: #7c2f16; animation: sc-dn 1s ease-in-out infinite alternate; pointer-events: none; } @keyframes sc-dn { to { translate: 0 calc(var(--u) * 1); } }
+
+/* 단추: 붉은 것이 그 화면에서 할 일 */
+:is(.sc, .sp) button.sc-btn { margin: 0; min-width: 0; min-height: calc(var(--u) * 10.6); padding: calc(var(--u) * 1) calc(var(--u) * 5); font: 700 calc(var(--u) * 4.1)/1.2 var(--ui); color: #f0e3c4; text-shadow: none; text-align: center; background: none; box-shadow: none; border: 1px solid transparent; border-image: url(assets/ui/w_btn.webp) 24 fill / calc(var(--u) * 2.4) / 2px stretch; border-radius: 0; }
+:is(.sc, .sp) button.sc-btn.pri { color: #fff2d6; border-image-source: url(assets/ui/w_main.webp); }
+:is(.sc, .sp) button.sc-btn:is(:hover, :focus-visible):not(:disabled) { filter: brightness(1.18); outline: none; } .sc button.sc-btn:disabled { filter: grayscale(.8) brightness(.7); }
+.sc button.sc-x { right: calc(var(--u) * 3); top: calc(var(--u) * 2.6); z-index: 9; }
+.sc-acts { display: flex; flex-wrap: wrap; justify-content: center; gap: calc(var(--u) * 3); }
+
+/* 그림이 곧 단추인 것 */
+:is(.sc, .sp) button.sc-pick { margin: 0; padding: 0; min-width: 0; min-height: 0; background: none; border: 0; border-image: none; border-radius: 0; box-shadow: none; color: inherit; font: inherit; text-shadow: none; cursor: pointer; } :is(.sc, .sp) button.sc-pick:is(:hover, :focus-visible) { filter: brightness(1.2); outline: none; }
+
+/* 채워 가는 막대 */
+.sc-bar { display: block; height: calc(var(--u) * 2); border: 1px solid #3a2817; background: #c9b083; border-radius: calc(var(--u) * 1); overflow: hidden; } .sc-bar i { display: block; height: 100%; background: linear-gradient(#a8562a, #7c2f16); } .sc-bar.full i { background: linear-gradient(#5f8a3a, #2f5f22); }

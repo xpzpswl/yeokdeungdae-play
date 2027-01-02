@@ -3,9 +3,9 @@
 :root { --line: #4a4234; --soft: #0f0d0be0; }
 [hidden] { display: none !important; }
 /* 테두리 덜기 */
-.g-row, .row-hero, #town.in .row-hero, .h-mate, .exp, #town.in .exp, .slot, .slot.none, .swap, .supply button, .skill, .skill.common, .skill[aria-disabled=true], .rail button, .g-goods button, .g-card, .g-det, .bed, .g-job, .gu-gear button, .gu-room .gu-gear button, .h-empty, .order button, .g-more button, .g-bar button, .gate-c, .g-chips button, .lineup span, .choices button { border: 1px solid var(--line); border-image: none; border-radius: 5px; background-color: var(--soft); }
-.g-row.sel, .row-hero.cur, .row-hero.in, #town.in .row-hero.in, .exp.sel, #town.in .exp.sel, .skill.sel, .rail .sel, .g-job.sel, .g-chips .sel, .choices button.sel { border-color: var(--amber); background-color: #3a2a10; box-shadow: inset 0 0 0 1px var(--amber); }
-.slot.none, .h-empty { border-style: dashed; }
+.g-row, .h-mate, .exp, #town.in .exp, .slot, .slot.none, .swap, .supply button, .skill, .skill.common, .skill[aria-disabled=true], .rail button, .g-card, .bed, .order button, .choices button { border: 1px solid var(--line); border-image: none; border-radius: 5px; background-color: var(--soft); }
+.g-row.sel, .exp.sel, #town.in .exp.sel, .skill.sel, .rail .sel, .choices button.sel { border-color: var(--amber); background-color: #3a2a10; box-shadow: inset 0 0 0 1px var(--amber); }
+.slot.none { border-style: dashed; }
 .arm { border-width: 1px; border-color: var(--line); background: #0f0d0c; } .arm-w { background: linear-gradient(100deg, color-mix(in srgb, var(--c) 20%, #0f0d0c), #0f0d0c 60%); border-left: 3px solid var(--c); }
 #panel > .sheet, .side { border: 0; border-image: none; padding: 4px 6px; } .side { border-left: 1px solid var(--line); padding-left: 12px; }
 /* 전투: 인물 | 기술 | 설명 */
@@ -18,26 +18,25 @@
 .preview .kill { font-size: 1.05em; text-align: center; }
 /* 마을 */
 .h-sign { border-width: 1px; padding: 4px 12px; } .h-sign small { font-size: 13px; } .h-n { position: absolute; right: -9px; top: -10px; min-width: 22px; padding: 0 5px; font: 700 14px/22px "Malgun Gothic", sans-serif; text-align: center; color: #1a1208; background: var(--amber); border-radius: 11px; box-shadow: 0 0 0 2px #14110e; } .h-n.bad { color: #fff; background: #c8321f; }
-.h-pride { border-width: 1px; border-left-width: 3px; } .h-bar .h-goal { font-size: 15px; } .h-kit .g-three .g-i { border-width: 1px; }
+.h-pride { border-width: 1px; border-left-width: 3px; } .h-bar .h-goal { font-size: 15px; } 
 /* 건물 */
 .rail button { border-color: transparent; background: none; } .rail .sel { background: #3a2a10; } #town.in .room > header { min-height: 0; }
-.g-pass:not(.vet), .hr-mood { cursor: pointer; } .hr-mood:not(.more), .at-forge .g-hero .g-pass:not(.more) { display: inline-block; width: max-content; max-width: 100%; height: 1.5em; line-height: 1.5; overflow: hidden; margin: 2px 5px 0 0; font-size: 0 !important; } .hr-mood:not(.more) b, .at-forge .g-hero .g-pass:not(.more) b { padding: 0 8px; font-size: 13.5px; font-weight: 600; line-height: 20px; border: 1px solid var(--line); border-radius: 10px; color: var(--dim); } .hr-mood:not(.more), .at-forge .g-hero .g-pass:not(.more) { height: 23px; }
+.g-pass:not(.vet), .hr-mood { cursor: pointer; } .hr-mood:not(.more) { display: inline-block; width: max-content; max-width: 100%; height: 1.5em; line-height: 1.5; overflow: hidden; margin: 2px 5px 0 0; font-size: 0 !important; } .hr-mood:not(.more) b { padding: 0 8px; font-size: 13.5px; font-weight: 600; line-height: 20px; border: 1px solid var(--line); border-radius: 10px; color: var(--dim); } .hr-mood:not(.more) { height: 23px; }
 .g-pass.more, .hr-mood.more { white-space: normal !important; max-width: none !important; }
-.g-row .ok, .g-list em.ok { padding: 0; border: 0; background: none; color: #a9e08f; } .at-gate ~ .roster .g-three { display: none; }
-.gate-go .warn { display: inline-flex; padding: 5px 10px; } .gate-go .warn .pl { margin: 0; } #departBtn small span { margin: 0 5px; } #departBtn small .icon { width: 20px; height: 20px; margin-right: 2px; } .exp i { color: var(--dim); }
-.gw-stat { column-count: 2; column-gap: 24px; } .gw-stat > * { break-inside: avoid; } .gw-stat .g-skills { margin-top: 0; }
-.calm-more summary { cursor: pointer; color: var(--dim); font-size: 14px; } .pick-h { margin-top: 10px; }
+.g-row .ok { padding: 0; border: 0; background: none; color: #a9e08f; } .at-gate ~ .roster .g-three { display: none; }
+  #departBtn small span { margin: 0 5px; } #departBtn small .icon { width: 20px; height: 20px; margin-right: 2px; } .exp i { color: var(--dim); }
+
 /* 고른 용병 하나만 금색. 틈에서는 출발조가 금색 */
-#town.in .at-forge ~ .roster .row-hero.in:not(.cur) { border-color: var(--line); background-color: var(--soft); box-shadow: none; }
+
 #town.in .exp { display: flex; flex-direction: column; justify-content: center; } #town.in .exp i.tick { position: absolute; right: 9px; top: 50%; transform: translateY(-50%); color: #a9e08f; }
 .fight .arm .skills { flex: 1; } .fight .arm .skill { display: flex; flex-direction: column; align-items: center; justify-content: center; } .fight .arm .skill > b { flex: none; } .fight .arm-h { min-height: 0; }
-.sheet .vit { display: none; } .bed-ok { font-size: 22px; padding: 0 14px; } #ways p:empty { display: none; }
+.sheet .vit { display: none; }  #ways p:empty { display: none; }
 #lightTier { opacity: 0; transition: opacity .15s; } #light:hover #lightTier { opacity: 1; }
 .fight #info { overflow-y: auto; }
 
 #town.in .exp i.tick { top: 5px; transform: none; line-height: 1; }
 /* 던전의 층: 단추와 제목, 들어설 때 뜨는 큰 글씨 */
-.exp .fl { display: block; font-style: normal; font-size: 14px; line-height: 1.2; color: #d9b36a; } .gate-i h3 .fl { font-size: .72em; color: #d9b36a; margin-right: 6px; }
+.exp .fl { display: block; font-style: normal; font-size: 14px; line-height: 1.2; color: #d9b36a; } 
 .phone .exp .fl { font-size: 12px; line-height: 1.1; }
 .placecard { position: absolute; left: 0; right: 0; top: 24%; z-index: 9; text-align: center; pointer-events: none; animation: placecard 3s both; text-shadow: 0 2px 0 #000, 0 0 18px #000; } .placecard small { display: block; font: 700 24px var(--brush); color: #e6bd6c; } .placecard b { font: 700 58px/1.2 var(--brush); color: #f6ead0; } .phone .placecard { top: 17%; } .phone .placecard b { font-size: 44px; } .phone .placecard small { font-size: 19px; }
 @keyframes placecard { 0% { opacity: 0; transform: translateY(-10px); } 15%, 75% { opacity: 1; transform: none; } 100% { opacity: 0; } }

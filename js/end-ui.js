@@ -45,13 +45,13 @@
     if (!l.length) return '';
     return `<div class="en-pop" role="dialog" aria-label="강해진 장비">${l.map(({ it, b, up }, i) => {
       const old = up.map((u) => u.old).find(Boolean), why = up.map((u) => u.why).find(Boolean);
-      return `<div class="en-up ${G.RARE[it.r].cls}" ${i ? 'hidden' : ''}>${YD.gearUI.burst(it, b)}<div class="en-ut"><p class="en-uh">${b ? (up[0].deep ? '두 장비가 깊은 인연이 되었다' : '두 장비가 짝이 되었다') : '장비가 강해졌다'}</p>
-        <h3>${old && !it.nick ? `<s>${esc(old)}</s>` : ''}<b>${esc(G.nameOf(it))}</b>${b ? `<b class="${G.RARE[b.r].cls} two">${esc(G.nameOf(b))}</b>` : ''}</h3>${why ? `<p class="en-uy">${why}</p>` : ''}
-        <ul>${up.map((u) => `<li><span>${esc(u.tag)}</span><b>${esc(u.gain)}</b></li>`).join('')}</ul><div class="en-ub">${l.length > 2 && i < l.length - 1 ? '<button type="button" class="en-all" data-up="all">모두 넘기기</button>' : ''}<button type="button" class="main" data-up>확인${l.length > 1 ? ` <small>${i + 1} / ${l.length}</small>` : ''}</button></div></div></div>`;
+      return YD.benchUI.card({ it, two: b, was: old && !it.nick ? old : '', over: b ? (up[0].deep ? '두 장비가 깊은 인연이 되었다' : '두 장비가 짝이 되었다') : '장비가 강해졌다', attr: i ? 'hidden' : '',
+        body: `${why ? `<p>${why}</p>` : ''}${up.map((u) => `<p class="gb-gain"><small>${esc(u.tag)}</small><b class="up">${esc(u.gain)}</b></p>`).join('')}`,
+        acts: `${l.length > 2 && i < l.length - 1 ? '<button type="button" class="sc-btn" data-up="all">모두 넘기기</button>' : ''}<button type="button" class="sc-btn pri" data-up>확인${l.length > 1 ? ` ${i + 1}/${l.length}` : ''}</button>` }, 'en-up');
     }).join('')}</div>`;
   }
   // 결과 화면을 띄운 뒤에 부른다. 창은 이미 덮여 있고, 소리와 초점만 맞춘다
-  function show() { const p = document.querySelector('.en-pop'); if (!p) return; p.querySelector('.main').focus({ preventScroll: true }); setTimeout(() => { if (p.isConnected) YD.sound.play('perk'); }, 700); }
+  function show() { const p = document.querySelector('.en-pop'); if (!p) return; p.querySelector('[data-up=""]').focus({ preventScroll: true }); setTimeout(() => { if (p.isConnected) YD.sound.play('perk'); }, 700); }
   // t: { over, name, text }, lines: 정산 결과, more: 소식 맨 위에 둘 것, report: 줄글을 그리는 함수
   function html(run, was, t, lines, more, report) {
     const lose = run.end === 'lose', money = lines.filter((l) => !l.evo && !l.bad && !l.items && /^(은화 \+|귀중품을 팔았다)/.test(l.text)), coin = money.reduce((n, l) => n + coinOf(l.text), 0);

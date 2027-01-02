@@ -45,7 +45,7 @@
     }
     if (room() !== 'gate') return way('gate', 'cap', '이 정도면 준비는 된 것 같군. 이제 「봉인의 틈」으로 가 보자.');
     if (!said('gate')) return talk('gate');
-    if (YD.gateUI.S.view !== 'team') return { sel: '.gt-card[data-v="shallow"]', who: 'cap', text: `우선 봉인의 틈 ${D.FLOOR.shallow}에 있는 「${D.EXPEDITIONS.shallow.name}」부터 살펴보는 게 좋을 것 같군…` };
+    if (YD.gateUI.S.view !== 'team') return { sel: '.sf-go', who: 'cap', text: `우선 봉인의 틈 ${D.FLOOR.shallow}에 있는 「${D.EXPEDITIONS.shallow.name}」부터 살펴보는 게 좋을 것 같군…` };
     return { sel: '#departBtn', who: 'cap', text: '다들 준비됐지? 그럼, 내려가자!' };
   }
 

@@ -18,5 +18,5 @@
 @media (max-width: 1240px) { #panel, body:not(.fight) #panel { grid-template-columns: 184px minmax(0, 1fr) 250px; } .sheet { grid-template-columns: 58px 1fr; } .sheet .pic { height: 58px; } .arm-w .arm-h > span > b { font-size: 16px; } .arm .ic, .arm .ic .icon { width: 40px; height: 40px; } }
 .arm-a { min-width: 136px; } .order { flex-wrap: nowrap; } .order button { font-size: 13.5px; } .fight .sheet button + button i { display: none; }
 .say-skill > b { white-space: nowrap; } .arm-full { text-align: left; max-height: calc(66 * var(--vh)); overflow-y: auto; } .arm-full h3 { display: flex; gap: 12px; align-items: center; font-size: 23px; line-height: 1.25; } .arm-full h3 small { display: block; font: 400 14px "Malgun Gothic", sans-serif; color: var(--dim); }
-.arm-say p { -webkit-line-clamp: 1; } .arm-full { display: flex; flex-direction: column; } .arm-full > * { flex: none; } .arm-full .g-skills { order: 3; } .arm-full .g-hist { order: 2; }
+.arm-say p { -webkit-line-clamp: 1; } .arm-full { display: flex; flex-direction: column; } .arm-full > * { flex: none; }  
 @media (min-height: 701px) { :root { --deck: 238px; } }

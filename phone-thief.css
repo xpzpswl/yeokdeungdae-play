@@ -1,5 +1,5 @@
 .th-want.th-want { padding: 3px 8px; gap: 7px; } .th-want img:first-child { width: 42px; height: 42px; } .th-want b { font-size: 16px; } .th-want small { font-size: 12px; line-height: 1.2; }
 /* 문: 얼굴, 이름, 장비를 한 줄로 */
-.gate-i > .th-want img:first-child { width: 38px; height: 38px; } .gate-i > .th-want > span:not(.g-i) { display: flex; flex-wrap: wrap; gap: 0 10px; align-items: baseline; } .gate-i > .th-want > .g-i { margin: 0; }
+  
 .held.stolen { margin-top: 1px; line-height: 14px; } .unit.foe:has(.stolen) .tags { margin-top: 1px; }
-.g-plate.taken { max-width: 300px; } .th-row img { width: 36px; height: 36px; }
+.g-plate.taken { max-width: 300px; } 

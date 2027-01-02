@@ -113,7 +113,7 @@
   const held = (S, h) => { const f = h.pinned && find(S, h.pinned); return !!f && !f.dead && !f.stagger; };
   function why(S, id, i) {
     const h = find(S, GEAR[id].own);
-    return S.over ? '끝났다' : !HERO[h.id].gear.includes(id) ? '들고 있지 않다' : h.dead ? `${h.name}의 장비는 땅에 꽂혀 있다` : held(S, h) ? `${h.name}${(h.name.charCodeAt(h.name.length - 1) - 44032) % 28 ? '이' : '가'} 물려서 움직일 수 없다` : h.still ? `${h.name}${(h.name.charCodeAt(h.name.length - 1) - 44032) % 28 ? '은' : '는'} 막는 중이다` : S.used[id] ? '이번 차례에는 이미 썼다' : i !== undefined && skillOf(id, i).cost > S.pow ? '행동력이 부족해요' : '';
+    return S.over ? '끝났다' : !HERO[h.id].gear.includes(id) ? '들고 있지 않다' : h.dead ? `${h.name}의 장비는 땅에 꽂혀 있다` : held(S, h) ? `${h.name}${(h.name.charCodeAt(h.name.length - 1) - 44032) % 28 ? '이' : '가'} 물려서 움직일 수 없다` : h.still ? `${h.name}${(h.name.charCodeAt(h.name.length - 1) - 44032) % 28 ? '은' : '는'} 막는 중이다` : S.used[id] ? '이번 턴에는 이미 썼다' : i !== undefined && skillOf(id, i).cost > S.pow ? '행동력이 부족해요' : '';
   }
   function targets(S, id, i) {
     const s = skillOf(id, i), own = GEAR[id].own;

@@ -6,12 +6,12 @@ body:not([data-mode=town]) #stage { touch-action: none; }
 #trapSpot .act { position: absolute; left: 0; bottom: calc(var(--trap) + 16px); transform: translateX(-50%); display: grid; grid-template-columns: auto auto; gap: 4px 6px; justify-items: stretch; width: max-content; text-align: center; } #trapSpot .act > b { grid-column: 1 / -1; font: 700 21px var(--brush); color: var(--amber); text-shadow: 0 0 4px #000, 0 2px 0 #000; }
 #trapSpot .act button { padding: 6px 14px; font-size: 17px; line-height: 1.25; white-space: nowrap; } #trapSpot small { display: block; font: 600 13px "Malgun Gothic", sans-serif; }
 /* 마을: 지도를 끌어서 둘러본다 */
-.pan { width: 100%; height: 100%; overflow: auto; scrollbar-width: none; cursor: grab; overscroll-behavior: contain; touch-action: pan-x pan-y; } .pan::-webkit-scrollbar { display: none; } .pan.drag { cursor: grabbing; } .pan.drag .bld { pointer-events: none; } .view .pan svg { will-change: transform; }
-#town.wide { grid-template-rows: minmax(0, 1fr) auto !important; } .jumps { grid-column: 1; display: flex; flex-wrap: wrap; gap: 7px; padding: 9px 14px; background: url(assets/ui/grain.svg), var(--panel); border-top: 3px solid var(--edge); } .jumps button { padding: 5px 13px; font: 700 17px var(--brush); } .jumps .main { font-size: 19px; }
+.pan { width: 100%; height: 100%; overflow: auto; scrollbar-width: none; cursor: grab; overscroll-behavior: contain; touch-action: pan-x pan-y; } .pan::-webkit-scrollbar { display: none; } .pan.drag { cursor: grabbing; }  .view .pan svg { will-change: transform; }
+#town.wide { grid-template-rows: minmax(0, 1fr) auto !important; }   
 .grow { display: flex; gap: 8px; align-items: flex-start; } .grow .fold { white-space: nowrap; padding: 7px 12px; } #town { position: relative; }
 #trapSpot .tool { grid-column: 1 / -1; }
 #trapSpot .act > b small { color: #ffd9b0; margin-top: 1px; } .pan { user-select: none; -webkit-user-select: none; }
-.jobhelp { grid-column: 1 / -1; } .jobhelp ul { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 22px; margin: 8px 0 0; padding: 0; list-style: none; } .jobhelp small { color: var(--dim); }
+  
 /* 직업의 물건: 이름표는 물건의 왼쪽, 바닥 가까이에 */
 #trapSpot .act.job { left: auto; right: calc(max(var(--trap), 84px) / 2 + 12px); bottom: calc(var(--low) + 34px); transform: none; grid-template-columns: auto; width: max-content; max-width: 230px; gap: 5px; background: #0e0b09cc; padding: 6px 8px; border-radius: 6px; } #trapSpot .job > b { font-size: 19px; } #trapSpot .job > b small { font-size: 13px; line-height: 1.3; } #trapSpot .job .tool { grid-column: auto; }
 #trapSpot .duo { grid-column: 1 / -1; background-color: #4a3a12; color: #ffe2a0; } #trapSpot .duo small { white-space: normal; max-width: 260px; margin: 0 auto; }

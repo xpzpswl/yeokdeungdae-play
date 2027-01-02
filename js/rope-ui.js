@@ -103,7 +103,7 @@
   // 의자에 앉을 사람 고르기
   function seat() {
     const run = RUN(), d = P.duty(run);
-    UI.modal(`<div class="rp-people"><h2>누가 앉을까?</h2><p>앉은 사람 스트레스 +${d.sit} · 나머지 −${-d.ease}</p>${run.party.map((h) => `<div><span>${YD.art.head(h)}</span><p><b>${h.name}</b> <small>${h.role}</small><br>스트레스 ${Math.round(h.stress)}</p><button type="button" data-rp="sit" data-v="${h.uid}">앉힌다</button></div>`).join('')}<div class="row"><button type="button" class="main" data-rp="shut">닫기</button></div></div>`);
+    UI.modal(ST.scene('sg-crew', BG(run), `${ST.head('누가 앉을까?', `앉은 사람 스트레스 +${d.sit} · 나머지 −${-d.ease}`)}${ST.row(run.party, 'data-rp="sit"')}${SHUT}`), 'full');
   }
   function hud() {
     const run = RUN(), o = run.rope, inn = o.room > 0 && !run.delve, r = P.inside(run), n = scene && scene.near !== undefined ? scene.near : o.near;
@@ -114,9 +114,18 @@
     if (inn && r && r.cells) el('<div class="rph rp-tr"><button type="button" class="rp-b" data-rp="out">방을 나간다</button></div>');
     if (!inn) el(`<div class="rph rp-tr">${run.delve ? '<button type="button" class="rp-b" data-dv="map">지도</button>' : `<button type="button" class="rp-b" data-rp="far">${far ? '가까이 보기' : '전체 보기'}</button>`}<button type="button" class="${run.goal ? 'rp-m' : 'rp-b'}" data-rp="home">${ask ? '정말 돌아갈까?' : '마을로 돌아간다'}<small>${run.goal ? '보수 받기' : '보수 포기'}</small></button></div>`);
   }
+  // 일행: 한 사람을 누르고 다른 사람을 누르면 둘이 자리를 바꾼다
+  const ST = YD.stageUI, SHUT = '<button type="button" class="sc-btn sc-x" data-rp="shut">닫기</button>', BG = (run) => `assets/scene/bg_${D.EXPEDITIONS[run.expedition] ? run.expedition : 'shallow'}.jpg`;
+  let held = null;
   function crew() {
-    const run = RUN(), n = run.party.length;
-    UI.modal(`<div class="rp-people"><h2>일행</h2>${run.party.map((h, i) => `<div><span>${YD.art.head(h)}</span><p><b>${h.name}</b> <small>${h.role} · ${i < 2 ? '전열' : '후열'}</small><br>체력 ${h.hp}/${h.maxHp} · 스트레스 ${Math.round(h.stress)}</p><button type="button" data-swap="${i - 1}" ${i ? '' : 'disabled'}>앞으로</button><button type="button" data-swap="${i}" ${i + 1 < n ? '' : 'disabled'}>뒤로</button></div>`).join('')}<div class="row"><button type="button" class="main" data-rp="shut">닫기</button></div></div>`);
+    const run = RUN(), n = run.party.length, mid = (a, b) => (n - 1) / 2 - (a + b) / 2; held = null;
+    UI.modal(ST.scene('sg-crew', BG(run), `${ST.head('일행')}${ST.row(run.party, 'data-rp="man"', () => '<span class="sg-sw">⇄ 교체</span>')}<b class="sg-zone" style="--i:${mid(0, Math.min(1, n - 1))}">전열</b>${n > 2 ? `<b class="sg-zone" style="--i:${mid(2, n - 1)}">후열</b>` : ''}${SHUT}`), 'full');
+  }
+  function man(v) {
+    const run = RUN(), l = run.party, at = (u) => l.findIndex((h) => h.uid === u), a = at(held), b = at(v), els = [...document.querySelectorAll('#modal .sg-man')]; S.play('click');
+    if (a < 0 || a === b) held = a === b ? null : v;
+    else { held = null; if (!R.free(run)) return; [l[a], l[b]] = [l[b], l[a]]; UI.keep(); S.play('move'); crewBar(); }
+    els.forEach((e) => { const i = at(e.dataset.v); e.classList.toggle('on', e.dataset.v === held); e.style.setProperty('--i', (l.length - 1) / 2 - i); e.querySelector('.sg-n i').textContent = i + 1; });
   }
 
   // ---------- 굴 ----------
@@ -321,8 +330,8 @@
     if (run.phase === 'battle' || run.phase === 'reward') { if (YD.fight.on) { hide(); return; } if (!box.hidden) return; if (!run.battle || run.battle.round) return; } // 먹이 덮일 때까지 굴을 그대로 둔다
     if (busy) return;
     const first = box.hidden; if (first) { box.hidden = false; document.body.classList.add('roping'); fit(); }
-    if (run.delve) { YD.delveUI.show(run); hud(); if (document.querySelector('#modal .rp-people')) crew(); return; } // 위에서 보며 걷는 던전 (delve-ui.js)
-    const k = keyOf(run); if (k === key) { dress(run); hud(); if (document.querySelector('#modal .rp-people')) crew(); return; }
+    if (run.delve) { YD.delveUI.show(run); hud(); if (document.querySelector('#modal .sg-man')) crew(); return; } // 위에서 보며 걷는 던전 (delve-ui.js)
+    const k = keyOf(run); if (k === key) { dress(run); hud(); if (document.querySelector('#modal .sg-man')) crew(); return; }
     key = k; const i = run.rope.room, r = i > 0 ? run.map.rooms[i] : null, fresh = seenRun !== run; seenRun = run;
     if (!first) { veil.classList.remove('go'); veil.offsetWidth; veil.classList.add('go'); }
     if (!r) { shaft(); if (fresh && !run.rope.lit && run.rope.deep === 1 && !run.map.rooms.some((x, n) => n && x.seen)) setTimeout(() => { if (RUN() === run && scene && scene.shaft && !busy && run.rope.deep === 1) say(run.duty ? 'duty_' + run.duty.k : 'top'); }, 3100); } else if (r.cells) dark(r, i); else lit(r, i);
@@ -345,7 +354,7 @@
       const notes = P.act(run); if (!notes) return; S.play('light'); UI.keep(); key = ''; UI.refresh(); sync(); UI.toast(notes[0]);
     },
     sit(v) { const run = RUN(), notes = run.delve ? YD.delve.sit(run, v) : P.act(run, v); UI.closeModal(); if (!notes) return; if (run.delve) { YD.delveUI.seated(v); crewBar(); } S.play('rest'); UI.keep(); key = ''; UI.refresh(); sync(); },
-    crew() { S.play('click'); crew(); }, shut() { UI.closeModal(); },
+    crew() { S.play('click'); document.getElementById('toast').className = ''; crew(); }, man, shut() { UI.closeModal(); },
   };
   const X0 = (run) => YD.exploreUI.news(run);
   document.addEventListener('click', (e) => { const t = e.target.closest('[data-rp]'); if (!t || t.disabled || busy || !RUN() || !RUN().rope) return; if (t.dataset.rp !== 'home' && ask) { ask = false; hud(); } DO[t.dataset.rp](t.dataset.v); });

@@ -13,7 +13,7 @@
     const R = root.RIG, w = h.gear.w;
     return w && !w.broken && R && R.can(h.key, w.b) && !YD.lab.skinOf(YD.townUI && YD.townUI.campaign, h) ? R.GLOW + R.rig(w.b, 'idle', w.r, h.key) : YD.art.portrait(h);
   }
-  const big = (it) => (root.RIG && root.RIG.ART.has(it.b) && !it.x ? `<img src="assets/arms/${it.b}${it.r ? '_' + it.r : ''}.webp" alt="">` : YD.art.icon(G.iconOf(it)));
+  const big = (it) => (root.RIG && root.RIG.ART.has(it.b) && !it.x ? `<img src="assets/arms/${it.b}${it.r ? '_' + it.r : ''}.webp" alt="">` : YD.benchUI.big(it) ? `<img class="lg" src="${YD.benchUI.big(it)}" alt="">` : YD.art.icon(G.iconOf(it)));
   const old = (h, s) => (s === 'c' ? '빈 칸' : `낡은 ${NAME[s]}`);
   const bare = (h, s) => YD.art.icon(s === 'w' ? { guard: 'w_great', blade: 'w_sickle' }[G.lineOf(h.key)] || G.forJob(h.key, 'w')[0] : s === 'a' ? G.forJob(h.key, 'a')[0] : 'c_coin');
   const dmg = (h) => `피해 ${YD.lab.armDmg(h).map((v) => Math.round(v)).join('–')}`;
@@ -25,8 +25,10 @@
     if (!h) return '<p class="empty">용병이 없다. 부두에서 고용하자.</p>';
     const slot = (s) => { const it = h.gear[s], up = K.better(c, h.uid, s); return `<button type="button" class="fg-slot s-${s} ${it ? cls(it) : 'none'}" data-t="slot" data-v="${s}"><span class="fg-i">${it ? YD.art.icon(G.iconOf(it)) : bare(h, s)}</span><span><small>${NAME[s]}</small><b>${it ? title(it) : old(h, s)}</b><em>${line(h, s)}</em></span>${up ? `<i class="fg-new">${YD.heir.worth(h, up) ? '유품' : '더 좋은 것'}</i>` : ''}</button>`; };
     const any = ['w', 'a', 'c'].some((s) => K.better(c, h.uid, s)), team = c.party.map((u) => K.hero(c, u)).filter(Boolean), all = team.concat(c.roster.filter((x) => !c.party.includes(x.uid)));
-    return `<div class="fg-l">${slot('w')}${slot('a')}</div><div class="fg-r">${slot('c')}<button type="button" class="main" data-t="auto" aria-disabled="${!any}">자동 장착</button><button type="button" class="fg-bag" data-t="store">창고 <b>${c.bag.length}</b> / ${K.BAG}</button></div>
-      <button type="button" class="fg-man" data-t="about" aria-label="${h.name} 소개"><span class="fg-sh"></span>${stand(h)}</button><p class="fg-name">${h.name} <small>${c.cap === h.uid ? '단장 · ' : ''}${h.role}</small></p>
+    const arm = h.gear.w, show = arm && !arm.broken;
+    return `<button type="button" class="fg-man" data-t="about" aria-label="${h.name} 소개"><canvas class="rf-one" data-uid="${h.uid}"></canvas></button>${show ? `<button type="button" class="fg-arm ${cls(arm)}" data-t="slot" data-v="w" aria-label="${title(arm)}"><i></i>${big(arm)}</button>` : ''}
+      <p class="fg-name">${h.name} <small>${c.cap === h.uid ? '단장 · ' : ''}${h.role}</small></p>
+      <div class="fg-box">${slot('w')}${slot('a')}${slot('c')}<div class="fg-two">${any ? '<button type="button" class="main" data-t="auto">자동 장착</button>' : ''}<button type="button" class="fg-bag" data-t="store">창고 <b>${c.bag.length}</b> / ${K.BAG}</button></div></div>
       ${S.about ? `<div class="fg-about">${X.passive(h)}${YD.gearUI.mood(h)}</div>` : ''}
       <div class="fg-faces" style="--n:${all.length}">${all.map((x) => `<button type="button" class="fg-face ${x === h ? 'on' : ''} ${x.away ? 'off' : ''}" data-t="who" data-v="${x.uid}" aria-label="${x.name}, ${x.role}" aria-pressed="${x === h}">${YD.art.head(x)}${['w', 'a', 'c'].some((s) => K.better(c, x.uid, s)) ? '<i></i>' : ''}</button>`).join('')}</div>`;
   }

@@ -9,7 +9,7 @@
 .un .rk { opacity: 0; transition: opacity .15s; } .ranks .un:not(.foe) .rk { opacity: 1; } .un .rk.fit { background: #ffd25e; color: #1a120c; }
 .un .st { height: 7px; width: 122px; margin: 0 auto; background: #120d0a; outline: 1px solid #0008; } .foe .st { display: none; } .un .st u { display: block; height: 100%; background: #d9d3e6; transition: width .3s; } .un .st.hot u { background: #a56be8; }
 .un .nm { font-size: 20px; line-height: 1.2; } .un .nm small { font-size: 20px; } .un .tg i { font-size: 18px; padding: 0 5px; } .no.mindb { font-size: 30px; color: #cfa9ff; }
-.un .hitbox { pointer-events: auto; cursor: pointer; } .picking .un:not(.can) .hitbox { pointer-events: none; }
+.un .hitbox { pointer-events: auto; cursor: pointer; } 
 .un .it { font-size: 21px; } .un .it.open { white-space: normal; width: 380px; } .un .it.open > div { font-weight: 700; } .un:not(.foe) .it > div::after { content: none; } .un.foe .it:not(.open):has(> div)::after { content: none; }
 .un.body .b { filter: brightness(1); } .un.body .hp { zoom: .72; } .un.hid .b { opacity: .45; } .un.foe .foot { transition: opacity .2s; } .spot .un.foe .foot { opacity: 0; } .un.nem .nm { color: #ff9a7a; }
 .pet { position: absolute; left: calc(196px + (var(--w) - 1280px) * .2); top: 520px; width: 70px; z-index: 560; filter: drop-shadow(0 0 1px #efe0bd) brightness(1.1); }
@@ -21,7 +21,7 @@
 #plates { position: absolute; left: 14px; top: 70px; z-index: 978; display: grid; gap: 6px; pointer-events: none; } #plates div { display: flex; align-items: center; gap: 10px; padding: 4px 16px 4px 6px; max-width: 430px; background: #17100bf2; border: 2px solid #8d7850; animation: unfold .2s; } #plates img { width: 56px; height: 56px; } #plates b { display: block; color: #ffd25e; font-size: 21px; } #plates small { font-size: 20px; } #plates .r2 { border-color: #4fa8ff; } #plates .r3 { border-color: #b45cff; } #plates .r4 { border-color: #ff9a1f; }
         
        
-.picking .un.foe .it { visibility: hidden; } .picking #cap { z-index: 993; }
+.picking #cap { z-index: 993; }
 /* 몸은 앞뒤로 겹쳐도 체력과 이름은 늘 맨 위에 보인다 */
 .un { z-index: auto; } .un .b, .un .hitbox { z-index: var(--z); } .un .sh { z-index: 1; } .un .foot { z-index: 660; } .un .tg { z-index: 661; } .un .it { z-index: 662; } #flee.off { opacity: .4; }
 .un .gs { z-index: 663; }

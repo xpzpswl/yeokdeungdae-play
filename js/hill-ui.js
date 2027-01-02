@@ -28,10 +28,8 @@
     return K.all(c).filter((it) => it.log.who.length).sort((a, b) => fame(b) - fame(a))[0] || null;
   }
   // 걸어 다니는 마을(vill.js)의 간판 하나. 누르면 그 집까지 걸어간다
-  function sign(c, id) {
-    const o = open1(c, id);
-    return `<button type="button" class="h-sign ${o ? '' : 'shut'} ${id === 'gate' ? 'go' : ''} ${c.fresh === id ? 'fresh' : ''}" data-t="${o ? 'walk' : 'shut'}" data-v="${id}"><b>${mark(id)}${K.HOUSE[id][0]}</b>${badge(c, id, todo(c, id))}${YD.sideUI.mark(c, id)}</button>`;
-  }
+  const label = (c, id) => `<b>${mark(id)}${K.HOUSE[id][0]}</b>${badge(c, id, todo(c, id))}${YD.sideUI.mark(c, id)}`;
+  const sign = (c, id) => `<button type="button" class="h-sign ${open1(c, id) ? '' : 'shut'} ${id === 'gate' ? 'go' : ''} ${c.fresh === id ? 'fresh' : ''}" data-t="${open1(c, id) ? 'walk' : 'shut'}" data-v="${id}">${label(c, id)}</button>`;
   // 건물 표시 그림과 바로가기
   function upgradable(c) { return c.trips < K.WORK.up ? 0 : K.all(c).filter(YD.rise.ready).length; }
   const ICO = ['gate', 'forge', 'inn', 'clinic', 'shop', 'tavern', 'board', 'yard', 'hall'], SHORT = { gate: '봉인의 틈', forge: '대장간', board: '부두', shop: '잡화점', inn: '여관', clinic: '치료소', tavern: '선술집', yard: '새기는 집', hall: '본부' };
@@ -62,5 +60,5 @@
     const mem = K.all(c).reduce((s, it) => s + YD.memory.wait(it).length, 0);
     return `<nav class="h-bar" aria-label="할 일"><button type="button" class="h-dex ${K.prizes(c).some((p) => !p.got && p.n >= p.at) ? 'gift' : ''}" data-dex="open">도감 ${K.tally(c).found}</button>${mem ? `<button type="button" class="h-mem" data-mem="next">남은 기억 ${mem}</button>` : ''}${owed ? `<button type="button" class="h-will" data-will="list">유언 ${owed}</button>` : ''}${tip ? `<button type="button" class="h-goal" data-t="open" data-v="${tip[0]}">${tip[1]} ▶</button>` : `<p class="h-goal">${far}</p>`}${crew(c)}<button type="button" class="main" data-t="open" data-v="gate">탐험 떠나기</button></nav>`;
   }
-  YD.hillUI = { sign, face, urgent, rail, mark, pride, crew, bar, champion };
+  YD.hillUI = { sign, label, todo, face, urgent, rail, mark, pride, crew, bar, champion };
 })(typeof window === 'undefined' ? globalThis : window);

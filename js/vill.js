@@ -4,8 +4,8 @@
   const T = 70, CELL = 10, VIEW = 500, WALK = 105, RUN = 205; // 사람 키, 길 찾는 칸, 화면 높이에 담는 땅, 걷기와 뛰기 빠르기
   const rnd = Math.random, span = (a, b) => a + rnd() * (b - a), pick = (l) => l[Math.floor(rnd() * l.length)], keys = Object.keys;
   const el = (tag, cls, up) => { const e = document.createElement(tag); e.className = cls; if (up) up.append(e); return e; };
-  const box = el('div', 'vill'), cv = el('canvas', 'vt-cv', box), padBox = el('div', 'vt-pad', box), signs = el('div', 'vt-signs', box), map = el('canvas', 'vt-map', box), big = el('div', 'vt-big', box), name = el('p', 'vt-name', box), veil = el('i', 'vt-veil', box), g = cv.getContext('2d');
-  map.width = 380; map.height = 244; map.setAttribute('aria-label', '지도'); map.dataset.vt = 'map'; big.hidden = true;
+  const box = el('div', 'vill'), cv = el('canvas', 'vt-cv', box), padBox = el('div', 'vt-pad', box), signs = el('div', 'vt-signs', box), map = el('canvas', 'vt-map', box), name = el('p', 'vt-name', box), veil = el('i', 'vt-veil', box), g = cv.getContext('2d');
+  map.width = 380; map.height = 244; map.setAttribute('aria-label', '지도'); map.dataset.vt = 'map';
   let c = null, at = 'plaza', D = AREA.plaza, t = 0, last = 0, raf = 0, cost = 0, lay = 1, S = 1, W = 0, H = 0, X = 0, Y = 0, cam = null; // lay: 땅 한 칸이 화면 글자 단위로 몇 칸인가, S: 실제 점으로 몇 점인가
   let fade = 0, then = null, busy = false, trip = null, hold = null, said = null, bits = [], drop = null, trips = -1, mapT = 0;
   const me = { me: 1, x: 850, y: 1112, dir: 1, up: 1, d: 0, still: true, path: [], ph: 0, ease: 0 }, folk = new Map();
@@ -60,7 +60,7 @@
   // ---------- 가기 ----------
   const dim = (f) => { busy = true; then = f; }; // 화면을 덮은 사이에 f를 한다
   function go(id) { // 집까지 알아서 간다. 가는 중에 같은 곳을 또 누르면 바로 도착
-    const h = house[id]; if (!h || busy) return; hush(); shutMap(); hold = null;
+    const h = house[id]; if (!h || busy) return; hush(); hold = null;
     if (trip && trip.id === id) { dim(() => { trip = null; seat(id); enter(id); }); return; }
     trip = { id, k: h.k }; leg();
   }
@@ -143,7 +143,7 @@
       if (b.smoke && rnd() < dt * 2) bits.push({ k: 'smoke', x: b.x + b.smoke[0], y: b.y - b.smoke[1], vx: span(6, 14), vy: span(-20, -13), a: 0, l: span(3.5, 6), r: span(5, 9) }); if (id === 'forge' && rnd() < dt * 6) bits.push({ k: 'spark', x: b.x + span(50, 92), y: b.y - 70, vx: span(-22, 22), vy: span(-50, -18), a: 0, l: span(0.5, 1.2) });
     }
     if (D.isle) graves().forEach((r) => L.push([r.p[1], () => relic(r)])); D.ruins.forEach(([p, x, y]) => L.push([y - 6, () => thing(p, x, y, {})])); D.stuff.forEach(([p, x, y]) => L.push([y, () => thing(p, x, y)]));
-    D.lamps.forEach(([x, y], i) => { if (on(x, y - 50, 90)) L.push([y, () => { puff(x, y, 10, 4); g.lineCap = 'round'; for (const [w, k] of [[9, '#0d0b0a'], [5, '#4b3a2a']]) { g.strokeStyle = k; g.lineWidth = w; g.beginPath(); g.moveTo(x, y); g.lineTo(x + 1, y - 92); g.moveTo(x - 4, y - 88); g.lineTo(x + 21, y - 93); g.stroke(); } const m = art('lan'); if (m) { g.save(); g.translate(x + 18, y - 92); g.rotate(Math.sin(t * 1.1 + i * 2) * 0.05); g.drawImage(m, -8, 0, 16, 30); g.restore(); } }]); lamp(x + 18, y - 74, 74, '255,178,88', 0.2 + 0.1 * wave(i * 3 + 1)); lamp(x + 10, y - 6, 130, '255,160,80', 0.06); });
+    D.lamps.forEach(([x, y], i) => { if (on(x, y - 50, 90)) L.push([y, () => { puff(x, y, 10, 4); const o = art('post'), m = art('lan'); if (o) g.drawImage(o, x - 16, y + 4 - SIZE.post[1], ...SIZE.post); if (m) { g.save(); g.translate(x + 31, y - 83); g.rotate(Math.sin(t * 1.1 + i * 2) * 0.05); g.drawImage(m, -SIZE.lan[0] / 2, 0, ...SIZE.lan); g.restore(); } }]); lamp(x + 31, y - 62, 74, '255,178,88', 0.2 + 0.1 * wave(i * 3 + 1)); lamp(x + 20, y - 6, 130, '255,160,80', 0.06); });
     if (at === 'dock' && YD.seorin.here(c)) L.push([584, () => { const m = pic('assets/scene/crowd.webp'); if (m) { puff(1462, 582, 84, 9); g.drawImage(m, 1375, 584 - (174 * m.height) / m.width, 174, (174 * m.height) / m.width); } }]); // 서린이 온 날의 구경꾼
     folk.forEach((f) => { if (f.at === at && on(f.x, f.y, 90)) L.push([f.y, () => { person(f); if (f.h.key === 'h_hound' && !f.sit) hound(f, dt); }]); }); if (me.h) L.push([me.y, () => { person(me); if (me.h.key === 'h_hound') hound(me, dt); }]); L.sort((a, b) => a[0] - b[0]).forEach((l) => l[1]());
     bits = bits.filter((b) => { b.a += dt; if (b.a > b.l) return false; const q = b.a / b.l; b.x += b.vx * dt; b.y += b.vy * dt; if (!on(b.x, b.y, 60)) return true; if (b.k === 'smoke') glow(g, b.x, b.y, b.r + q * 26, '158,172,174', 0.3 * Math.sin(Math.min(1, q * 1.15 + 0.1) * Math.PI)); else if (b.k === 'dust') glow(g, b.x, b.y, b.r * (1 + q), '140,124,98', 0.5 * (1 - q)); else { g.globalCompositeOperation = 'lighter'; g.fillStyle = b.k === 'mote' ? `rgba(150,244,222,${0.8 * Math.sin(q * Math.PI)})` : `rgba(255,${(190 - q * 90) | 0},80,${1 - q})`; g.fillRect(b.x, b.y, 2.2, 2.2); g.globalCompositeOperation = 'source-over'; } return true; });
@@ -158,7 +158,7 @@
   let plates = {}, ends = {}, was = '';
   function label() { // 간판 글이 바뀌었을 때만 다시 만든다
     const h = keys(house).map((id) => YD.hillUI.sign(c, id)).join('') + keys(D.exits).map((e) => `<button type="button" class="vt-exit" data-vt="exit" data-e="${e}">${e === 'e' ? '' : { w: '◀ ', n: '▲ ', s: '▼ ' }[e]}${AREA[D.exits[e].to].name}${e === 'e' ? ' ▶' : ''}</button>`).join('');
-    if (h !== was) { was = h; signs.innerHTML = h; plates = {}; ends = {}; signs.querySelectorAll('.h-sign').forEach((e) => { plates[e.dataset.v] = e; }); signs.querySelectorAll('.vt-exit').forEach((e) => { ends[e.dataset.e] = e; }); } mapT = 0; if (!big.hidden) chart(true);
+    if (h !== was) { was = h; signs.innerHTML = h; plates = {}; ends = {}; signs.querySelectorAll('.h-sign').forEach((e) => { plates[e.dataset.v] = e; }); signs.querySelectorAll('.vt-exit').forEach((e) => { ends[e.dataset.e] = e; }); } mapT = 0;
   }
   function put(e, x, y, show) { if (e.hidden === show) e.hidden = !show; if (!show) return; const k = `translate(${(x * lay).toFixed(1)}px,${(y * lay).toFixed(1)}px) translate(-50%,-100%)`; if (e.at !== k) { e.at = k; e.style.transform = k; } }
   function hang() {
@@ -178,17 +178,23 @@
     const L = SAY[f.h.key]; if (!L) return; hush(); const s = f.hire ? L.hire : hurt(f.h) ? L.hurt : tired(f.h) ? L.tired : L.idle[(f.turns = (f.turns || 0) + 1) % L.idle.length], e = el('div', 'h-say', box); el('b', '', e).textContent = f.name; el('span', '', e).textContent = s;
     said = { f, e, t: 3.6 + s.length * 0.06 }; if (!f.sit) { f.dir = me.x < f.x ? -1 : 1; f.up = 1; } if (!f.stay) { f.path = []; f.leave = 0; } f.wait = Math.max(f.wait, 3); YD.sound.play('click');
   }
-  // ---------- 지도: 작은 지도를 누르면 크게 열리고, 가고 싶은 집을 누르면 걸어간다 ----------
+  // ---------- 지도: 작은 지도를 누르면 양피지가 펼쳐지고, 가고 싶은 집을 누르면 걸어간다 ----------
   const SPAN = [-90, -30, 3760, 2420];
-  function chart(full) {
-    let e = map; if (full) { if (!big.firstChild) { const q = el('div', '', big); el('canvas', '', q); el('div', 'vt-at', q); } e = big.querySelector('canvas'); const q = Math.min(2, root.devicePixelRatio || 1); e.width = e.clientWidth * q; e.height = e.clientHeight * q; if (!e.width) return; }
-    const z = e.getContext('2d'), s = Math.min(e.width / SPAN[2], e.height / SPAN[3]), wide = Math.min(1.5, e.width / SPAN[2] / s), sx = s * wide, ox = (e.width - SPAN[2] * sx) / 2 - SPAN[0] * sx, oy = (e.height - SPAN[3] * s) / 2 - SPAN[1] * s, path = (l) => { z.beginPath(); l.forEach((p, i) => z[i ? 'lineTo' : 'moveTo'](...p)); }; z.setTransform(1, 0, 0, 1, 0, 0); z.clearRect(0, 0, e.width, e.height); z.setTransform(sx, 0, 0, s, ox, oy); const round = (x, y, r) => { z.beginPath(); z.ellipse(x, y, r / wide, r, 0, 0, 7); };
-    for (const k of keys(AREA)) { const Q = AREA[k]; z.save(); z.translate(...Q.map); path(Q.land); z.closePath(); z.fillStyle = k === at ? '#59644a' : '#3d4638'; z.fill(); z.strokeStyle = '#0a0c0d'; z.lineWidth = 22; z.stroke(); z.strokeStyle = '#a08a68'; z.lineWidth = 74; z.lineCap = z.lineJoin = 'round'; if (Q.ring) { z.beginPath(); z.ellipse(...Q.ring, 0, 0, 7); z.stroke(); } Q.roads.forEach((l) => { path(l); z.stroke(); }); if (Q.deck) { z.fillStyle = '#7d5f3e'; z.fillRect(Q.deck[0], Q.deck[1] - 10, Q.deck[2] - Q.deck[0], 90); } z.restore(); }
-    const R = full ? 92 : 104, call = (id) => YD.hillUI.urgent(c, id); for (const id of keys(house)) { const h = house[id], Q = AREA[h.k].map, x = Q[0] + h.x, y = Q[1] + h.y - 80; round(x, y, R); z.fillStyle = id === 'gate' ? '#1d5b52' : open(id) ? '#1b1612' : '#0d0f10'; z.fill(); z.strokeStyle = trip && trip.id === id ? '#ffd98f' : !open(id) ? '#5d5748' : call(id) ? '#ffb03a' : '#c8b48a'; z.lineWidth = call(id) && open(id) ? 20 : 12; z.stroke(); const m = pic(YD.hillUI.face(id)); if (m) { z.globalAlpha = open(id) ? 1 : 0.35; z.drawImage(m, x - (R * 0.75) / wide, y - R * 0.75, (R * 1.5) / wide, R * 1.5); z.globalAlpha = 1; } }
-    z.fillStyle = '#ffd050'; z.strokeStyle = '#1a0f05'; z.lineWidth = 16; round(D.map[0] + me.x, D.map[1] + me.y, full ? 44 : 78); z.fill(); z.stroke();
-    if (full) { const q = e.width / e.clientWidth; big.querySelector('.vt-at').innerHTML = keys(house).map((id) => { const h = house[id], Q = AREA[h.k].map, n = YD.hillUI.sign(c, id).replace('class="h-sign', `style="left:${((ox + (Q[0] + h.x) * sx) / q).toFixed(1)}px;top:${((oy + (Q[1] + h.y - 80 + R) * s) / q).toFixed(1)}px" class="h-sign`); return n; }).join(''); }
+  function chart() {
+    const z = map.getContext('2d'), s = Math.min(map.width / SPAN[2], map.height / SPAN[3]), ox = (map.width - SPAN[2] * s) / 2 - SPAN[0] * s, oy = (map.height - SPAN[3] * s) / 2 - SPAN[1] * s, path = (l) => { z.beginPath(); l.forEach((p, i) => z[i ? 'lineTo' : 'moveTo'](...p)); }, round = (x, y, r) => { z.beginPath(); z.arc(x, y, r, 0, 7); }; z.setTransform(1, 0, 0, 1, 0, 0); z.clearRect(0, 0, map.width, map.height); z.setTransform(s, 0, 0, s, ox, oy);
+    for (const k of keys(AREA)) { const Q = AREA[k]; z.save(); z.translate(...Q.map); path(Q.land); z.closePath(); z.fillStyle = k === at ? '#a59a5a' : '#c09d66'; z.fill(); z.strokeStyle = '#3c2411'; z.lineWidth = 22; z.stroke(); z.strokeStyle = '#ecd6a4'; z.lineWidth = 74; z.lineCap = z.lineJoin = 'round'; if (Q.ring) { z.beginPath(); z.ellipse(...Q.ring, 0, 0, 7); z.stroke(); } Q.roads.forEach((l) => { path(l); z.stroke(); }); if (Q.deck) { z.fillStyle = '#7d5f3e'; z.fillRect(Q.deck[0], Q.deck[1] - 10, Q.deck[2] - Q.deck[0], 90); } z.restore(); }
+    const R = 104; for (const id of keys(house)) { const h = house[id], Q = AREA[h.k].map, x = Q[0] + h.x, y = Q[1] + h.y - 80, o = open(id), call = o && YD.hillUI.urgent(c, id); round(x, y, R); z.fillStyle = id === 'gate' ? '#1d5b52' : o ? '#2a1a0e' : '#6b5030'; z.fill(); z.strokeStyle = trip && trip.id === id ? '#fff2c8' : call ? '#d8341f' : '#3c2411'; z.lineWidth = call ? 26 : 12; z.stroke(); const m = pic(YD.hillUI.face(id)); if (m) { z.globalAlpha = o ? 1 : 0.35; z.drawImage(m, x - R * 0.75, y - R * 0.75, R * 1.5, R * 1.5); z.globalAlpha = 1; } }
+    z.fillStyle = '#ffd050'; z.strokeStyle = '#1a0f05'; z.lineWidth = 16; round(D.map[0] + me.x, D.map[1] + me.y, 78); z.fill(); z.stroke();
   }
-  function shutMap() { if (!big.hidden) { big.hidden = true; } }
+  // 양피지(assets/scene/townmap.webp) 위의 자리: 집마다 [가운데, 밑, 폭], 구역마다 [땅의 x, 그림의 x, 땅의 x, 그림의 x, 땅의 y, …]. 그림의 자리는 모두 %
+  const SPOT = { hall: [27, 32, 11], forge: [12, 50, 12], gate: [27, 52, 11], inn: [60, 43, 15], clinic: [81, 43, 10], tavern: [60, 72, 14], yard: [81, 72, 9], shop: [13, 79, 10], board: [39, 85, 9] };
+  const ZONE = { plaza: [410, 15, 1290, 39, 442, 30, 1078, 60], street: [165, 49, 1725, 91, 592, 45, 1005, 74], dock: [250, 9, 1540, 44, 0, 62, 552, 78] };
+  function atlas() {
+    const q = ZONE[at], put = (v, a, b, e, f) => b + ((v - a) / (e - a)) * (f - b), px = put(me.x, ...q.slice(0, 4)), py = put(me.y, ...q.slice(4)), x = (v) => `--x:${(v / 100).toFixed(4)}`, y = (v) => `--y:${(v / 100).toFixed(4)}`;
+    const cell = (id) => { const [a, b, w0] = SPOT[id]; return `<button type="button" class="sc-pick vm-h ${open(id) ? '' : 'shut'} at-${id}" data-vm="${id}" style="${x(a)};${y(b)};--w:${w0 / 100}" aria-label="${K.HOUSE[id][0]}">${house[id].pic ? `<img src="assets/vill/${house[id].pic}.webp" alt="" draggable="false">` : ''}<span>${YD.hillUI.label(c, id)}</span></button>`; };
+    YD.ui.modal(`<div class="sc tb in vm"><div class="sc-bg" style="background-image:url(assets/scene/townmap.webp)"></div>${keys(SPOT).map(cell).join('')}<i class="vm-me" style="${x(px)};${y(py)}">${me.h ? YD.art.head(me.h) : ''}</i><button type="button" class="sc-btn sc-x" data-vm="">닫기</button></div>`, 'full');
+  }
+  document.addEventListener('click', (e) => { const b = e.target.closest('#modal [data-vm]'); if (!b) return; const id = b.dataset.vm; YD.sound.play('click'); if (id && !open(id)) return YD.ui.toast(`${K.HOUSE[id][0]}: ${YD.hillUI.todo(c, id)} 열린다`); YD.ui.closeModal(); if (id) go(id); });
   // ---------- 누르기와 조이패드 ----------
   function local(e) { const p = YD.phone.point, r = cv.getBoundingClientRect(), o = YD.phone.phone && root.innerHeight > root.innerWidth ? p(r.right, r.top) : p(r.left, r.top), q = p(e.clientX, e.clientY); return [q[0] - o[0], q[1] - o[1]]; }
   const world = (q) => [q[0] / lay + X, q[1] / lay + Y], zoom = () => (cv.clientHeight + 70) / 720, pp = (e) => local(e).map((v) => v / zoom()); // 조이패드 판은 던전에서와 같은 크기로 보인다
@@ -208,11 +214,11 @@
   function arrows() { let x = 0, y = 0; held.forEach((k) => { x += KEY[k][0]; y += KEY[k][1]; }); const l = hyp(x, y); YD.pad.key(l && raf ? [x / l, y / l, slow ? 0.5 : 1] : null); }
   const typing = (e) => e.target.closest('input, textarea, select') || e.ctrlKey || e.metaKey || e.altKey;
   document.addEventListener('keydown', (e) => {
-    if (!raf || !cv.isConnected || busy || stuck() || typing(e)) return; if (KEY[e.code]) { e.preventDefault(); slow = e.shiftKey; if (!held.has(e.code)) { held.add(e.code); hush(); shutMap(); } return arrows(); } if (e.key === 'Shift') { slow = true; return arrows(); }
+    if (!raf || !cv.isConnected || busy || stuck() || typing(e)) return; if (KEY[e.code]) { e.preventDefault(); slow = e.shiftKey; if (!held.has(e.code)) { held.add(e.code); hush(); } return arrows(); } if (e.key === 'Shift') { slow = true; return arrows(); }
     if ((e.key === 'Enter' || e.key === ' ') && !e.target.closest('button')) { const b = doorway(); if (b && open(b.id) && (!YD.tutor.on || YD.tutor.house === b.id)) { e.preventDefault(); dim(() => enter(b.id)); } }
   });
   document.addEventListener('keyup', (e) => { if (e.key === 'Shift') { slow = false; arrows(); } if (held.delete(e.code)) arrows(); });
-  box.addEventListener('click', (e) => { const d = e.target.closest('[data-vt]'); if (d && d.dataset.vt === 'map') { YD.sound.play('click'); hush(); big.hidden = false; chart(true); } else if (d && d.dataset.vt === 'exit') { YD.sound.play('click'); trip = null; me.path = route(at, [me.x, me.y], D.exits[d.dataset.e].at); } else if (e.target.closest('.vt-big') && !e.target.closest('button')) shutMap(); });
+  box.addEventListener('click', (e) => { const d = e.target.closest('[data-vt]'); if (d && d.dataset.vt === 'map') { YD.sound.play('click'); hush(); atlas(); } else if (d && d.dataset.vt === 'exit') { YD.sound.play('click'); trip = null; me.path = route(at, [me.x, me.y], D.exits[d.dataset.e].at); } });
   // ---------- 돌리기 ----------
   const doorway = () => keys(house).map((id) => house[id]).find((h) => h.k === at && Math.abs(me.x - h.door[0]) < 36 && Math.abs(me.y - h.door[1]) < 30);
   function move(dt) {
@@ -232,16 +238,16 @@
     const o = String(Math.round(fade * 50) / 50); if (veil.style.opacity !== o) veil.style.opacity = o;
     if (!stuck()) { if (!busy) move(dt); folk.forEach((f) => live(f, dt)); } else { hold = null; if (drop && t < drop.t) drop.t = t + 0.7; if (held.size) { held.clear(); arrows(); } if (YD.pad.held) YD.pad.drop(); me.still = true; }
     const top = 40, want = [W > D.w ? D.w / 2 : Math.max(W / 2, Math.min(D.w - W / 2, me.x)), Math.max(H / 2 - top, Math.min(D.h - H / 2, me.y - H * 0.12))]; if (!cam) cam = want.slice(); const e = 1 - Math.exp(-dt * 5); cam[0] += (want[0] - cam[0]) * e; cam[1] += (want[1] - cam[1]) * e; X = cam[0] - W / 2; Y = cam[1] - H / 2;
-    draw(dt); hang(); if (said && ((said.t -= dt) < 0 || !folk.has(said.f.h.uid) || said.f.at !== at)) hush(); if ((mapT -= dt) < 0) { mapT = 0.25; chart(false); } cost = cost * 0.95 + (performance.now() - t0) * 0.05;
+    draw(dt); hang(); if (said && ((said.t -= dt) < 0 || !folk.has(said.f.h.uid) || said.f.at !== at)) hush(); if ((mapT -= dt) < 0) { mapT = 0.25; chart(); } cost = cost * 0.95 + (performance.now() - t0) * 0.05;
   }
   // 마을을 그릴 때마다 home-ui가 부른다. from: 방금 나온 집
   function wake(camp, slot, from) {
     const other = !c || c !== camp; if (!c || c.seed !== camp.seed) { folk.clear(); trips = -1; me.h = null; } c = camp; slot.replaceWith(box); hush(); trip = busy ? trip : null; if (other) { then = null; busy = false; trip = null; }
     cast(); const back = trips >= 0 && c.trips > trips, n = gone().length; if (from || other || back) { seat(from || 'gate'); fade = 1; if (!from && !back) { const p = snap('plaza', [850, 1112]); me.x = p[0]; me.y = p[1]; me.shut = null; } } label();
-    if (c.hill === undefined || c.hill > n) c.hill = n; if (n > c.hill) { drop = { i: c.hill, t: t + 1.1, hit: {} }; c.hill = n; } trips = c.trips; shutMap();
+    if (c.hill === undefined || c.hill > n) c.hill = n; if (n > c.hill) { drop = { i: c.hill, t: t + 1.1, hit: {} }; c.hill = n; } trips = c.trips;
     if (!raf) { last = performance.now(); raf = requestAnimationFrame(frame); }
   }
   const api = (YD.vill = { wake, go, tap, speak, house, route, grid, snap, sky: -1, get going() { return !!trip || busy || !me.still; }, get cost() { return cost; }, get walking() { return !me.still && cv.isConnected; }, get fast() { return !!me.run; },
     screen(x, y) { const r = cv.getBoundingClientRect(), k = r.width / W; return [r.left + (x - X) * k, r.top + (y - Y) * k]; }, // 시험 도구: 눕히지 않은 화면에서만 맞다
-    get state() { return { at, x: Math.round(me.x), y: Math.round(me.y), trip: trip && trip.id, busy, fade, path: me.path.length, run: me.run, big: !big.hidden, k: me.k }; }, get folk() { return [...folk.values()].map((f) => ({ k: f.k, name: f.name, at: f.at, x: Math.round(f.x), y: Math.round(f.y), sit: !!f.sit, hire: !!f.hire })); } });
+    get state() { return { at, x: Math.round(me.x), y: Math.round(me.y), trip: trip && trip.id, busy, fade, path: me.path.length, run: me.run, k: me.k }; }, get folk() { return [...folk.values()].map((f) => ({ k: f.k, name: f.name, at: f.at, x: Math.round(f.x), y: Math.round(f.y), sit: !!f.sit, hire: !!f.hire })); } });
 })(window);

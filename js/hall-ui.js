@@ -1,4 +1,4 @@
-// 용병단 본부: 방에 모인 사람과 물건을 눌러 고른다. 화면: room 방, man 용병 하나, send 파견, grow 넓히기, heir·flag·past는 guild-ui.js와 chapter-ui.js의 내용. 규칙은 guild.js (모양은 style-hall.css)
+// 용병단 본부: 방에 모인 사람과 물건을 눌러 고른다. 화면: room 방, man 용병 하나, send 파견, grow 넓히기. 공동 유산·깃발·기록의 벽은 inner-ui.js의 창. 규칙은 guild.js (모양은 style-hall.css)
 (function (root) {
   const YD = root.YD, G = YD.gear, K = YD.camp, U = YD.guild, { josa } = YD.util;
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -16,19 +16,14 @@
   const ICO = { cart: 'cart', field: 'dig', beacon: 'beacon', care: 'bandage', light: 'oil', song: 'hymn' };
 
   // ---------- 방 ----------
-  // 자리: 단장이 앞줄 가운데. 앞줄이 차면 나머지는 앞사람들 사이로 보이게 뒷줄에 선다(한가운데는 파견 지도 자리라 비운다). [가로 %, 앞줄인가]
-  function seats(n) {
-    const f = n <= 5 ? n : n < 10 ? 5 : n === 10 ? 6 : 8, wide = [0, 0, 28, 50, 66, 78, 82, 0, 87][f], front = Array.from({ length: f }, (_, i) => 50 + (f > 1 ? (i / (f - 1) - 0.5) * wide : 0)), off = (x) => Math.abs(x - 50);
-    const gaps = front.slice(1).map((x, i) => (x + front[i]) / 2).filter((x) => off(x) > 1);
-    return front.sort((p, q) => off(p) - off(q)).map((x) => [x, 1]).concat(gaps.sort((p, q) => off(q) - off(p)).slice(0, n - f).map((x) => [x, 0]));
-  }
-  const spot = (id, box, text, extra, cls) => `<button type="button" class="hl-spot ${cls || ''}" data-hall="${id}" style="--x:${box[0]};--y:${box[1]};--sw:${box[2]};--sh:${box[3]}"><span>${text}${extra || ''}</span></button>`;
+  // 물건 단추. box: 누르는 자리, at: 이름표 가운데 (모두 방 그림의 %)
+  const spot = (id, box, at, text, extra) => `<button type="button" class="hl-spot" data-hall="${id}" style="--x:${box[0]};--y:${box[1]};--sw:${box[2]};--sh:${box[3]};--lx:${((at[0] - box[0]) / box[2]) * 100}%;--ly:${((at[1] - box[1]) / box[3]) * 100}%"><span>${text}${extra || ''}</span></button>`;
   function hall(c) {
-    const cap = U.cap(c), here = c.roster.filter((h) => !h.away).sort((a, b) => (b === cap) - (a === cap) || c.party.includes(b.uid) - c.party.includes(a.uid)), at = seats(here.length), out = c.roster.length - here.length;
-    const more = U.slots(c) - out, can = more > 0 && here.length > YD.data.TOWN.partySize, L = YD.legacy, up = L.all(c).length < L.seats(c) && L.ready(c, K).length;
-    const folk = here.map((h, i) => { const [x, f] = at[i]; return `<button type="button" class="hl-man ${f ? 'front' : 'back'} ${x > 52 ? 'l' : ''}" style="--x:${x}" data-t="meet" data-v="${h.uid}" aria-label="${esc(h.name)}, ${h.role}"><span class="fg-sh"></span>${YD.forgeUI.stand(h)}${U.marked(h) ? '<i class="hl-q">!</i>' : ''}<span class="hl-n">${h === cap ? '<b>★ 단장</b> ' : ''}${esc(h.name)}</span></button>`; }).join('');
-    return `<div class="hl-flag">${YD.guildUI.banner(c.flag)}</div>${spot('heir', [2, 21, 17, 29], '공동 유산', `<small>${L.all(c).length} / ${L.seats(c)}</small>${up ? '<i>!</i>' : ''}`)}${spot('flag', [44, 8, 12, 19], '명성과 깃발', '', 'low')}${spot('send', [38.5, 35, 24, 9], '파견', can ? `<i>${more}</i>` : out ? `<small>${out}명 나감</small>` : '')}${spot('past', [64, 29, 16, 10], '지난 이야기')}${spot('wall', [82, 27, 16, 25], '기록의 벽')}
-      <div class="hl-folk ${here.length > 10 ? 'many' : ''}">${folk}</div><div class="hl-top"><span>용병 ${c.roster.length} / ${U.seats(c)}</span>${U.nextHall(c) ? '<button type="button" data-hall="grow">본부 넓히기</button>' : ''}</div>`;
+    const cap = U.cap(c), here = c.roster.filter((h) => !h.away), out = c.roster.length - here.length;
+    const more = U.slots(c) - out, can = more > 0 && here.length > YD.data.TOWN.partySize, L = YD.legacy, up = L.all(c).length < L.seats(c) && L.ready(c, K).length, n = `<span>용병 ${c.roster.length} / ${U.seats(c)}</span>`;
+    const folk = here.map((h) => `<button type="button" class="hl-p ${h === cap ? 'cap' : ''}" data-t="meet" data-v="${h.uid}" aria-label="${esc(h.name)}, ${h.role}">${U.marked(h) ? '<i class="hl-q">!</i>' : ''}<span class="hl-n">${h === cap ? '<b>★</b> ' : ''}${esc(h.name)}</span></button>`).join('');
+    return `<div class="hl-flag">${YD.guildUI.banner(c.flag)}</div>${spot('heir', [8, 9, 21, 40], [18.4, 29.5], '공동 유산', up ? '<i>!</i>' : '')}${spot('flag', [44, 3, 12, 28], [50, 28.4], '명성과 깃발')}${spot('send', [35, 32, 32, 20], [51, 40.6], '파견', can ? `<i>${more}</i>` : out ? `<small>${out}명 나감</small>` : '')}${spot('past', [71, 9, 20, 36], [81.6, 36.6], '기록의 벽')}
+      <canvas class="rf-all"></canvas><div class="hl-folk">${folk}</div>${U.nextHall(c) ? `<button type="button" class="rm-do" data-hall="grow">${n}<b>본부 넓히기</b></button>` : `<div class="rm-do">${n}</div>`}`;
   }
 
   // ---------- 용병 하나 ----------
@@ -63,22 +58,20 @@
     if (!n) { S.view = 'room'; return hall(c); }
     return `${hall(c)}<div class="hl-ask"><div><b>본부를 넓힌다</b><p>용병 ${n.seats}명까지 함께할 수 있다. 파견과 공동 유산 자리도 하나씩 늘어난다.</p><p><span class="${c.silver < n.silver ? 'down' : ''}">은화 ${c.silver}/${n.silver}</span>${X.need(n.mat)}</p></div><button type="button" data-hall="room">취소</button><button type="button" class="main" data-t="hall">진행</button></div>`;
   }
-  const SUB = { heir: '공동 유산', flag: '명성과 깃발', past: '지난 이야기' };
   function show(c, h, X) {
     if (S.view === 'man' && !h) S.view = 'room';
-    const v = S.view, body = v === 'man' ? man(c, h, X) : v === 'send' ? send(c) : v === 'grow' ? grow(c, X) : SUB[v] ? `<h3 class="hl-h">${SUB[v]}</h3><div class="hl-sub">${v === 'past' ? YD.chapterUI.room(c) : YD.guildUI[v](c, h, X)}</div><div class="fg-foot"><button type="button" class="main" data-hall="room">돌아가기</button></div>` : hall(c);
+    const v = S.view, body = v === 'man' ? man(c, h, X) : v === 'send' ? send(c) : v === 'grow' ? grow(c, X) : hall(c);
     return `<div class="fg hl v-${v}">${body}</div>`;
   }
   document.addEventListener('click', (e) => {
     const t = e.target.closest('[data-hall]'), c = YD.townUI.campaign;
     if (!t || !c) return;
     const { hall: act, v } = t.dataset;
-    if (act === 'wall') { YD.sound.play('click'); return YD.guildUI.wall(); }
     if (act === 'send' && S.view === 'send') {
       if (t.getAttribute('aria-disabled') === 'true') return YD.ui.toast(t.parentNode.querySelector('p').textContent);
       const r = U.send(c, S.job, S.by); YD.ui.toast(r.text); YD.sound.play(r.ok ? 'buy/hire' : 'click'); S.by = null; return YD.townUI.touch();
     }
-    YD.sound.play('click');
+    YD.sound.play('click'); if (act === 'heir' || act === 'flag' || act === 'past') return YD.innerUI.open(act);
     if (act === 'recall') U.recall(c, v); else if (act === 'job') S.job = v; else if (act === 'by') S.by = S.by === v ? null : v; else S.view = act;
     YD.townUI.touch();
   });

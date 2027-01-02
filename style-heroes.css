@@ -2,8 +2,8 @@
 .tags .quirk { font-weight: 600; } .tags .quirk.good { border-color: #86a66a; background: #22301a; } .tags .quirk.bad { border-color: #b0705a; background: #3a1d15; }
 .up { color: #b7dd96; } .down { color: #ff9f88; }
 .mini, .sheet .pic { position: relative; } .lv { position: absolute; right: -4px; bottom: -4px; min-width: 20px; padding: 0 3px; text-align: center; font-style: normal; font-weight: 700; font-size: 14px; line-height: 19px; color: #15110e; background: #cdb684; border: 1px solid #15110e; border-radius: 50%; }
-.habits { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr; gap: 6px; max-height: 176px; overflow-y: auto; } .deals .habits button, .habits p { margin: 0; padding: 5px 10px; font-size: 15px; line-height: 1.3; text-align: left; } .deals .habits button small { float: none; display: block; } .deals .habits button i { display: block; margin: 0; } .habits .good { color: #b7dd96; } .habits .bad { color: #ff9f88; } .habits p { border: 1px solid #4a4234; } .habits .firm { border: 1px solid #86a66a; background: #1a2414; } .habits p small { display: block; color: var(--dim); }
-.care:has(.habits) .deals { grid-template-columns: 1fr 1fr; }
+.habits { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr; gap: 6px; max-height: 176px; overflow-y: auto; } .habits p { margin: 0; padding: 5px 10px; font-size: 15px; line-height: 1.3; text-align: left; }   .habits .good { color: #b7dd96; } .habits .bad { color: #ff9f88; } .habits p { border: 1px solid #4a4234; } .habits .firm { border: 1px solid #86a66a; background: #1a2414; } .habits p small { display: block; color: var(--dim); }
+
 .itch { color: #ffb08f; font-weight: 600; } .itchspot circle { fill: #a3231a; stroke: #15110e; stroke-width: 2; } .itchspot text { fill: #fff; font-size: 14px; font-weight: 700; text-anchor: middle; }
 .grade { display: inline-block; white-space: nowrap; font-style: normal; font-size: 12px; padding: 0 5px; border: 1px solid #7d725c; color: #cfc4a8; } .grade.g1 { border-color: #5f9db0; color: #a8dcec; } .grade.g2 { border-color: #d59a3a; color: #ffcf7d; }
 .trinkets.worn { max-height: none; overflow: visible; } .trinkets .hole { grid-column: auto; margin: 0; display: grid; place-items: center; min-height: 40px; border: 2px dashed #6b5a3c; } .trinkets .pairs { margin: 0; color: #ffcf7d; }
@@ -11,13 +11,13 @@
 .yard .more { display: grid; gap: 6px; margin-top: 10px; } .yard .more button { padding: 5px 10px; font-size: 16px; } .yard .more small { margin-left: 8px; color: var(--amber); }
 .choices .sel { border-image-source: url(assets/ui/w_sel.webp); } .dress img { display: block; height: 250px; margin: 0 auto; object-fit: contain; } .dress button { text-align: center !important; }
 .fig .idle.on, .fig .attack.on { visibility: hidden; } .masked .fig .idle:not(.on) { visibility: hidden; } .masked:not(.striking):not(.reeling) .fig .idle.on { visibility: visible; }
-.masked.striking .fig .attack:not(.on) { visibility: hidden; } .masked.striking:not(.reeling) .fig .attack.on { visibility: visible; } .striking:not(.masked) .fig .attack.on { visibility: hidden; }
+  
 .skills.n8 { grid-template-columns: repeat(8, 1fr); } .skills.n8 .skill > b { white-space: normal; }
 /* 명단: 긴 이름이 칸을 밀지 않게 */
-.people { grid-template-columns: minmax(0, 1fr); } .row-hero { min-width: 0; } .row-hero .info > b { overflow: hidden; text-overflow: ellipsis; }
+  
 /* 돌보는 칸: 할 일이 많으면 그 안에서만 넘겨 본다 */
-.care:has(.habits), .care:has(.trinkets.worn) { grid-template-rows: minmax(0, 1fr); } .care:has(.habits) .deals, .care:has(.trinkets.worn) .deals, .care:has(.habits) .state, .care:has(.trinkets.worn) .state { max-height: 100%; overflow-y: auto; align-content: start; }
-.care:has(.habits) .deals { grid-template-columns: repeat(3, 1fr); } .habits { max-height: none; overflow: visible; } .trinkets.held { max-height: none; overflow: visible; } .care:has(.habits) .deals, .care:has(.trinkets.worn) .deals { gap: 7px; } .care:has(.habits) .deals > button, .care:has(.trinkets.worn) .deals > button { padding: 7px 12px; font-size: 17px; }
+.care:has(.habits), .care:has(.trinkets.worn) { grid-template-rows: minmax(0, 1fr); } .care:has(.habits) .state, .care:has(.trinkets.worn) .state { max-height: 100%; overflow-y: auto; align-content: start; }
+ .habits { max-height: none; overflow: visible; } .trinkets.held { max-height: none; overflow: visible; }  
 #map .itchspot circle { fill: #b32a1e; stroke: #15110e; stroke-width: 1.5; } #map .itchspot text { fill: #fff; font-size: 13px; }
-html:not(.phone) .choices.camp .by-role { padding-right: 62px; } .wagon button { line-height: 1.2; } .wagon .grade { font-size: 11px; }
+ .wagon button { line-height: 1.2; } .wagon .grade { font-size: 11px; }
 @media (max-height: 800px) { html:not(.phone) .wares:has(~ .wagon) .ware { padding-top: 7px; padding-bottom: 7px; } html:not(.phone) .choices.camp { gap: 5px; } html:not(.phone) .choices.camp button { padding-top: 5px; padding-bottom: 5px; line-height: 1.3; } }

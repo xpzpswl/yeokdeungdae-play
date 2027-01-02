@@ -1,8 +1,6 @@
 /* 장비끼리의 인연: 금실로 이은 두 장비 */
 .ti-pair { display: inline-flex; align-items: center; flex: none; } .ti-pair > i { width: 16px; height: 0; margin: 0 -3px; border-top: 3px dashed #f0c55e; z-index: 1; filter: drop-shadow(0 0 3px #f0c55e); } .ti-pair.off > i { border-color: #786a4c; filter: none; } .ti-pair .g-i { margin: 0; } .ti-pair .icon { flex: none; }
-.ti-row.ti-row { display: flex; align-items: center; gap: 12px; width: 100%; margin: 6px 0; padding: 8px 11px; text-align: left; border: 2px solid #6b5a35; border-image: none; border-radius: 6px; background: #1b1710; color: #e9dfc8; }
-.ti-row.on { border-color: #f0c55e; background: #2b220f; } .ti-row > span:not(.ti-pair) { flex: 1; min-width: 0; } .ti-row b { display: block; font: 700 19px/1.2 var(--brush); color: #cdb98a; } .ti-row.on b { color: #ffd97c; } .ti-row em { display: block; font-style: normal; } .ti-row small { display: block; color: #b3a78d; font-size: 13.5px; } .ti-row .ti-n { flex: none; color: #ffd97c; }
-.ti-bar { display: block; height: 6px; margin-top: 4px; background: #0b0908; border: 1px solid #4d4430; } .ti-bar i { display: block; height: 100%; background: #f0c55e; }
-.g-i.tied { outline: 2px solid #f0c55e; outline-offset: 1px; box-shadow: 0 0 8px #f0c55e88; } .ti-tag { text-decoration: none; padding: 0 5px; border: 1px solid #f0c55e; border-radius: 3px; color: #ffd97c; }
+
+.g-i.tied { outline: 2px solid #f0c55e; outline-offset: 1px; box-shadow: 0 0 8px #f0c55e88; } 
 .arm.tied { box-shadow: 0 -3px 0 #f0c55e, 0 -3px 9px #f0c55e77; }
 .g-plate.tie { border-color: #f0c55e; background: #2b220ff0; } .g-plate.tie b { color: #ffd97c; } .g-plate.tie small { white-space: normal; }

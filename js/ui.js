@@ -381,66 +381,19 @@
     if (f) f.focus({ preventScroll: true });
   }
   // 지금 창 위에 덮어 연다. closeHelp가 되돌린다
-  function over(html, cls) { if (!$('modal').hidden && !$('modal').querySelector('.gw')) modalKeep = $('modal').innerHTML; modal(html, cls); }
+  function over(html, cls) { if (!$('modal').hidden && !$('modal').querySelector('.gb-line')) modalKeep = $('modal').innerHTML; modal(html, cls); }
   function closeModal() { $('modal').hidden = true; $('modal').innerHTML = ''; }
 
   const fixedSeed = () => Number(new URLSearchParams(location.search).get('seed'));
   const showTitle = () => YD.titleUI.show();
-  function showHelp() {
-    if (!$('modal').hidden) modalKeep = $('modal').innerHTML;
-    const keys = TOUCH ? '' : ' 키보드로는 <kbd>1</kbd>–<kbd>9</kbd>로 장비와 기술을 고르고, <kbd>Enter</kbd> 사용, <kbd>Esc</kbd> 취소, <kbd>E</kbd> 턴 종료입니다.';
-    const how = `사람을 누르면 양옆에 기술이 펼쳐집니다. 기술을 고른 뒤, 징표가 뜬 대상을 누릅니다. 네 명이 <b>행동력</b>을 나눠 쓰고, 누가 먼저 움직일지는 마음대로 정합니다. 한 사람이 한 차례에 무기 한 번, 방어구 한 번을 쓸 수 있습니다. <b>막는 기술을 쓰면 그 사람의 차례는 끝납니다.</b> 공격하고 나서 행동력이 남으면 막아도 됩니다. 「턴 종료」를 누르면 적이 움직입니다.${keys}`;
-    const foe = '적의 머리 위에 다음에 할 행동과 피해가 보입니다. 누르면 자세한 설명이 나옵니다. 전열은 1·2열, 후열은 3·4열입니다. 몸에 붉은 테두리가 생긴 적은 센 공격을 준비하는 중입니다.';
-    const G = YD.gear, part = (t, x) => `<section><h3>${t}</h3><p>${x}</p></section>`;
-    modal(`<h2>조작과 규칙</h2><div class="help">
-      ${part('무엇을 하나', '던전에서 재료를 모아 장비를 만들고, 더 깊이 내려갑니다. 던전의 주인을 쓰러뜨리면 「보스의 흔적」을 얻고, 셋을 모으면 레이드 보스에게 도전할 수 있습니다. 전설 장비는 레이드 보스의 재료로만 만듭니다. 기한은 따로 없습니다.')}
-      ${part('장비', `무기에는 기술이 둘, 방어구에는 하나 붙어 있습니다. 영웅과 전설 무기에는 하나 더 있습니다. 무기와 방어구는 계열이 맞아야 장착할 수 있습니다. 「전용」이라고 적힌 장비는 그 직업만 장착합니다. 장신구는 누구나 장착할 수 있습니다. 빈칸이 있으면 낡은 기본 장비로 싸웁니다. 등급은 ${G.RARE.map((r) => `<b class="${r.cls}">${r.name}</b>`).join(', ')} 순입니다.`)}
-      ${part('계열', Object.values(G.LINES).map((l) => `<b>${l.name}</b> ${l.jobs.map((k) => D.HEROES[k].role).join(', ')}`).join('<br>'))}
-      ${part('대장간', '만들 때 종류는 고를 수 있지만 등급과 옵션은 운입니다. 강화에 실패해도 재료만 잃습니다. 필요 없는 장비는 분해해서 쇳조각으로 바꿉니다. 「한꺼번에 분해」를 눌러도 누가 써서 이력이 남은 장비와 이름 있는 장비는 남습니다. 옵션은 하나씩 다시 뽑을 수 있습니다.')}
-      ${part('이력과 칭호', `장비에는 1대 주인부터 누가 쓰다가 어떻게 쓰러졌는지 다 남고, 그 이력에 따라 장비가 바뀝니다. 무엇을 이뤄야 바뀌는지는 던전에서 줍는 <b>비전서</b>에 적혀 있습니다. 접두사는 세 쪽, 칭호는 한 쪽입니다. 비전서를 다 모으고 조건을 채우면 「이름 새기는 집」의 노인이 장비를 깨워 줍니다. 비전서를 줍기 전에 한 일도 쳐 줍니다. 장비가 떨리면 이미 뭔가를 이룬 것입니다. 깨어난 무기는 두 번째 기술이 전용 기술로 바뀝니다. 영웅 등급부터는 「이름 새기는 집」에서 이름도 새길 수 있습니다.`)}
-      ${part('마지막 기억', `용병이 죽으면 가장 아끼던 장비 하나에 마지막 기억이 남습니다. 어떻게 쓰러졌는지, 어떻게 싸웠는지 둘 중 하나만 골라 마을에서 새깁니다. 장비 하나에 ${YD.memory.MAX}개까지 또렷하게 남고, 넘치면 가장 오래된 기억부터 흐려집니다. 두고 온 장비에 남은 기억은 되찾아야 새길 수 있습니다.`)}
-      ${part('강한 공격 막기', `붉은 테두리가 생긴 적의 공격을 막는 기술로 받아 내면 다음 턴 행동력이 ${D.RULES.ward.pow} 늘어납니다(한 턴에 한 번). 막힌 적은 비틀거려서, 다음 한 대를 ${D.RULES.ward.reel * 100}% 더 아프게 맞습니다.`)}
-      ${part('설욕', `앞 주인을 쓰러뜨린 적에게는 그 장비를 지닌 용병의 피해가 ${YD.heir.DMG * 100}% 늘어납니다. 그 적을 쓰러뜨리면 이력에 설욕이 남고 스트레스가 ${YD.heir.CALM} 줄어듭니다.`)}
-      ${part('유품을 차지한 괴물', `장비를 던전에 두고 오면 그중 가장 값진 하나를 괴물이 차지합니다. 용병이 어떤 적에게 쓰러졌는지에 따라 괴물이 달라지고, 지도에 얼굴이 보입니다. 이 장비는 사라지지 않지만 싸워서 이겨야 되찾습니다. 탐험을 다녀올 때마다 괴물이 세집니다(${YD.thief.MAX}단계까지). 되찾은 장비는 그 종류의 적에게 주는 피해가 ${Math.round(YD.thief.WON * 100)}% 늘고, 이력에 괴물도 적힙니다. 장비를 잃지 않는 쉬움에서는 나오지 않습니다.`)}
-      ${part('유품 되살리기', `앞 주인이 쓰러졌거나 졸업한 장비는 대장간에서 되살릴 수 있습니다. 같은 계열의 더 좋은 장비를 하나 녹여 넣으면 유품의 등급이 그만큼 오릅니다. 기억과 이력, 강화는 그대로 남고 녹인 장비는 사라집니다. 은화는 고급 ${YD.revive.PRICE[1]}, 희귀 ${YD.revive.PRICE[2]}, 영웅 ${YD.revive.PRICE[3]}이 듭니다. 용병이 지금 쓰는 장비도 녹일 수 있습니다.`)}
-      ${part('은화 쓸 곳', `대장간, 잡화점, 선술집, 여관, 치료소에서 오른쪽 위 단추를 누르면 은화로 그 집을 세 단계까지 손볼 수 있습니다. 강화 성공률이 오르거나, 더 좋은 장비가 떠내려오거나, 의뢰 보수가 늘거나, 돌아왔을 때 더 많이 낫습니다. 던전에서 영영 잃은 유품은 잡화점에 떠내려오기도 합니다. 탐험 ${YD.purse.KEEP}번 안에 되사지 않으면 팔려 갑니다.`)}
-      ${part('큰 의뢰와 수집가', `선술집에는 탐험 몇 번에 걸쳐 해내는 큰 의뢰가 하나씩 붙습니다. 작은 의뢰와 함께 맡을 수 있고, 깊은 곳까지 간 용병단일수록 보수가 많습니다. 가끔 들르는 수집가는 기억이 새겨진 유품을 팔고, 찾는 장비가 창고에 있으면 한 점을 비싸게 삽니다. 수집가에게 판 장비는 되찾을 수 없습니다.`)}
-      ${part('장비 승급', `+${YD.gear.UP_MAX}까지 강화하고 오래 함께한 장비는 대장간에서 딱 한 번 승급할 수 있습니다. 필요한 세월은 일반 ${YD.rise.AT[0]}, 고급 ${YD.rise.AT[1]}, 희귀 ${YD.rise.AT[2]}입니다. 승급하면 이름과 이력은 그대로 두고 등급이 오릅니다. 옵션도 하나 늘고, +${YD.rise.TOP}까지 강화할 수 있습니다. 처음부터 영웅인 장비는 승급하지 않는 대신 무기 기술이 하나 더 있고, 상위 접두사가 깨어난 채 세월 ${YD.rise.DEEP}을 채우면 노인이 +${YD.rise.BORN}까지 벼려 줍니다. 전설은 레이드에서만 얻습니다.`)}
-      ${part('본부의 공동 유산', `오래 싸운 장비를 용병단 본부에 모시면 함께 떠나는 네 명이 모두 도움을 받습니다. 장비의 세월은 돌파, 처치, 거쳐 간 주인, 이룬 유언으로 쌓이고, ${YD.legacy.AT[0]}부터 모실 수 있습니다. ${YD.legacy.AT[1]}과 ${YD.legacy.AT[2]}에서 효과가 커집니다. 어떤 효과가 나는지는 장비가 겪은 일에 달렸고, 같은 종류는 하나만 듣습니다. 자리는 하나로 시작해 본부를 넓힐 때마다 하나씩 늘어납니다. 모신 장비는 잃을 일이 없고, 언제든 다시 꺼낼 수 있습니다.`)}
-      ${part('아끼는 장비, 꺼리는 장비', `용병마다 성격이 달라서 같은 장비도 좋아하거나 싫어합니다. 아끼는 장비를 지니면 스트레스를 덜 받고 명중이 오릅니다. 꺼리는 장비를 지니면 스트레스를 더 받고 명중이 떨어집니다. 꺼리는 장비라도 지니고 ${YD.heart.TAME}번 돌파하면 손에 익어서 피해가 오릅니다. ${YD.heart.MATE}번 이상 함께 다닌 동료가 남기고 떠난 장비는 성격과 상관없이 아낍니다. 주인을 넷 이상 떠나보낸 장비는 웬만한 용병이 다 꺼립니다. 성격은 부두와 대장간에서 볼 수 있습니다.`)}
-      ${part('전 주인의 유언', `용병이 죽으면 가장 아끼던 장비에 부탁 하나가 남습니다. 다음 주인이 그 장비를 지니고 이뤄 주면 장비에 작은 힘이 깃들고, 은화 ${YD.will.PAY.silver}, 남은 불씨 ${YD.will.PAY.spark}, 명성 ${YD.will.PAY.fame}을 얻습니다. 장비를 지닌 용병의 스트레스도 ${YD.will.PAY.calm} 줄어듭니다. 주인이 또 바뀌어도 이룬 만큼은 그대로입니다. 이룬 유언의 힘은 장비 하나에 최근 ${YD.will.MAX}개까지 남습니다.`)}
-      ${part('장비끼리의 인연', `한 사람이 두 장비를 함께 지니고 탐험을 다녀오면 둘이 가까워집니다. 돌파하면 더 빨리 가까워지고, 친밀도가 ${YD.tie.AT[0]}가 되면 짝이 됩니다. 무엇을 함께 겪었는지에 따라 인연의 종류가 달라집니다. 친밀도가 ${YD.tie.AT[1]}가 되면 깊은 인연이 되어 효과가 커집니다. 한 사람이 짝을 함께 장착해야 깨어나고, 주인이 바뀌어도 인연은 남습니다. 짝을 빼앗겼다면 남은 장비를 지니고 가세요. 그 괴물에게 주는 피해가 ${Math.round(YD.tie.CALL * 100)}% 늘어납니다.`)}
-      ${part('도망 주사위', '주사위 둘을 굴려 7 이상이면 달아납니다. 도적이 살아 있으면 +1, 등불이 60 이상이면 +1입니다. 달아날 때 죽은 동료 한 사람마다 장비를 1점씩 챙기고, 10 이상이면 2점씩 챙깁니다. 실패하면 차례를 날리고 스트레스가 오릅니다. 싸워서 이기면 모두 챙깁니다.')}
-      ${part('전멸', Object.values(YD.camp.MODES).map((m) => `<b>${m.name}</b> ${m.desc}`).join('<br>'))}
-      ${part('유품의 꿈', '가장 깊은 곳까지 다녀오면 봉인의 틈에 「번외」가 열립니다. 버프를 모으며 9층까지 내려갑니다. 같은 갈래의 버프를 3개 모으면 모음 효과가 켜집니다. 져도 용병과 장비를 잃지 않습니다.')}
-      ${part('걸어서 둘러보기', '던전은 바닥을 눌러 걸어 다닙니다. 설정의 게임플레이에서 이동 조작을 조이패드로 바꾸면 화면을 누른 채 미는 쪽으로 걷고, 끝까지 밀면 뜁니다. 갈 때마다 방과 길이 바뀝니다. 문이나 물건 곁에 서면 아이콘이 뜨고, 누르면 들어가거나 뒤집니다. 걸을수록 등불이 줄고, 어두우면 스트레스가 오르고 습격당하기도 합니다. 잠든 괴물 곁에서 오래 움직이거나 물에서 첨벙대면 깨어납니다. 깨기 전에 먼저 치면 기습입니다. 서성이는 괴물은 등 뒤에서 다가가면 들키지 않습니다. 길목의 적을 쓰러뜨리면 돌파입니다.')}
-      ${part('밧줄로 내려가기', '다른 던전은 밧줄을 타고 한 층씩 내려갑니다. 새로운 층으로 갈 때마다 밧줄을 하나 쓰고, 밧줄은 방에서 찾습니다. 어두운 방에서는 비출 곳을 누르면 등불을 씁니다. 비출수록 어둠이 다가오고, 가까워질수록 모두의 스트레스가 더 오르고 다음에 비출 때 습격당하기도 쉽습니다. 방을 나가도 그대로 따라오고, 싸워 이기면 조금 물러납니다. 잠든 무리를 찾으면 먼저 치거나 그냥 둘 수 있습니다. 먼저 치면 기습이지만, 어둠이 가까울수록 다가가다 들키기 쉽습니다. 던전마다 규칙이 하나씩 있습니다. 왼쪽 위 이름표를 누르면 다시 볼 수 있습니다. 맨 아래에 있는 적을 쓰러뜨리면 돌파입니다.')}
-      ${part('레이드와 짐', `레이드는 들어가면 바로 보스와 싸웁니다. 도망치면 마을로 돌아오고, 들어갈 때 쓴 보스의 흔적 ${YD.camp.TRACE}개는 돌려받지 못합니다. 장비는 6점까지 들고 다닐 수 있고, 넘치면 가장 못한 것이 쇳조각이 됩니다.`)}
-      <section class="jobhelp"><h3>직업의 손길</h3><p>빈 통로에 놓인 물건은 누르면 쓰고, 그냥 걸으면 지나칩니다. 맞는 직업은 반드시 성공하고, 다른 사람은 45%쯤입니다.</p><ul>${Object.values(Lab.JOBS).map((o) => `<li><b>${D.HEROES[o.job].role}</b> ${o.title}: ${o.gain}<br><small>데려가면 ${Lab.PERK[o.job]}</small></li>`).join('')}${Object.values(Lab.DUOS).map((o) => `<li><b>${o.pair.map((k) => D.HEROES[k].role).join(' + ')}</b> ${o.verb}: ${o.gain}</li>`).join('')}</ul></section>
-      ${part('전투', how)}
-      ${part('적의 예고', foe)}
-      ${part('열과 시체', '1열이 맨 앞이고, 기술마다 쓸 수 있는 열과 닿는 열이 다릅니다. 죽은 적은 시체로 남아 열을 막습니다. 다음 턴부터 악취를 풍겨 우리 쪽 1·2열의 스트레스를 올리고, 3턴 뒤에는 터져서 양옆의 적과 우리 쪽 1·2열을 부식시킵니다. 그 전에 부수면 터지지 않습니다. 치명타나 출혈, 부식으로 죽이면 시체가 남지 않습니다.')}
-      ${part('사경', `체력이 0이 되면 사경에 빠집니다. 움직일 수는 있지만 피해 −${-D.RULES.doorMod.dmg * 100}%, 명중 ${D.RULES.doorMod.acc}, 속도 ${D.RULES.doorMod.speed}이고, 피해를 입을 때마다 죽을 수 있습니다. 다칠 때마다 주사위 2개를 던지고, 합이 첫 번째 사경은 ${D.RULES.doorNeed[0]}, 두 번째는 ${D.RULES.doorNeed[1]}, 세 번째부터는 ${D.RULES.doorNeed[2]} 이상이면 버팁니다. 장비와 단장이 주는 「버틸 확률」은 모두 합쳐 10%마다 주사위에 +1이 됩니다. 조금이라도 치료하면 벗어나지만, 사경에 빠진 횟수는 전투가 끝날 때까지 남습니다.`)}
-      ${part('죽음의 그림자', `사경에 빠질 때마다 1씩, 한 탐험에 많아야 ${YD.guild.SHADE.trip}까지 쌓이고 마을로 돌아와도 그대로입니다. 1마다 버틸 확률이 ${YD.guild.SHADE.step}%씩 떨어집니다. 던전에서 드물게 나오는 「저주 해제 주문서」를 치료소에 가져가면 1 옅어집니다. 쉬움에서는 탐험을 한 번 쉬어도 1 옅어집니다. ${YD.guild.SHADE.ask}가 되면 더는 지울 수 없고 단장이 이제 졸업하라고 권합니다. 남겠다고 하면 버틸 확률 −${YD.guild.SHADE.deep}%, 피해 +${YD.guild.SHADE.dmg * 100}%이고, ${YD.guild.SHADE.max}이 되면 사경에 빠지는 순간 죽습니다.`)}
-      ${part('단장', `함께 내려간 단장은 살아 있는 동안 모두에게 도움을 줍니다. ${Object.keys(YD.guild.LEAD).map((k) => `<b>${YD.gear.LINES[k].name}</b> ${YD.guild.LEAD[k].text.replace('함께 간 모두 ', '')}`).join(', ')}.`)}
-      ${part('용병단', `탐험을 돌파하면 명성이 오르고, 이름이 알려질수록 부두에 좋은 용병이 찾아옵니다. 본부에서 쉬는 용병을 파견 보내면 다음 탐험이 끝날 때 돌아옵니다. 맞는 계열이면 ${YD.guild.ODDS[1]}%, 아니면 ${YD.guild.ODDS[0]}% 확률로 성공합니다. 졸업한 용병은 가끔 찾아와 신입 한 명을 가르쳐 줍니다.`)}
-      ${part('스트레스', '적에게 맞거나 어둠이 다가오면 오르고, 세게 맞으면 더 오릅니다. 우리가 치명타를 터뜨리거나 모닥불에서 쉬거나 찻잎을 쓰면 내려갑니다. 100이 되면 대개 무너져서 멋대로 행동하고, 드물게 각성합니다. 200이 되면 심장마비로 사경에 빠지고, 이미 사경이면 죽습니다.')}
-      ${part('등불', '밝을수록 안전하고 기습하기도 쉽습니다. 기습하면 적의 대열이 뒤엉키고 절반이 기절한 채 시작합니다. 기습당하면 우리 대열이 뒤엉키고 적이 먼저 덤빕니다. 어두울수록 적이 세지지만 치명타가 잘 터지고 보상도 늘어납니다.')}
-      ${part('저장', '마을에서든 탐험이나 전투 중이든, 행동할 때마다 자동으로 저장됩니다. 저장 칸은 셋입니다.')}</div>
-      <div class="row"><button type="button" class="main" data-do="closeHelp">닫기</button>${YD.townUI.campaign && document.body.dataset.mode ? '<button type="button" data-do="title">타이틀로</button>' : ''}</div>`, 'wide');
-  }
+  const showHelp = () => over(YD.bookUI.help(), 'full');
   function closeHelp() {
     if (modalKeep) { $('modal').innerHTML = modalKeep; modalKeep = null; } else closeModal();
   }
   function showEvent() {
-    const ev = Lab.view(run), r = run.event.result;
+    const ev = Lab.view(run);
     if (ev.camp) return YD.restUI.camp(run, ev);
-    const pic = ev.pic ? `<img class="ev-pic" src="assets/scene/prop_${ev.pic}.webp" alt="">` : '', wide = ev.pic ? 'pictured' : '';
-    if (r) modal(`${pic}${r.sprung ? '<p class="over trapped">함정에 걸렸다!</p>' : ''}<h2>${ev.title}</h2>${r.itch ? `<p class="itch">${esc(r.itch)}</p>` : ''}<p>${r.text}</p>${r.notes.length ? `<ul class="notes">${r.notes.map(YD.restUI.note).join('')}</ul>` : ''}<div class="row"><button type="button" class="main" data-do="continue">확인</button></div>`, wide);
-    else modal(`${pic}${ev.trap ? '<p class="over">함정을 알아챘다</p>' : ''}<h2>${ev.title}${ev.camp ? ` <small class="left">여유 ${'●'.repeat(ev.camp.left)}${'○'.repeat(3 - ev.camp.left)}</small>` : ''}</h2><p>${ev.text}</p>${HU.warn(run)}<div class="choices ${ev.camp ? 'camp' : ''}">${ev.choices.map((c, i) => {
-      const no = R.choiceBlocked(run, c);
-      return `<button type="button" data-choice="${i}" ${no ? 'disabled' : ''} class="${c.role ? 'by-role' : ''}">${c.role && !no ? YD.art.face(c.role) : ''}<b>${c.role ? `[${D.HEROES[c.role].role}] ` : ''}${c.label}</b><small>${c.hint}${no ? ` (${no})` : ''}</small></button>`;
-    }).join('')}</div>${X().toolRow(run)}`, ev.camp ? 'wide' : wide);
+    YD.eventUI.show(run, ev);
   }
   const matIcon = (t) => { const k = Object.keys(YD.gear.MAT).find((x) => t.startsWith(YD.gear.MAT[x].name)); return k ? YD.art.icon(YD.gear.MAT[k].ico) : t.startsWith('은화') ? YD.art.icon('silver') : ''; };
   // 전투 승리 화면에서 고르게 한다. 새 장비가 먼저, 그다음이 유물. 자세한 글은 눌러야 펼친다
@@ -616,7 +569,7 @@
     },
     help: showHelp, closeHelp,
     walk() { askRetreat = false; walking = !walking; drawPanel(); },
-    log() { over(`<div class="logall">${logHtml(logLines.slice(-80))}</div><div class="row"><button type="button" class="main" data-do="closeHelp">닫기</button></div>`, 'wide'); const l = document.querySelector('.logall'); l.scrollTop = l.scrollHeight; },
+    log() { over(YD.bookUI.record(logLines.slice(-400).map((x) => ({ text: nick(x.text), tone: x.tone })), run), 'full'); },
     continue() { R.continueEvent(run); keep(); closeModal(); moveOn(); },
   };
   document.addEventListener('click', (e) => {

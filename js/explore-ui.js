@@ -41,14 +41,6 @@
     if (run.x.cue) YD.sound.play(run.x.cue);
     run.x.news = run.x.cue = null;
   }
-  // 사건 창의 선택지 아래: 가진 도구
-  function toolRow(run) {
-    const p = E.target(run), kit = E.kit(run);
-    if (!p) return '';
-    const t = E.TOOLS[p], know = kit.some((k) => k.note === 'ok') || ((run.x && run.x.know) || {})[p]?.ok;
-    return `<div class="kit"><p><b>${t.name}</b>에 도구 쓰기 <small>${know ? `${D.ITEMS[t.tool].name}: ${t.gain}` : '맞으면 탈 없이 더 얻고, 틀리면 도구만 날린다'}</small></p><div>${kit.map((k) => `<button type="button" class="${k.note}" data-x="tool" data-v="${k.id}" title="${D.ITEMS[k.id].name}${{ ok: ': 듣는다', no: ': 듣지 않는다' }[k.note] || ''}">${ic(k.id)}<b>${D.ITEMS[k.id].name}</b><em>${k.n}</em></button>`).join('') || '<small>가진 도구가 없다</small>'}</div></div>`;
-  }
-
   // ---------- 마을 ----------
   const pay = (c, exp, m, depth) => Math.round(D.EXPEDITIONS[exp].bonus * (depth === undefined ? 1 : Lab.DEPTHS[depth].pay) * E.MISSIONS[m].rate * (Lab.lv(c, 'gate') >= 3 ? 1.25 : 1));
   // 등대 입구: 고른 탐험지에 걸린 임무
@@ -112,5 +104,5 @@
     ACT[t.dataset.x](t.dataset.v);
   });
 
-  YD.exploreUI = { bagButton, guard, news, toolRow, missions, goal, pay, townBag, bagLine, showStash, shop, dex };
+  YD.exploreUI = { bagButton, guard, news, missions, goal, pay, townBag, bagLine, showStash, shop, dex };
 })(window);

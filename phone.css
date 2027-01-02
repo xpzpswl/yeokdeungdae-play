@@ -14,43 +14,40 @@ body { grid-template-rows: minmax(0, 1fr) var(--deck); }
 #modal { padding: 8px; } .box { padding: 12px 24px; font-size: 16px; line-height: 1.45; } .box p { margin: 6px 0; } .box h1 { font-size: 38px; } .box h2 { font-size: 24px; } .row { margin-top: 10px; } .choices { margin-top: 8px; gap: 6px; } .choices button { padding: 8px 12px; }
 [data-mode=town] #top { height: 46px; } [data-mode=town] #town { grid-template: minmax(0, 1fr) 208px / 1fr 236px; } .roster { padding: 48px 8px 6px; } .roster h3 { font-size: 18px; } .roster > p { font-size: 13px; margin-bottom: 4px; } #campaign > b { font-size: 21px; }
 .room { gap: 6px; padding: 6px 12px; } .room h2 { font-size: 20px; } .room header p { font-size: 13px; } .ware { gap: 4px 10px; padding: 6px 10px; } .ware h3 { font-size: 17px; } .ware p { line-height: 1.25; } .exp { padding: 4px 10px; line-height: 1.25; } .exp b { font-size: 16px; } .exp small { font-size: 13px; }
-.deals { gap: 6px; } .deals button { padding: 5px 10px; font-size: 16px; } .deals i { font-size: 13px; } .deals small { font-size: 14px; } .state h3 { font-size: 18px; margin-bottom: 3px; } .state p { margin-top: 3px; }
+    .state h3 { font-size: 18px; margin-bottom: 3px; } .state p { margin-top: 3px; }
 /* 좁은 무대: 행동 순서는 맨 윗줄, 예상 피해는 인물 위에 겹쳐 놓는다 */
 #turns { top: 5px; z-index: 9; } .fight #relics { visibility: hidden; } .face { width: 28px; height: 28px; } #turns .now .face { width: 34px; height: 34px; } #lightTier { visibility: hidden; }
 .head { bottom: calc(var(--fig) * .6); } .boss .head { bottom: calc(var(--bossfig) * .5); } :root { --bossfig: min(25 * var(--vw), 42 * var(--vh)); }
 .ic, .ic .icon { width: 42px; height: 42px; } .say-skill > b { font-size: 13px; } .say-skill p { font-size: 13.5px; }
 .room > header { gap: 12px; } .room header p { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .room > header > div { min-width: 0; } .grow button { padding: 3px 10px; font-size: 13.5px; line-height: 1.2; white-space: nowrap; }
-.care .deals { grid-auto-flow: column; grid-auto-columns: 1fr; } .big { max-height: 130px; }
+ .big { max-height: 130px; }
 #departBtn { font-size: 20px; padding: 4px; } #departBtn small { font-size: 11px; margin: 0; }
 .view svg { overflow: hidden; } .hire { grid-template-columns: auto 1fr auto; align-items: center; } .hire .mini { width: 48px; height: 48px; } .hire > button { grid-column: auto !important; font-size: 14px !important; } .wares:has(.hire) { grid-template-columns: 1fr; gap: 5px; } .hire button small { display: block; margin: 0 !important; }
 .grow { flex: none; max-width: 270px; } .grow button { white-space: normal; font-size: 13px; } .wares { min-height: 0; overflow-y: auto; }
 #panel { grid-template-columns: 212px 1fr 272px; } .say-skill p { font-size: 13px; line-height: 1.2; } .pips { gap: 5px; }
 #stage.focus { --floor: 90%; } #stage.focus #banner { font-size: 19px; padding: 1px 50px; }
-.exps { gap: 3px 6px; } .exp { padding: 1px 8px; } .exp b { font-size: 14px; } .exp i { font-size: 12px; } .expinfo { font-size: 12.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-#stage #banner.critcut, #stage.focus #banner.critcut { height: 44px; font-size: 16px; } #banner.critcut b { font-size: 27px; } #banner.critcut .face { height: 44px; width: 44px; } #banner.critcut span { font-size: 15px; }
-.tavern { gap: 5px 8px; } .card-in { gap: 4px; } .card-in h3 { font-size: 15px; } .card-in button { padding: 2px 9px; font-size: 13.5px; line-height: 1.25; } .card-in button small, .card-in button i, .card-in p { font-size: 12px; } .gossip { font-size: 12.5px; }
+ .exp { padding: 1px 8px; } .exp b { font-size: 14px; } .exp i { font-size: 12px; } 
+   
+.tavern { gap: 5px 8px; }     
 .yard { grid-template-columns: 120px 1fr; gap: 8px; } .yard .who h3 { font-size: 16px; } .yard .who p { font-size: 12.5px; margin-top: 2px; } .lesson { gap: 4px; } .lesson button { grid-template-columns: 34px 1fr; padding: 2px 6px; } .lesson .icon { width: 34px; height: 34px; } .lesson b { font-size: 13.5px; } .lesson small { display: none; } .lesson em { font-size: 12px; grid-column: 2; grid-row: 2; }
 .born span { font-size: 12.5px; } .know .icon { width: 26px; height: 26px; }
-#town:has(.hire) { grid-template-rows: minmax(0, 1fr) 262px !important; } .wares:has(.hire) { grid-template-columns: 1fr; } .hire { grid-template-columns: 48px 1fr 1.25fr auto; gap: 0 10px; } .hire .about { grid-column: auto; } .hire p { font-size: 12.5px; line-height: 1.25; } .hire .habit { font-size: 12px; } .tavern .gossip { line-height: 1.1; }
+#town:has(.hire) { grid-template-rows: minmax(0, 1fr) 262px !important; } .wares:has(.hire) { grid-template-columns: 1fr; } .hire { grid-template-columns: 48px 1fr 1.25fr auto; gap: 0 10px; } .hire .about { grid-column: auto; } .hire p { font-size: 12.5px; line-height: 1.25; }  
 .fight #menuBtn { display: block; order: 9; } .fight #top nav:not(.open) button:not(#menuBtn) { display: none; } .fight #top nav.open { background: #000c; border-radius: 6px; }
-#stage #banner.critcut, #stage.focus #banner.critcut { height: 58px; }
 
-.labs { gap: 5px; margin-top: 6px; } .labs button { padding: 5px 10px; grid-template-columns: 32px 1fr auto; } .labs .icon { width: 32px; height: 32px; } .labs b { font-size: 15px; } .labs small { font-size: 12.5px; line-height: 1.25; } .labs i { font-size: 12px; }
-.trinkets { max-height: 84px; gap: 4px; } .deals .trinkets button { font-size: 13px; padding: 2px 8px; } .trinkets .icon { width: 24px; height: 24px; } .trinkets small { font-size: 12px; } .graves, .graves button { font-size: 13px; } .graves small { font-size: 12px; }
-.care:has(.trinkets) { grid-template-columns: 90px 1fr 1.9fr; gap: 10px; } .care:has(.trinkets) .deals { grid-auto-flow: row; gap: 5px; } .care:has(.trinkets) .deals > button { padding: 2px 10px; font-size: 14px; } .care:has(.trinkets) .deals > button i { display: inline; margin-left: 6px; font-size: 12px; }
+.trinkets { max-height: 84px; gap: 4px; }  .trinkets .icon { width: 24px; height: 24px; } .trinkets small { font-size: 12px; } .graves, .graves button { font-size: 13px; } .graves small { font-size: 12px; }
+.care:has(.trinkets) { grid-template-columns: 90px 1fr 1.9fr; gap: 10px; }   
 .state .tags { margin-top: 3px; } .state p { margin-top: 3px; } .state h3 { margin-bottom: 3px; }
-.exps.five { gap: 2px 5px; } .exps.five .exp { padding: 0 7px; white-space: nowrap; overflow: hidden; } .exps.five .exp b { font-size: 13px; } .exps.five .exp i { font-size: 11.5px; } .room:has(.five) { gap: 3px; } .room:has(.five) header p { display: none; }
+    .room:has(.five) { gap: 3px; } .room:has(.five) header p { display: none; }
 .trinkets { max-height: 66px; } .care:has(.trinkets) .state small { display: none; } .care:has(.trinkets) .state h3 small { display: inline; } .care:has(.trinkets) .big { max-height: 110px; }
-.exps.five { grid-auto-rows: 1fr; } .exps.five .exp { padding: 0 5px; } .exps.five .exp b { font-size: 12.5px; letter-spacing: -.5px; }
 
 .dex { gap: 4px; margin-top: 6px; } .dex > div { grid-template-columns: 36px 1fr; gap: 7px; padding: 3px 6px; } .dex .face { width: 36px; height: 36px; font-size: 18px; } .dex b { font-size: 13.5px; } .dex small { font-size: 12px; line-height: 1.2; }
 .petname { font-size: 13px; }
 #campaign .nights i { display: none; } .omen.foe u { display: none; }
-.trinkets.pets { max-height: none; } .deals .pets button { padding: 1px; font-size: 12.5px; line-height: 1.15; } .pets .icon { width: 30px; height: 30px; } .pets p { font-size: 12.5px; line-height: 1.2; }
+.trinkets.pets { max-height: none; }  .pets .icon { width: 30px; height: 30px; } .pets p { font-size: 12.5px; line-height: 1.2; }
 
-.grow .price, .builds .price { font-size: 12.5px; gap: 2px 7px; } .price .icon { width: 17px; height: 17px; } .stock { gap: 2px 14px; margin: 4px 0 !important; } .stock .icon { width: 24px; height: 24px; } .stock b { font-size: 16px; } .stock small { font-size: 12.5px; }
-.builds { gap: 5px; margin-top: 5px; } .builds > div { grid-template-columns: 54px 1fr; gap: 8px; padding: 3px 7px; } .builds img:not(.icon) { width: 54px; height: 54px; } .builds h3 { font-size: 15px; } .builds button { font-size: 12.5px; padding: 2px 8px; margin-top: 1px; }
-.choices.camp { gap: 4px; margin-top: 5px; } .choices.camp button { padding: 3px 10px; line-height: 1.25; } .choices.camp b { font-size: 14.5px; } .choices.camp small { font-size: 12.5px; } .choices.camp .by-role { padding-right: 48px; } .choices.camp .by-role .face { width: 32px; height: 32px; }
+.grow .price { font-size: 12.5px; gap: 2px 7px; } .price .icon { width: 17px; height: 17px; } .stock { gap: 2px 14px; margin: 4px 0 !important; } .stock .icon { width: 24px; height: 24px; } .stock b { font-size: 16px; } .stock small { font-size: 12.5px; }
+    
+.choices.camp { gap: 4px; margin-top: 5px; } .choices.camp button { padding: 3px 10px; line-height: 1.25; } .choices.camp b { font-size: 14.5px; } .choices.camp small { font-size: 12.5px; }  
 .lesson .les .train { font-size: 12px; padding: 0 7px; line-height: 1.2; }
 .wagon { margin-top: 3px; gap: 5px; } .wagon > b { font-size: 13px; grid-template-columns: 28px auto; } .wagon > b .icon { width: 28px; height: 28px; } .wagon button { font-size: 12.5px; padding: 1px 6px; grid-template-columns: 24px 1fr auto; gap: 5px; } .wagon button .icon { width: 24px; height: 24px; } .wagon button i { font-size: 11.5px; }
 .wares:has(~ .wagon) .ware { grid-template-columns: 34px 1fr auto; gap: 0 7px; padding: 3px 8px; align-items: center; } .wares:has(~ .wagon) .ware > .icon { width: 34px; height: 34px; } .wares:has(~ .wagon) .ware button { grid-column: auto; margin: 0; padding: 3px 8px; font-size: 13px; } .wares:has(~ .wagon) .ware button small { display: block; margin: 0; } .wares:has(~ .wagon) .ware p { font-size: 12px; } .wares:has(~ .wagon) .ware h3 { font-size: 14.5px; }

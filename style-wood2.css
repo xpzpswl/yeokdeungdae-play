@@ -1,7 +1,7 @@
 /* 남은 네모 칸을 손그림으로 (2026-12-29): 줄 w_row, 설명 상자 w_info, 값표 w_tag, 장비 칸 w_slot, 작은 단추 w_btn */
-.fg-grid button, .gt-fl button, .gt-chip.gt-chip, .ms-its span, .gt-bag, .ms .hl-top, .fg-card > i:not(.fg-new) { background: none !important; border: 2px solid transparent !important; border-image: url(assets/ui/w_row.webp) 24 44 fill / 9px 17px / 1px stretch !important; border-radius: 0; }
+.fg-grid button, .gt-chip.gt-chip, .ms-its span, .gt-bag, .ms .hl-top, .fg-card > i:not(.fg-new) { background: none !important; border: 2px solid transparent !important; border-image: url(assets/ui/w_row.webp) 24 44 fill / 9px 17px / 1px stretch !important; border-radius: 0; }
 .fg-card > i:not(.fg-new) { border-width: 1px !important; border-image-width: 6px 11px !important; border-image-outset: 2px 4px !important; padding: 0 calc(var(--u) * 2.6); }
-.gt-fl .on, .fg-grid button:hover, .fg-grid button:focus-visible { border-image-source: url(assets/ui/w_row_on.webp) !important; } .gt-fl button { padding: 0 calc(var(--u) * 4) !important; } .gt-fl .lock { filter: brightness(.72); } .gt-fl .gt-sp { color: #d9c0ff; }
+.fg-grid button:hover, .fg-grid button:focus-visible { border-image-source: url(assets/ui/w_row_on.webp) !important; }   
 .fg-do, .gt-info, .ms-use, .fg-about, .hl-ask, .nk-name input { background: none !important; border: 2px solid transparent !important; border-image: url(assets/ui/w_info.webp) 16 fill / 10px / 3px stretch !important; border-radius: 0; }
 .fg-bag, .fg-bar button, .fg .fg-affs button, .fg-acts button, .fg .nk-evo, .gt-sw, .ms-n button { background: none !important; border: 2px solid transparent !important; border-image: url(assets/ui/w_btn.webp) 24 fill / 11px / 1px stretch !important; } .fg-bar .sel, .fg .fg-affs .sel, .fg-acts .on, .fg .nk-evo.sel { border-image-source: url(assets/ui/w_sel.webp) !important; }
 .fg-acts button { position: relative; } .fg-acts .on { box-shadow: none; }
@@ -14,10 +14,9 @@
 .hl-job { border-width: 1px !important; } .hl-job::after { content: ""; position: absolute; inset: -2px; border: 10px solid transparent; border-image: url(assets/ui/w_frame.webp) 64 / calc(var(--u) * 5.5) / 0 stretch; pointer-events: none; }
 /* 고른 파견 */
 .hl-job.on { border-color: #a08a5a !important; box-shadow: none; } .hl-job.on::before { content: ""; position: absolute; z-index: 2; inset: calc(var(--u) * -1.6); pointer-events: none; background: url(assets/ui/w_mark1.webp) 0 0 / calc(var(--u) * 8) no-repeat, url(assets/ui/w_mark2.webp) 100% 100% / calc(var(--u) * 8) no-repeat; }
-.gt-fl .on { padding-right: calc(var(--u) * 2.4) !important; text-shadow: 0 0 3px #000, 0 1px 2px #000; } .gt-bag { border-image-outset: 0 !important; margin-top: calc(var(--u) * -1); padding: 0 calc(var(--u) * 3); }
+ .gt-bag { border-image-outset: 0 !important; margin-top: calc(var(--u) * -1); padding: 0 calc(var(--u) * 3); }
 /* 본부의 유산, 깃발, 지난 이야기 / 마을 첫 화면의 출발조 / 창에서 고르는 줄 */
-.hl-sub .g-card, #town .h-mate, #town .h-empty { background: none !important; border: 2px solid transparent !important; border-image: url(assets/ui/w_info.webp) 16 fill / 10px / 0 stretch !important; border-radius: 0; } .hl-sub .g-card { padding: 12px 14px; } .hl-sub .lock { opacity: .6; } .hl-sub .lg-pic.none { border: 0 !important; background: url(assets/ui/w_slot.webp) 0 0 / 100% 100% no-repeat !important; }
-.choices > button, .choices > * > button, .hl-sub .ch-list > *, .hl-sub .ch-list button { background: none !important; border: 2px solid transparent !important; border-image: url(assets/ui/w_row.webp) 24 44 fill / 9px 17px / 1px stretch !important; border-radius: 0; } .choices > button { padding: 8px 18px; } .choices button:hover:not(:disabled), .choices button:focus-visible { border-image-source: url(assets/ui/w_row_on.webp) !important; }
-.gt-fl .on i { color: #ffe3a6 !important; } .gt-fl .on { gap: 2px; letter-spacing: -.02em; }
-.gt-fl button:has(i.bad) { padding-inline: calc(var(--u) * 2.6) !important; font-size: calc(var(--u) * 3.7); letter-spacing: -.03em; } .gt-fl button i.bad { font-size: calc(var(--u) * 3); margin-left: calc(var(--u) * 1.2); letter-spacing: 0; }
+#town .h-mate { background: none !important; border: 2px solid transparent !important; border-image: url(assets/ui/w_info.webp) 16 fill / 10px / 0 stretch !important; border-radius: 0; }   
+.choices > button, .choices > * > button { background: none !important; border: 2px solid transparent !important; border-image: url(assets/ui/w_row.webp) 24 44 fill / 9px 17px / 1px stretch !important; border-radius: 0; } .choices > button { padding: 8px 18px; } .choices button:hover:not(:disabled), .choices button:focus-visible { border-image-source: url(assets/ui/w_row_on.webp) !important; }
+
 .nk-in { top: calc(var(--bar0) + var(--u) * 9); } .nk-in > small { display: block; }
