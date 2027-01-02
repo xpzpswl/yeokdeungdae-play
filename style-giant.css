@@ -19,14 +19,16 @@
 #boss .bgauge { width: 330px; height: 60px; margin: -14px 0 0 60px; } #boss .bgauge[hidden] { display: none; } #boss .bgauge::after { content: ''; position: absolute; inset: 0; background: url(assets/raid/ui_gauge.webp) 0 0/100% 100%; filter: brightness(1.7); } #boss .bgauge .fl { left: 2.4%; right: 2.4%; top: 15%; height: 50%; } #boss .bgauge .fl u { background: url(assets/raid/ui_gauge_f.webp) 0 50%/315px 100%; } #boss .bgauge b { top: 22%; font-size: 19px; line-height: 21px; }
 #boss .bgauge.soon::after { animation: soon .5s infinite alternate; } @keyframes soon { to { filter: brightness(1.7) drop-shadow(0 0 6px #ff6a1a); } }
 #boss .bplan { pointer-events: auto; cursor: pointer; display: inline-flex; align-items: center; gap: 7px; min-width: 210px; justify-content: center; height: 48px; padding: 0 30px 0 28px; border: 0; background: url(assets/raid/ui_plate.webp) 0 0/100% 100%; font: 700 19px/1 var(--b, inherit); font-family: inherit; color: #2a1a10; white-space: nowrap; } #boss .bplan[hidden] { display: none; } #boss .bplan s { text-decoration: none; background: #2a1a10; color: #ffe9a8; padding: 4px 7px; font-size: 17px; } #boss .bplan b { color: #9a2a16; font-size: 20px; } #boss .bplan img { width: 34px; height: 34px; border-radius: 50%; } #boss .bplan.mad { filter: sepia(.5) saturate(2.4) hue-rotate(-22deg); }
-.acting #boss .bplan, .picking #boss .bplan { opacity: 0; pointer-events: none; } .entering #boss { opacity: 0; translate: 0 -60px; } .final #boss, .after #boss, .final .gfx, .final .claw { opacity: 0 !important; transition: none !important; }
+.f-act #boss .bplan, .picking #boss .bplan { opacity: 0; pointer-events: none; } .entering #boss { opacity: 0; translate: 0 -60px; } .final #boss, .after #boss, .final .gfx, .final .claw { opacity: 0 !important; transition: none !important; }
 .giant .un[data-key=g_arm] .foot, .giant .un[data-key=g_eye] .foot { width: 200px; margin-left: -100px; } .giant .un.foe .hp { width: 172px; height: 32px; } .giant .un.foe .hp i { inset: 26% 8.5%; background: #140b08; } .giant .un.foe .hp u { background: url(assets/raid/ui_part_f.webp) 0 50%/160px 100%; border: 0; filter: brightness(1.5); } .giant .un.foe .hp::after { background-image: url(assets/raid/ui_part.webp); filter: brightness(1.7); } .giant .un.foe .hp b { font-size: 17px; line-height: 32px; }
-.giant.acting #boss.now .bplan { opacity: 1; } .giant .un.foe .foot { translate: var(--gx, 0 0); transition: translate var(--gt, .2s) cubic-bezier(.3, .7, .3, 1), opacity .2s; }
+.giant.f-act #boss.now .bplan { opacity: 1; } .giant .un.foe .foot { translate: var(--gx, 0 0); transition: translate var(--gt, .2s) cubic-bezier(.3, .7, .3, 1), opacity .2s; }
 #app.giant #ban { z-index: 997; top: 225px; }
-.giant #cap { top: 142px; z-index: 996; left: 60px; right: auto; }
+.giant #cap { z-index: 996; }
 .gfx { position: absolute; pointer-events: none; max-width: none; z-index: 956; } #gglow { position: absolute; inset: -40px; z-index: 970; pointer-events: none; opacity: 0; background: radial-gradient(80% 90% at 78% 60%, #ffb23ecc, #ff5a1466 45%, #a0200022 80%); mix-blend-mode: screen; }
 @media (prefers-reduced-motion: reduce) { .giant .un.foe .pic.on { animation: none !important; } }
 .giant.final .un.foe[data-key=g_titan] .pic { -webkit-mask-image: none; mask-image: none; } .giant.final .un.foe .pic { animation: none !important; }
 #boss .plans { display: flex; gap: 6px; margin: -8px 0 0 56px; width: max-content; } #boss.side .plans { position: absolute; left: 392px; top: 79px; margin: 0; }
+/* 옆으로 긴 폰: 이름 오른쪽이 비어 있으니 예고판을 그 줄로 올려 뒷줄 얼굴을 덮지 않는다 */
+.wide #boss .plans, .wide #boss.side .plans { position: absolute; left: 250px; top: -10px; margin: 0; }
 .giant.after .un.foe, .giant.after .claw { display: none; }
 .giant .un[data-key=g_titan] .it.open { background: #f0e2bf; } .giant .un[data-key=g_titan] .it.open > div { display: none; } .giant .un[data-key=g_titan] .it.open > p:first-of-type { border-top: 0; }

@@ -21,6 +21,6 @@
   function all(e) { if (e.nodeType === 3) return one(e); if (e.nodeType !== 1 && e.nodeType !== 11) return; const w = document.createTreeWalker(e, NodeFilter.SHOW_TEXT); while (w.nextNode()) one(w.currentNode); }
   // 화면에 그려지기 전에 불리므로 줄이 바뀌는 모습은 보이지 않는다
   function watch(e) { all(e); new MutationObserver((l) => l.forEach((m) => (m.type === 'characterData' ? one(m.target) : m.addedNodes.forEach(all)))).observe(e, { childList: true, subtree: true, characterData: true }); }
-  YD.glue = { glue, watch };
+  YD.glue = { glue, all, watch };
   if (document.body) watch(document.body); else document.addEventListener('DOMContentLoaded', () => watch(document.body));
 })(window);

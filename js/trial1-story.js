@@ -32,16 +32,16 @@
   // ---------- 대화창: 아무 데나 누르면 다음. 다 나오기 전에 누르면 끝까지 보여 준다 ----------
   function talk(key, h) {
     return new Promise((ok) => {
-      const list = h ? LINES[key](h) : LINES[key], b = el('', `<div class="ta"><div class="ta-pic"></div><div class="ta-in"><b></b><small></small><p></p></div><i class="ta-nx">▼</i><button type="button">건너뛰기</button></div>`); b.id = 'talk'; app.append(b);
+      const list = h ? LINES[key](h) : LINES[key], b = el('', `<div class="ta"><div class="ta-pic"></div><div class="ta-in"><b></b><small></small><p></p></div><i class="ta-nx">▼</i><button type="button">건너뛰기</button></div>`); b.id = 'talk'; app.append(b); app.classList.add('t-talk'); // 모양은 이 이름표로 바꾼다: 「안에 무엇이 있으면」(:has)을 전투판에 걸면 전투 내내 화면 전체를 다시 계산해 느려진다
       let i = -1, t = 0, full = '', last = 0; const p = b.querySelector('p');
-      const clear = () => document.querySelectorAll('.looked, .saying').forEach((x) => x.classList.remove('looked', 'saying'));
-      const end = () => { clearInterval(t); clear(); b.remove(); ok(); };
+      const clear = () => { app.classList.remove('t-own', 't-hand'); document.querySelectorAll('.looked, .saying').forEach((x) => x.classList.remove('looked', 'saying')); };
+      const end = () => { clearInterval(t); clear(); b.remove(); app.classList.remove('t-talk'); ok(); };
       const next = () => {
         if (p.textContent.length < full.length) { clearInterval(t); p.textContent = full; b.classList.add('all'); return; }
         if (++i >= list.length) return end();
         const [who, text, look] = list[i]; clear(); const act = /^\(([^)]+)\)\s*/.exec(text); full = act ? text.slice(act[0].length) : text; b.querySelector('small').textContent = act ? act[1] : ''; p.textContent = ''; b.classList.remove('all'); last = Date.now();
         b.querySelector('b').textContent = N[who]; b.querySelector('.ta-pic').innerHTML = `<img src="${A}chars/${who}_idle.webp" alt="">`; const u = K.els[who]; if (u) u.classList.add('saying');
-        if (look) { K.lock(false); const l = document.querySelector(look); if (l) l.classList.add('looked'); }
+        if (look) { K.lock(false); const l = document.querySelector(look); if (l) { l.classList.add('looked'); if (l.matches('.own')) app.classList.add('t-own'); if (l.id === 'hand') app.classList.add('t-hand'); } }
         clearInterval(t); t = setInterval(() => { p.textContent = full.slice(0, p.textContent.length + 1); if (p.textContent.length >= full.length) { clearInterval(t); b.classList.add('all'); } }, 26 / K.speed);
       };
       b.onclick = (e) => { if (e.target.tagName === 'BUTTON') return end(); if (Date.now() - last < 120 / K.speed) return; snd('sfx_click', 0.25); next(); }; next();

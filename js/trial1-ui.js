@@ -29,11 +29,11 @@
   const SPOT = { f: [[], [[440, 470]], [[512, 402], [388, 545]], [[525, 385], [455, 465], [385, 548]], [[505, 380], [440, 432], [475, 490], [380, 548]]], b: [[], [[180, 470]], [[240, 402], [112, 545]], [[250, 385], [178, 465], [105, 548]], [[245, 380], [165, 432], [215, 490], [95, 548]]] };
   const FOES = { giant: [918, 402, 300], hound: [758, 548, 215], bell: [1108, 535, 235] };
   function build() {
-    app.classList.remove('acting'); app.innerHTML = `${GLOW}<div id="cam"><div id="bg"><i class="lamp"></i><i class="shade"></i><div class="motes">${Array.from({ length: 12 }, (_, i) => `<i style="left:${(i * 37 + 9) % 97}%;top:${30 + ((i * 29) % 60)}%;--s:${3 + (i % 4)}px;animation-duration:${7 + (i % 5) * 1.6}s;animation-delay:${-i * 1.7}s"></i>`).join('')}</div></div><div id="dim"></div><div id="stage"></div></div>
+    app.classList.remove('f-act'); app.innerHTML = `${GLOW}<div id="cam"><div id="bg"><b class="soft lone"></b><i class="lamp"></i><i class="shade"></i><div class="motes">${Array.from({ length: 12 }, (_, i) => `<i style="left:${(i * 37 + 9) % 97}%;top:${30 + ((i * 29) % 60)}%;--s:${3 + (i % 4)}px;animation-duration:${7 + (i % 5) * 1.6}s;animation-delay:${-i * 1.7}s"></i>`).join('')}</div></div><div id="dim"></div><div id="stage"><div id="veil"></div></div></div>
       <div id="top"><span id="rd"></span><button id="snd">소리 켬</button><a href="index.html">나가기</a></div><div id="pow"></div><button id="end">턴 종료</button>
       <div id="hand">${FAN.shell('')}</div><div id="ban"></div><div id="cap"></div><div id="log"></div>`;
     els = {};
-    app.onclick = (v) => { const on = (q) => v.composedPath().some((x) => x.matches && x.matches(q)); if (open && !on('.foe')) { open = null; if (!busy) draw(); } if (sel && !busy && !on('.un, #hand, #end, #top, #talk')) back(); };
+    app.onclick = (v) => { const on = (q) => v.composedPath().some((x) => x.matches && x.matches(q)); if (!on('#end')) FAN.calm($('end')); if (open && !on('.foe')) { open = null; if (!busy) draw(); } if (sel && !busy && !on('.un, #hand, #end, #top, #talk')) back(); };
     S.heroes.concat(S.foes).forEach((u) => {
       const e = document.createElement('div');
       e.className = 'un' + (u.foe ? ' foe' : wear[u.id] ? ' rigged' : ''); e.dataset.id = u.id;
@@ -108,23 +108,31 @@
       + row('받아치기', !dark && g && `${HERO[GEAR[g].own].name}의 ${GEAR[g].name}`)
       + row('방어 실패', { pin: '다음 턴 장비 사용 불가', reel: '다음 턴 행동력 −1', deaf: '다음 턴 명중 −30' }[a.bad]);
   }
+  // 누른 적의 쪽지를 위에 펴고, 맞을 수 있는 사람 발밑에 고리를 두른다 (본 전투와 같다)
+  function unfold(f) {
+    const a = f && f.act, m = !f ? [] : marks(f), row = f && !m.length && /^(f|b)$/.test(a.row || a.to) && !a.hide ? T.living(S.heroes).filter((h) => h.row === (a.row || a.to)) : m;
+    S.heroes.forEach((h) => { els[h.id].classList.toggle('aimed', row.includes(h)); els[h.id].classList.toggle('maybe', !m.length && row.length > 1); }); if (!f) { FAN.tip(app); return; }
+    const top = [...$('top').children].reduce((n, x) => Math.max(n, x.offsetLeft + x.offsetWidth), 0), box = FAN.tip(app, els[f.id], `<h4>${f.name}<span>·</span>${intent(f)}</h4><div>${more(f)}</div>`, S.heroes.concat(S.foes).filter((u) => !u.dead && els[u.id].pos).map((u) => els[u.id].pos.concat(FAN.TOP[u.id] || 2, !!u.foe)), $('top').offsetLeft + top + 20, $('pow').offsetLeft - 12);
+    $('tip').classList.toggle('hot', mad(f)); S.foes.forEach((u) => { const it = els[u.id].querySelector('.it'), q = it.getBoundingClientRect(), t = $('tip').getBoundingClientRect(); it.style.visibility = box && q.left < t.right && t.left < q.right && q.top < t.bottom ? 'hidden' : ''; });
+  }
   function tell(id) { const f = T.find(S, id); if (busy || S.over || !f.foe || f.dead || !f.act || f.act.to === 'none') return; open = open === id ? null : id; snd('sfx_click', 0.3); draw(); }
   const power = (use = 0) => { const n = S.pow, m = Math.max(T.POWER, n); $('pow').innerHTML = `행동력 <b>${n}/${m}</b>` + Array.from({ length: m }, (_, i) => `<i class="d ${i < n ? (i >= n - use ? 'use' : '') : 'o'}"></i>`).join(''); };
   // 체력바: 채운 만큼과 안에 적는 숫자
   function bar(el, r, t) { const h = el.querySelector('.hp'); h.querySelector('u').style.width = r * 100 + '%'; h.classList.toggle('low', r <= 0.3); h.querySelector('b').textContent = t; }
   function draw() {
-    S.heroes.concat(S.foes).forEach((u) => {
+    let tip = null; S.heroes.concat(S.foes).forEach((u) => {
       const e = els[u.id]; e.classList.toggle('door', !!u.door); if (!busy && !u.dead) { up[u.id] = !!u.act && u.act.to === 'all'; pose(u.id, rest(u.id)); }
       if (!u.foe && !u.dead) { const n = u.door ? 3 : WEAR.stage(true, u.hp, u.max); e.dataset.wear = n; e.dataset.worst = Math.max(n, +e.dataset.worst || 0); } // 다친 만큼만 상처가 보인다
       bar(e, u.hp / u.max, u.door ? '사경' : `${u.hp}/${u.max}`);
       e.querySelector('.nm').textContent = u.name;
       const tg = u.foe ? [u.stagger && '비틀거림', u.weak && '약점', u.slow && '묶임', u.bleed && `${u.tox ? '독' : '출혈'} ${u.bleed}`] : [u.stance && '막기', u.pinned && T.held(S, u) && '물림', u.deaf && '귀울림', u.edge && '치명타 준비', u.block && `막기 ${u.block}`, u.guard && !T.find(S, u.guard).dead && '보호 중', u.watch && '버팀 +10%'];
       e.querySelector('.tg').innerHTML = tg.filter(Boolean).map((x) => `<i>${x}</i>`).join('');
-      if (u.foe) { const it = e.querySelector('.it'); const show = open === u.id && !busy && !u.dead; it.innerHTML = busy || u.dead ? '' : `<div>${intent(u)}</div>${show ? more(u) : ''}`; it.classList.toggle('open', show); it.style.cssText = ''; if (show) FAN.beside(it, e, W); else { const over = e.offsetLeft + e.offsetWidth / 2 + it.offsetWidth / 2 - ($('pow').offsetLeft - 12); if (over > 0 && e.offsetTop < 160) it.style.marginLeft = -over + 'px'; } e.classList.toggle('top', show); if (!busy || u.dead) { e.classList.toggle('mad', mad(u)); e.classList.toggle('max', !u.dead && !!u.act && /charge|all/.test(u.act.to)); } }
+      if (u.foe) { const it = e.querySelector('.it'); const show = open === u.id && !busy && !u.dead; it.innerHTML = busy || u.dead ? '' : `<div>${intent(u)}</div>`; it.style.cssText = ''; { const over = e.offsetLeft + e.offsetWidth / 2 + it.offsetWidth / 2 - ($('pow').offsetLeft - 12); if (over > 0 && e.offsetTop < 160) it.style.marginLeft = -over + 'px'; } e.classList.toggle('told', show); if (show) tip = u; if (!busy || u.dead) { e.classList.toggle('mad', mad(u)); e.classList.toggle('max', !u.dead && !!u.act && /charge|all/.test(u.act.to)); } }
     });
+    unfold(tip);
     $('rd').textContent = `${INNER ? '' : '체험판 · '}${S.round}턴`;
     power();
-    const any = hand();
+    const any = hand(); FAN.calm($('end'));
     $('end').classList.toggle('glow', guide ? !!guide.end : !any && !busy); $('end').classList.toggle('now', !!guide && !!guide.end && !busy);
   }
   // ---------- 고르기 ----------
@@ -202,7 +210,7 @@
     if (tip === 1) { tip = 2; brief('행동력이 남으면 다른 장비도 이어서 쓸 수 있다', 3600); }
   }
   async function finish() {
-    if (busy || S.over) return; if (guide && !guide.end) return nudge(); drop(); hint(''); lock(true); snd('sfx_click', 0.4);
+    if (busy || S.over) return; if (guide && !guide.end) return nudge(); if (!FAN.sure($('end'), guide || $('end').classList.contains('glow') ? 0 : S.pow)) return snd('sfx_click', 0.3); drop(); hint(''); lock(true); snd('sfx_click', 0.4);
     const ev = T.endTurn(S); await play(ev); if (await over()) return; lock(false); done(); if (tale) return;
     const pin = S.heroes.find((h) => !h.dead && T.held(S, h));
     brief(S.round === T.K.rage && !S.safe ? '싸움이 길어지자 적이 사나워진다' : pin ? `${ga(pin.name)} 물렸다. 사냥개를 잡거나 비틀거리게 하면 풀린다` : `${S.round}턴`, pin ? 2800 : 1500);
@@ -224,7 +232,7 @@
   function flash(id) { els[id].querySelector('.b').animate([{ filter: 'brightness(2.1)' }, { filter: 'brightness(1.1)' }], 200 / speed); }
   function go(a, b) { const [, , h] = at(a), [bx, by, bh] = at(b), d = T.find(S, a).foe ? 1 : -1; const far = wear[a] ? HOLD[HERO[a].gear[0]].far : 0; put(a, bx + d * (far ? bh * 0.04 + h * far : bh * 0.3 + h * 0.36), by + 4, h, by + 6); } // far: 무기 끝이 적의 몸 가운데에 닿는 거리
   const lens = FAN.lens({ app: document.getElementById('app'), cam: () => $('cam'), dim: () => $('dim'), W: () => W, el: (id) => els[id], all: () => document.querySelectorAll('.un'), top: (id) => FAN.TOP[id], speed: () => speed, wait: (ms) => w(ms) }); // 때리는 순간의 카메라 (fan.js)
-  const cam = (id, on) => { if (lens.spot(id, on)) return; if (on) { const [x, y, h] = at(id); app.style.setProperty('--dx', x + 'px'); app.style.setProperty('--dy', y - h * 0.45 + 'px'); $('dim').style.opacity = on; $('cam').style.transform = `translateX(${Math.max(-130, Math.min(60, 330 - x))}px) scale(1.1)`; } else { $('dim').style.opacity = 0; $('cam').style.transform = ''; } };
+  const cam = (id, on) => { if (lens.spot(id, on)) return; if (on) { const [x, y, h] = at(id); const d = $('dim').style; d.setProperty('--dx', x + 'px'); d.setProperty('--dy', y - h * 0.45 + 'px'); d.opacity = on; $('cam').style.transform = `translateX(${Math.max(-130, Math.min(60, 330 - x))}px) scale(1.1)`; } else { $('dim').style.opacity = 0; $('cam').style.transform = ''; } };
   async function banner(t, c, ms) { const b = $('ban'); b.textContent = t; b.style.color = c; b.animate([{ opacity: 0, transform: 'scale(1.5)' }, { opacity: 1, transform: 'none', offset: 0.16 }, { opacity: 1, offset: 0.75 }, { opacity: 0 }], { duration: ms / speed }); await w(ms * 0.8); }
   const say = async (t, ms) => { hint(t); await w(ms); hint(''); };
 
@@ -334,7 +342,7 @@
   }
 
   async function play(ev) {
-    const my = token; let actor = null, foe = null, wave = 0, cov = []; app.classList.add('acting');
+    const my = token; let actor = null, foe = null, wave = 0, cov = []; app.classList.add('f-act');
     const back = async () => {
       echo = null; if (!actor) return; await lens.linger(); lens.end(); $('cam').style.transform = '';
       S.heroes.concat(S.foes).forEach((u) => { if (!u.dead) { els[u.id].classList.remove('brace'); pose(u.id, rest(u.id)); } });
@@ -358,7 +366,7 @@
       const q = foe && !/run|bite|punch/.test(foe.fx) && n && n.t === 'next'; // 충격이 번지는 동안은 짧게
       if (e.t === 'use') {
         const b = document.querySelector(`.own[data-own=${GEAR[e.gear].own}]`); b.classList.add('off');
-        if (e.atk) { actor = e.who; const cut = ev.findIndex((o, i) => i > k && /^(use|foe|round)$/.test(o.t)); if (ev.slice(k + 1, cut < 0 ? ev.length : cut).some((o) => o.t === 'hit' && o.crit)) haunt(actor); { const sk = GEAR[e.gear].skills[e.i]; lens.zoom(actor, ev.slice(k + 1, cut < 0 ? ev.length : cut).filter((o) => /^(hit|miss)$/.test(o.t) && !o.dot && T.find(S, o.to).foe).map((o) => o.to).filter((x, i, l) => l.indexOf(x) === i), !(e.melee || sk.melee)); } await lunge(e, T.living(S.foes).concat(S.foes).map((f) => f.id).filter((g) => (ev.slice(k + 1).find((o) => o.to === g && /^(hit|miss)$/.test(o.t)) || {}).t === 'miss')); } else { snd('sfx_buff', 0.5); const s = GEAR[e.gear].skills[e.i], pray = SETS[e.who] && SETS[e.who].heal && /^(heal|choir|watch)/.test(s.fx); if (pray) pose(e.who, 'heal'); move(e.who, ['none', 'translateY(-10px)', 'none'], 240); await w(pray ? 420 : 120); }
+        if (e.atk) { actor = e.who; const cut = ev.findIndex((o, i) => i > k && /^(use|foe|round)$/.test(o.t)); if (ev.slice(k + 1, cut < 0 ? ev.length : cut).some((o) => o.t === 'hit' && o.crit)) haunt(actor); { const sk = GEAR[e.gear].skills[e.i]; lens.zoom(actor, ev.slice(k + 1, cut < 0 ? ev.length : cut).filter((o) => /^(hit|miss)$/.test(o.t) && !o.dot && T.find(S, o.to).foe).map((o) => o.to).filter((x, i, l) => l.indexOf(x) === i), !(e.melee || sk.melee), ev.slice(k + 1, cut < 0 ? ev.length : cut).some((o) => o.t === 'fall' || (o.t === 'hit' && o.crit))); } await lunge(e, T.living(S.foes).concat(S.foes).map((f) => f.id).filter((g) => (ev.slice(k + 1).find((o) => o.to === g && /^(hit|miss)$/.test(o.t)) || {}).t === 'miss')); } else { snd('sfx_buff', 0.5); const s = GEAR[e.gear].skills[e.i], pray = SETS[e.who] && SETS[e.who].heal && /^(heal|choir|watch)/.test(s.fx); if (pray) pose(e.who, 'heal'); move(e.who, ['none', 'translateY(-10px)', 'none'], 240); await w(pray ? 420 : 120); }
       } else if (e.t === 'hit') {
         if (!e.dot) { await again(e, ev[k - 1]); lens.landed(e.to); }
         if (e.dot) { num(e.to, `${e.dot} −${e.n}`, 's'); snd('sfx_bleed', 0.5); } else { const arrow = e.kind === 'arrow'; fx(e.to, arrow ? 'arrow' : e.kind, arrow && mark[e.to] ? mark[e.to].p : e.kind === 'pierce' ? spot(actor, e.to) : null); if (arrow) stick(e.to); if (!up[e.to]) pose(e.to, 'hurt'); flash(e.to); if (actor === 'rogue' && HERO.rogue.gear[0] === 'w_sickle') { move(e.to, ['none', 'translateX(10px)', 'translateX(-34px) rotate(-3deg)', 'translateX(-20px)', 'none'], 520); if (T.living(S.foes).length) setTimeout(() => { if (actor === 'rogue') pose('rogue', 'raise'); }, 210 / speed); } else knock(e.to, e.crit ? 1.3 : 0.7); shake(e.crit ? 1.6 : 0.8); num(e.to, `−${e.n}${e.crit ? '!' : ''}`, e.crit ? 'crit' : ''); if (e.crit) snd('sfx_crit', 0.85); else if (e.kind === 'arrow') { snd('sfx_hit_blunt', 0.55); snd('sfx_hit_slash', 0.35); } else snd(`sfx_hit_${e.kind === 'blunt' ? 'blunt' : 'slash'}`, 0.85); if (e.link) num(e.to, '연계!', 's'); }
@@ -373,7 +381,7 @@
         await back(); if (!foe) pluck(); actor = e.who; foe = e; wave = 0;
         if (e.idle) { num(e.who, e.n, 's'); if (e.idle === 'rally') { snd('foe_bell', 0.6); pose(e.who, 'attack'); await move(e.who, ['none', 'rotate(6deg)', 'rotate(-5deg)', 'none'], 420); } if (e.idle === 'charge') { up[e.who] = true; pose(e.who, 'windup'); snd('sfx_charge', 0.7); shake(0.8); } await w(620); continue; }
         { const end = ev.findIndex((o, i) => i > k && /^(use|foe|round)$/.test(o.t)); cov = ev.slice(k + 1, end < 0 ? ev.length : end).filter((o, i, l) => o.t === 'cover' && l.findIndex((p) => p.t === 'cover' && p.who === o.who && p.to === o.to) === i); }
-        if (e.to.length) { lens.zoom(e.who, e.to.slice(), e.fx === 'ring'); cov.forEach((c) => lens.join(c.who)); }
+        if (e.to.length) { { const stop = ev.findIndex((o, i) => i > k && /^(use|foe|round)$/.test(o.t)); lens.zoom(e.who, e.to.slice(), e.fx === 'ring', up[e.who] || ev.slice(k + 1, stop < 0 ? ev.length : stop).some((o) => /^(door|parry|fall)$/.test(o.t))); } cov.forEach((c) => lens.join(c.who)); }
         await strike(e, cov);
       } else if (e.t === 'next') { if (/run|bite/.test(foe.fx)) await pounce(foe.who, (cov.find((o) => o.to === e.to) || { who: e.to }).who); wave++; }
       else if (e.t === 'whiff') { num(e.who, '아무도 없다!', 's'); snd('sfx_miss', 0.6); await w(800); }
@@ -388,7 +396,7 @@
       else if (e.t === 'die') { lens.end(); await die(e.to); }
       if (e.t === 'round') await back();
     }
-    await back(); if (my === token) { place(); app.classList.remove('acting'); }
+    await back(); if (my === token) { place(); app.classList.remove('f-act'); }
   }
   // 쓰러뜨린 순간: 맞은 채로 잠깐 멈추고 살짝 다가간다
   async function finisher(id) { const x = at(id)[0]; lens.punch(1.07, `translateX(${Math.max(-45, 560 - x)}px) scale(1.09)`); shake(1.6); await w(460); }

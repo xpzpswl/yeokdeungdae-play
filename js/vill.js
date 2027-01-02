@@ -232,7 +232,7 @@
   }
   function fit() { const h = cv.clientHeight, w = cv.clientWidth; if (!h) return false; const r = cv.getBoundingClientRect(), k = Math.max(r.width, r.height) / Math.max(w, h), q = Math.min(2, root.devicePixelRatio || 1) * k, cw = Math.round(w * q), ch = Math.round(h * q); if (cv.width !== cw || cv.height !== ch) { cv.width = cw; cv.height = ch; } lay = h / VIEW; S = ch / VIEW; W = cw / S; H = VIEW; if (Math.abs(S - sized) > sized * 0.08) { sized = S; bank.clear(); } return true; }
   function frame(now) {
-    if (!cv.isConnected || !c) { raf = 0; held.clear(); arrows(); hush(); hold = null; if (YD.pad.held) YD.pad.drop(); return; } raf = requestAnimationFrame(frame); const idle = me.still && !busy && !fade && !hold && !YD.pad.held; if (document.hidden || now - last < (idle ? 30 : 12)) return;
+    if (!cv.isConnected || !c) { raf = 0; held.clear(); arrows(); hush(); hold = null; if (YD.pad.held) YD.pad.drop(); return; } raf = requestAnimationFrame(frame); const idle = me.still && !busy && !fade && !hold && !YD.pad.held; if (document.hidden || (YD.fight && YD.fight.on) || now - last < (idle ? 30 : 12)) return; // 싸우는 동안은 뒤에서 돌지 않는다
     const dt = Math.min(0.06, (now - last) / 1000), t0 = performance.now(); last = now; t += dt; if (!fit()) return;
     if (then) { fade = Math.min(1, fade + dt * 5.5); if (fade >= 1) { const f = then; then = null; busy = false; f(); if (!cv.isConnected) { veil.style.opacity = 1; return; } } } else if (fade) fade = art('g_' + at) ? Math.max(0, fade - dt * 4) : 1;
     const o = String(Math.round(fade * 50) / 50); if (veil.style.opacity !== o) veil.style.opacity = o;

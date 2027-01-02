@@ -3,7 +3,7 @@
 #app #bg { background: #14100d; top: -24px; } #bg .wall, #bg .floor { position: absolute; left: 0; right: 0; background-repeat: no-repeat; } #bg .wall { top: 0; height: 369px; background-size: 100% auto; background-position: 0 100%; } #bg .floor { top: 368px; bottom: 0; background-size: 100% 480%; background-position: 0 100%; }
 #bg .wall { background-size: 100% 252%; background-position: 0 46%; } #bg .floor { background-size: 100% 334%; }
 #bg::after { content: ''; position: absolute; inset: 0; background: radial-gradient(75% 80% at 46% 62%, #0000 55%, #060402aa); } [data-light=dark] #bg::after { background: radial-gradient(52% 60% at 40% 66%, #0402004d 40%, #040200e0); } [data-light=dim] #bg::after { background: radial-gradient(62% 70% at 42% 64%, #0000 45%, #040200c4); }
-#cap { left: 0; right: 0; top: 66px; } #ban.long { font-size: 72px; letter-spacing: .04em; }
+#cap { left: 200px; right: 372px; top: 9px; } #ban.long { font-size: 72px; letter-spacing: .04em; }
 #top { flex-wrap: nowrap; } #top span, #top button { white-space: nowrap; font-size: 21px; } #more { position: absolute; right: 0; top: 50px; display: flex; gap: 6px; } .busy #flee, .busy #bag { opacity: .4; pointer-events: none; }
 .un .foot { top: 97%; } .un .rk { position: absolute; right: calc(100% - 23px); white-space: nowrap; top: 6px; min-width: 24px; padding: 0 4px; font: 700 18px/24px "Malgun Gothic", sans-serif; background: #120d0a; border: 1px solid #cbb98f; color: #f3e6c8; z-index: 2; }
 .un .rk { opacity: 0; transition: opacity .15s; } .ranks .un:not(.foe) .rk { opacity: 1; } .un .rk.fit { background: #ffd25e; color: #1a120c; }
@@ -12,12 +12,13 @@
 .un .hitbox { pointer-events: auto; cursor: pointer; } 
 .un .it { font-size: 21px; } .un .it.open { white-space: normal; width: 380px; } .un .it.open > div { font-weight: 700; } .un:not(.foe) .it > div::after { content: none; } .un.foe .it:not(.open):has(> div)::after { content: none; }
 .un.body .b { filter: brightness(1); } .un.body .hp { zoom: .72; } .un.hid .b { opacity: .45; } .un.foe .foot { transition: opacity .2s; } .spot .un.foe .foot { opacity: 0; } .un.nem .nm { color: #ff9a7a; }
+.sayb img { flex: none; width: 48px; height: 48px; margin-left: -9px; border-radius: 50%; border: 2px solid #7fd6c8; background: #2c4442; object-fit: cover; }
 .pet { position: absolute; left: calc(196px + (var(--w) - 1280px) * .2); top: 520px; width: 70px; z-index: 560; filter: drop-shadow(0 0 1px #efe0bd) brightness(1.1); }
 .fly .knife { left: -38px; top: -38px; width: 76px; height: 76px; background: center / contain no-repeat; transform: rotate(90deg); }
 .un .foot { transition: opacity .15s; } .strike .un:not(.foe):not(.lead) .foot { opacity: .12; }
 .fly .wisp { background: center / contain no-repeat; } .fly .wisp.grief { filter: grayscale(1) brightness(.55); }
 .fly .ember { left: -22px; top: -22px; width: 44px; height: 44px; border-radius: 50%; background: radial-gradient(#fff3c0, #ffb13c 45%, #d9480f00 72%); }
-.sayb { position: absolute; z-index: 985; transform: translate(-50%, -100%); max-width: 340px; padding: 6px 16px; background: #12302f; color: #d3fff6; border: 2px solid #7fd6c8; border-radius: 10px; font-weight: 700; font-size: 22px; text-align: center; word-break: keep-all; pointer-events: none; animation: unfold .16s; }
+.sayb { position: absolute; z-index: 985; transform: translate(-50%, -100%); max-width: 480px; padding: 4px 16px; background: #12302f; color: #d3fff6; border: 2px solid #7fd6c8; border-radius: 10px; display: flex; align-items: center; gap: 9px; width: max-content; box-sizing: border-box; font-weight: 700; font-size: 22px; line-height: 1.22; text-align: center; word-break: keep-all; pointer-events: none; animation: unfold .16s; }
 #plates { position: absolute; left: 14px; top: 70px; z-index: 978; display: grid; gap: 6px; pointer-events: none; } #plates div { display: flex; align-items: center; gap: 10px; padding: 4px 16px 4px 6px; max-width: 430px; background: #17100bf2; border: 2px solid #8d7850; animation: unfold .2s; } #plates img { width: 56px; height: 56px; } #plates b { display: block; color: #ffd25e; font-size: 21px; } #plates small { font-size: 20px; } #plates .r2 { border-color: #4fa8ff; } #plates .r3 { border-color: #b45cff; } #plates .r4 { border-color: #ff9a1f; }
         
        
