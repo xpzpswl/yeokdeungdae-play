@@ -57,6 +57,9 @@
   const CUE = {
     beep: [[], 'beep'], hit: [['sfx_hit_blunt'], 'hit'], trap: [['sfx_trap'], 'hit'], gush: [['sfx_bleed'], 'hit'], slam: [['sfx_hit_blunt'], 'hit'], slam2: [['sfx_crit', 'sfx_hit_blunt'], 'crit'], wipe: [[], 'wipe'], wipe2: [[], 'wipe2'], down: [['sfx_door'], 'down'], carts: [['foe_cart'], 'slam'], creak: [['sfx_creak', 'sfx_snare'], 'move'], organ: [['sfx_organ', 'foe_ringer'], 'cue'],
     dice: [['sfx_dice'], 'beep'], land: [['sfx_click'], 'click'],
+    // 적이 제자리에서 쏘는 것 (cast.js의 종류). 물과 밀랍, 소금은 휘두르는 소리 그대로
+    'cast/steam': [['sfx_breath_out'], 'swing'], 'cast/glass': [['sfx_bloom'], 'swing'], 'cast/ash': [['sfx_hide'], 'swing'], 'cast/gaze': [['sfx_mark'], 'swing'], 'cast/rock': [['sfx_cavein'], 'swing'], 'cast/thorn': [['sfx_plant'], 'swing'],
+    'cast/web': [['sfx_snare'], 'swing'], 'cast/chain': [['sfx_snare'], 'swing'], 'cast/rope': [['sfx_snare'], 'swing'], 'cast/bell': [['foe_bell'], 'swing'],
     win: [['sfx_goal'], 'win'], reward: [['sfx_loot'], 'win'], ult: [['sfx_ult'], 'win'], deed: [['sfx_deed', 'sfx_rankup'], 'win'], perk: [['sfx_rankup'], 'heal'],
     pack: [['sfx_pack'], 'click'], secret: [['sfx_secret'], 'heal'], shard: [['sfx_shard'], 'heal'], ember: [['sfx_ember', 'sfx_light'], 'heal'], rescue: [['sfx_rescue'], 'heal'],
     // 소모품과 도구
@@ -73,6 +76,7 @@
   const GROUP = { use: ['sfx_heal'], buy: ['sfx_buy'] }; // 표에 없는 use/…, buy/…
   let hushed = false; // 못 하는 일을 눌러 이미 다른 소리를 냈다
   function play(name) {
+    if (/^cast\//.test(name) && !CUE[name]) name = 'swing';
     if (name === 'click' && hushed) return;
     if (name === 'lose' && A.level('music') && A.has('bgm_lose')) return; // 곡이 대신한다
     const g = GROUP[name.split('/')[0]], [keys, other] = CUE[name] || [g || ['sfx_' + name]];

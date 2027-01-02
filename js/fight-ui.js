@@ -40,15 +40,16 @@
     return w0 && RIG.can(u.key, w0) ? w0 : '';
   }
   const gOf = (id) => { const u = unit(id), it = u && u.gear && u.gear.w; return it ? it.r : 0; };
-  const KNEEL = ['archer', 'priest', 'rogue'];
+  const KNEEL = ['archer', 'priest', 'rogue'], GIANT = ['f_giant', 'j_pillar'];
   function pics(u) {
     if (BIG.own(u)) return BIG.pics(u);
     if (u.corpse) return `<img class="pic on" data-p="idle" alt="" src="${A}fx/${u.corpse > 1 ? 'corpse' : 'corpse2'}.webp">`;
     const wp = armOf(u); if (wp) return poses(u.key, wp).map((p) => rig(wp, p, gOf(u.uid), u.key)).join('');
     const t = document.createElement('div'); t.innerHTML = YD.art.figure(u);
     [...t.children].forEach((i) => { const c = i.className; i.dataset.p = (/attack/.test(c) ? 'attack' : /hurt/.test(c) ? 'hurt' : 'idle') + (/\bon\b/.test(c) ? '_on' : ''); i.className = 'pic'; });
-    if (!hero(u) && WEAR.FOES.includes(u.key)) t.insertAdjacentHTML('beforeend', [1, 2].map((n) => ['idle', 'attack', 'hurt'].concat(u.key === 'f_giant' ? ['windup', 'slam'] : []).map((p) => `<img class="pic" data-p="${p}~${n}" alt="" src="${A}foes/worn/${u.key}_${n}_${p}.webp">`).join('')).join(''));
-    if (u.key === 'f_giant') t.insertAdjacentHTML('beforeend', ['windup', 'slam'].map((p) => `<img class="pic" data-p="${p}" alt="" src="${A}foes/f_giant_${p}.webp">`).join(''));
+    if (!hero(u) && WEAR.FOES.includes(u.key)) t.insertAdjacentHTML('beforeend', [1, 2].map((n) => ['idle', 'attack', 'hurt'].concat(GIANT.includes(u.key) ? ['windup', 'slam'] : []).map((p) => `<img class="pic" data-p="${p}~${n}" alt="" src="${A}foes/worn/${u.key}_${n}_${p}.webp">`).join('')).join(''));
+    if (!hero(u)) { const l = kin(u).skills || []; CAST.warm(l.concat(l.map((k) => (D.FOE_SKILLS[k] || {}).charge)).filter(Boolean)); }
+    if (GIANT.includes(u.key)) t.insertAdjacentHTML('beforeend', ['windup', 'slam'].map((p) => `<img class="pic" data-p="${p}" alt="" src="${A}foes/${u.key}_${p}.webp">`).join(''));
     if (KNEEL.includes(u.key) && !Lab.skinOf(run, u)) t.insertAdjacentHTML('beforeend', `<img class="pic" data-p="kneel" alt="" src="${A}chars/${u.key}_kneel.webp">`);
     return t.innerHTML;
   }
@@ -649,10 +650,15 @@
       await arc(id, wp, 0, () => { pose(id, 'attack'); drive(id, -14); }); await w(70); if (drawn(id, 'through')) setTimeout(() => { if (els[id] && els[id].dataset.pose === 'attack') pose(id, 'through'); }, ms(160)); // 칼이 몸 뒤 아래까지 빠진다
     },
   };
+  // 토하고, 뿌리고, 노려보고, 울리는 것. 달려들지 않고 한 발만 나와서 한다
+  const SPOT = /^(spew|saltdust|vent|hush|gaze|bilge|haul|cavein|fortissimo|surge|f_gush|f_spill|f_seat|f_cast|p_glare|p_point|p_signal|p_fall|t_lure|j_collapse|j_backwash|j_drain|j_toll|j_peal|j_x_(blast|thorn|rest|fog|steam|knell))$/;
+  const DASH = /^(leap|p_rush|p_step)$/; // 뒤에 있다가 뛰쳐나오는 것
+  const skillId = (u, name) => { const s = u.aim && D.FOE_SKILLS[u.aim.id]; return s && s.name === name ? u.aim.id : Object.keys(D.FOE_SKILLS).find((q) => D.FOE_SKILLS[q].name === name); };
+  const stays = (u, name) => { const k = skillId(u, name); return !!(kin(u).still || u.key === 'bell' || (k && !DASH.test(k) && (SPOT.test(k) || D.FOE_SKILLS[k].from.every((r) => r > 1)))); };
   // 제자리에서 치는 공격인가: 카메라가 치는 사람을 먼저 비추고, 날아가는 것을 따라 맞는 쪽으로 간다
   function farOff(u, name) {
     if (hero(u)) return !!silbi(u.uid) || !!(swap && swap.id === u.uid && /^(throw|cast|knife|smoke)$/.test(swap.how)) || (FAR.includes(u.key) && !anesa(u.uid) && !pin(u.uid) && !rosette(u.uid));
-    const s = u.aim && D.FOE_SKILLS[u.aim.id]; return u.key !== 'f_giant' && !!(kin(u).still || u.key === 'bell' || (s && s.name === name && s.from.every((r) => r > 1)));
+    return stays(u, name);
   }
   async function heroStrike(u, goals, miss) {
     const id = u.uid, wp = armOf(u), how = wp && swap && swap.id === id && drawn(id, swap.attack) && swap.how;
@@ -701,15 +707,31 @@
     if (!HOLD[wp].raise) { pose(id, 'attack'); streak(id, wp, THRUST.knight); drive(id, -34); await w(70); return; }
     await arc(id, wp, 0, () => { pose(id, 'attack'); drive(id, -12); }); await w(70);
   }
-  async function foeStrike(u, goals, name, quick) { const dodge = () => (quick || []).forEach((g) => els[g] && slip(g));
+  let cast = null; // 지금 하는 공격이 제자리에서 쏘는 것이면 그 종류 (cast.js)
+  async function foeStrike(u, goals, name, quick) { cast = null; const dodge = () => (quick || []).forEach((g) => els[g] && slip(g));
     const id = u.uid; if (!BIG.own(u)) hint(`${u.title || u.name}: ${name}`); goals.forEach((g) => { if (els[g]) { els[g].classList.add('brace'); if (!els[g].classList.contains('door') && held(g)) pose(g, rest(unit(g))); } });
-    const s = u.aim && D.FOE_SKILLS[u.aim.id], slam = u.key === 'f_giant' && goals.length > 0, far = !slam && (kin(u).still || u.key === 'bell' || (s && s.name === name && s.from.every((r) => r > 1)));
+    const s = u.aim && D.FOE_SKILLS[u.aim.id], far = stays(u, name), slam = !far && GIANT.includes(u.key) && goals.length > 0;
     if (BIG.own(u)) { await BIG.strike(u, goals, u.aim && s && s.name === name ? u.aim.id : Object.keys(D.FOE_SKILLS).find((k) => k.startsWith('g_') && D.FOE_SKILLS[k].name === name), dodge); return; }
     if (slam) {
-      const l = goals.map(at), x = l.reduce((n, p) => n + p[0], 0) / l.length; put(id, x + 215, 512, at(id)[2], 640); await w(330); pose(id, 'windup'); await move(id, ['none', 'translate(22px, 3px) rotate(4deg)'], 460, true); await move(id, ['translate(22px, 3px) rotate(4deg)', 'translate(-14px, -58px) rotate(-3deg)'], 150, true); if (quick && quick.length) { dodge(); await w(70); } still(id); pose(id, 'slam'); shock(x + 20, 540, goals.length > 1 ? 800 : 520); shake(2.2); hint(''); await w(90); return;
+      const l = goals.map(at), x = l.reduce((n, p) => n + p[0], 0) / l.length; pose(id, 'windup'); await move(id, ['none', 'translateX(26px)'], 420, true); await w(60); put(id, x + 215, 512, at(id)[2], 640); els[id].style.transition = `left ${ms(190)}ms cubic-bezier(.45, 0, .9, .6), top ${ms(190)}ms linear`; trail2(id, 4); await move(id, ['translateX(26px)', 'translate(6px, -58px)'], 190, true); if (quick && quick.length) { dodge(); await w(70); } still(id); pose(id, 'slam'); S.play('swing'); shock(x + 20, 540, goals.length > 1 ? 800 : 520); shake(2.2); hint(''); await w(90); return;
     }
-    if (far) { await move(id, ['none', 'rotate(6deg)', 'rotate(-4deg)'], 380); pose(id, 'attack'); for (const k of [0, 1]) { goals.forEach((g) => els[g] && fly('<i class="wave"></i>', chest(id), chest(g), 360)); await w(80); } await w(70); dodge(); await w(150); hint(''); return; }
-    await move(id, ['none', `translate(${u.size > 1 ? 24 : 16}px, 3px) rotate(4deg) scaleY(.97)`], 320, true); still(id); go(id, goals); await reach(id, 110); dodge(); await w(90); pose(id, 'attack'); S.play('swing'); move(id, ['translateX(30px)', 'translateX(-46px)', 'translateX(-40px)', 'none'], 420); hint(''); await reach(id, 80);
+    if (far) { const k0 = kin(u).still ? 0 : 1; await move(id, ['none', `translateX(${16 * k0}px)`], 220, true); await w(60); if (!els[id]) return; still(id); pose(id, 'attack'); move(id, [`translateX(${16 * k0}px)`, `translateX(${-34 * k0}px)`, `translateX(${-40 * k0}px)`], 900, true); const K = CAST.of(skillId(u, name)), to = goals.filter((g) => els[g]); cast = K && CAST.LINE.test(K) ? null : K; S.play(K ? 'cast/' + (u.key === 'bell' ? 'bell' : K) : 'swing');
+      if (K) { const [x, y, h] = at(id); await w(60); lens.flew(); setTimeout(dodge, ms(150)); await CAST.shots($('cam'), K, [x - h * 0.34, y - h * 0.5], to.map(at), 1000 / ms(1000)); }
+      else { for (const k of [0, 1]) { to.forEach((g) => fly('<i class="wave"></i>', chest(id), chest(g), 360)); await w(80); } await w(70); dodge(); await w(150); }
+      hint(''); return; }
+    await move(id, ['none', `translateX(${u.size > 1 ? 30 : 22}px)`], 190, true); await w(70); if (!els[id]) return; still(id); pose(id, 'attack'); S.play('swing'); go(id, goals); trail2(id, 3); els[id].style.transition = `left ${ms(120)}ms cubic-bezier(.45, 0, .9, .6), top ${ms(120)}ms linear`; dodge(); await reach(id, 120); echo = null; move(id, ['none', 'translateX(-34px)', 'translateX(-46px)'], 640, true); hint(''); await w(20);
+  }
+  // 제 빛깔 그대로 남았다가 금세 사라지는 그림
+  function shade3(id, op, n) {
+    const el = els[id], pic = el && el.querySelector('.b .pic.on'); if (!pic) return; const t = getComputedStyle(el.querySelector('.b')).transform, e = document.createElement('div'), c = pic.cloneNode(true); c.querySelectorAll('.glow').forEach((g) => g.remove()); if (el.classList.contains('turn')) c.style.transform = 'scaleX(-1)';
+    e.className = "shade3"; e.style.cssText = `left:${el.offsetLeft}px;top:${el.offsetTop}px;width:${el.offsetWidth}px;height:${el.offsetHeight}px;z-index:${el.z - 1};transform:${t}`; e.append(c); el.parentNode.append(e); once(e, [{ opacity: op }, { opacity: 0 }], n, { easing: 'ease-out' });
+  }
+  function trail2(id, n) { let k = 0; (function step() { if (k++ >= n || !els[id]) return; shade3(id, 0.34, 190); setTimeout(step, ms(38)); })(); }
+  function retire(id) {
+    const e = els[id], u = unit(id); if (!e || !u || !e.pos || BIG.own(u) || !/attack|through|raise|coil|fold|slam/.test(e.dataset.pose || '')) return; app.classList.remove('f-blow');
+    const H0 = home(u); if (Math.hypot(H0[0] - e.pos[0], H0[1] - e.pos[1]) < 40) return;
+    echo = null; shade3(id, 0.85, 200); still(id); pose(id, rest(u)); put(id, ...H0); e.style.transition = 'none'; body(id).animate([{ opacity: 0, transform: `translateX(${hero(u) ? 34 : -34}px)` }, { opacity: 1, transform: 'none' }], { duration: ms(170), easing: 'ease-out' });
+    setTimeout(() => { if (els[id] === e) e.style.transition = ''; }, 60);
   }
   async function sink(id) {
     if (!els[id]) return; if (BIG.own(unit(id))) return BIG.sink(unit(id)); const [x, y, h] = at(id), q = body(id), e = els[id]; pose(id, 'hurt'); e.classList.add('dying'); await move(id, ['none', 'translate(6px, 10px) rotate(7deg)'], 260, true); shake(1);
@@ -760,7 +782,7 @@
     // 한 사람이 맞는 모습. many: 여럿이 함께 맞는 중이라 화면은 blast가 한 번만 흔든다
     const wound = (e, by, mine2, src, wall, many) => {
       const id = e.uid, u = unit(id); lens.landed(id);
-      if (wall) clash(id); else if (src === 'bite') bite(id); else if (!e.crit && !(act && act.ult) && ((mine2 ? ripo : by) || {}).key === 'musa' && src !== 'arrow') { if (!mine2 && swap && swap.how === 'filch') fx(id, 'blunt');  /* 서린: 칼 궤적이 이미 몸을 지나간다. 베인 자국은 치명타 때만 */ } else fx(id, src || 'slash', src === 'arrow' && mark[id] ? mark[id].p : null);
+      if (cast && by && !hero(by) && !mine2) { CAST.hit($('cam'), cast, at(id), 1000 / ms(1000)); if (wall) clash(id); } else if (wall) clash(id); else if (src === 'bite') bite(id); else if (!e.crit && !(act && act.ult) && ((mine2 ? ripo : by) || {}).key === 'musa' && src !== 'arrow') { if (!mine2 && swap && swap.how === 'filch') fx(id, 'blunt');  /* 서린: 칼 궤적이 이미 몸을 지나간다. 베인 자국은 치명타 때만 */ } else fx(id, src || 'slash', src === 'arrow' && mark[id] ? mark[id].p : null);
       if (src === 'arrow') stick(id); pose(id, wall ? 'guard' : 'hurt'); flash(id); els[id].classList.remove('brace'); knock(id, wall ? 0.5 : (e.crit ? 1.9 : 1.25) * (hero(u) ? 0.8 : 1)); if (!many) shake(e.crit ? 1.6 : wall ? 0.5 : 0.9); num(id, `−${e.n}${e.crit ? '!' : ''}`, e.crit ? 'crit' : ''); if (wall) num(id, '막았다', 's good');
     };
     // 여럿을 치는 공격: 모두 한순간에 맞는다. 저마다의 첫 타격을 모아 함께 터뜨리고, 딸린 상태와 스트레스도 한꺼번에 띄운 뒤, 쓰러지는 것도 같이 쓰러진다.
@@ -813,7 +835,8 @@
       if (my !== token) return; const e = ev[k], next = ev.slice(k + 1).find((x) => !done.has(x) && !/log|light|fame|rush|corpse|line|shine/.test(x.t)), last = !next || !HOLDS.test(next.t);
       if (done.has(e) || /^(log|corpse)$/.test(e.t)) continue;
       if (e.uid && !els[e.uid]) { if (unit(e.uid)) sync(); else if (e.t !== 'act') continue; }
-      if (lens.on && (/^(round|raid|act|roll|dice|mind|door|dead|line|say|item|pet|burst|light)$/.test(e.t) || (e.uid && els[e.uid] && !lens.has(e.uid) && e.t !== 'join'))) { if (e.t === 'hit' || e.t === 'miss') lens.join(e.uid); else { await lens.linger(); if (my !== token) return; lens.end(); await w(60); } }
+      if (act && act.attack && actor && els[actor] && actor !== e.uid && /^(status|stress|line|say|mind)$/.test(e.t) && !/반격|받아|막음|끊음|버텨/.test(e.text || '') && !ev.slice(k).some((x, i, l) => /^(hit|miss)$/.test(x.t) && !/bleed|blight/.test(x.kind || '') && !l.slice(0, i).some((y) => /^(act|round|raid)$/.test(y.t)))) { await lens.linger(); if (my !== token) return; retire(actor); }
+      if (lens.on && (/^(round|raid|act|roll|dice|mind|door|dead|line|say|item|pet|burst|light)$/.test(e.t) || (e.uid && els[e.uid] && !lens.has(e.uid) && e.t !== 'join'))) { if (e.t === 'hit' || e.t === 'miss') lens.join(e.uid); else { await lens.linger(); if (my !== token) return; lens.end(); if (actor && act && act.attack) retire(actor); await w(60); } }
       if (e.t === 'round') { pluck(); if (e.surprise && named) named = false; else if (e.surprise) { hear(e); await banner(e.surprise === 'hero' ? '기습당했다' : '기습', e.surprise === 'hero' ? '#ff8a4a' : '#ffd25e', 1300); } else if (e.n > 1 && !BIG.on()) brief(`${e.n}턴`, 1300); YD.ui.logPush({ text: `— ${e.n}턴 —`, tone: 'dim' }); $('rd').textContent = `${e.n}턴`; continue; }
       if (e.t === 'raid') { await raid(e); continue; }
       if (e.t === 'act') {
@@ -821,7 +844,7 @@
         if (e.ult) { S.play('ult'); cam(actor, 0.8); await banner(e.name, '#ffd25e', 1100); cam(); }
         const met = [...new Set(ev.slice(k + 1).filter((x) => /^(hit|miss)$/.test(x.t) && x.uid !== actor && !/bleed|blight/.test(x.kind || '')).map((x) => x.uid))], goals = met.length ? met : (e.targets || []).filter((t) => t !== actor);
         if (e.attack && goals.length) {
-          blow = { dir: hero(u) ? 1 : -1, kind: { arrow: 'pierce', pierce: 'slash', bite: 'slash' }[kindOf(u)] || kindOf(u) }; if (swap && swap.how === 'filch') blow.kind = 'blunt';
+          blow = { dir: hero(u) ? 1 : -1, kind: { arrow: 'pierce', pierce: 'slash', bite: 'slash' }[kindOf(u)] || kindOf(u) }; if (swap && swap.how === 'filch') blow.kind = 'blunt'; if (!hero(u) && farOff(u, e.name)) blow.kind = /^(ash|blast)$/.test(CAST.of(skillId(u, e.name))) ? 'fire' : 'blunt';
           if (hero(u) && ev.some((x) => x.t === 'hit' && x.crit && x.uid !== actor)) haunt(actor);
           ev.forEach((x) => { if (x.t === 'status' && x.text === '대신 막음' && els[x.uid]) { const to = (e.targets || []).find((t) => t !== x.uid && !met.includes(t) && els[t]); if (to) cov.push({ who: x.uid, to }); } });
           if (!BIG.on()) { // 크게 다가가는 것은 치명타, 쓰러뜨리는 공격, 사경에 빠뜨리는 공격, 비장의 기술, 보스의 강한 공격뿐이다
@@ -829,7 +852,7 @@
             lens.zoom(actor, all_, farOff(u, e.name), grand); }
           for (const c of cov) { const [x, y] = at(c.to), h = at(c.who)[2]; put(c.who, x + 92, y + 6, h, y + 7); els[c.to].classList.add('safe'); pose(c.who, 'guard'); num(c.who, '보호!', 's good'); await w(360); }
           ev.filter((x) => x.t === 'join' && els[x.uid]).forEach((x) => { moved.push(x.uid); lens.join(x.uid); go(x.uid, goals); pose(x.uid, 'attack'); });
-          if (hero(u)) { app.classList.add('strike'); els[actor].classList.add('lead'); }
+          app.classList.add('f-blow'); if (hero(u)) { app.classList.add('strike'); els[actor].classList.add('lead'); }
           if (hero(u)) await heroStrike(u, goals, met.filter((g) => ev.find((x) => x.uid === g && /^(hit|miss)$/.test(x.t)).t === 'miss')); else await foeStrike(u, goals, e.name, met.filter((g) => { const v = unit(g); return v && hero(v) && armOf(v) && Lab.dodged(b, v) && ev.slice(k + 1).find((x) => x.uid === g && /^(hit|miss)$/.test(x.t)).t === 'miss'; }));
           if (my !== token) return; lens.nigh(); await blast(k); if (my !== token) return;
         } else if (anesa(actor)) await ANESA[swap.how](actor, e.targets || [], []);
@@ -875,7 +898,7 @@
       else if (e.t === 'burst') { shock(at(id)[0], at(id)[1] + 20, 420); shake(2); S.play('crit'); await w(450); }
       else if (e.t === 'die') { hear(e, blow); if (u.corpse) { els[id].classList.add('gone'); await w(300); } else await sink(id); if (els[id]) { els[id].classList.add('gone'); const x = els[id]; setTimeout(() => x.remove(), 600); delete els[id]; } }
     }
-    if (my !== token) return; echo = null; swap = null; slid = null; early = {}; lens.end(); $('cam').style.transform = '';
+    if (my !== token) return; echo = null; swap = null; slid = null; early = {}; if (actor && act && act.attack) { await lens.linger(); if (my !== token) return; } lens.end(); $('cam').style.transform = ''; if (actor && act && act.attack) retire(actor); app.classList.remove('f-blow');
     await w(actor && act.attack ? 160 : 60); if (my !== token) return;
     if (BIG.on()) BIG.rest();
     all('.un.brace, .un.safe, .un.turn, .un.veil').forEach((x) => x.classList.remove('brace', 'safe', 'turn', 'veil')); sync(); units().forEach((u) => { if (els[u.uid]) { els[u.uid].classList.toggle('door', !!u.door); ail(u.uid); shown[u.uid] = { hp: u.hp, st: u.stress, max: u.maxHp }; pose(u.uid, rest(u)); } }); app.classList.remove('f-act', 'strike'); all('.un.lead').forEach((x) => x.classList.remove('lead')); draw(); if (actor && act.attack) await w(240);

@@ -71,3 +71,4 @@
 /* 기습 */
 .raid, .bang { position: absolute; pointer-events: none; z-index: 960; max-width: none; } .bang { z-index: 962; } .raiding :is(.foot .nm, .it) { opacity: 0; }
 .hushed *, .hushed *::before, .hushed *::after { animation-play-state: paused !important; } .hushed .un .pic { animation: none !important; }
+.f-blow .un:not(.goal) :is(.foot, .tg, .it, .ail) { opacity: 0 !important; transition: opacity .08s; } .f-blow .un.goal :is(.tg, .it) { opacity: 0 !important; }

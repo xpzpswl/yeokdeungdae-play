@@ -246,6 +246,7 @@
   const rest = (id) => { const u = T.find(S, id); return up[id] ? 'windup' : els[id].classList.contains('door') ? 'kneel' : !u.foe && !busy && (u.block || u.stance) ? 'guard' : 'idle'; };
   function shock(x, y, wd) { const e = new Image(); e.className = 'shock'; e.src = `${A}fx/shock.webp`; e.style.cssText = `left:${x - wd / 2}px;top:${y - wd * 0.56}px;width:${wd}px;height:${wd}px`; $('cam').append(e); e.animate([{ transform: 'scale(.35)', opacity: 1 }, { transform: 'scale(1)', opacity: 1, offset: 0.25 }, { transform: 'scale(1.08)', opacity: 0.9, offset: 0.6 }, { transform: 'scale(1.12)', opacity: 0 }], { duration: 900 / speed, fill: 'forwards' }).onfinish = () => e.remove(); }
   function fly(html, from, to, ms) { lens.flew(); const e = document.createElement('div'); e.className = 'fly'; e.innerHTML = html; $('cam').append(e); const an = Math.atan2(to[1] - from[1], to[0] - from[0]); return e.animate([{ transform: `translate(${from[0]}px,${from[1]}px) rotate(${an}rad)` }, { transform: `translate(${to[0]}px,${to[1]}px) rotate(${an}rad)` }], { duration: ms / speed }).finished.then(() => e.remove()); }
+  CAST.warm(['cane']); // 종소리 그림을 미리 불러 둔다
   const chest = (id) => { const [x, y, h] = at(id); return [x, y - h * 0.45]; };
   const rowMid = (r) => [(r === 'f' ? 446 : 175) + (W - 1280) * 0.2, 478];
   const near2 = (id, foe) => { const [bx, by, bh] = at(id), [, , h] = at(foe); return [bx + bh * 0.3 + h * 0.36, by + 4, h, by + 6]; };
@@ -260,20 +261,32 @@
     const face = (g) => { const c = cov.find((o) => o.to === g); return c ? c.who : g; };
     if (e.fx === 'slam' || e.fx === 'quake') {
       const [mx, my] = rowMid(row === 'b' ? 'b' : 'f'), h = at(id)[2], x = mx + (e.fx === 'quake' ? 250 : 205);
-      put(id, x, my + 34, h, my + 40); if (!lens.on) $('cam').style.transform = 'scale(1.05)'; await w(330);
-      up[id] = false; pose(id, 'windup'); snd('sfx_charge', 0.5); await move(id, ['none', 'translate(16px, 0) rotate(3deg)', 'translate(22px, 3px) rotate(4deg)'], 560, true);
-      await move(id, ['translate(22px, 3px) rotate(4deg)', 'translate(-14px, -58px) rotate(-3deg)'], 150, true);
+      if (!lens.on) $('cam').style.transform = 'scale(1.05)'; up[id] = false; pose(id, 'windup'); snd('sfx_charge', 0.5); await move(id, ['none', 'translateX(26px)'], 520, true); await w(60);
+      put(id, x, my + 34, h, my + 40); dash(id, 190, 4); await move(id, ['translateX(26px)', 'translate(6px, -58px)'], 190, true); // 치켜든 채로 단숨에 다가가 내리친다
       still(id); pose(id, 'slam'); snd('sfx_hit_blunt', 1); snd('sfx_cavein', 0.5); shock(mx + 30, my + 62, e.fx === 'quake' ? 900 : 560); shake(e.fx === 'quake' ? 3 : 2.2); hint(''); await w(90);
     } else if (e.fx === 'punch') {
-      put(id, ...near2(face(e.to[0]), id)); await w(330); pose(id, 'idle'); await move(id, ['none', 'translate(26px, 0) rotate(5deg)'], 380, true); still(id); pose(id, 'attack'); snd('sfx_swing', 0.7); move(id, ['translateX(20px)', 'translateX(-22px)', 'none'], 200); hint(''); await w(80);
+      await move(id, ['none', 'translateX(22px)'], 190, true); await w(70); still(id); pose(id, 'attack'); snd('sfx_swing', 0.7); put(id, ...near2(face(e.to[0]), id)); dash(id, 120, 3); await w(130); echo = null; move(id, ['none', 'translateX(-34px)', 'translateX(-46px)'], 640, true); hint(''); await w(20);
     } else if (e.fx === 'bite' || e.fx === 'run') { // 몸을 낮췄다가 뛰어든다
-      snd('foe_beast', 0.5); await move(id, ['none', 'translate(16px, 4px) scaleY(.93)'], 330, true); still(id); hint('');
+      snd('foe_beast', 0.5); await move(id, ['none', 'translateX(22px)'], 230, true); await w(60); still(id); hint('');
     } else if (e.fx === 'ring') {
-      await move(id, ['none', 'rotate(7deg)', 'rotate(-4deg)'], 380); pose(id, 'attack'); snd('foe_bell', 0.9); const m = row && !e.to.length ? rowMid('b') : chest(e.to[0]);
-      for (const k of [0, 1, 2]) { fly('<i class="wave"></i>', chest(id), m, 420); await w(80); } await w(270); hint('');
+      await move(id, ['none', 'translateX(16px)'], 220, true); await w(60); still(id); pose(id, 'attack'); move(id, ['translateX(16px)', 'translateX(-34px)', 'translateX(-40px)'], 900, true); snd('foe_bell', 0.9); const [x, y, h] = at(id), l = e.to.length ? e.to.map(at) : [[...rowMid('b'), 200]];
+      await w(60); lens.flew(); await CAST.shots($('cam'), 'sound', [x - h * 0.34, y - h * 0.5], l, speed); hint('');
     }
   }
-  async function pounce(id, to) { const s = at(id); put(id, ...near2(to, id)); pose(id, 'attack'); snd('sfx_swing', 0.6); await move(id, ['none', `translateY(${-Math.min(70, Math.abs(s[0] - at(id)[0]) * 0.16)}px) rotate(-5deg)`, 'none'], 280); }
+  async function pounce(id, to) { const s = at(id); pose(id, 'attack'); snd('sfx_swing', 0.6); put(id, ...near2(to, id)); dash(id, 170, 3); await move(id, ['none', `translateY(${-Math.min(70, Math.abs(s[0] - at(id)[0]) * 0.16)}px)`, 'none'], 190); }
+  // 단숨에 다가간다. 제 빛깔 그대로인 모습이 옅게 뒤따른다
+  function dash(id, t, n) { els[id].style.transition = `left ${t / speed}ms cubic-bezier(.45, 0, .9, .6), top ${t / speed}ms linear`; let k = 0; (function step() { if (k++ >= n || !els[id]) return; shade3(id, 0.34, 190); setTimeout(step, 38 / speed); })(); }
+  function shade3(id, op, n) {
+    const el = els[id], pic = el && el.querySelector('.b .pic.on'); if (!pic) return; const c = pic.cloneNode(true), e = document.createElement('div'); c.querySelectorAll('.glow').forEach((g) => g.remove());
+    e.className = 'shade3'; e.style.cssText = `left:${el.offsetLeft}px;top:${el.offsetTop}px;width:${el.offsetWidth}px;height:${el.offsetHeight}px;z-index:${(+el.style.zIndex || 1) - 1};transform:${getComputedStyle(el.querySelector('.b')).transform}`; e.append(c); el.parentNode.append(e);
+    e.animate([{ opacity: op }, { opacity: 0 }], { duration: n / speed, easing: 'ease-out', fill: 'forwards' }).finished.then(() => e.remove(), () => e.remove());
+  }
+  // 때린 사람은 걸어 돌아가지 않는다. 때린 모습이 옅어지는 사이 제자리에 서 있다
+  function retire(id) {
+    const e = els[id], u = T.find(S, id); if (!e || !u || u.dead || !e.pos) return; const H0 = home(id), far = Math.hypot(H0[0] - e.pos[0], H0[1] - e.pos[1]); if (far < 40) return;
+    shade3(id, 0.85, 200); still(id); pose(id, rest(id)); put(id, ...H0); e.style.transition = 'none'; body(id).animate([{ opacity: 0, transform: `translateX(${u.foe ? -34 : 34}px)` }, { opacity: 1, transform: 'none' }], { duration: 170 / speed, easing: 'ease-out' });
+    setTimeout(() => { if (els[id] === e) e.style.transition = ''; }, 60);
+  }
 
   // 우리 편의 공격: 몸을 당겼다가 나간다
   // 휘두른 자리: 마른 붓으로 그은 자국. 휘두르는 쪽으로 그어지고, 꼬리부터 말라 사라진다
@@ -345,7 +358,7 @@
   async function play(ev) {
     const my = token; let actor = null, foe = null, wave = 0, cov = []; app.classList.add('f-act');
     const back = async () => {
-      echo = null; if (!actor) return; await lens.linger(); lens.end(); $('cam').style.transform = '';
+      echo = null; if (!actor) return; await lens.linger(); lens.end(); $('cam').style.transform = ''; retire(actor); cov.forEach((c) => retire(c.who));
       S.heroes.concat(S.foes).forEach((u) => { if (!u.dead) { els[u.id].classList.remove('brace'); pose(u.id, rest(u.id)); } });
       if (!T.find(S, actor).dead) put(actor, ...home(actor)); cov.forEach((c) => { els[c.to].classList.remove('safe'); if (!T.find(S, c.who).dead) put(c.who, ...home(c.who)); }); cov = []; actor = null; foe = null; cam(); await w(300);
     };
@@ -360,6 +373,13 @@
     for (let k = 0; k < ev.length; k++) if (ev[k].t === 'use' && ev[k].atk) {
       const cut = ev.findIndex((o, i) => i > k && /^(use|foe|round)$/.test(o.t)), end = cut < 0 ? ev.length : cut, seg = ev.slice(k + 1, end), h = seg.filter(struck), f = seg.filter((o) => o.t === 'fall');
       if (h.length > 1 && new Set(h.map((o) => o.to)).size === h.length) { h.slice(0, -1).forEach((o) => { o.with = true; }); ev.splice(k + 1, seg.length, ...h, ...f, ...seg.filter((o) => !struck(o) && o.t !== 'fall')); }
+    }
+    // 한꺼번에 덮치는 적의 공격: 맞는 것이 모두 끝난 뒤에 쓰러진 사람을 비춘다
+    for (let k = 0; k < ev.length; k++) if (ev[k].t === 'foe' && /^(slam|quake|ring)$/.test(ev[k].fx)) {
+      const cut = ev.findIndex((o, i) => i > k && /^(use|foe|round)$/.test(o.t)), end = cut < 0 ? ev.length : cut, seg = ev.slice(k + 1, end), d = seg.filter((o) => o.t === 'door');
+      const h = seg.filter((o) => o.t === 'hurt'), flat = h.length > 1 && !seg.some((o) => /^(cover|parry|blocked|dodge|roll)$/.test(o.t)), nx = (o) => o.t === 'next';
+      const l = flat ? seg.filter(nx).concat(h.map((o, i) => (i < h.length - 1 ? Object.assign({}, o, { with: 1 }) : o)), seg.filter((o) => !nx(o) && !h.includes(o))) : seg; // 막은 사람이 없으면 모두 같은 순간에 맞는다
+      ev = ev.slice(0, k + 1).concat(l.filter((o) => o.t !== 'door'), d, ev.slice(end));
     }
     for (let k = 0; k < ev.length; k++) {
       if (my !== token) return;
@@ -391,8 +411,8 @@
       else if (e.t === 'dodge') { num(e.to, '피했다', 's good', 0.25); await w(420); }
       else if (e.t === 'bad') { num(e.to, e.text, 's bad'); if (e.bad === 'deaf') snd('foe_bell', 0.4); else snd('sfx_deny', 0.6); if (e.bad === 'pin') move(e.to, ['none', 'translateX(16px) rotate(3deg)', 'translateX(-6px)', 'translateX(10px) rotate(2deg)', 'none'], 420); await w(520); }
       else if (e.t === 'blocked') { lens.landed(e.to); pose(e.to, 'guard'); num(e.to, '막았다', 's good'); { const [x, y, h] = at(e.to); INK.spark($('cam'), x + h * 0.32, y - h * 0.48, h * 0.75, speed); } snd('sfx_guard', 0.7); knock(e.to, 0.5); await w(q ? 0 : 480); }
-      else if (e.t === 'hurt') { lens.landed(e.to); els[e.to].classList.remove('brace'); if (e.wall) { const [x, y, h] = at(e.to); INK.spark($('cam'), x + h * 0.32, y - h * 0.48, h * 0.75, speed); } else if (foe && foe.fx === 'bite') bite(e.to); else fx(e.to, e.kind); pose(e.to, e.wall ? 'guard' : 'hurt'); if (!e.wall) flash(e.to); knock(e.to, e.wall ? 0.4 : wave > 1 ? 0.7 : 1.3); shake(e.wall ? 0.5 : wave > 1 ? 0.7 : 1.4); num(e.to, `−${e.n}`, '', foe && foe.fx === 'bite' ? 1.06 : 0); snd('sfx_hurt', wave > 1 ? 0.5 : 0.85); life(e); await w(q ? 0 : last ? 700 : 260); }
-      else if (e.t === 'door') { els[e.to].classList.add('door'); bar(els[e.to], 0, '사경'); if (foe && !T.find(S, foe.who).dead) { put(foe.who, ...home(foe.who)); pose(foe.who, rest(foe.who)); } await w(260); /* 때린 적은 물러나 쓰러진 사람이 보이게 한다 */ pose(e.to, 'kneel'); cam(e.to, 1); snd('sfx_heart_attack', 0.8); await banner('사경', '#ff5a3c', 1500); if (!tip || tip < 3) { tip = 3; await say('맞을 때마다 죽을 수 있다. 치료하면 벗어난다', 2400); } cam(); await w(200); }
+      else if (e.t === 'hurt') { lens.landed(e.to); els[e.to].classList.remove('brace'); if (e.wall) { const [x, y, h] = at(e.to); INK.spark($('cam'), x + h * 0.32, y - h * 0.48, h * 0.75, speed); } else if (foe && foe.fx === 'bite') bite(e.to); else if (foe && foe.fx === 'ring') CAST.hit($('cam'), 'sound', at(e.to), speed); else fx(e.to, e.kind); pose(e.to, e.wall ? 'guard' : 'hurt'); if (!e.wall) flash(e.to); knock(e.to, e.wall ? 0.4 : wave > 1 ? 0.7 : 1.3); shake(e.wall ? 0.5 : wave > 1 ? 0.7 : 1.4); num(e.to, `−${e.n}`, '', foe && foe.fx === 'bite' ? 1.06 : 0); snd('sfx_hurt', wave > 1 ? 0.5 : 0.85); life(e); if (e.with) continue; await w(q ? 0 : last ? 700 : 260); }
+      else if (e.t === 'door') { els[e.to].classList.add('door'); bar(els[e.to], 0, '사경'); if (foe && !T.find(S, foe.who).dead) { retire(foe.who); put(foe.who, ...home(foe.who)); els[foe.who].style.transition = 'none'; pose(foe.who, rest(foe.who)); } await w(260); /* 때린 적은 물러나 쓰러진 사람이 보이게 한다 */ pose(e.to, 'kneel'); cam(e.to, 1); snd('sfx_heart_attack', 0.8); await banner('사경', '#ff5a3c', 1500); if (!tip || tip < 3) { tip = 3; await say('맞을 때마다 죽을 수 있다. 치료하면 벗어난다', 2400); } cam(); await w(200); }
       else if (e.t === 'roll') { await lens.linger(); lens.end(); knock(e.to, 0.6); shake(1); await roll(e); }
       else if (e.t === 'die') { lens.end(); await die(e.to); }
       if (e.t === 'round') await back();
@@ -419,7 +439,7 @@
     }
     INK.spark($('cam'), x + h * 0.34, y - h * 0.5, h * 0.95, speed); flash(id); shake(2); await w(260);
     if (e.way === 'sweep') { const c = chest(foe), from = [x + h * 0.2, y - h * 0.62]; pose(id, 'raise'); await w(150); pose(id, 'draw'); await w(130); pose(id, 'attack'); snd('sfx_swing', 0.8); mark[foe] = { p: c, an: (Math.atan2(c[1] - from[1], c[0] - from[0]) * 180) / Math.PI }; await fly('<i class="arrow"></i>', from, c, 130); }
-    else if (e.way === 'sound') { pose(id, 'heal'); for (const k of [0, 1]) { fly('<i class="wave"></i>', chest(id), chest(foe), 360); await w(90); } knock(foe, 1); await w(380); }
+    else if (e.way === 'sound') { pose(id, 'heal'); const [a, c, q] = at(id); await CAST.shot($('cam'), 'sound', [a + q * 0.34, c - q * 0.5], at(foe), speed); CAST.hit($('cam'), 'sound', at(foe), speed); knock(foe, 1); await w(380); }
     else { await move(id, ['none', 'translateX(-10px)', 'translateX(34px) rotate(3deg)', 'none'], 240); }
   }
   // 버티는 순간. 처음 한 번은 까닭을 하나씩 보여 주고, 다음부터는 짧게

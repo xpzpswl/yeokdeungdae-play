@@ -118,3 +118,6 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .ink.halo { z-index: 660; border-radius: 50%; background: radial-gradient(closest-side, #7dff6a66, #4fd63c2e 60%, #0000); }
 .ink img[src*=cross], .ink img[src*=glint] { filter: hue-rotate(24deg) saturate(1.8) brightness(1.15); } .ink img[src*=bubble], .ink img[src*=pop], .fu img { filter: hue-rotate(22deg) saturate(1.7) brightness(1.08); }
 .wr g { display: none; } :is([data-wear="1"], [data-wear="2"], [data-wear="3"]) .w1, :is([data-wear="2"], [data-wear="3"]) .w2, [data-wear="3"] .w3, :is([data-worst="1"], [data-worst="2"], [data-worst="3"]) .c1, :is([data-worst="2"], [data-worst="3"]) .c2, [data-worst="3"] .c3 { display: inline; }
+/* 달려들 때와 물러날 때 제 빛깔 그대로 옅게 남는 모습 */
+.shade3 { position: absolute; pointer-events: none; filter: brightness(.8) saturate(.8); } .shade3 .pic { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 1; display: block; }
+.cast { position: absolute; pointer-events: none; z-index: 965; max-width: none; }
