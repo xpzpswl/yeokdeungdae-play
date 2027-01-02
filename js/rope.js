@@ -71,9 +71,9 @@
     archive: { name: '기록', max: 3, rule: '책장 사이에 숨은 기록을 찾을수록 우두머리가 약해진다' },
     garden: { name: '꽃', max: 3, rule: '꽃에 등불을 나눠 주면 그곳이 밝아지고 덩굴이 물러난다', act: '꽃에 불을 준다', light: 15 },
     pump: { name: '물', max: 10, rule: '걸을수록 물이 차고 우두머리가 강해진다. 밸브를 돌리면 물길이 바뀐다', drain: 4 },
-    chapel: { name: '의자', max: 3, rule: '빈 의자에 한 명을 앉히면 그 사람만 지치고 나머지는 편해진다', act: '의자에 앉힌다', sit: 18, ease: -10 },
-    ship: { name: '', max: 0, rule: '배가 기울어 층마다 한쪽 방에만 들어갈 수 있다' },
-    deep: { name: '불씨', max: 3, rule: '잠든 적을 쓰러뜨려 불씨를 모을수록 우두머리가 약해진다' },
+    chapel: { name: '의자', max: 3, rule: '발소리를 들으면 쫓아온다. 빈 의자에 한 명을 앉히면 그 사람만 지치고 나머지는 편해진다', act: '의자에 앉힌다', sit: 18, ease: -10 },
+    ship: { name: '', max: 0, get rule() { return YD.delve && !YD.delve.hold.ship ? '감개를 돌리면 배가 기울고 화물이 미끄러진다. 길에 있으면 적도 우리도 깔린다' : '배가 기울어 층마다 한쪽 방에만 들어갈 수 있다'; } },
+    deep: { get name() { return YD.delve && !YD.delve.hold.deep ? '큰 등' : '불씨'; }, max: 3, get rule() { return YD.delve && !YD.delve.hold.deep ? '큰 등을 둘 켜면 마지막 문이 열린다. 셋 다 켜면 우두머리가 더 약해진다' : '잠든 적을 쓰러뜨려 불씨를 모을수록 우두머리가 약해진다'; } },
   };
   const BOSS = { salt: [1.1, 0], chapel: [1.25, 0], garden: [1, 0], archive: [1.1, -0.1], pump: [0.85, 0.035], deep: [1.15, -0.1] }; // 맨 아래 적의 체력: 처음 배율, 하나 쌓일 때마다 (걷는 던전은 먼저 치기가 쉬워 조금 더 세다)
   const duty = (run) => (run.rope && run.duty && DUTY[run.duty.k] ? DUTY[run.duty.k] : null);

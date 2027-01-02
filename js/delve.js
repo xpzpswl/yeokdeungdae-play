@@ -79,25 +79,51 @@
   ROOMS.PF = Object.assign({}, ROOMS.SF, { no: [[[675, 624], [710, 570], [766, 556], [825, 570], [860, 624], [825, 678], [766, 694], [710, 678]], [[505, 480], [724, 480], [724, 546], [505, 546]], [[912, 480], [1160, 480], [1160, 592], [1062, 592], [1062, 632], [984, 632], [980, 592], [912, 592]]] });
   ROOMS.PA = Object.assign({}, ROOMS.SA, { no: ROOMS.SA.no.slice(0, 3).concat([[[735, 340], [980, 340], [980, 396], [735, 396]]]) });
   // 종 없는 예배당. rug: 발소리가 죽는 융단, creak: 크게 울리는 낡은 마루, beat: 듣는 괴물이 오가는 길, chair: 빈 의자와 그 앞, bell: 풍금과 그 앞
+  const pew = (x, y, X, Y, b) => [[x, b], [X, b], [[x + 4, y], [x + 18, y], [x + 20, y + 11], [X - 20, y + 11], [X - 18, y], [X - 4, y], [X, y + 62], [X, Y], [X - 16, Y], [X - 18, Y - 18], [x + 18, Y - 18], [x + 16, Y], [x, Y], [x, y + 62]]]; // 긴 의자: 뒤에 선 사람을 가린다
   Object.assign(ROOMS, {
     HB: { floor: HALL, no: [[[310, 670], [490, 670], [490, 832], [310, 832]], [[330, 440], [660, 440], [660, 520], [330, 520]], [[880, 440], [1210, 440], [1210, 520], [880, 520]], [[560, 690], [690, 690], [690, 770], [560, 770]], [[880, 690], [1210, 690], [1210, 770], [880, 770]]],
-      rug: [[[230, 556], [670, 556], [670, 654], [220, 654]], [[890, 556], [1305, 556], [1315, 654], [890, 654]]], creak: [[[690, 536], [860, 536], [860, 674], [690, 674]]], beat: [[775, 430], [775, 810]], chair: [1190, 826, 1100, 826], bell: [1050, 378, 1050, 422],
+      rug: [[[230, 556], [670, 556], [670, 654], [220, 654]], [[890, 556], [1305, 556], [1315, 654], [890, 654]]], creak: [[[690, 536], [860, 536], [860, 674], [690, 674]]], beat: [[775, 430], [775, 810]], big: [pew(332, 393, 663, 526, 446), pew(882, 393, 1211, 526, 446), pew(557, 645, 690, 778, 696), pew(882, 645, 1211, 778, 696)], chair: [1190, 826, 1100, 826], bell: [1050, 378, 1050, 422],
       ex: [DOORS[0], DOORS[1], ['down', [400, 750], [550, 790]]], fix: [], free: [[300, 395], [560, 392], [1280, 420], [930, 838]], den: [], trap: [[1080, 605]] },
     HC: { floor: HALL, no: [[[1110, 715], [1290, 715], [1290, 862], [1110, 862]], [[440, 450], [900, 450], [900, 520], [440, 520]], [[440, 605], [900, 605], [900, 675], [440, 675]], [[440, 745], [900, 745], [900, 800], [440, 800]]],
-      rug: [[[300, 352], [1290, 352], [1306, 432], [286, 432]], [[1170, 432], [1306, 432], [1346, 596], [1190, 596]]], creak: [[[760, 345], [900, 345], [900, 440], [760, 440]]], beat: [[520, 562], [1010, 562]], chair: [250, 826, 335, 826], bell: [560, 378, 560, 418],
+      rug: [[[300, 352], [1290, 352], [1306, 432], [286, 432]], [[1170, 432], [1306, 432], [1346, 596], [1190, 596]]], creak: [[[760, 345], [900, 345], [900, 440], [760, 440]]], beat: [[520, 562], [1010, 562]], big: [pew(438, 408, 892, 528, 456), pew(440, 552, 892, 679, 610), pew(440, 696, 893, 816, 751)], chair: [250, 826, 335, 826], bell: [560, 378, 560, 418],
       ex: [DOORS[0], ['R', [1346, 490], [1290, 560]], ['down', [1200, 785], [1050, 795]]], fix: [], free: [[240, 440], [1120, 392], [1200, 660], [400, 850]], den: [], trap: [[985, 720]] },
-    HE: { floor: HALL, no: [[[1110, 680], [1290, 680], [1290, 842], [1110, 842]], [[610, 610], [650, 566], [740, 548], [830, 566], [870, 610], [830, 654], [740, 672], [650, 654]]],
+    HE: { floor: [[214, 374], [1322, 374], [1370, 868], [166, 868]], no: [[[1110, 680], [1290, 680], [1290, 842], [1110, 842]], [[606, 600], [640, 548], [740, 524], [840, 548], [874, 600], [860, 640], [740, 674], [620, 640]]],
       rug: [[[440, 610], [480, 525], [600, 462], [740, 440], [880, 462], [1000, 525], [1040, 610], [1000, 695], [880, 758], [740, 780], [600, 758], [480, 695]]], creak: [[[280, 690], [460, 690], [480, 810], [260, 810]], [[1050, 560], [1190, 560], [1190, 668], [1050, 668]]], beat: [[500, 500], [980, 500]], chair: [620, 385, 620, 428], bell: [1170, 378, 1170, 425],
       ex: DOORS.concat([['down', [1200, 760], [1065, 790]]]), fix: [], free: [[330, 420], [900, 845], [590, 850], [1300, 470]], den: [], trap: [[760, 812]] },
-    HA: Object.assign({}, ROOMS.SA, { rug: [[[620, 560], [1290, 570], [1300, 670], [620, 660]]] }),
+    HA: Object.assign({}, ROOMS.SA, { no: [ROOMS.SA.no[0], [[170, 630], [378, 630], [378, 770], [170, 770]], [[230, 340], [536, 340], [536, 498], [338, 498], [322, 472], [230, 472]], [[735, 340], [942, 340], [942, 398], [735, 398]]], rug: [[[620, 560], [1290, 570], [1300, 670], [620, 660]]] }),
     HG: Object.assign({}, ROOMS.SG, { rug: [[[225, 560], [880, 560], [880, 665], [215, 665]]], creak: [[[560, 690], [760, 690], [760, 800], [560, 800]]] }),
     HH: { floor: [[262, 506], [1274, 506], [1304, 606], [232, 606]], ex: [['L', [240, 490], [268, 570]], ['R', [1296, 490], [1268, 570]]], fix: [], free: [], den: [[690, 520], [880, 520]], trap: [], rug: [[[250, 556], [960, 556], [960, 606], [236, 606]]], creak: [[[985, 506], [1130, 506], [1130, 606], [985, 606]]] },
-    HD: ROOMS.SD, HF: ROOMS.SF,
+    HD: ROOMS.SD, HF: Object.assign({}, ROOMS.SF, { no: [[[660, 614], [690, 572], [754, 556], [818, 572], [848, 614], [818, 656], [754, 674], [690, 656]], [[496, 480], [672, 480], [672, 536], [496, 536]], [[894, 480], [1140, 480], [1140, 588], [1024, 588], [1024, 608], [964, 608], [960, 588], [894, 588]]],
+      fix: [{ at: [754, 612], go: [754, 726], look: 'fire' }, { at: [992, 490], go: [940, 640], look: 'desk' }, { at: [585, 465], go: [585, 575], look: 'bed' }] }),
   });
+  // 난파선 묘지. cargo: 배가 기울면 미끄러지는 화물 [왼쪽 끝, 오른쪽 끝, 밑선, 너비, 깊이, 높이], crank: 감개와 그 앞, march: 지키는 무리가 오가는 길, nook: 오른쪽 끝의 화물 밑에 깔리는 물건
+  Object.assign(ROOMS, {
+    WB: { floor: HALL, no: [[[310, 682], [490, 682], [490, 832], [310, 832]]], cargo: [300, 1236, 678, 252, 126, 84], crank: [520, 404, 610, 432], march: [[900, 800], [1180, 800]],
+      ex: [DOORS[0], DOORS[1], ['down', [400, 756], [560, 780]]], fix: [], free: [[330, 430], [820, 420], [1215, 425], [690, 846]], den: [], trap: [[700, 480]] },
+    WC: { floor: HALL, no: [[[1110, 715], [1290, 715], [1290, 862], [1110, 862]], [[676, 330], [846, 330], [846, 708], [676, 708]]], cargo: [312, 742, 868, 252, 164, 84], crank: [450, 404, 540, 432], march: [[905, 560], [1070, 560]],
+      ex: [DOORS[0], ['R', [1346, 490], [1290, 560]], ['down', [1200, 785], [1050, 795]]], fix: [], free: [[300, 420], [610, 440], [1230, 410], [980, 420]], den: [], trap: [[540, 620]] },
+    WE: { floor: HALL, no: [[[1110, 690], [1290, 690], [1290, 842], [1110, 842]]], cargo: [346, 1190, 492, 252, 130, 84], crank: [600, 560, 690, 588], nook: [1190, 424, 1190, 470],
+      ex: DOORS.concat([['down', [1200, 766], [1065, 795]]]), fix: [], free: [[330, 800], [880, 836], [960, 640], [620, 820]], den: [[780, 448]], trap: [[780, 720]] },
+  });
+  for (const k of ['WB', 'WC']) ROOMS[k].den = [ROOMS[k].march[0]];
+  for (const k of 'ADFGH') ROOMS['W' + k] = ROOMS['S' + k];
+  ROOMS.WA = Object.assign({}, ROOMS.SA, { floor: [[245, 440], [430, 418], [1110, 418], [1275, 445], [1332, 605], [1312, 790], [1172, 866], [800, 886], [430, 866], [246, 790], [188, 620]], no: [[[976, 670], [1150, 670], [1150, 836], [976, 836]], [[170, 630], [396, 630], [396, 780], [170, 780]], [[230, 340], [505, 340], [505, 476], [230, 476]]] });
+  ROOMS.WH = { floor: [[258, 522], [1278, 522], [1316, 652], [220, 652]], ex: [['L', [212, 575], [272, 608]], ['R', [1322, 575], [1264, 608]]], fix: [], free: [], den: [[700, 572], [860, 572]], trap: [] };
+  ROOMS.WF = Object.assign({}, ROOMS.SF, { no: [[[676, 560], [872, 560], [872, 694], [676, 694]], [[500, 480], [690, 480], [690, 520], [500, 520]], [[908, 480], [1140, 480], [1140, 590], [1046, 590], [1046, 612], [966, 612], [966, 590], [908, 590]]] });
   for (const k of ['HB', 'HC', 'HE']) ROOMS[k].den = [ROOMS[k].beat[0]];
-  const RANK = { HB: -1, HC: -1, HE: -1, HH: 0,  H: 0, SH: 0, GH: 0, PH: 0, SC: 2, SB: 3 }; // 괴물이 자리를 잡는 차례. 선로 위(SC)에는 늘 잠든 무리가 눕는다
+  // 봉인의 문턱: 앞에서 배운 것을 섞는다. lamp: 꺼진 큰 등과 그 앞. TB 물이 금방 다시 차는 못 가운데, TC 미끄러지는 돌 뒤, TE 삐걱대는 마루 한가운데
+  Object.assign(ROOMS, {
+    TB: { floor: HALL, no: [[[310, 682], [490, 682], [490, 832], [310, 832]]], pit: [[[520, 300], [690, 300], [690, 530], [880, 530], [880, 300], [1050, 300], [1050, 645], [520, 645]]], side: [785, 740], cross: [[785, 700], [785, 490]], lamp: [785, 436, 785, 490], tap: [1244, 836, 1170, 822], nook: [965, 540, 965, 590],
+      ex: [DOORS[0], DOORS[1], ['down', [400, 756], [560, 780]]], fix: [], free: [[330, 430], [1215, 430], [660, 846], [1010, 850]], den: [[900, 740]], trap: [[1180, 560]] },
+    TC: { floor: HALL, no: [[[310, 682], [490, 682], [490, 832], [310, 832]]], cargo: [470, 1080, 678, 252, 126, 84], crank: [520, 404, 610, 432], march: [[900, 800], [1180, 800]], lamp: [1080, 544, 1080, 616],
+      ex: [DOORS[0], DOORS[1], ['down', [400, 756], [560, 780]]], fix: [], free: [[330, 430], [820, 420], [1245, 430], [690, 846]], den: [], trap: [[800, 490]] },
+    TE: { floor: HALL, no: [[[1110, 690], [1290, 690], [1290, 842], [1110, 842]]], rug: [[[215, 560], [540, 570], [540, 680], [200, 690]], [[940, 560], [1320, 560], [1330, 670], [940, 670]]], creak: [[[560, 600], [620, 520], [740, 490], [860, 520], [920, 600], [860, 690], [740, 715], [620, 690]]], beat: [[480, 460], [1000, 460]], lamp: [740, 588, 740, 650], bell: [1170, 378, 1170, 425],
+      ex: DOORS.concat([['down', [1200, 766], [1065, 795]]]), fix: [], free: [[300, 420], [900, 845], [560, 850], [330, 800]], den: [], trap: [[740, 800]] },
+  });
+  ROOMS.TC.den = [ROOMS.TC.march[0]]; ROOMS.TE.den = [ROOMS.TE.beat[0]]; for (const k of 'ADFGH') ROOMS['T' + k] = ROOMS[(k === 'D' || k === 'G' ? 'S' : 'W') + k];
+  const RANK = { TB: -1, TC: -2, TE: -2, TH: 0, WB: -1, WC: -1, WE: -1, WH: -2, HB: -1, HC: -1, HE: -1, HH: 0,  H: 0, SH: 0, GH: 0, PH: 0, SC: 2, SB: 3 }; // 괴물이 자리를 잡는 차례. 선로 위(SC)에는 늘 잠든 무리가 눕는다
   // 던전마다 쓰는 방: 들머리, 좁은 길(함정), 쉼터, 길목, 그 사이의 방들
-  const PLANS = { shallow: { start: 'A', low: 'D', rest: 'F', end: 'G', mid: ['B', 'C', 'E', 'H'] }, archive: { start: 'LA', low: 'LD', rest: 'LF', end: 'LG', mid: ['LB', 'LC', 'LE'], again: ['LB', 'LC'] }, salt: { start: 'SA', low: 'SD', rest: 'SF', end: 'SG', mid: ['SB', 'SC', 'SE', 'SH'], cart: ['SB', 'SC'] }, garden: { start: 'GA', low: 'GD', rest: 'GF', end: 'GG', mid: ['GB', 'GC', 'GE', 'GH'], bloom: ['GB', 'GC', 'GE'] }, pump: { start: 'PA', low: 'PD', rest: 'PF', end: 'PG', mid: ['PB', 'PC', 'PE', 'PH'], tide: ['PB', 'PC', 'PE'] }, chapel: { start: 'HA', low: 'HD', rest: 'HF', end: 'HG', mid: ['HB', 'HC', 'HE', 'HH'], hush: ['HB', 'HC', 'HE'] } };
+  const PLANS = { shallow: { start: 'A', low: 'D', rest: 'F', end: 'G', mid: ['B', 'C', 'E', 'H'] }, archive: { start: 'LA', low: 'LD', rest: 'LF', end: 'LG', mid: ['LB', 'LC', 'LE'], again: ['LB', 'LC'] }, salt: { start: 'SA', low: 'SD', rest: 'SF', end: 'SG', mid: ['SB', 'SC', 'SE', 'SH'], cart: ['SB', 'SC'] }, garden: { start: 'GA', low: 'GD', rest: 'GF', end: 'GG', mid: ['GB', 'GC', 'GE', 'GH'], bloom: ['GB', 'GC', 'GE'] }, pump: { start: 'PA', low: 'PD', rest: 'PF', end: 'PG', mid: ['PB', 'PC', 'PE', 'PH'], tide: ['PB', 'PC', 'PE'] }, chapel: { start: 'HA', low: 'HD', rest: 'HF', end: 'HG', mid: ['HB', 'HC', 'HE', 'HH'], hush: ['HB', 'HC', 'HE'] }, ship: { start: 'WA', low: 'WD', rest: 'WF', end: 'WG', mid: ['WB', 'WC', 'WE', 'WH'], heel: ['WB', 'WC', 'WE'] }, deep: { start: 'TA', low: 'TD', rest: 'TF', end: 'TG', mid: ['TB', 'TC', 'TE', 'TH'], lamps: ['TB', 'TC', 'TE'] } };
 
   // ---------- 바닥 ----------
   const inside = (p, x, y) => { let c = false; for (let i = 0, j = p.length - 1; i < p.length; j = i++) { const [a, b] = p[i], [d, e] = p[j]; if ((b > y) !== (e > y) && x < ((d - a) * (y - b)) / (e - b) + a) c = !c; } return c; };
@@ -107,7 +133,7 @@
   function geo(k, flip) {
     const id = k + (flip ? 1 : 0); if (made[id]) return made[id];
     const cover = (l) => (l || []).map(([a, b, cut]) => (flip ? [turn(1, b), turn(1, a), turnAll(1, cut)] : [a, b, cut]));
-    const o = ROOMS[k], g = { k, flip, floor: turnAll(flip, o.floor), no: (o.no || []).map((p) => turnAll(flip, p)), water: o.water && turnAll(flip, o.water), start: o.start && turn(flip, o.start), ex: o.ex.map(([t, at, go, as]) => ({ t: (flip && SIDE[t]) || t, at: turn(flip, at), go: turn(flip, go), as: as || t })), fix: o.fix.map((f) => ({ at: turn(flip, f.at), go: turn(flip, f.go), look: f.look })), free: turnAll(flip, o.free), den: turnAll(flip, o.den), trap: turnAll(flip, o.trap || []), big: cover(o.big), bigb: cover(o.bigb || o.big), maze: o.maze, rail: o.rail && Object.fromEntries(Object.entries(o.rail).map(([n, p]) => [n, turn(flip, p)])), bud: o.bud && { at: turn(flip, o.bud.at), go: turn(flip, o.bud.go) }, vine: (o.vine || o.pit || []).map((p) => turnAll(flip, p)), side: o.bud ? turn(flip, o.bud.go) : o.side && turn(flip, o.side), pit: !!o.pit, tap: o.tap && two(flip, o.tap), sunk: o.sunk && turn(flip, o.sunk), cross: turnAll(flip, o.cross), nook: o.nook && two(flip, o.nook), rug: (o.rug || []).map((p) => turnAll(flip, p)), creak: (o.creak || []).map((p) => turnAll(flip, p)), beat: o.beat && turnAll(flip, o.beat), chair: o.chair && two(flip, o.chair), bell: o.bell && two(flip, o.bell) };
+    const o = ROOMS[k], g = { k, flip, floor: turnAll(flip, o.floor), no: (o.no || []).map((p) => turnAll(flip, p)), water: o.water && turnAll(flip, o.water), start: o.start && turn(flip, o.start), ex: o.ex.map(([t, at, go, as]) => ({ t: (flip && SIDE[t]) || t, at: turn(flip, at), go: turn(flip, go), as: as || t })), fix: o.fix.map((f) => ({ at: turn(flip, f.at), go: turn(flip, f.go), look: f.look })), free: turnAll(flip, o.free), den: turnAll(flip, o.den), trap: turnAll(flip, o.trap || []), big: cover(o.big), bigb: cover(o.bigb || o.big), maze: o.maze, rail: o.rail && Object.fromEntries(Object.entries(o.rail).map(([n, p]) => [n, turn(flip, p)])), bud: o.bud && { at: turn(flip, o.bud.at), go: turn(flip, o.bud.go) }, vine: (o.vine || o.pit || []).map((p) => turnAll(flip, p)), side: o.bud ? turn(flip, o.bud.go) : o.side && turn(flip, o.side), pit: !!o.pit, tap: o.tap && two(flip, o.tap), sunk: o.sunk && turn(flip, o.sunk), cross: turnAll(flip, o.cross), nook: o.nook && two(flip, o.nook), rug: (o.rug || []).map((p) => turnAll(flip, p)), creak: (o.creak || []).map((p) => turnAll(flip, p)), beat: o.beat && turnAll(flip, o.beat), chair: o.chair && two(flip, o.chair), bell: o.bell && two(flip, o.bell), cargo: o.cargo && (flip ? [W - o.cargo[1], W - o.cargo[0]].concat(o.cargo.slice(2)) : o.cargo), crank: o.crank && two(flip, o.crank), lamp: o.lamp && two(flip, o.lamp), march: o.march && turnAll(flip, o.march) };
     g.ok = new Uint8Array(GW * GH);
     for (let y = 0; y < GH; y++) for (let x = 0; x < GW; x++) { const X = (x + 0.5) * CELL, Y = (y + 0.5) * CELL; g.ok[y * GW + x] = inside(g.floor, X, Y) && !g.no.some((p) => inside(p, X, Y)) ? 1 : 0; }
     if (g.side) { // 막혔을 때의 바닥(shut)과 그 이쪽(near)·저쪽(far). beyond: 덩굴이나 물 너머에 있는 문
@@ -116,8 +142,13 @@
       for (let n = 0; n < g.ok.length; n++) if (!g.near[n] && !g.far[n]) g.shut[n] = 0;
       g.beyond = g.ex.map((e) => (g.near[cellAt(near(g.shut, ...e.go))] ? 0 : 1));
     }
+    if (g.cargo) g.deck = [0, 1].map((t) => { // 기운 쪽마다 화물로 나뉜 바닥 조각의 번호 (0이면 화물에 깔린 곳)
+      const ok = g.ok.slice(), lab = new Uint8Array(ok.length), c = crate(g, t); let n = 0; for (let k = 0; k < ok.length; k++) if (under0(c, k)) ok[k] = 0;
+      for (let k = 0; k < ok.length; k++) if (ok[k] && !lab[k]) { const b = inBox(ok, k); let l = 0; for (let i = 0; i < b.length; i++) l += b[i]; n++; for (let i = 0; i < b.length; i++) if (b[i]) { if (l < 30) ok[i] = 0; else lab[i] = n; } if (l < 30) n--; } return lab; });
     return (made[id] = g);
   }
+  // 배가 t쪽(0 왼쪽, 1 오른쪽)으로 기울었을 때 화물이 차지하는 바닥 [x0, y0, x1, y1]
+  const crate = (g, t) => { const [a, b, y, w, d] = g.cargo, x = t ? b : a; return [x - w / 2, y - d, x + w / 2, y]; }, under0 = (c, k) => { const x = ((k % GW) + 0.5) * CELL, y = (((k / GW) | 0) + 0.5) * CELL; return x > c[0] && x < c[2] && y > c[1] && y < c[3]; };
   const cellAt = (p) => ((p[1] / CELL) | 0) * GW + ((p[0] / CELL) | 0);
   const okAt = (ok, x, y) => x >= 0 && y >= 0 && x < W && y < H && ok[((y / CELL) | 0) * GW + ((x / CELL) | 0)];
   // ---------- 책장 미로 ----------
@@ -167,17 +198,18 @@
     return null;
   }
   // 물건이 놓인 방의 바닥. dry면 물도 피한다
-  const FOOT = { chest: [52, 26], barrel: [34, 18], jar: [40, 20], sacks: [58, 26], pack: [36, 18], armour: [54, 24], table: [60, 30], cupboard: [72, 32], boat: [66, 30], cage: [40, 20], pot: [44, 24], oil: [44, 24], camp: [72, 36], prop: [44, 22], toppled: [76, 34], booth: [46, 24], board: [50, 18], drawer: [54, 24], lectern: [36, 18], books: [48, 22], winch: [50, 26], ox: [72, 30], tipcart: [66, 28], tags: [50, 18], saltpile: [58, 26], picks: [52, 20], lunch: [52, 24], coats: [42, 18], pear: [44, 22], smile: [52, 24], sewvine: [50, 24], season: [56, 24], seeds: [56, 26], bench: [54, 24], barrow: [64, 28], basin: [46, 24], valves: [50, 22], wetcoat: [54, 24], cistern: [52, 28], roster: [40, 16], breath: [56, 26], toolsack: [50, 26], locker: [38, 22], cogs: [46, 24], cushion: [44, 22], belltie: [54, 20], kneeler: [56, 26], seven: [60, 22], almsbox: [32, 16], robes: [64, 26], hymnals: [44, 22], drape: [60, 26] }, CART = [146, 34];
+  const FOOT = { lens: [50, 24], glass: [50, 26], upwell: [56, 28], snore: [42, 20], cashbox: [42, 20], keepers: [50, 24], warmer: [42, 22], chainbag: [50, 24], safe: [48, 24], oars: [66, 28], mast: [38, 20], bunk: [62, 28], seabox: [40, 20], hammock: [66, 22], keg: [40, 22], coil: [54, 26], chest: [52, 26], barrel: [34, 18], jar: [40, 20], sacks: [58, 26], pack: [36, 18], armour: [54, 24], table: [60, 30], cupboard: [72, 32], boat: [66, 30], cage: [40, 20], pot: [44, 24], oil: [44, 24], camp: [72, 36], prop: [44, 22], toppled: [76, 34], booth: [46, 24], board: [50, 18], drawer: [54, 24], lectern: [36, 18], books: [48, 22], winch: [50, 26], ox: [72, 30], tipcart: [66, 28], tags: [50, 18], saltpile: [58, 26], picks: [52, 20], lunch: [52, 24], coats: [42, 18], pear: [44, 22], smile: [52, 24], sewvine: [50, 24], season: [56, 24], seeds: [56, 26], bench: [54, 24], barrow: [64, 28], basin: [46, 24], valves: [50, 22], wetcoat: [54, 24], cistern: [52, 28], roster: [40, 16], breath: [56, 26], toolsack: [50, 26], locker: [38, 22], cogs: [46, 24], cushion: [44, 22], belltie: [54, 20], kneeler: [56, 26], seven: [60, 22], almsbox: [32, 16], robes: [64, 26], hymnals: [44, 22], drape: [60, 26] }, CART = [146, 34];
   const DENS = [92, 44], solid = (run, s) => (s.fix || s.walk ? null : s.kind === 'battle' || s.kind === 'goal' ? (done(run, s) ? null : DENS) : s.kind === 'trap' ? null : FOOT[s.look]);
-  const wet = (run, m) => m.pool !== undefined && m.pool === run.delve.tide, shut = (run, m) => m.bud === 1 || wet(run, m); // 물이 찬 방 | 덩굴이나 물에 막힌 방
+  const parted = (run, m) => shut(run, m) || !!ROOMS[m.k].cargo, wet = (run, m) => m.pool !== undefined && m.pool === run.delve.tide, shut = (run, m) => m.bud === 1 || wet(run, m); // 물이 찬 방 | 덩굴이나 물에 막힌 방
   function ground(run, i, dry) {
     const m = run.delve.rooms[i], g = geo(m.k, m.flip), ok = (shut(run, m) ? g.shut : g.ok).slice(), cut = (x, y, rx, ry) => { for (let Y = Math.max(0, ((y - ry) / CELL) | 0); Y <= Math.min(GH - 1, (y + ry) / CELL); Y++) for (let X = Math.max(0, ((x - rx) / CELL) | 0); X <= Math.min(GW - 1, (x + rx) / CELL); X++) if ((((X + 0.5) * CELL - x) / rx) ** 2 + (((Y + 0.5) * CELL - y) / ry) ** 2 < 1) ok[Y * GW + X] = 0; };
     rects(m).forEach(([a, b, c, e]) => { for (let Y = Math.max(0, ((b - 12) / CELL) | 0); Y <= Math.min(GH - 1, (e + 12) / CELL); Y++) for (let X = Math.max(0, ((a - 12) / CELL) | 0); X <= Math.min(GW - 1, (c + 12) / CELL); X++) { const x = (X + 0.5) * CELL, y = (Y + 0.5) * CELL; if (x > a - 12 && x < c + 12 && y > b - 12 && y < e + 12) ok[Y * GW + X] = 0; } }); // 책장
     m.spots.forEach((s) => { const f = solid(run, s); if (f) cut(s.at[0], s.at[1] - f[1] * 0.4, f[0], f[1]); });
-    if (m.tap) cut(g.tap[0], g.tap[1] - 8, 46, 22);
+    if (m.tap) cut(g.tap[0], g.tap[1] - 8, 46, 22); if (m.lamp) cut(g.lamp[0], g.lamp[1] - 8, 40, 20);
     if (m.chair) cut(g.chair[0], g.chair[1] - 8, 38, 20); if (m.bell !== undefined) cut(g.bell[0], g.bell[1] - 10, 84, 24);
+    if (g.cargo) { const c = crate(g, run.delve.tilt); for (let n = 0; n < ok.length; n++) if (ok[n] && under0(c, n)) ok[n] = 0; cut(g.crank[0], g.crank[1] - 8, 50, 26); }
     if (m.cart) { const c = m.cart === 1 ? g.rail.at : g.rail.stop; cut(c[0], c[1], CART[0], CART[1]); }
-    if (dry) { if (g.water) for (let n = 0; n < ok.length; n++) if (ok[n] && inside(g.water, ((n % GW) + 0.5) * CELL, (((n / GW) | 0) + 0.5) * CELL)) ok[n] = 0; m.spots.forEach((s) => { if (s.kind === 'trap' && !done(run, s) && s.told) cut(s.at[0], s.at[1], 60, 38); if (s.kind === 'battle' && !done(run, s) && !(s.walk && g.beat)) cut(s.at[0], s.at[1], 150, 92); }); } // 알아챈 함정과 잠든 것 곁은 되도록 피한다
+    if (dry) { if (g.water) for (let n = 0; n < ok.length; n++) if (ok[n] && inside(g.water, ((n % GW) + 0.5) * CELL, (((n / GW) | 0) + 0.5) * CELL)) ok[n] = 0; m.spots.forEach((s) => { if (s.kind === 'trap' && !done(run, s) && s.told) cut(s.at[0], s.at[1], 60, 38); if (s.kind === 'battle' && !done(run, s) && !(s.walk && (g.beat || g.march))) cut(s.at[0], s.at[1], 150, 92); }); } // 알아챈 함정과 잠든 것 곁은 되도록 피한다
     return ok;
   }
   function near(ok, x, y, fit) { if (okAt(ok, x, y)) return [x, y]; let b = null, m = 1e9; for (let i = 0; i < GW * GH; i++) if (ok[i]) { const X = ((i % GW) + 0.5) * CELL, Y = (((i / GW) | 0) + 0.5) * CELL, d = (X - x) ** 2 + (Y - y) ** 2; if (d < m && (!fit || fit([X, Y]))) { m = d; b = [X, Y]; } } return b; }
@@ -199,7 +231,7 @@
   // 걸을 길. 물과 함정과 잠든 것을 피할 수 있으면 피하고, 목적지가 거기면 질러간다
   function route(run, a, b) {
     const i = run.delve.at, wet = ground(run, i), dry = ground(run, i, true), from = near(wet, ...a), m = run.delve.rooms[i]; if (!from) return [];
-    if (m.sh || shut(run, m)) { const box = inBox(wet, cellAt(from)); for (let n = 0; n < wet.length; n++) if (!box[n]) wet[n] = dry[n] = 0; } // 책장이나 덩굴 너머 닿지 않는 틈은 뺀다
+    if (m.sh || parted(run, m)) { const box = inBox(wet, cellAt(from)); for (let n = 0; n < wet.length; n++) if (!box[n]) wet[n] = dry[n] = 0; } // 책장이나 덩굴 너머 닿지 않는 틈은 뺀다
     const to = (m.sh && near(wet, ...b, (p) => sees(m, p, b))) || near(wet, ...b); if (!to) return [];
     if (okAt(dry, ...to)) { const s = okAt(dry, ...from) ? from : near(dry, ...from), w = s ? search(dry, s, to) : []; if (w.length) return s === from ? w : [s].concat(w); }
     return search(wet, from, to);
@@ -225,6 +257,28 @@
     const pick = (i, s) => (s === 2 ? [id(i, 0, 1 - rooms[i].pool)] : [id(i, s, 0), id(i, s, 1)]).filter((k) => cost.has(k)).sort((a, b) => cost.get(a) - cost.get(b))[0]; // s가 2면 물 빠진 바닥
     return { need: (i, s) => { const k = pick(i, s); return k === undefined ? 99 : Math.floor(cost.get(k)); }, step: (i, s) => first.get(pick(i, s)) || null };
   }
+  // 배: [방, 바닥 조각, 기운 쪽]마다 감개를 적어도 몇 번 돌려야 닿는가. 화물에 막힌 문은 어느 쪽에서도 못 지난다
+  const part = (m, p, t) => { const g = geo(m.k, m.flip); return g.deck ? g.deck[t][cellAt(p)] : 1; }, jam0 = (rooms, i, j, t) => { const e = rooms[i].ex[j], at = (m, j) => !part(m, geo(m.k, m.flip).ex[j].go, t); return at(rooms[i], j) ? 1 : e && at(rooms[e.to], e.ex) ? 2 : 0; }; // 1 이쪽에서, 2 건너편에서 막혔다
+  function decks(rooms, from) {
+    const id = (i, c, t) => i * 20 + c * 2 + t, cost = new Map(), first = new Map(), q = [from]; cost.set(id(...from), 0);
+    while (q.length) {
+      const [i, c, t] = q.shift(), m = rooms[i], g = geo(m.k, m.flip), me = id(i, c, t), n = cost.get(me), put = (a, b, t, d, how) => { const k = id(a, b, t); if (b && d < (cost.has(k) ? cost.get(k) : 1e9)) { cost.set(k, d); first.set(k, first.get(me) || how); q.push([a, b, t]); } };
+      m.ex.forEach((e, j) => { if (e && part(m, g.ex[j].go, t) === c && !jam0(rooms, i, j, t)) { const b = rooms[e.to]; put(e.to, part(b, geo(b.k, b.flip).ex[e.ex].go, t), t, n + 0.01, { door: j }); } });
+      if (g.crank && part(m, g.crank.slice(2), t) === c) put(i, part(m, g.crank.slice(2), 1 - t), 1 - t, n + 1, { crank: 1 });
+    }
+    const pick = (i, p) => [0, 1].map((t) => [part(rooms[i], p, t), t]).filter((x) => x[0]).map(([c, t]) => id(i, c, t)).filter((k) => cost.has(k)).sort((a, b) => cost.get(a) - cost.get(b))[0];
+    return { need: (i, p) => { const k = pick(i, p); return k === undefined ? 99 : Math.floor(cost.get(k)); }, step: (i, p) => first.get(pick(i, p)) || null };
+  }
+  // 언제 어디서 배가 기울어도 갇히지 않는가
+  function afloat(rooms, t0) {
+    const last = rooms.length - 1, goal = geo(rooms[last].k, rooms[last].flip).den[0], see = new Set(), q = [[0, 1, t0]];
+    while (q.length) {
+      const [i, c, t] = q.pop(), k = i + '/' + c + '/' + t; if (!c || see.has(k)) continue; see.add(k); if (decks(rooms, [i, c, t]).need(last, goal) > 9) return false;
+      const m = rooms[i], g = geo(m.k, m.flip); m.ex.forEach((e, j) => { if (e && part(m, g.ex[j].go, t) === c && !jam0(rooms, i, j, t)) { const b = rooms[e.to]; q.push([e.to, part(b, geo(b.k, b.flip).ex[e.ex].go, t), t]); } });
+      if (g.deck) new Set(g.deck[1 - t]).forEach((x) => { if (x) q.push([i, x, 1 - t]); }); else q.push([i, c, 1 - t]);
+    }
+    return true;
+  }
   function weave(rng, P0) {
     const Z = P0 || PLANS.shallow;
     for (let n = 0; n < 4000; n++) {
@@ -243,6 +297,13 @@
         const w = tides(rooms, t), G = rooms.map((r) => geo(r.k, r.flip)), goal = w.need(last, 0); if (goal < 1 || goal > 2 || rooms.some((r, i) => w.need(i, 0) > 9 || (G[i].beyond && G[i].beyond.includes(1) && w.need(i, 1) > 9) || (r.pool !== undefined && w.need(i, 2) > 9))) continue;
         rooms.tide = t;
       }
+      if (Z.heel) { // 화물이 있는 방 셋이 늘 있고, 길목까지 한두 번은 배를 기울여야 한다
+        if (Z.heel.some((k) => !keys.includes(k))) continue; const t = rng.int(0, 1), w = decks(rooms, [0, 1, t]), need = w.need(last, geo(rooms[last].k, rooms[last].flip).den[0]); if (need < 1 || need > 3) continue;
+        if (rooms.some((r, i) => { const g = geo(r.k, r.flip); return g.cargo && g.free.concat([g.crank.slice(2)], g.march || [], g.nook ? [g.nook.slice(2)] : [], g.ex.filter((_, j) => r.ex[j]).map((e) => e.go)).some((p) => w.need(i, p) > 9); }) || !afloat(rooms, t)) continue; rooms.tilt = t;
+      }
+      if (Z.lamps) { // 큰 등 셋이 늘 있다. 못은 처음에 차 있고, 돌은 처음에 등 앞을 막고 있다
+        if (Z.lamps.some((k) => !keys.includes(k))) continue; rooms.forEach((r) => { const o = ROOMS[r.k]; if (!o.lamp) return; r.lamp = 1; if (o.tap) { r.pool = 0; r.tap = 1; } if (o.bell) r.bell = 1; if (o.cargo) rooms.tilt = r.flip ? 0 : 1; }); rooms.tide = 0; rooms.lit = 0;
+      }
       if (Z.hush) { // 듣는 괴물이 도는 방이 늘 셋이고, 방마다 빈 의자가 있다. 소리 나는 풍금은 그중 둘에만 있다
         if (Z.hush.some((k) => !keys.includes(k))) continue; const mute = rng.pick(Z.hush); rooms.forEach((r) => { if (ROOMS[r.k].beat) { r.chair = 1; if (r.k !== mute) r.bell = 1; } });
       }
@@ -260,7 +321,7 @@
   const ref = (run, s) => { const r = run.map.rooms[s.r]; return s.c >= 0 ? (r.cells || [])[s.c] : r; };
   const done = (run, s) => { const x = ref(run, s); return !x || !!x.done; };
   const LIB = { tea: 'drawer', shelf: 'toppled', confess: 'booth', ledger: 'board', bag: 'books' }; // 서고에서는 다르게 생겼다
-  const LOOK = { archive: LIB, chapel: { chapel1: 'cushion', chapel2: 'belltie', chapel3: 'kneeler', chapel4: 'seven', coin: 'almsbox', cloth: 'robes', tea: 'hymnals', bag: 'drape' }, pump: { valve: 'valves', coat: 'wetcoat', cistern: 'cistern', spring: 'cistern', ledger: 'roster', breath: 'breath', locker: 'toolsack', tea: 'locker', coin: 'cogs' }, garden: { garden1: 'pear', garden2: 'smile', garden3: 'sewvine', garden4: 'season', herb: 'seeds', tea: 'bench', bag: 'barrow', spring: 'basin' }, salt: { salt2: 'winch', salt3: 'ox', salt4: 'tipcart', coin: 'tags', herb: 'saltpile', tea: 'lunch', bag: 'picks', cloth: 'coats' } };
+  const LOOK = { archive: LIB, deep: { lens: 'lens', confess: 'glass', spring: 'upwell', cistern: 'upwell', breath: 'snore', coin: 'cashbox', cloth: 'keepers', tea: 'warmer', bag: 'chainbag' }, ship: { ship1: 'safe', ship2: 'oars', ship3: 'mast', ship4: 'bunk', coin: 'seabox', cloth: 'hammock', tea: 'keg', bag: 'coil' }, chapel: { chapel1: 'cushion', chapel2: 'belltie', chapel3: 'kneeler', chapel4: 'seven', coin: 'almsbox', cloth: 'robes', tea: 'hymnals', bag: 'drape' }, pump: { valve: 'valves', coat: 'wetcoat', cistern: 'cistern', spring: 'cistern', ledger: 'roster', breath: 'breath', locker: 'toolsack', tea: 'locker', coin: 'cogs' }, garden: { garden1: 'pear', garden2: 'smile', garden3: 'sewvine', garden4: 'season', herb: 'seeds', tea: 'bench', bag: 'barrow', spring: 'basin' }, salt: { salt2: 'winch', salt3: 'ox', salt4: 'tipcart', coin: 'tags', herb: 'saltpile', tea: 'lunch', bag: 'picks', cloth: 'coats' } };
   function lay(run) {
     if (!run.rope || !PLANS[run.expedition] || api.off || api.hold[run.expedition]) return false;
     const rng = run.rng, Z = PLANS[run.expedition], own = LOOK[run.expedition] || {}, rooms = weave(rng, Z); if (!rooms) return false;
@@ -286,7 +347,7 @@
     const rank = (i) => (rooms[i].pool !== undefined && rooms[i].pool !== rooms.tide ? 0.5 : RANK[rooms[i].k] === undefined ? 1 : RANK[rooms[i].k]), packs = all.filter((s) => s.kind === 'battle' || s.kind === 'elite'), dens = body.filter((i) => spare[i].den.length).sort((a, b) => rank(a) - rank(b)); if (!dens.length && !nook.some(Boolean)) return false;
     // 미로에서는 둘이 책장 사이를 돌아다니고, 나머지는 구석에서 잔다
     const wild = body.filter((i) => nook[i]).sort((a, b) => far[b] - far[a]), beats = wild.slice(); if (wild.length) mix(rng, packs).sort((a, b) => a.c - b.c).forEach((s, n) => { const w = n < 2 && beats.length ? beats.shift() : -1, i = w >= 0 ? w : wild.filter((x) => nook[x].naps.length).sort((a, b) => foes(a) - foes(b))[0]; if (i === undefined) { s.lost = true; return; } const at = w >= 0 ? nook[i].beat[0] : nook[i].naps.shift(); Object.assign(s, { kind: 'battle', at: at.slice(), go: at.slice(), look: 'foe', up: s.c < 0 ? 1 : 0, walk: w >= 0 ? nook[i].beat[1].slice() : null }); rooms[i].spots.push(s); });
-    else mix(rng, packs).sort((a, b) => a.c - b.c).forEach((s, n) => { const i = dens.find((x) => !foes(x)) || dens.slice().reverse().find((x) => spare[x].den.length > foes(x) && rooms[x].k !== 'H') || (spare[end].den.length > 1 && foes(end) < 1 ? end : -1); if (i < 0) { s.lost = true; return; } const d = spare[i].den, k = foes(i) || i === end ? 1 : 0, at = d[k]; Object.assign(s, { kind: 'battle', at: at.slice(), go: at.slice(), look: 'foe', up: s.c < 0 ? 1 : 0, walk: places[i].g.beat ? places[i].g.beat[1].slice() : s.c < 0 && d.length > 1 && !k && !places[i].g.side ? d[1].slice() : null }); rooms[i].spots.push(s); });
+    else mix(rng, packs).sort((a, b) => a.c - b.c).forEach((s, n) => { const i = dens.find((x) => !foes(x)) || dens.slice().reverse().find((x) => spare[x].den.length > foes(x) && rooms[x].k !== 'H') || (spare[end].den.length > 1 && foes(end) < 1 ? end : -1); if (i < 0) { s.lost = true; return; } const d = spare[i].den, k = foes(i) || i === end ? 1 : 0, at = d[k]; Object.assign(s, { kind: 'battle', at: at.slice(), go: at.slice(), look: 'foe', up: s.c < 0 ? 1 : 0, walk: places[i].g.beat || places[i].g.march ? (places[i].g.beat || places[i].g.march)[1].slice() : s.c < 0 && d.length > 1 && !k && !places[i].g.side ? d[1].slice() : null }); rooms[i].spots.push(s); });
     const goal = all.find((s) => s.kind === 'goal'), gd = places[end].g; Object.assign(goal, { at: gd.den[0].slice(), go: [gd.den[0][0], gd.den[0][1]], look: 'foe', up: 1 }); rooms[end].spots.push(goal);
     // 모닥불: 쉼터가 있으면 거기, 없으면 먼 방의 빈 곳
     all.filter((s) => s.kind === 'rest').forEach((s) => { if (rest >= 0) put(s, rest, 'fire'); else settle(s, body.slice().sort((a, b) => far[b] - far[a]), 'camp'); });
@@ -303,7 +364,7 @@
       if (!settle(s, l, look === 'well' && rooms[l[0]].k !== 'E' ? 'pot' : look) && !settle(s, l, 'any')) s.lost = true;
     });
     const g0 = geo(Z.start, rooms[0].flip);
-    run.delve = { v: 1, at: 0, pos: g0.start.slice(), from: -1, dim: 0, lurk: 0, rooms, lost: all.filter((s) => s.lost).length }; if (rooms.tide !== undefined) Object.assign(run.delve, { tide: rooms.tide, flow: 0 });
+    run.delve = { v: 1, at: 0, pos: g0.start.slice(), from: -1, dim: 0, lurk: 0, rooms, lost: all.filter((s) => s.lost).length }; if (rooms.tide !== undefined) Object.assign(run.delve, { tide: rooms.tide, flow: 0 }); if (rooms.tilt !== undefined) run.delve.tilt = rooms.tilt; if (rooms.lit !== undefined) run.delve.lit = 0;
     rooms[0].seen = true; rooms.forEach((m) => m.spots.forEach((s) => { delete s.lost; }));
     run.rope.room = run.rope.cell = -1; run.rope.deep = run.rope.at = P.bottom(run);
     return true;
@@ -313,9 +374,9 @@
   const here = (run) => run.delve.rooms[run.delve.at], form = (run) => geo(here(run).k, here(run).flip), name = (run, s) => { const c = ref(run, s); return s.kind === 'goods' ? P.GOODS[c.id].name : s.kind === 'battle' || s.kind === 'goal' ? (c.thief ? '유품을 가진 괴물' : '') : D.EVENTS[c.id] ? D.EVENTS[c.id].title : ''; };
   // 걸은 만큼 등불이 줄고, 어두우면 지친다. 캄캄한데도 계속 걸으면 습격당한다: 'ambush'를 돌려준다
   function step(run, px) {
-    const d = run.delve; if (run.phase === 'room' && d.tide !== undefined) { d.flow += px; while (d.flow >= SWELL) { d.flow -= SWELL; P.tally(run, 1); } } // 걷는 동안 물이 조금씩 차오른다
-    if (run.phase !== 'room' || here(run).bud === 2) return null; // 꽃이 핀 방에서는 등불이 줄지 않는다. 책장 사이에서는 헤매기 쉬워 천천히 닳는다
-    run.light = Math.max(0, run.light - px * RATE * (here(run).sh ? 0.75 : 1) * Lab.lightRate(run) * Math.max(0.1, 1 + YD.battle.relicMod(run, 'lightCost')));
+    const d = run.delve; if (run.phase === 'room' && d.flow !== undefined && d.lit === undefined) { d.flow += px; while (d.flow >= SWELL) { d.flow -= SWELL; P.tally(run, 1); } } // 걷는 동안 물이 조금씩 차오른다
+    if (run.phase !== 'room' || here(run).bud === 2 || here(run).lamp === 2) return null; // 꽃이 핀 방에서는 등불이 줄지 않는다. 책장 사이에서는 헤매기 쉬워 천천히 닳는다
+    run.light = Math.max(0, run.light - px * RATE * (here(run).sh ? 0.75 : 1) * (1 + GREED * (d.lit || 0)) * Lab.lightRate(run) * Math.max(0.1, 1 + YD.battle.relicMod(run, 'lightCost')));
     if (run.light < CALM) { d.dim += px; while (d.dim >= DIM) { d.dim -= DIM; YD.run.applyEffects(run, { stressAll: 1 }); } }
     if (run.light < BLACK) { d.lurk += px; if (d.lurk >= LURK) { d.lurk = 0; if (run.rng.chance(AMBUSH)) return 'ambush'; } }
     return null;
@@ -341,14 +402,22 @@
   // 가시를 헤치고 건너편에 선다. 모두 조금씩 긁힌다
   function cross(run) { const o = run.phase === 'room' && over(run, run.delve.pos); if (!o) return null; run.delve.pos = o.to.map(Math.round); return YD.run.applyEffects(run, { hpAll: SCRATCH }).notes; }
   // 지금 선 쪽에서 덩굴에 막히지 않고 갈 수 있는 바닥
-  function open(run, p) { const m = here(run), ok = ground(run, run.delve.at); if (!shut(run, m)) return ok; const q = near(ok, ...(p || run.delve.pos)), box = inBox(ok, cellAt(q)); for (let n = 0; n < ok.length; n++) if (!box[n]) ok[n] = 0; return ok; }
+  function open(run, p) { const m = here(run), ok = ground(run, run.delve.at); if (!parted(run, m)) return ok; const q = near(ok, ...(p || run.delve.pos)), box = inBox(ok, cellAt(q)); for (let n = 0; n < ok.length; n++) if (!box[n]) ok[n] = 0; return ok; }
   // 밸브를 돌린다: 찬 수로는 마르고 마른 수로는 찬다. 바닥에서 자던 것은 쓸려 간다(유품을 가진 것은 기어 나온다). 쓸려 간 것들을 돌려준다
   function valve(run) {
-    const m = here(run), d = run.delve, gone = []; if (run.phase !== 'room' || !m.tap) return null; d.tide = 1 - d.tide; P.tally(run, 1);
+    const m = here(run), d = run.delve, gone = []; if (run.phase !== 'room' || !m.tap) return null; d.tide = 1 - d.tide; if (d.lit === undefined) P.tally(run, 1);
     d.rooms.forEach((n, i) => { if (!wet(run, n)) return; const g = geo(n.k, n.flip); n.spots.forEach((s) => { if (s.kind !== 'battle' || done(run, s) || !g.vine.some((p) => inside(p, ...s.at))) return; const c = ref(run, s); if (c.thief) { s.at = near(g.near, s.at[0], s.at[1]).map(Math.round); s.go = s.at.slice(); } else { c.done = true; gone.push([i, s]); } }); });
     d.pos = near(ground(run, d.at), ...d.pos).map(Math.round); return gone;
   }
   const under = (run, m, s) => wet(run, m) && geo(m.k, m.flip).vine.some((p) => inside(p, ...s.at)); // 물 밑에 있는 것
+  // ---------- 꺼진 큰 등 ----------
+  // 불을 옮겨 켜면 그 방은 내내 환하고 마지막 문의 사슬이 하나 풀린다. 대신 켤수록 다른 방에서 등불이 빨리 준다
+  const GREED = 0.3, CHAINS = 2, chains = (run) => (run.delve.lit === undefined ? 0 : Math.max(0, CHAINS - run.delve.lit)), lock = (run, j) => { const e = here(run).ex[j]; return e && e.to === run.delve.rooms.length - 1 ? chains(run) : 0; };
+  // 돌이 등 앞을 막고 있는가, 지금 선 자리에서 등까지 갈 수 있는가
+  const blocked = (run) => { const g = form(run); if (!g.cargo) return false; const c = crate(g, run.delve.tilt); return g.lamp[2] > c[0] && g.lamp[2] < c[2] && g.lamp[3] > c[1] && g.lamp[3] < c[3]; }, canLight = (run) => here(run).lamp === 1 && !blocked(run) && !!okAt(open(run), form(run).lamp[2], form(run).lamp[3]);
+  function kindle(run) { const m = here(run), d = run.delve; if (run.phase !== 'room' || !canLight(run)) return false; m.lamp = 2; d.lit++; d.dim = d.lurk = 0; P.tally(run, 1); if (m.pool !== undefined) d.tide = 1 - m.pool; return true; }
+  // 못에 물이 다시 찬다. 바닥에 있었으면 떠밀려 나온다: 그때만 겪은 일을 돌려준다
+  function refill(run, pos) { const m = here(run), d = run.delve, g = form(run); if (m.pool === undefined || m.lamp !== 1 || d.tide === m.pool) return null; d.tide = m.pool; if (!g.vine.some((p) => inside(p, ...(pos || d.pos)))) return []; d.pos = near(g.near, (pos || d.pos)[0], Math.max(...g.vine.flat().map((p) => p[1])) + 58).map(Math.round); /* 못 앞쪽으로 떠밀려 나온다 */ return YD.run.applyEffects(run, BRUISE).notes; }
   // 어디로 가야 거기에 닿는가: { door } | { tap } | null(걸어서 닿는다)
   function lead(run, i, p) { const d = run.delve, g0 = form(run), m = d.rooms[i], g = geo(m.k, m.flip), side = (g, p) => (g.far && g.far[cellAt(near(g.shut, ...p))] ? 1 : 0), to = p && g.pit && g.vine.some((q) => inside(q, ...p)) ? 2 : p ? side(g, p) : null, w = tides(d.rooms, d.tide, [d.at, g0.pit ? side(g0, d.pos) : 0, d.tide]); return to === null ? [0, 1].map((s) => [w.need(i, s), w.step(i, s)]).sort((a, b) => a[0] - b[0])[0][1] : w.step(i, to); }
   // 발소리가 퍼지는 거리. pace: 살금살금 0.4, 걷기 1, 뛰기 1.75. 융단은 소리를 죽이고 낡은 마루는 크게 울린다
@@ -358,12 +427,20 @@
   function sit(run, uid) { const m = here(run), d = P.DUTY.chapel, h = run.party.find((x) => x.uid === uid); if (run.phase !== 'room' || m.chair !== 1 || !h) return null; run.party.slice().forEach((x) => YD.run.stressOut(x, x === h ? d.sit : d.ease)); m.chair = 2; P.tally(run, 1); return [h.name]; }
   // 풍금을 울린다. 한 번 울리면 바람이 다 빠진다
   function toll(run) { const m = here(run); if (run.phase !== 'room' || m.bell !== 1) return false; m.bell = 0; return true; }
+  // ---------- 기우는 배 ----------
+  const jam = (run, j) => (run.delve.tilt === undefined ? 0 : jam0(run.delve.rooms, run.delve.at, j, run.delve.tilt)), BRUISE = { hpAll: -6, stressAll: 4 };
+  // 화물이 쓸고 가는 바닥, 지금 화물에 깔려 있는 물건
+  const lane = (g) => { const [a, b, y, w, d] = g.cargo; return [a - w / 2, y - d, b + w / 2, y]; }, buried = (run, m, s) => { const g = geo(m.k, m.flip); if (!g.cargo) return false; const c = crate(g, run.delve.tilt); return s.at[0] > c[0] && s.at[0] < c[2] && s.at[1] > c[1] && s.at[1] <= c[3]; };
+  const heel = (run) => { const d = run.delve; if (d.tilt === undefined || run.phase !== 'room') return false; d.tilt = 1 - d.tilt; d.pos = near(ground(run, d.at), ...d.pos).map(Math.round); return true; };
+  const smash = (run, s) => { if (s.kind !== 'battle' || done(run, s)) return false; s.hurt = 1; return true; }, struck = (run) => YD.run.applyEffects(run, BRUISE).notes; // 깔린 무리는 다친 채로 싸운다 | 우리가 치였다
+  // 어디로 가야 거기에 닿는가: { door } | { crank } | null(걸어서 닿는다)
+  const bear = (run, i, p) => { const d = run.delve, m = here(run), g = form(run), c = part(m, near(g.ok, ...d.pos), d.tilt) || (g.deck ? g.deck[d.tilt][cellAt(near(ground(run, d.at), ...d.pos))] : 1); return decks(d.rooms, [d.at, c, d.tilt]).step(i, p); };
   // 들이받았다: 다친 채로 기습당한다
   const CRASH = 0.6;
   function crash(run, s) { if (!fight(run, s, 'foe')) return false; run.battle.foes.forEach((f) => { f.hp = Math.max(1, Math.round(f.hp * CRASH)); }); return true; }
   // 문으로 들어간다. 처음 가는 방이면 둘러본 것으로 치고, 떠돌이 보스를 만날 수 있다 ('fight')
   function go(run, j) {
-    const d = run.delve, e = here(run).ex[j]; if (run.phase !== 'room' || !e) return null;
+    const d = run.delve, e = here(run).ex[j]; if (run.phase !== 'room' || !e || jam(run, j) || lock(run, j)) return null;
     const fresh = enter(run, e);
     if (!fresh) return 'back';
     run.at = run.prev = 0; YD.explore.arrived(run); if (Lab.prowl(run)) { run.rope.room = 0; return 'fight'; }
@@ -376,6 +453,7 @@
     if (first !== 'foe') { YD.run.applyEffects(run, { stressAll: WOKE }); if (run.duty && run.duty.k === 'salt') P.tally(run, 1); } // 들키면 소란이 쌓인다
     mark(run, s); c.lit = c.known = true; if (s.c < 0) run.map.rooms[s.r].known = true;
     YD.run.enter(run, c); if (run.battle && !run.battle.enc.boss) run.battle.surprise = first || (run.light < BLACK ? 'hero' : null);
+    if (s.hurt && run.battle) run.battle.foes.forEach((f) => { f.hp = Math.max(1, Math.round(f.hp * CRASH)); });
     return true;
   }
   // 어둠 속에서 덮쳐 온다
@@ -405,11 +483,11 @@
   }
   // 겪던 것이 끝났다: 다시 걷는 상태로. 달아났으면 들어온 문 앞으로 물러난다
   function back(run, fled) {
-    const o = run.rope, d = run.delve; if (d.tide !== undefined && run.map.rooms[o.room] && (run.map.rooms[o.room].cells || [])[o.cell] && run.map.rooms[o.room].cells[o.cell].id === 'valve') P.tally(run, -P.DUTY.pump.drain); // 밸브를 만지고 나면 물이 빠진다
+    const o = run.rope, d = run.delve; if (d.flow !== undefined && d.lit === undefined && run.map.rooms[o.room] && (run.map.rooms[o.room].cells || [])[o.cell] && run.map.rooms[o.room].cells[o.cell].id === 'valve') P.tally(run, -P.DUTY.pump.drain); // 밸브를 만지고 나면 물이 빠진다
     if (fled) { const r = run.map.rooms[run.at]; if (r.cells) r.cells = r.cells.filter((c) => !c.roam); const g = form(run); d.pos = (d.from >= 0 ? g.ex[d.from].go : g.start || g.ex[0].go).slice(); }
     o.room = o.cell = -1; run.at = run.prev = 0;
   }
 
-  const api = { hold: { chapel: 1 }, /* 아직 덜 만든 곳은 여기 적어 두면 예전 방식(밧줄)으로 간다 */ ROOMS, W, H, CELL, RATE, CALM, BLACK, off: false, geo, ground, near, route, okAt, clear, inside, weave, steps, lay, rects, sees, shelve, PLANS, MZ, here, form, ref, done, name, step, go, ride, crash, bloom, cross, over, open, wet, shut, under, tides, valve, lead, thorns, LIGHT, loud, tread: ground0, sit, toll, fight, ambush, spy, touch, back };
+  const api = { hold: {}, /* 아직 덜 만든 곳은 여기 적어 두면 예전 방식(밧줄)으로 간다 */ ROOMS, W, H, CELL, RATE, CALM, BLACK, off: false, geo, ground, near, route, okAt, clear, inside, weave, steps, lay, rects, sees, shelve, PLANS, MZ, here, form, ref, done, name, step, go, ride, crash, bloom, cross, over, open, wet, shut, under, tides, valve, lead, thorns, LIGHT, loud, tread: ground0, sit, toll, heel, jam, lane, crate, buried, smash, struck, decks, part, bear, kindle, refill, canLight, blocked, lock, chains, GREED, afloat, fight, ambush, spy, touch, back };
   YD.delve = api;
 })(typeof window !== 'undefined' ? window : globalThis);

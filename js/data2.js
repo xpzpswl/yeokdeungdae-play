@@ -144,9 +144,9 @@
     { battle: 12, event: 12, trap: 14 }, { battle: ['shift', 'cart', 'vein', 'pack'], elite: ['overseer'], goal: ['foreman'], hallBattle: ['dig', 'nest'], event: [] }, [MAPS.ring, MAPS.fork, MAPS.stair]);
   const garden = place('유리 온실', '기계 층', 1.52, 85, ['salt', 'archive'], '불 먹는 꽃 · 가시덩굴 · 중간 보스', '「온실지기」를 쓰러뜨린다', '햇빛 대신 등불을 먹고 자란 꽃들이 있다. 물 주는 사람은 안 보이는데 흙은 늘 젖어 있다.',
     { battle: 12, event: 14, trap: 12 }, { battle: ['bed', 'prowl', 'hedge', 'brood'], elite: ['orchard'], goal: ['gardener'], hallBattle: ['sprout', 'thorn'], event: [] }, [MAPS.waist, MAPS.stair, MAPS.fork]);
-  const chapel = place('종 없는 예배당', '깊은 층', 1.68, 100, ['pump', 'garden'], '밧줄로 세 층 · 쉼터 · 강적 · 중간 보스', '「무언 지휘자」를 쓰러뜨린다', '노래는 끝났는데 아무도 앉지 않는다. 여기서는 숨도 줄을 맞춰 쉰다.',
+  const chapel = place('종 없는 예배당', '깊은 층', 1.68, 100, ['pump', 'garden'], '발소리를 듣는 무리 · 빈 의자 · 중간 보스', '「무언 지휘자」를 쓰러뜨린다', '노래는 끝났는데 아무도 앉지 않는다. 여기서는 숨도 줄을 맞춰 쉰다.',
     { battle: 11, event: 15, trap: 13 }, { battle: ['vesper', 'choirloft', 'penance', 'mourners'], elite: ['vigilkeep'], goal: ['conductor'], hallBattle: ['whisper', 'alms'], event: [] }, [MAPS.ring, MAPS.waist, MAPS.stair]);
-  const ship = place('난파선 묘지', '깊은 층', 1.45, 105, ['pump', 'garden'], '밧줄로 세 층 · 쉼터 · 강적 · 중간 보스', '「가라앉은 선장」을 쓰러뜨린다', '칠천 년 전 하늘에서 떨어진 배와 어제 가라앉은 배가 한데 쌓여 있다. 갑판의 발자국은 모두 안쪽으로 나 있다.',
+  const ship = place('난파선 묘지', '깊은 층', 1.45, 105, ['pump', 'garden'], '기우는 배 · 미끄러지는 화물 · 중간 보스', '「가라앉은 선장」을 쓰러뜨린다', '칠천 년 전 하늘에서 떨어진 배와 어제 가라앉은 배가 한데 쌓여 있다. 갑판의 발자국은 모두 안쪽으로 나 있다.',
     { battle: 13, event: 12, trap: 13 }, { battle: ['crew', 'mutiny', 'cargo', 'nightshift'], elite: ['watch'], goal: ['captain'], hallBattle: ['bilgeway', 'rats'], event: [] }, [MAPS.fork, MAPS.stair, MAPS.waist]);
   D.EXPEDITIONS = { shallow: EX.shallow, salt, archive: EX.archive, garden, pump: EX.pump, chapel, ship, deep: EX.deep };
   EX.deep.need = ['chapel', 'ship'];

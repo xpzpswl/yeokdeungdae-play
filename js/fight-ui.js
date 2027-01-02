@@ -226,7 +226,7 @@
   function touch(v, id) {
     if (busy) return; const e = els[id], u = unit(id), inside = all('.un.can .hitbox').some((q) => { const r = q.getBoundingClientRect(); return v.clientX >= r.left && v.clientX <= r.right && v.clientY >= r.top && v.clientY <= r.bottom; });
     if (!sel && !bag) return hero(u) && mine(u) && skills(u).some((k) => !why(u, k)) ? choose(id) : tell(id);
-    if (e.classList.contains('can') || inside) return aim(near(v) || id);
+    if (!e) return; if (e.classList.contains('can') || inside) return aim(near(v) || id);
     if (bag || !hero(u)) { S.play('deny'); return; }
     if (sel.uid !== id) return choose(id);
     drop(); tell(id); // 고른 사람을 한 번 더 누르면 그 사람의 상태를 본다

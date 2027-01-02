@@ -400,7 +400,7 @@
         { rooms: ['S 0 1 start', 'A 1 1 event', 'B 1 0 battle', 'C 2 0 empty', 'D 3 0 rest', 'E 4 0 battle', 'F 2 1 elite=pressure', 'H 3 1 event', 'I 4 1 battle', 'J 1 2 event', 'K 2 2 battle', 'G 5 1 goal=lung'],
           halls: 'S-A A-B B-C C-D D-E E-I A-F F-H H-I A-J J-K K-F I-G' },
       ] },
-    deep: { name: '봉인의 문턱', depth: '심부', power: 1.4, bonus: 0, need: 'pump', info: '밧줄로 세 층 · 쉼터 · 강적 · 보스', goal: '「등을 삼킨 자」를 쓰러뜨린다',
+    deep: { name: '봉인의 문턱', depth: '심부', power: 1.4, bonus: 0, need: 'pump', info: '꺼진 큰 등 셋 · 사슬 문 · 보스', goal: '「등을 삼킨 자」를 쓰러뜨린다',
       desc: '봉인에서 새어 나온 빛을 받아먹고 자란 「등을 삼킨 자」가 지키고 있다. 그 뒤로 금이 간 문이 하나 보인다.',
       hall: { battle: 8, event: 14 },
       pools: { battle: ['kennel', 'stacks', 'easy', 'vault', 'chainworks'], hallBattle: ['drip', 'husk', 'filter', 'gauge'], event: ['confess', 'letter', 'spring', 'breath', 'cistern', 'shelf', 'lens'] },
