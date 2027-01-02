@@ -4,7 +4,7 @@
   const YD = root.YD, D = YD.data, V = YD.delve, R = YD.run, UI = YD.ui, S = YD.sound, Lab = YD.lab;
   const box = document.getElementById('rope'), st = document.getElementById('rp'), cv = document.createElement('canvas'), g = cv.getContext('2d'), ink = document.createElement('canvas'), ix = ink.getContext('2d');
   cv.id = 'dv'; cv.hidden = true; box.insertBefore(cv, box.firstChild);
-  const TALL = 146, GAP = 64, SPEED = 185, RUN = 1.75, DASH = new Set(['knight', 'musa', 'rogue', 'archer', 'priest']), Q = 5, ORDER = [0, 1, 2, 1], REACH = 92, SENSE = 165, HEAR = 150, SEE = 235, UP = 1.2; // UP: 그림 1이 무대에서 차지하는 크기
+  const TALL = 146, GAP = 64, SPEED = 185, RUN = 1.75, Q = 5, ORDER = [0, 1, 2, 1], REACH = 92, SENSE = 165, HEAR = 150, SEE = 235, UP = 1.2; // UP: 그림 1이 무대에서 차지하는 크기
   let run = null, on = false, VW = 1066, VH = 600, X0 = 0, Y0 = 0, k0 = 1, scale = 1, trail = [], path = [], face = {}, seen = {}, cam = [0, 0], fade = 0, next = null, held = null, prey = null, moving = false, born = null, brave = false, goal = null, rip = [], eyes = [], noise = {}, beat = {}, hurt = 0, busy = false, last = 0, told = {}, sayT = 0, talker = null, near = [], orbKey = '', orbAt = {}, shown = 100, lit = -1, raf = 0, pos = [0, 0], tok = 0, since = 0;
   let heel = null, lean = 0, reel = 0; // 배가 기우는 중, 지금 기운 정도, 감개가 돌아간 각도
   let rings = [], tread = 0; // 발소리가 퍼지는 고리
@@ -416,7 +416,7 @@
   let steered = false;
   function tick(dt) {
     since += dt; if (sayT > 0 && (sayT -= dt) <= 0) hush(); hurt = Math.max(0, hurt - dt * 1.5);
-    const m0 = room(), ready = pic(art(m0)) && (since > 5 || crew().every((w) => pic(`assets/walk/${w.k}.webp`))); if (since > 0.4) crew().forEach((w) => DASH.has(w.h.key) && !w.dog && pic(`assets/run/${w.k}.webp`));
+    const m0 = room(), ready = pic(art(m0)) && (since > 5 || crew().every((w) => pic(`assets/walk/${w.k}.webp`))); if (since > 0.4) crew().forEach((w) => !w.dog && pic(`assets/run/${w.k}.webp`));
     if (next !== null) { fade -= dt * 2.6; if (fade <= 0) { const j = next; next = null; fade = 0; arrive(j); if (!on) return; } } else if (fade < 1 && ready) fade = Math.min(1, fade + dt * 1.7);
     const was = moving; moving = false; const m = room(), f = form(), d = run.delve;
     if (free()) {

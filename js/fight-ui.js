@@ -90,6 +90,7 @@
   }
   function put(id, x, y, h, z) { const e = els[id]; if (!e) return; e.style.cssText = `left:${x - h / 2}px;top:${y - h * 0.965}px;width:${h}px;height:${h}px;--z:${Math.round(z || y)};--ax:${e.ax}%;--ay:${e.ay}%`; e.z = Math.round(z || y); e.pos = [x, y, h]; lens.moved(id); }
   function place() { units().forEach((u) => { if (els[u.uid]) { put(u.uid, ...home(u)); els[u.uid].classList.toggle('rear', els[u.uid].pos[1] < 470); if (BIG.own(u)) BIG.fix(u); } }); }
+  let dry = false; const tagsOf = (u) => (dry ? [] : YD.ui.tags(u)); // dry: 켤 때 차리는 연습용 싸움. ui.js는 아직 이 싸움을 모른다
   const units = () => b.heroes.concat(b.foes), at = (id) => els[id].pos;
 
   // ---------- 그리기 ----------
@@ -154,7 +155,7 @@
   const mad = (f) => { const I = B.intent(b, f); return !!I && (I.charge || B.fierce(b, f)); };
   function more(u) {
     const row = (k, t) => (t ? `<p>${k ? `<em>${k}</em>` : ''}${t}</p>` : '');
-    const tags = YD.ui.tags(u).map(([t]) => t).join(' · ');
+    const tags = tagsOf(u).map(([t]) => t).join(' · ');
     if (hero(u)) return `<div>${esc(u.name)}, ${esc(u.role)}</div>` + row('스트레스', Math.round(u.stress) + ' / 200') + row('사경', ((v) => (v.pct ? `주사위 ${v.need} 이상이면 버틴다${v.plus ? ` (${v.plus > 0 ? '+' : '−'}${Math.abs(v.plus)})` : ''}` : '빠지는 순간 죽는다'))(B.save(b, u))) + row('', `속도 ${B.stat(b, u, 'speed')} · 회피 ${B.stat(b, u, 'dodge')} · 방어 ${Math.round(B.stat(b, u, 'prot') * 100)}%`) + row('상태', tags);
     if (u.corpse) return row('', u.corpse > 2 ? '길막음' : u.corpse > 1 ? '전열에 악취' : '다음 턴에 폭발');
     const I = B.intent(b, u), s = I && I.s, n = Lab.notice(b, u), does = [];
@@ -173,7 +174,7 @@
       if (!busy) { shown[u.uid] = { hp: u.hp, st: u.stress, max: u.maxHp }; e.classList.toggle('door', !!u.door); ail(u.uid); }
       life(u.uid); if (!busy) pose(u.uid, rest(u));
       const n = B.rankOf(b, u), z = B.sizeOf(u); e.querySelector('.rk').textContent = z > 1 ? `${n}–${n + z - 1}` : n;
-      const tg = u.corpse ? [] : YD.ui.tags(u).filter(([t]) => !/^사경/.test(t) && (hero(u) ? !/▲|▼$/.test(t) : t !== '기절') && /* 적의 기절은 머리 위 예고가 말해 준다 */ !(BIG.own(u) && /단계$|^무너짐/.test(t))); if (hero(u) && b.sq && b.sq.still && b.sq.still[u.uid]) tg.unshift(['막기']);
+      const tg = u.corpse ? [] : tagsOf(u).filter(([t]) => !/^사경/.test(t) && (hero(u) ? !/▲|▼$/.test(t) : t !== '기절') && /* 적의 기절은 머리 위 예고가 말해 준다 */ !(BIG.own(u) && /단계$|^무너짐/.test(t))); if (hero(u) && b.sq && b.sq.still && b.sq.still[u.uid]) tg.unshift(['막기']);
       e.querySelector('.tg').innerHTML = tg.slice(0, 2).map(([t]) => `<i>${esc(t.replace(/ \(\d+\)$/, ''))}</i>`).join('') + (tg.length > 2 ? `<i>+${tg.length - 2}</i>` : '');
       if (!hero(u)) { const n = u.corpse ? 0 : Math.round(B.stat(b, u, 'prot') * 100), d = e.querySelector('.df'); if (d) { d.hidden = n < 10; d.textContent = n; d.title = `받는 피해 ${n}% 감소`; } }
       const it = e.querySelector('.it'), on = open === u.uid && !busy, t = busy || hero(u) ? '' : plan(u), J = t && u.boss && B.soon(b, u); if (!busy) fresh = false;
@@ -216,7 +217,7 @@
   const mine = (h) => (squad() ? b.sq.left.includes(h.uid) : b.active === h.uid);
   const why = (h, id) => { const o = B.options(b, h, id); return o.ok ? '' : o.reason || '지금은 쓸 수 없어요'; };
   // 아래 판에 기술을 놓을 사람: 보던 사람이 아직 움직일 수 있으면 그대로, 아니면 움직일 수 있는 사람
-  const stuck = (h) => (b.sq && b.sq.still && b.sq.still[h.uid] ? '막기' : ((YD.ui.tags(h).find(([t]) => /^(웅크림|기절)/.test(t)) || [])[0] || (b.sq && b.sq.late.includes(h.uid) ? '묶임' : '완료')).replace(/ .*/, '')); // 더 움직이지 못하는 까닭
+  const stuck = (h) => (b.sq && b.sq.still && b.sq.still[h.uid] ? '막기' : ((tagsOf(h).find(([t]) => /^(웅크림|기절)/.test(t)) || [])[0] || (b.sq && b.sq.late.includes(h.uid) ? '묶임' : '완료')).replace(/ .*/, '')); // 더 움직이지 못하는 까닭
   const fit4 = (h) => !!h && skills(h).some((id) => !why(h, id));
   function lead() { const l = b.heroes, h = l.find((x) => x.uid === cur), a = l.find((x) => x.uid === b.active); return fit4(h) ? h : fit4(a) ? a : l.slice().sort((x, y) => B.rankOf(b, x) - B.rankOf(b, y)).find(fit4) || h || a || l[0]; }
   // 못 쓰는 까닭을 한눈에: 짧은 말만 얹고, 누르면 문장으로 알려 준다
@@ -242,7 +243,7 @@
   // 얼굴이나 사람을 누르면 그 사람의 기술이 아래에 놓인다. 바로 때릴 수 있는 무기 기술이 있으면 골라 둔다
   function choose(uid) {
     if (busy) return; const h = b.heroes.find((x) => x.uid === uid); if (!h) return;
-    const ok = skills(h).filter((id) => !why(h, id)); if (!ok.length) S.play('deny'); else S.play('click');
+    const ok = skills(h).filter((id) => !why(h, id)); if (!dry) S.play(ok.length ? 'click' : 'deny');
     if (sel || bag) drop(); if (open) open = null; cur = uid; if (ok.length && squad()) B.pick(b, uid);
     sel = ok.length ? { uid, id: LEFT(h).find((id) => ok.includes(id) && D.SKILLS[id].side === 'foe') || null } : null; if (sel && !sel.id) sel = null;
     draw(); hand(uid); if (sel) pick(); else if (!ok.length) panel({ name: '', text: esc(why(h, skills(h)[0])), bad: true });
@@ -396,15 +397,15 @@
   // 치명타 잔상
   function ghost(id, dx, op, n) {
     const el = els[id], pic = el && el.querySelector('.b .pic.on'); if (!pic) return;
-    const t = getComputedStyle(el.querySelector('.b')).transform, base = t === 'none' ? '' : t, e = document.createElement('div'), c = pic.cloneNode(true); c.querySelectorAll('.glow').forEach((g) => g.remove()); if (el.classList.contains('turn')) c.style.transform = 'scaleX(-1)';
-    e.className = 'ghost'; e.style.cssText = `left:${el.offsetLeft}px;top:${el.offsetTop}px;width:${el.offsetWidth}px;height:${el.offsetHeight}px;z-index:${el.z - 1};--c:${gOf(id) ? GRADE[gOf(id)][1] : '#efe0bd'}`; e.append(c); el.parentNode.append(e);
+    const t = getComputedStyle(el.querySelector('.b')).transform, base = t === 'none' ? '' : t, e = document.createElement('div'), soft = echo === id && unit(id).key !== 'musa', c = YD.glass.shade(pic, gOf(id) ? GRADE[gOf(id)][1] : soft ? '' : '#efe0bd', soft); if (!c) return; /* 치명타 잔상을 먹으로 칠하면 옆에 선 동료가 까맣게 깜빡인다 */ if (el.classList.contains('turn')) c.style.transform = 'scaleX(-1)';
+    e.className = 'ghost baked'; e.style.cssText = `left:${el.offsetLeft}px;top:${el.offsetTop}px;width:${el.offsetWidth}px;height:${el.offsetHeight}px;z-index:${el.z - 1}`; e.append(c); el.parentNode.append(e);
     once(e, [{ transform: `translateX(${dx}px) ${base}`, opacity: op }, { transform: `translateX(${dx * 0.8}px) ${base}`, opacity: op * 0.85, offset: 0.35 }, { transform: `translateX(${dx * 0.25}px) ${base}`, opacity: 0 }], n, { easing: 'ease-in-out' });
   }
   function haunt(id) { echo = id; let last = null, t0 = 0; (function step(t) { if (echo !== id || !els[id]) return; requestAnimationFrame(step); if (!t || t - t0 < ms(30)) return; const x = els[id].offsetLeft, y = els[id].offsetTop; if (last && Math.hypot(x - last[0], y - last[1]) > 44) { ghost(id, 0, 0.55, 560); t0 = t; last = [x, y]; } else if (!last) last = [x, y]; })(); }
   // 붓으로 그은 궤적
   function brush(pic, box, z, round, from, to, spin, flat) {
     const e = add('trail', `left:${box[0]}px;top:${box[1]}px;width:${box[2]}px;height:${box[3]}px;z-index:${Math.round(z)};--c:${tint ? GRADE[tint][1] : '#0000'}`), m = document.createElement('i'); m.style.backgroundImage = `url(${A}fx/trail_${pic}.webp)`; e.append(m); if (flat) e.style.transform = typeof flat === 'string' ? flat : `scaleY(${flat})`; // 둥근 궤적은 칼을 따라 돌며 7시까지 내려간다
-    const mask = (a, c) => { const soft = round ? 26 : 16, u = round ? 'deg' : '%', o = round ? -90 : 0, g = `${round ? 'conic-gradient(from -90deg,' : 'linear-gradient(90deg,'} #0000 ${a - o - soft}${u}, #000 ${a - o}${u}, #000 ${c - o}${u}, #0000 ${c - o + 5}${u})`; m.style.webkitMaskImage = g; m.style.maskImage = g; };
+    const mask = (a, c) => { const soft = round ? 26 : 16, u = round ? 'deg' : '%', o = round ? -90 : 0, g = `${round ? 'conic-gradient(from -90deg,' : 'linear-gradient(90deg,'} #0000 -400${u}, #0000 ${a - o - soft}${u}, #000 ${a - o}${u}, #000 ${c - o}${u}, #0000 ${c - o + 5}${u}, #0000 800${u})`; /* 양 끝의 먼 점 둘은 늘 같은 방식으로 그리게 한다. 점의 수가 바뀌면 그래픽 장치가 새로 준비하느라 멈칫한다 */ m.style.webkitMaskImage = g; m.style.maskImage = g; };
     const t0 = performance.now(), IN = spin ? 120 : 85, HOLDS = 70, OUT = 230; mask(from, from + (to - from) * 0.35);
     (function step() { const t = (performance.now() - t0) * FX.speed; if (t > IN + HOLDS + OUT) return e.remove(); const p = Math.min(1, t / IN), q = Math.max(0, (t - IN - HOLDS) / OUT); mask(from + (to - from) * 0.8 * q * q, from + (to - from) * (0.35 + 0.65 * p)); if (spin) m.style.transform = `rotate(${spin * (p * 0.9 + 0.1 * Math.min(1, t / (IN + HOLDS)))}deg)`; e.style.opacity = 1 - 0.75 * q * q; requestAnimationFrame(step); })();
   }
@@ -977,7 +978,7 @@
   // 마지막 일격: 그 순간이 그대로 멎고, 모두가 먹 그림자가 된다. 색은 맞은 자리에서 솟는 피뿐이다
   const ink = (x, y, dir) => { const e = document.createElement('i'); e.id = 'klight'; e.innerHTML = `<img src="${A}fx/kill_paper.jpg" alt="" style="left:${x - dir * 150}px;top:${y + 30}px;transform:translate(-50%, -50%) scaleX(${dir})"><u style="left:${x + dir * 60}px;top:${y - 40}px"></u>`; return Promise.race([Promise.all([INK.gush.ready(), e.firstChild.decode().catch(() => {})]), new Promise((r) => setTimeout(r, 400))]).then(() => { $('bg').after(e); app.classList.add('final'); return e; }); };
   // 이 순간을 유리에 떠서 덮는다. 아래의 진짜 화면은 바로 제 색으로 돌아간다
-  async function freeze(glow) { await YD.glass.take(app); under = true; app.classList.remove('final'); glow.remove(); all('.gush').forEach((e) => e.remove()); }
+  async function freeze(glow) { await YD.glass.take(app); under = true; app.classList.add('blind'); /* 덮인 동안은 아래를 그리지 않는다. 글자가 다 찍힌 뒤 한꺼번에 준비한다(outro) */ app.classList.remove('final'); glow.remove(); all('.gush').forEach((e) => e.remove()); }
   async function slow(id) {
     const l = sh.getAnimations().filter((a) => a.playState === 'running'), [x, y, h] = at(id), plain = calmView(); l.forEach((a) => { a.playbackRate = plain ? 0.15 : a.effect.target && a.effect.target.classList.contains('slash') ? 0.55 : 0.05; });
     if (plain) { $('cam').style.transform = `translateX(${Math.max(-60, 560 - x)}px) scale(1.18)`; await w(720); l.forEach((a) => { a.playbackRate = 1; }); return; }
@@ -985,8 +986,40 @@
     calm++; const my = token, hy = y - h * 0.5, dir = dirOf(id), glow = await ink(x, hy, dir); if (my !== token) return; shake(2); await real(110); // 까만 채로 한 박자
     S.play('gush'); const stop = INK.gush($('cam'), x, hy, y - 4, dir, W, h, 1);
     $('cam').style.transition = `transform 1150ms cubic-bezier(.1,.7,.3,1)`; $('cam').style.transform = lens.on ? lens.frame(1.1) : `translateX(${Math.max(-90, Math.min(40, 560 - x))}px) scale(1.12)`;
-    if (!lost.length) { await real(960); if (my !== token) return; await freeze(glow); $('cam').style.transition = ''; lens.end(); $('cam').style.transform = ''; l.forEach((a) => { a.playbackRate = 1; }); return; }
+    if (!lost.length) { setTimeout(() => { if (my === token) YD.glass.ready(app); }, 180); await real(960); if (my !== token) return; await freeze(glow); $('cam').style.transition = ''; lens.end(); $('cam').style.transform = ''; l.forEach((a) => { a.playbackRate = 1; }); return; }
     await real(1230); app.classList.add('thaw'); app.classList.remove('final'); $('cam').style.transition = ''; glow.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 360, fill: 'forwards' }).onfinish = () => glow.remove(); stop(); l.forEach((a) => { a.playbackRate = 1; }); setTimeout(() => app.classList.remove('thaw'), 420);
+  }
+  // 밝기·번짐·겹치기 같은 효과는 처음 그릴 때 그래픽 장치가 준비하느라 화면이 멈칫한다. 첫 싸움의 까만 화면 뒤에서 한 번씩 미리 그려 본다
+  let warmed = false;
+  async function warm(box = document.getElementById('cut'), cap = 1500, tell = () => {}) { // box: 그동안 화면을 덮고 있는 것. tell: 얼마나 했는지 0~1로 알린다
+    if (warmed || calmView() || BIG.on()) return; warmed = true; const my = token, t0 = performance.now(), next = () => new Promise((r) => { requestAnimationFrame(r); setTimeout(r, 120); }), c = $('cam'), us = crew(true), them = crew(false), a = us[0].uid, f = them[0].uid, E = (id) => els[id].classList; let glow;
+    const zoom = (k, who = f) => { const [x, y] = at(who); c.style.transform = `translate(${(W * 0.36 - x) * k + W * 0.14}px, ${(432 - y) * k}px) scale(${k})`; };
+    const STEPS = [
+      [() => { us.forEach((u) => E(u.uid).add('turn', 'cur')); them.forEach((u) => { E(u.uid).add('can'); gauge(els[u.uid], u, [2, 4], 90); }); }, () => { us.forEach((u) => E(u.uid).remove('turn')); them.forEach((u) => { E(u.uid).remove('can'); clean(els[u.uid]); }); }],
+      [() => { app.classList.add('lean'); { const [x, y, h] = at(f), d = $('dim').style; d.setProperty('--dx', x + 'px'); d.setProperty('--dy', y - h * 0.45 + 'px'); d.opacity = 0.8; } zoom(1.1); flash(f); fx(f, 'slash'); num(f, '−10', ''); num(a, '빗나감', 's'); life(f); }, () => { app.classList.remove('lean'); us.forEach((u) => E(u.uid).remove('cur')); $('dim').style.opacity = 0; all('.no, .slash').forEach((e) => e.remove()); }, 1],
+      [() => { app.classList.add('f-close'); E(f).add('hot'); zoom(1.5); flash(f); fx(f, 'slash'); ghost(a, -20, 0.6, 400); num(f, '−10!', 'crit'); }, () => { app.classList.remove('f-close'); E(f).remove('hot'); }, 1],
+      [() => { app.classList.add('f-close'); E(a).add('hot'); zoom(1.8, a); }, () => { app.classList.remove('f-close'); E(a).remove('hot'); }],
+      [async () => { const [x, y, h] = at(f); glow = await ink(x, y - h / 2, 1); zoom(1.35); await next(); await YD.glass.warm(app); }, () => { app.classList.remove('final'); glow.remove(); }],
+      [() => { c.style.transform = ''; app.classList.add('after'); E(a).add('ace'); if (us[1]) E(us[1].uid).add('door'); }, () => { app.classList.remove('after'); E(a).remove('ace'); if (us[1] && !us[1].door) E(us[1].uid).remove('door'); }],
+    ];
+    app.classList.add('warming'); app.classList.remove('entering'); box.style.opacity = 0.998; // 아주 조금 비쳐야 브라우저가 가려진 곳도 그린다
+    { const [x, y, h] = at(f), old = tint; tint = 3; brush('slash', [x - h, y - h * 1.4, h * 2, h * 2], y, 1, 0, 125, 82, 0.7); tint = 0; brush('thrust', [x - h, y - h, h * 2, h], y, 0, 0, 100); tint = old; shade3(a, 0.3, 500); } // 무기 궤적은 제 시간대로 돌면서 아래 장면들과 함께 그려진다
+    // long: 숫자는 커졌다 작아지면서 그리는 길이 바뀌므로 몇 순간을 나눠 그린다
+    try { for (const [on, off, long] of STEPS) { if (performance.now() - t0 > cap) break; await on(); for (const t of long ? [0, 140, 330, 560] : [0]) { if (t) all('.no, .slash').forEach((e) => e.getAnimations().forEach((x) => { x.currentTime = t / FX.speed; })); for (let i = 0; i < (t ? 2 : 3); i++) await next(); } if (my !== token) return; off(); tell((STEPS.findIndex((x) => x[0] === on) + 1) / STEPS.length); } while (performance.now() - t0 < 430 / FX.speed) await next(); }
+    finally { box.style.opacity = ''; if (my === token) { app.classList.remove('lean', 'f-close', 'final', 'after'); app.classList.add('entering'); if (glow) glow.remove(); c.style.transform = ''; all('.ghost, .no, .slash, .trail, .shade3').forEach((e) => e.remove()); await next(); app.classList.remove('warming'); } else warmed = false; }
+  }
+  // 게임을 켤 때 타이틀 뒤에서 한다(boot.js). 연습용 싸움을 차려 한 번씩 그려 보고 치운다. 그사이 진짜 싸움이 열리면 물러난다
+  async function preheat(box, tell = () => {}) {
+    if (warmed || calmView() || b || !host.hidden) return; const c = YD.camp.create(1, 'normal');
+    c.roster = ['knight', 'rogue', 'archer', 'priest'].map((k, i) => { const h = YD.run.makeHero(k, 'w' + i); h.uid = 'w' + i; h.gear = { w: null, a: null, c: null }; YD.gear.sync(h); return h; }); c.party = c.roster.map((h) => h.uid);
+    const my = ++token, wait = (n) => new Promise((r) => setTimeout(r, n));
+    try {
+      run = YD.camp.depart(c, 'shallow'); run.phase = 'battle'; b = run.battle = B.createBattle(run, 'first'); b.surprise = null; dry = busy = true; sel = null; open = null; waiter = null; lens.drop();
+      host.hidden = false; document.body.classList.add('fighting'); build(); app.classList.add('entering'); fit(); lock(true);
+      const pics = [...sh.querySelectorAll('img')]; let got = 0; await Promise.race([Promise.all(pics.map((i) => i.decode().catch(() => {}).then(() => tell(++got / pics.length * 0.25)))), wait(1500)]); if (my !== token) return;
+      await warm(box, 3500, (p) => tell(0.25 + p * 0.6)); if (my !== token) return;
+      box.style.opacity = 0.998; app.classList.remove('entering'); B.next(b); lock(false); for (const h of b.heroes.slice(0, 2)) { await wait(90); if (my !== token) return; choose(h.uid); tell(0.92); } await wait(120); tell(1); // 우리 턴에 뜨는 단추와 예고, 기술을 골랐을 때의 표시
+    } finally { box.style.opacity = ''; if (my === token) { dry = false; cur = ''; close(); } }
   }
   // 싸움이 끝난 뒤. 먹이 덮인 채로 끝나고, 걷는 것은 ui.js가 지도를 다시 그린 다음에 한다. got: 얻은 것(그림 섞인 글)
   async function outro(over, got, stay) { // stay: 그 자리에서 보상을 고른다. 먹으로 덮지 않는다
@@ -994,10 +1027,10 @@
     try {
       if (over === 'win' && !sad && !calmView()) { // 「전투 승리」를 찍고, 닦아 내면 얻은 것이 보인다
         if (!YD.glass.on) { s.lock = true; S.play('cue'); shake(2); const glow = await ink(W * 0.5, 330, 1); if (my !== token) return false; await s.w(260); if (my !== token) return false; await freeze(glow); } // 출혈처럼 때리지 않고 끝난 싸움
-        s.lock = true; under = false; S.play('win'); await YD.glass.slam(s); s.lock = false; if (my !== token) return false;
-        const ace = best(), up = us.filter((u) => !els[u.uid].classList.contains('door')); us.forEach((u) => pose(u.uid, up.includes(u) ? 'idle' : 'kneel')); app.classList.add('after'); YD.fight.memo = { sad, best: star(true) || null };
+        s.lock = true; under = false; S.play('win'); const ace = best(), up = us.filter((u) => !els[u.uid].classList.contains('door')), star1 = !stay && ace && up.includes(ace);
+        await YD.glass.slam(s, () => { if (my !== token) return; us.forEach((u) => pose(u.uid, u === ace && star1 ? 'raise' : up.includes(u) ? 'idle' : 'kneel')); if (star1) els[ace.uid].classList.add('ace'); app.classList.add('after'); app.classList.remove('blind'); }); s.lock = false; if (my !== token) return false;
+        YD.fight.memo = { sad, best: star(true) || null };
         if (stay) return true; // 닦는 것은 보상을 펼친 다음 ui.js가 한다
-        if (ace && up.includes(ace)) { pose(ace.uid, 'raise'); els[ace.uid].classList.add('ace'); }
         film(s, [[0, shot(us, 1.14, -app.clientWidth * 0.15), 'linear'], [3400, shot(us, 1.19, -app.clientWidth * 0.15)]]);
         const e = sign('전투 승리', '', 'win'); e.getAnimations().forEach((x) => x.cancel()); e.querySelector('.got').innerHTML = (got ? `<p class="gain">${got}</p>` : '') + star(); e.insertAdjacentHTML('beforeend', '<p class="tapgo">화면을 누르면 계속합니다</p>');
         await YD.glass.wipe(); if (my !== token) return false; await YD.cut.hold(); if (my !== token) return false;
@@ -1024,7 +1057,7 @@
   const BIG = YD.giant({ $, w, ms, add, once, shake, put, at, app, S, num, pose, still, move, cam, banner, hint, tell, home, ban: (t, c, n) => { banner(t, c, n); }, get b() { return b; }, get W() { return W; }, get els() { return els; } });
   // ---------- 이음매: ui.js가 부른다 ----------
   async function loop(r, resumed) { // 싸움이 끝나면 true, 도중에 떠나면 false
-    run = r; b = r.battle; fresh = !b.round; const my = ++token; busy = true; sel = null; open = null; waiter = null; lens.drop(); rolls = 0; deeds = {}; lost = []; named = false;
+    run = r; b = r.battle; dry = false; fresh = !b.round; const my = ++token; busy = true; sel = null; open = null; waiter = null; lens.drop(); rolls = 0; deeds = {}; lost = []; named = false;
     YD.fight.memo = null; under = false; YD.glass.off(); { const t = document.getElementById('toast'); if (t) t.className = ''; } // 걷는 동안의 안내는 싸움까지 따라오지 않는다
     if (!b.round) { // 새 싸움: 지도를 먹으로 덮고 들어온다
       const s = YD.cut.scene(), map = document.getElementById(document.body.classList.contains('cutin') ? 'town' : 'stage'), hit = b.surprise === 'hero';
@@ -1032,7 +1065,7 @@
         S.play('swing'); if (map) s.run(map, [{ transform: 'none' }, { transform: 'translate(-6px,3px) scale(1.02)' }, { transform: 'translate(5px,-3px) scale(1.05)' }, { transform: 'scale(1.12)' }], 460, { fill: 'none' });
         await s.w(120); await YD.cut.cover(s, hit ? 'red' : 'ink', b.surprise === 'foe' ? -1 : 1, 0, (i) => i && S.play('swing')); if (my !== token) return false;
         document.body.dataset.mode = 'run'; host.hidden = false; document.body.classList.add('fighting'); build(); app.classList.add('entering'); fit(); lock(true);
-        await Promise.all([s.w(500), Promise.race([Promise.all([...sh.querySelectorAll('img')].map((i) => i.decode().catch(() => {}))), s.w(900)])]); // 까만 화면에서 잠깐 멈춘다
+        await Promise.all([s.w(500), Promise.race([Promise.all([...sh.querySelectorAll('img')].map((i) => i.decode().catch(() => {}))), s.w(900)]).then(() => warm().catch(() => {}))]); // 까만 화면에서 잠깐 멈춘다
         if (my !== token) return false;
         if (!(await intro(s, my))) return false;
       } finally { s.close(); document.body.classList.remove('cutin'); }
@@ -1053,5 +1086,5 @@
     else if (e.key === 'Tab') { e.preventDefault(); const l = b.heroes.filter(fit4), i = l.findIndex((h) => h.uid === cur); if (l.length) choose(l[(i + 1) % l.length].uid); }
     else if (sel && (e.key === 'Enter' || e.key === ' ')) { const o = all('.un.can'); e.preventDefault(); if (o.length === 1 || sh.querySelector('.sk.solo')) use(o[0].dataset.id); }
   });
-  YD.fight = { sceneOf, loop, speech, outro, close, redraw: () => { if (b && !busy) { sync(); draw(); } }, get busy() { return busy; }, get on() { return !host.hidden; }, get root() { return sh; } };
+  YD.fight = { sceneOf, loop, preheat, cold: () => !warmed && !calmView(), speech, outro, close, redraw: () => { if (b && !busy) { sync(); draw(); } }, get busy() { return busy; }, get on() { return !host.hidden; }, get root() { return sh; } };
 })(window);

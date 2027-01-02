@@ -1,0 +1,13 @@
+/* 게임을 켤 때의 로딩 (boot.js). --p: 0에서 1까지, 얼마나 준비했나 */
+#boot { --p: 0; position: fixed; inset: 0; container-type: size; /* 크기는 모두 이 틀(cqw, cqh)로 잰다. 폰에서는 화면 너비 단위와 어긋날 수 있다 */ z-index: 9999; overflow: hidden; background: #0b0908; transition: opacity .36s; animation: bt-gone 1s 25s forwards; } #boot.out { opacity: 0; pointer-events: none; }
+#boot > div { opacity: 0; transition: opacity .25s; } #boot.on > div { opacity: 1; }
+/* 그림(1952×900)을 화면에 꽉 채운다. 화덕의 불빛이 그림과 함께 움직이게 한 틀에 담는다 */
+@keyframes bt-gone { to { visibility: hidden; } } /* boot.js가 끝내 오지 않으면 스스로 비킨다 */
+.bt-room { position: absolute; left: 50%; top: 50%; width: max(100cqw, 217cqh); aspect-ratio: 1952 / 900; transform: translate(-50%, -50%); } .bt-room img { display: block; width: 100%; height: 100%; }
+.bt-room i { position: absolute; left: 32%; top: 26%; width: 36%; height: 60%; background: radial-gradient(closest-side, #ff9a3c66, #ff7a1e22 55%, #0000); animation: bt-fire 1.3s infinite alternate ease-in-out; } @keyframes bt-fire { 0% { opacity: .25; } 35% { opacity: .75; } 60% { opacity: .45; } 100% { opacity: 1; } }
+/* 검: 식은 그림 위에 검붉은 그림, 달궈진 그림을 차례로 겹치고 창을 오른쪽으로 밀어 보인다. 창과 그림을 반대로 밀어 그림은 제자리에 있다 */
+.bt-bar { position: absolute; left: 50%; bottom: 9.5%; width: min(60cqw, 124cqh); transform: translateX(-50%); } .bt-bar img { display: block; width: 100%; }
+.bt-heat { --gone: calc((1 - var(--p)) * -84.5%); position: absolute; inset: 0 -10% 0 0; overflow: hidden; transform: translateX(var(--gone)); transition: transform .4s cubic-bezier(.3, .6, .4, 1); -webkit-mask-image: linear-gradient(90deg, #000 91%, #0000); mask-image: linear-gradient(90deg, #000 91%, #0000); }
+.bt-heat.bt-warm { --gone: calc((1 - var(--p)) * -84.5% + var(--p) * 9%); }
+.bt-bar .bt-heat img { width: calc(100% / 1.1); transform: translateX(calc(var(--gone) * -1.1)); transition: transform .4s cubic-bezier(.3, .6, .4, 1); }
+#boot p { position: absolute; left: 0; right: 0; bottom: 3.5%; margin: 0; text-align: center; font: 700 clamp(15px, 4.6cqh, 34px) var(--brush); letter-spacing: .1em; color: #e9d6ab; text-shadow: 0 2px 6px #000; }

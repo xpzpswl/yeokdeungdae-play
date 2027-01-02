@@ -44,9 +44,16 @@
   const mist = (place) => { const P = PLACES[place]; return P ? `<i class="mist" style="--c:${P.mist}"></i>` : ''; };
   // 사파리는 그림자 뿌리 안의 SVG 필터를 못 그리는 판이 있다. 그때는 색 있는 얇은 테두리로 대신한다(flat)
   const nav = root.navigator || {}, FLAT = /^((?!chrome|android|crios|fxios|edg).)*safari/i.test(nav.userAgent || '') || /iPhone|iPad/.test(nav.userAgent || '') || /[?&]flat/.test((root.location || {}).search || '');
+  // 화면을 덮는 어두운 막은 작은 그림 한 장으로 구워 늘려 쓴다. CSS 그러데이션으로 두면 화면만 한 층이 겹겹이 쌓여, 그림 메모리가 적은 폰에서 한 장씩 빠지며 깜빡인다
+  const baked = {}, keep = [], veil = (name, rx, ry, cx, cy, a, from, z) => {
+    if (baked[name]) return baked[name]; const c = document.createElement('canvas'), W = c.width = 128, H = c.height = 64, g = c.getContext('2d'); g.translate(cx * W, cy * H); g.scale(rx * W, ry * H);
+    const q = g.createRadialGradient(0, 0, 0, 0, 0, 1); q.addColorStop(from, a); q.addColorStop(1, z); g.fillStyle = q; g.fillRect(-9, -9, 18, 18);
+    const src = c.toDataURL(), pic = new Image(); pic.src = src; keep.push(pic); return (baked[name] = `url(${src})`);
+  };
+  const veils = (app) => { for (const v of [['--v-act', 0.6, 0.62, 0.5, 0.58, '#06040233', 0, '#0604029e'], ['--v-lit', 0.8, 0.9, 0.46, 0.56, '#04020200', 0.55, '#04020288'], ['--v-dim', 0.66, 0.76, 0.42, 0.6, '#04020222', 0.4, '#040200c0'], ['--v-dark', 0.54, 0.62, 0.38, 0.64, '#04020070', 0.35, '#040200e4']]) app.style.setProperty(v[0], veil(...v)); };
   // 전투판에 빛을 켠다. 등불이 어두워지면 다시 부른다
   function on(app, place, light) {
-    const P = PLACES[place]; app.classList.toggle('lit', !!P); app.classList.toggle('flat', !!P && FLAT); if (!P) return;
+    const P = PLACES[place]; app.classList.toggle('lit', !!P); app.classList.toggle('flat', !!P && FLAT); if (!P) return; if (!app.style.getPropertyValue('--v-act')) veils(app);
     if (FLAT) { app.style.setProperty('--lk', P.lamp[0]); app.style.setProperty('--lb', P.edge || P.sky[0]); return; }
     let d = app.querySelector('#lits'); if (!d) { d = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); d.id = 'lits'; d.setAttribute('width', 0); d.setAttribute('height', 0); d.style.position = 'absolute'; app.prepend(d); }
     const k = place + (light || ''); if (d.dataset.k === k) return; d.dataset.k = k; d.innerHTML = svg(place, light);

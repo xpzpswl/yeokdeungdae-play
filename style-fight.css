@@ -70,5 +70,6 @@
 .fly.shade { filter: grayscale(1) brightness(.34) drop-shadow(0 0 2px #a79cc8) drop-shadow(0 0 5px #6d5c99); }
 /* 기습 */
 .raid, .bang { position: absolute; pointer-events: none; z-index: 960; max-width: none; } .bang { z-index: 962; } .raiding :is(.foot .nm, .it) { opacity: 0; }
+.blind { opacity: 0; } .warming, .warming * { transition: none !important; } .ghost.baked { filter: none; }
 .hushed *, .hushed *::before, .hushed *::after { animation-play-state: paused !important; } .hushed .un .pic { animation: none !important; }
 .f-blow .un:not(.goal) :is(.foot, .tg, .it, .ail) { opacity: 0 !important; transition: opacity .08s; } .f-blow .un.goal :is(.tg, .it) { opacity: 0 !important; }
