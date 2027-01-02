@@ -36,14 +36,14 @@
     return c;
   }
   const BACK = {
-    shallow: { img: backdrop('assets/scene/bg_shallow.jpg'), floor: 0.7 },
-    archive: { img: backdrop('assets/scene/bg_archive.jpg'), floor: 0.715 },
-    pump: { img: backdrop('assets/scene/bg_pump.jpg'), floor: 0.7 },
-    salt: { img: backdrop('assets/scene/bg_salt.jpg'), floor: 0.7 },
-    garden: { img: backdrop('assets/scene/bg_garden.jpg'), floor: 0.7 },
-    chapel: { img: backdrop('assets/scene/bg_chapel.jpg'), floor: 0.7 },
-    ship: { img: backdrop('assets/scene/bg_ship.jpg'), floor: 0.7 },
-    deep: { img: backdrop('assets/scene/bg_deep.jpg'), floor: 0.7 },
+    shallow: { img: backdrop('assets/scene/bg_shallow.jpg'), floor: 0.566 },
+    archive: { img: backdrop('assets/scene/bg_archive.jpg'), floor: 0.575 },
+    pump: { img: backdrop('assets/scene/bg_pump.jpg'), floor: 0.58 },
+    salt: { img: backdrop('assets/scene/bg_salt.jpg'), floor: 0.58 },
+    garden: { img: backdrop('assets/scene/bg_garden.jpg'), floor: 0.572 },
+    chapel: { img: backdrop('assets/scene/bg_chapel.jpg'), floor: 0.588 },
+    ship: { img: backdrop('assets/scene/bg_ship.jpg'), floor: 0.572 },
+    deep: { img: backdrop('assets/scene/bg_deep.jpg'), floor: 0.577 },
   };
   // 소품: 화면에서의 크기(배경 높이 대비)
   const PROPS = { booth: 0.62, spring: 0.42, fork: 0.72, sacks: 0.4, wall: 0.6, camp: 0.32, valve: 0.62, plate: 0.34, needle: 0.6, chest: 0.34, altar: 0.42, dig: 0.5, x_block: 0.5, x_secret: 0.62, x_lamp: 0.66, x_lost: 0.36, x_shard: 0.36, first: 0.5,

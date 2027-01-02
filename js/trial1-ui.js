@@ -28,11 +28,12 @@
   // ---------- 그리기 ----------
   const SPOT = { f: [[], [[440, 470]], [[512, 402], [388, 545]], [[525, 385], [455, 465], [385, 548]], [[505, 380], [440, 432], [475, 490], [380, 548]]], b: [[], [[180, 470]], [[240, 402], [112, 545]], [[250, 385], [178, 465], [105, 548]], [[245, 380], [165, 432], [215, 490], [95, 548]]] };
   const FOES = { giant: [918, 402, 300], hound: [758, 548, 215], bell: [1108, 535, 235] };
+  const LIT = window.YD.lit, ground = () => (app.dataset.scene === 'wet' ? 'shallow' : 'ruin');
   function build() {
-    app.classList.remove('f-act'); app.innerHTML = `${GLOW}<div id="cam"><div id="bg"><b class="soft lone"></b><i class="lamp"></i><i class="shade"></i><div class="motes">${Array.from({ length: 12 }, (_, i) => `<i style="left:${(i * 37 + 9) % 97}%;top:${30 + ((i * 29) % 60)}%;--s:${3 + (i % 4)}px;animation-duration:${7 + (i % 5) * 1.6}s;animation-delay:${-i * 1.7}s"></i>`).join('')}</div></div><div id="dim"></div><div id="stage"><div id="veil"></div></div></div>
+    app.classList.remove('f-act'); app.innerHTML = `${GLOW}<div id="cam"><div id="bg">${LIT.room(ground(), A)}<i class="shade"></i><div class="motes">${Array.from({ length: 12 }, (_, i) => `<i style="left:${(i * 37 + 9) % 97}%;top:${30 + ((i * 29) % 60)}%;--s:${3 + (i % 4)}px;animation-duration:${7 + (i % 5) * 1.6}s;animation-delay:${-i * 1.7}s"></i>`).join('')}</div></div><div id="dim"></div><div id="stage"><div id="veil"></div>${LIT.mist(ground())}</div></div>
       <div id="top"><span id="rd"></span><button id="snd">소리 켬</button><a href="index.html">나가기</a></div><div id="pow"></div><button id="end">턴 종료</button>
       <div id="hand">${FAN.shell('')}</div><div id="ban"></div><div id="cap"></div><div id="log"></div>`;
-    els = {};
+    els = {}; LIT.on(app, ground());
     app.onclick = (v) => { const on = (q) => v.composedPath().some((x) => x.matches && x.matches(q)); if (!on('#end')) FAN.calm($('end')); if (open && !on('.foe')) { open = null; if (!busy) draw(); } if (sel && !busy && !on('.un, #hand, #end, #top, #talk')) back(); };
     S.heroes.concat(S.foes).forEach((u) => {
       const e = document.createElement('div');
@@ -78,7 +79,7 @@
     return [p[0] + (W - 1280) * 0.2, p[1], 150 + p[1] * 0.155];
   }
   function put(id, x, y, h, z) { const e = els[id]; e.style.cssText = `left:${x - h / 2}px;top:${y - h * 0.965}px;width:${h}px;height:${h}px;z-index:${z || y}`; e.pos = [x, y, h]; lens.moved(id); }
-  function place() { S.heroes.concat(S.foes).forEach((u) => { if (!u.dead && els[u.id]) put(u.id, ...home(u.id)); }); }
+  function place() { S.heroes.concat(S.foes).forEach((u) => { if (!u.dead && els[u.id]) { put(u.id, ...home(u.id)); els[u.id].classList.toggle('rear', home(u.id)[1] < 430); } }); }
   const who = (id) => HERO[id].name;
   // 적 머리 위: 노리는 사람의 얼굴, 기술 이름, 피해만. 자세한 것은 적을 누르면 나온다
   const rate = (f) => (f.slow ? 0.5 : 1) * (T.rallied(S) ? 1.3 : 1) * T.fury(S), hurts = (f) => f.act.dmg.map((n) => Math.round(n * rate(f))).join('~');
@@ -433,7 +434,7 @@
     }
     document.querySelectorAll('.own').forEach((o) => (o.style.opacity = ''));
   }
-  const scene = (n) => { app.dataset.scene = n || 'ruin'; }; scene(); ['wet', 'ruin'].forEach((n) => { new Image().src = `${A}scene/bt_${n}.jpg`; });
+  const scene = (n) => { app.dataset.scene = n || 'ruin'; }; scene(); ['bg_shallow', 'bt_ruin'].forEach((n) => { new Image().src = `${A}scene/${n}.jpg`; });
   async function die(id) {
     const H = HERO[id], G = GEAR[H.gear[0]], [x, y, h] = at(id), el = els[id], u = T.find(S, id); snd('sfx_dead', 0.9); pose(id, 'hurt');
     el.querySelector('.b').animate([{ transform: 'none' }, { transform: 'translate(-30px, 10px) rotate(-74deg)' }], { duration: 700 / speed, fill: 'forwards' }); await w(500); el.classList.add('gone'); await w(350);

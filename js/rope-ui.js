@@ -196,7 +196,7 @@
   // ---------- 불이 켜져 있던 방: 사건 창이 이 위에 뜬다 ----------
   function lit(r, i) {
     st.classList.remove('inshaft');
-    const run = RUN(), bg = P.place(run, i).bg, ev = D.EVENTS[r.id], src = r.kind === 'rest' ? 'camp' : bg ? 'rp_' + bg : P.PLACES[run.expedition].art ? 'bg_' + run.expedition : 'bt_wet'; scene = { lit: true };
+    const run = RUN(), bg = P.place(run, i).bg, ev = D.EVENTS[r.id], src = r.kind === 'rest' ? 'camp' : bg ? 'rp_' + bg : P.PLACES[run.expedition].art ? 'bg_' + run.expedition : 'bg_shallow'; scene = { lit: true };
     st.innerHTML = `<img class="bg side" src="assets/scene/${src}.jpg" alt=""><img class="bg side r" src="assets/scene/${src}.jpg" alt=""><img class="bg" src="assets/scene/${src}.jpg" alt="">${ev && ev.prop && r.kind !== 'rest' ? `<img class="rp-f" src="assets/scene/prop_${ev.prop}.webp" alt="" style="height:300px;left:640px;top:360px">` : ''}`;
     run.party.slice().reverse().forEach((h, j) => stand(el(`<span class="rp-h" data-h="${h.uid}">${figure(h)}</span>`), 130 + j * 100, 680));
     hud(); all('.rp-tr').forEach((e) => e.remove());

@@ -1,0 +1,17 @@
+/* 장소의 빛 (lit.js). 배경 그림 하나에 빛과 안개를 얹고, 인물과 몬스터가 같은 빛을 받게 한다 */
+.room { position: absolute; left: 0; right: 0; top: 396px; aspect-ratio: 3 / 2; transform: translateY(var(--ln)); } .room b { position: absolute; inset: 0; background: 0 0 / 100% 100% no-repeat; }
+.room .glow { position: absolute; width: 620px; height: 560px; margin: -280px 0 0 -310px; background: radial-gradient(closest-side, var(--c), #0000); opacity: .26; animation: litflick 3.1s infinite alternate ease-in-out; } @keyframes litflick { 0% { opacity: .22; } 30% { opacity: .3; } 55% { opacity: .24; } 100% { opacity: .33; } }
+.room .beam { position: absolute; width: 560px; height: 760px; margin: -330px 0 0 -280px; background: radial-gradient(closest-side, var(--c), #0000); opacity: .1; animation: litbeam 6.5s infinite alternate ease-in-out; } @keyframes litbeam { to { opacity: .2; } }
+.mist { position: absolute; left: -120px; right: -120px; top: 400px; height: 120px; z-index: 470; pointer-events: none; opacity: .34; background: radial-gradient(34% 50% at 24% 55%, var(--c), #0000), radial-gradient(38% 50% at 58% 50%, var(--c), #0000), radial-gradient(30% 50% at 88% 55%, var(--c), #0000); transition: opacity .2s; animation: litmist 11s infinite alternate ease-in-out; } @keyframes litmist { from { transform: translateX(-50px); } to { transform: translateX(50px); } }
+.lit #bg .lamp { display: none; } .lit #bg::after { background: radial-gradient(80% 90% at 46% 56%, #0000 55%, #04020288); } .lit[data-light=dim] #bg::after { background: radial-gradient(66% 76% at 42% 60%, #04020222 40%, #040200c0); } .lit[data-light=dark] #bg::after { background: radial-gradient(54% 62% at 38% 64%, #04020070 35%, #040200e4); }
+[data-light=dim] .room .glow { scale: .86; } [data-light=dark] .room :is(.glow, .beam) { display: none; } [data-light=dark] .mist { opacity: .25; }
+/* 오려 붙인 듯한 크림색 테두리 대신, 등불 쪽은 따뜻하게 반대쪽은 차갑게 */
+:where(.lit) .un .b { filter: none; } .lit:not(.flat) .un .pic.on { filter: url(#lit-a); } .lit:not(.flat) .un.foe .pic.on { filter: url(#lit-f); } .lit:not(.flat) .un.rear .pic.on { filter: url(#lit-ar); } .lit:not(.flat) .un.foe.rear .pic.on { filter: url(#lit-fr); }
+.lit:not(.flat) .toxic .b .pic.on { filter: url(#lit-a) sepia(.5) hue-rotate(38deg) saturate(1.25) brightness(.94); } .lit:not(.flat) .toxic.foe .b .pic.on { filter: url(#lit-f) sepia(.5) hue-rotate(38deg) saturate(1.25) brightness(.94); }
+:where(.lit.flat) .un .b { filter: brightness(1.07) drop-shadow(-1px -1px 0 var(--lk)) drop-shadow(1px 0 0 var(--lb)); } :where(.lit.flat) .un.foe .b { filter: brightness(1.07) drop-shadow(-1px -1px 0 var(--lb)) drop-shadow(1px 0 0 var(--lk)); }
+.lit:not(.flat) #ol feFlood { flood-color: #120c09; } /* 무기를 든 그림(rig.js) 안의 크림색 테두리 */
+.giant :is(.room, .mist) { display: none; } .lit.giant .un.foe:not(.toxic) .pic.on { filter: none; } .lit.final .un .b .pic.on { filter: none; } .final .room i, .final .mist { display: none; } :is(.f-close, .after, .dusk, .lurk) .mist { opacity: 0; } .f-close:not(.final) .room i { opacity: 0; animation: none; }
+.lit:not(.flat) .pet { filter: url(#lit-a); }
+/* 그림자: 발밑은 짙고, 등불 반대쪽으로 길게 눕는다 */
+.lit .un .sh::before { content: ''; position: absolute; left: 22%; top: -18%; width: 128%; height: 120%; border-radius: 50%; background: radial-gradient(closest-side, #000000a8, #0000); transform: skewX(-38deg); transform-origin: 0 100%; z-index: -1; } .lit .un.foe .sh::before { left: 4%; width: 120%; }
+@media (prefers-reduced-motion: reduce) { .room i, .mist { animation: none; } }

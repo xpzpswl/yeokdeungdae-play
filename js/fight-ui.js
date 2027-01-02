@@ -3,11 +3,11 @@
 (function (root) {
   const YD = root.YD, D = YD.data, B = YD.battle, Lab = YD.lab, G = YD.gear, S = YD.sound, FX = YD.fx, { josa } = YD.util, { HOLD, ARCH, GRADE, GLOW, rig, poses } = root.RIG, RIG = root.RIG, INK = root.INK, WEAR = root.WEAR;
   const V = (((document.currentScript || {}).src || '').match(/\?v=\d+/) || [''])[0]; // 새 판을 올렸을 때 옛 모양이 남지 않게
-  const A = 'assets/', esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const LIT = YD.lit, A = 'assets/', esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const host = document.createElement('div'); host.id = 'fight'; host.hidden = true; document.body.insertBefore(host, document.getElementById('toast'));
   // 고를 때 처음 쓰는 그림은 미리 받아 둔다(웹에서 칸이 비어 보이지 않게)
   ['w_row_on.webp', 'w_sel.webp', 'w_mark1.webp', 'w_mark2.webp', 'w_main.webp', 'deck.webp', 'shield.webp'].forEach((f) => { new Image().src = 'assets/ui/' + f; });
-  const sh = host.attachShadow({ mode: 'open' }); sh.innerHTML = '<link rel="stylesheet" href="style-trial1.css' + V + '"><link rel="stylesheet" href="style-fight.css' + V + '"><link rel="stylesheet" href="style-fight2.css' + V + '"><link rel="stylesheet" href="style-fan.css' + V + '"><link rel="stylesheet" href="style-giant.css' + V + '"><div id="app"></div>'; YD.glue.watch(sh);
+  const sh = host.attachShadow({ mode: 'open' }); sh.innerHTML = '<link rel="stylesheet" href="style-trial1.css' + V + '"><link rel="stylesheet" href="style-fight.css' + V + '"><link rel="stylesheet" href="style-fight2.css' + V + '"><link rel="stylesheet" href="style-fan.css' + V + '"><link rel="stylesheet" href="style-giant.css' + V + '"><link rel="stylesheet" href="style-lit.css' + V + '"><div id="app"></div>'; YD.glue.watch(sh);
   const app = sh.getElementById('app'), $ = (id) => sh.getElementById(id), all = (q) => [...sh.querySelectorAll(q)];
   let cur = ''; // 아래 판에 기술이 놓인 사람
   let run = null, b = null, token = 0, W = 1280, els = {}, shown = {}, sel = null, busy = true, open = null, waiter = null, echo = null, calm = 0, tint = 0, rolls = 0, bossX = {}, fresh = false; // fresh: 막 열린 전투라 우리 턴이 아직 한 번도 오지 않았다
@@ -88,7 +88,7 @@
     return [(a[0] + z[0]) / 2, y, n > 2 ? 440 : n > 1 ? 335 : kin(u).still ? 185 : big ? 290 : 148 + y * 0.155];
   }
   function put(id, x, y, h, z) { const e = els[id]; if (!e) return; e.style.cssText = `left:${x - h / 2}px;top:${y - h * 0.965}px;width:${h}px;height:${h}px;--z:${Math.round(z || y)};--ax:${e.ax}%;--ay:${e.ay}%`; e.z = Math.round(z || y); e.pos = [x, y, h]; lens.moved(id); }
-  function place() { units().forEach((u) => { if (els[u.uid]) { put(u.uid, ...home(u)); if (BIG.own(u)) BIG.fix(u); } }); }
+  function place() { units().forEach((u) => { if (els[u.uid]) { put(u.uid, ...home(u)); els[u.uid].classList.toggle('rear', els[u.uid].pos[1] < 470); if (BIG.own(u)) BIG.fix(u); } }); }
   const units = () => b.heroes.concat(b.foes), at = (id) => els[id].pos;
 
   // ---------- 그리기 ----------
@@ -97,7 +97,7 @@
   function build() {
     const sc = sceneOf(run);
     app.className = ''; app.dataset.scene = 'main';
-    app.innerHTML = `${GLOW}<div id="cam"><div id="bg"><b class="wall" style="background-image:url(${A}scene/bg_${sc}.jpg)"></b><b class="floor" style="background-image:url(${A}scene/bg_${sc}.jpg)"></b><b class="wall soft" style="background-image:url(${A}scene/bg_${sc}_s.jpg)"></b><b class="floor soft" style="background-image:url(${A}scene/bg_${sc}_s.jpg)"></b><i class="lamp"></i><i class="shade"></i><div class="motes">${Array.from({ length: 10 }, (_, i) => `<i style="left:${(i * 37 + 9) % 97}%;top:${30 + ((i * 29) % 60)}%;--s:${3 + (i % 4)}px;animation-duration:${7 + (i % 5) * 1.6}s;animation-delay:${-i * 1.7}s"></i>`).join('')}</div></div><div id="dim"></div><div id="stage"><div id="veil"></div></div></div>
+    app.innerHTML = `${GLOW}<div id="cam"><div id="bg">${LIT.has(sc) ? LIT.room(sc, A) : `<b class="wall" style="background-image:url(${A}scene/bg_${sc}.jpg)"></b><b class="floor" style="background-image:url(${A}scene/bg_${sc}.jpg)"></b><b class="wall soft" style="background-image:url(${A}scene/bg_${sc}_s.jpg)"></b><b class="floor soft" style="background-image:url(${A}scene/bg_${sc}_s.jpg)"></b>`}<i class="lamp"></i><i class="shade"></i><div class="motes">${Array.from({ length: 10 }, (_, i) => `<i style="left:${(i * 37 + 9) % 97}%;top:${30 + ((i * 29) % 60)}%;--s:${3 + (i % 4)}px;animation-duration:${7 + (i % 5) * 1.6}s;animation-delay:${-i * 1.7}s"></i>`).join('')}</div></div><div id="dim"></div><div id="stage"><div id="veil"></div>${LIT.mist(sc)}</div></div>
       <div id="top"><button id="menu" aria-label="메뉴" aria-expanded="false"><i></i><i></i><i></i></button><span id="lt"></span><span id="rd"></span><div id="more" hidden><button data-m="set">설정</button><button data-m="log">기록</button>${run.dream ? '<button data-m="dream">버프</button>' : ''}<button data-m="help">도움말</button><span>${YD.VERSION}</span></div></div>
       <button id="pow"></button><button id="end">턴 종료</button><div id="hand">${FAN.shell(`<button id="bag" aria-label="배낭">${icon('x_bag')}<b></b></button><button id="flee" aria-label="도망">${icon('x_flee')}<b>도망</b></button>`)}</div><div id="ban"></div><div id="sign" role="status"></div><div id="cap" role="status"></div><div id="plates"></div>
       <div id="log"></div>`;
@@ -180,11 +180,10 @@
       if (u.key === 'g_titan' && BIG.own(u)) BIG.plan(t, !!t && mad(u), t && ((J) => J && plan(u, J))(YD.raid.first(b, u)));
       if (!hero(u)) { e.classList.toggle('mad', !u.corpse && mad(u)); }
     });
-    unfold(); labels();
-    const L = B.lightOf(run.light); lamp(); $('lt').title = `${L.name}. ${L.info}`; app.dataset.light = L.tone;
+    const L = B.lightOf(run.light); lamp(); $('lt').title = `${L.name}. ${L.info}`; app.dataset.light = L.tone; LIT.on(app, BIG.on() ? 'raid' : sceneOf(run), L.tone);
     $('rd').textContent = `${Math.max(1, b.round)}턴`;
     $('flee').classList.toggle('off', !!(b.sq && b.sq.fled)); { const n = It.all.filter((k) => D.ITEMS[k].use !== 'walk').reduce((s, k) => s + It.have(run, k), 0); $('bag').hidden = !Lab.on(run, 'tools') && (!b.sq || !n); $('bag').querySelector('b').textContent = n; $('bag').querySelector('b').hidden = Lab.on(run, 'tools') || !n; $('bag').classList.toggle('off', !!b.sq && b.itemAt === b.round); }
-    hand(); power();
+    hand(); power(); unfold(); labels(); // 위쪽 판의 크기가 정해진 뒤에 쪽지와 예고의 자리를 잡는다
   }
   // 누른 사람의 쪽지를 위에 펴고, 적이면 맞을 수 있는 사람 발밑에 고리를 두른다. 레이드에서는 우리 편과 높이 든 눈만 피한다
   let sheet = null;
